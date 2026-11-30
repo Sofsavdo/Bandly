@@ -107,7 +107,7 @@ export async function synthesize(cfg: TtsConfig, text: string, opts: SynthOpts =
       signal: AbortSignal.timeout(15_000),
     });
   } catch { throw new TtsError(502, 'Ovoz xizmatiga ulanib bo‘lmadi'); }
-  if (!r.ok) throw new TtsError(502, `Ovoz xizmati xatosi (${r.status})`);
+  if (!r.ok) throw new TtsError([401, 402, 429].includes(r.status) ? 503 : 502, [401, 402, 429].includes(r.status) ? 'Ovoz xizmati vaqtincha band' : `Ovoz xizmati xatosi (${r.status})`);
   const audio = Buffer.from(await r.arrayBuffer());
   if (audio.length < 200) throw new TtsError(502, 'Ovoz xizmati bo‘sh javob berdi');
   mkdirSync(cfg.cacheDir, { recursive: true });
@@ -129,7 +129,7 @@ async function synthesizeEl(cfg: TtsConfig, text: string, opts: SynthOpts): Prom
       signal: AbortSignal.timeout(15_000),
     });
   } catch { throw new TtsError(502, 'Ovoz xizmatiga ulanib bo‘lmadi'); }
-  if (!r.ok) throw new TtsError(502, `Ovoz xizmati xatosi (${r.status})`);
+  if (!r.ok) throw new TtsError([401, 402, 429].includes(r.status) ? 503 : 502, [401, 402, 429].includes(r.status) ? 'Ovoz xizmati vaqtincha band' : `Ovoz xizmati xatosi (${r.status})`);
   const audio = Buffer.from(await r.arrayBuffer());
   if (audio.length < 200) throw new TtsError(502, 'Ovoz xizmati bo‘sh javob berdi');
   mkdirSync(cfg.cacheDir, { recursive: true });
