@@ -130,6 +130,7 @@ const payReady = (): boolean => !!hapi || ownLiveReady();
 const DEMO = demoMode(process.env, payReady());
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN ?? '').trim();
 // Telegram bot (ixtiyoriy): TELEGRAM_BOT_TOKEN bo'lsa — Telegram orqali kirish, webhook va Mini App tugmasi yoqiladi
+let lastWebhookDeny = 0;
 const bot = botFromEnv();
 let botUsername: string | null = bot?.username ?? null;
 if (bot) setupBot(bot, fetch, { onUsername: (u) => { botUsername = u; } }).then(async (u) => {
@@ -313,7 +314,11 @@ const httpServer = createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
     if (req.method === 'POST' && url.pathname === '/api/telegram/webhook') {
-      if (!bot?.publicUrl || String(req.headers['x-telegram-bot-api-secret-token'] ?? '') !== webhookSecret(bot.token)) return send(res, 403, { error: 'Taqiqlangan' });
+      if (!bot?.publicUrl || String(req.headers['x-telegram-bot-api-secret-token'] ?? '') !== webhookSecret(bot.token)) {
+        // diagnostika: 10 daqiqada bir marta, sir qiymatlarsiz (sarlavha bormi / bot sozlanganmi)
+        if (Date.now() - lastWebhookDeny > 600_000) { lastWebhookDeny = Date.now(); console.warn(`[bot] webhook rad etildi: sarlavha=${req.headers['x-telegram-bot-api-secret-token'] ? 'bor(noto‘g‘ri)' : 'yo‘q'} bot=${bot?.publicUrl ? 'sozlangan' : 'yo‘q'}`); }
+        return send(res, 403, { error: 'Taqiqlangan' });
+      }
       const upd = await readJson(req, 65_536);
       // Bot oqimi: majburiy obuna (@Sellzen_AI) → Telegram kontakti → xush kelibsiz xabari. Javoblar API orqali (bir nechta xabar).
       const api = (method: string, body: Record<string, unknown>) => tgApi(bot.token, method, body);
