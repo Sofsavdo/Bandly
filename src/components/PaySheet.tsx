@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SALE_PLANS, TRACK_NAME, type PlanId } from '../config';
 import { getAccount, type Account } from '../lib/account';
 import { confetti, sfx } from '../lib/fx';
-import { PAY_EVENT, createPayment, fmtSum, openPaymentId, payCancel, payConfig, payStatus, refreshEntitlements, rememberOpen, type PayView } from '../lib/pay';
+import { PAY_EVENT, type PayTrack, createPayment, fmtSum, openPaymentId, payCancel, payConfig, payStatus, refreshEntitlements, rememberOpen, type PayView } from '../lib/pay';
 import { BRAND } from '../brand';
 import { JoinForm } from './JoinForm';
 import { L } from '../i18n';
@@ -22,14 +22,14 @@ const groupCard = (c: string) => c.replace(/\s+/g, '').replace(/(\d{4})(?=\d)/g,
 export function PaySheet() {
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<Stage>('creating');
-  const [want, setWant] = useState<{ track: PlanId; days: number } | null>(null);
+  const [want, setWant] = useState<{ track: PayTrack; days: number } | null>(null);
   const [pay, setPay] = useState<PayView | null>(null);
   const [err, setErr] = useState('');
   const [left, setLeft] = useState(0);
   const [note, setNote] = useState('');
   const deadline = useRef(0);
 
-  const begin = useCallback(async (w: { track: PlanId; days: number }) => {
+  const begin = useCallback(async (w: { track: PayTrack; days: number }) => {
     setErr(''); setStage('creating'); trackUser('checkout_start');
     try {
       const v = await createPayment(w.track, w.days);
@@ -39,7 +39,7 @@ export function PaySheet() {
 
   useEffect(() => {
     const on = (e: Event) => {
-      const w = (e as CustomEvent<{ track: PlanId; days: number }>).detail;
+      const w = (e as CustomEvent<{ track: PayTrack; days: number }>).detail;
       setWant(w); setOpen(true); setPay(null); setNote('');
       if (!getAccount()) setStage('account'); else void begin(w);
     };
@@ -87,7 +87,7 @@ export function PaySheet() {
 
   if (!open) return null;
   const key = pay?.track ?? want?.track;
-  const plan = key ? (SALE_PLANS.find((p) => p.id === key) ?? { title: TRACK_NAME[key as keyof typeof TRACK_NAME] ?? L('Obuna') }) : null;
+  const plan = key ? (key === 'pass_day' ? { title: L('Kun pass') } : key === 'pass_week' ? { title: L('Hafta pass') } : (SALE_PLANS.find((p) => p.id === key) ?? { title: TRACK_NAME[key as keyof typeof TRACK_NAME] ?? L('Obuna') })) : null;
   const close = () => { if (stage === 'pending') setNote(L('To‘lov fonda kuzatiladi: o‘tkazma qilsangiz, obuna avtomatik yoqiladi.')); setOpen(false); };
   const cancel = async () => {
     if (!pay || !window.confirm(L('To‘lovni bekor qilasizmi?'))) return;
@@ -146,7 +146,7 @@ export function PaySheet() {
         {stage === 'success' && (
           <div className="center">
             <span className="paid-ico"><Check size={34} /></span>
-            <p>{L('Obunangiz yoqildi')}{pay ? ` (${pay.days === 365 ? L('12 oy') : L('{0} oy', [Math.round(pay.days / 30)])})` : ''}{L('. Omad!')}</p>
+            <p>{L('Obunangiz yoqildi')}{pay && pay.days >= 30 ? ` (${pay.days === 365 ? L('12 oy') : L('{0} oy', [Math.round(pay.days / 30)])})` : ''}{L('. Omad!')}</p>
             <button className="btn primary" onClick={() => setOpen(false)}>{L('Davom etish')}</button>
           </div>
         )}

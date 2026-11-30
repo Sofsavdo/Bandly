@@ -55,6 +55,8 @@ export const FREE_INFO = { lessonsPerDay: 1, firstDayLessons: 3, writingPerWeek:
 export interface ServerLimits {
   free: typeof FREE_INFO;
   plans: Record<PlanId, { voiceMin: number; writing: number; speaking: number; voiceDaily?: number }>;
+  /** Aksiya: Kun/Hafta pass (narx 0 — o'chiq) */
+  passes?: Record<'day' | 'week', { price: number; voiceMin: number }>;
 }
 /** Serverdagi (admin paneldagi) limitlar va 30 kunlik narxlarni tariflarga yozadi. */
 export function applyServerLimits(limits: ServerLimits | undefined, monthly?: Partial<Record<PlanId, number>>): void {

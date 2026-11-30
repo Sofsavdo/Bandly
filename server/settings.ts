@@ -46,6 +46,11 @@ export const SETTINGS: SettingDef[] = [
   { key: 'PLAN_PRICE_EXAM', group: 'prices', label: 'Exam Preparation narxi, oyiga', def: 99_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_ALL', group: 'prices', label: 'All Access narxi, oyiga', def: 129_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_PREMIUM', group: 'prices', label: 'Premium narxi, oyiga', def: 499_000, min: 1000, max: 10_000_000, unit: 'uzs' },
+  // Aksiya: Kun pass / Hafta pass (narx 0 — o'chiq). Ovoz daqiqasi cheklangan, shu bilan xarajat nazorat qilinadi.
+  { key: 'PASS_DAY_PRICE', group: 'prices', label: 'Kun pass narxi', hint: '0 — o‘chiq', def: 7_900, min: 0, max: 1_000_000, unit: 'uzs' },
+  { key: 'PASS_DAY_VOICE_MIN', group: 'prices', label: 'Kun pass: ovozli suhbat', def: 10, min: 0, max: 600, unit: 'min' },
+  { key: 'PASS_WEEK_PRICE', group: 'prices', label: 'Hafta pass narxi', hint: '0 — o‘chiq', def: 24_900, min: 0, max: 5_000_000, unit: 'uzs' },
+  { key: 'PASS_WEEK_VOICE_MIN', group: 'prices', label: 'Hafta pass: ovozli suhbat', def: 40, min: 0, max: 3000, unit: 'min' },
   // Xarajat himoyasi
   { key: 'AI_GLOBAL_DAILY_CALLS', group: 'safety', label: 'Platforma bo‘yicha kuniga AI so‘rovlari', hint: '0 — AI o‘chiq', def: 0, min: 0, max: 1_000_000 },
   { key: 'AI_DAILY_LIMIT', group: 'safety', label: 'Bitta o‘quvchiga kuniga AI so‘rovlari (jami)', def: 120, min: 0, max: 10_000 },
@@ -122,6 +127,7 @@ export function publicLimits(env: NodeJS.ProcessEnv = process.env) {
       all: { voiceMin: v('PLAN_ALL_VOICE_MINUTES'), writing: v('PLAN_ALL_WRITING'), speaking: v('PLAN_ALL_SPEAKING') },
       premium: { voiceMin: v('PREMIUM_DAILY_MINUTES') * 30, voiceDaily: v('PREMIUM_DAILY_MINUTES'), writing: v('PLAN_PREMIUM_WRITING'), speaking: v('PLAN_PREMIUM_SPEAKING') },
     },
+    passes: { day: { price: v('PASS_DAY_PRICE'), voiceMin: v('PASS_DAY_VOICE_MIN') }, week: { price: v('PASS_WEEK_PRICE'), voiceMin: v('PASS_WEEK_VOICE_MIN') } },
     referral: { xp: v('REF_XP'), planDays: v('REF_PLAN_DAYS') },
     coach: { textPerDay: v('AI_COACH_DAILY_LIMIT') },
   };
