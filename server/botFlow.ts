@@ -21,6 +21,8 @@ export interface BotDeps {
   setRef: (tgId: number, ref: string) => void;
   getRef: (tgId: number) => string | undefined;
   setRemind: (tgId: number, on: boolean) => boolean;
+  /** /remind 19 — eslatma soati (Toshkent). */
+  setRemindHour?: (tgId: number, hour: number) => boolean;
   /** /parol: Telegram tasdiqlagan raqam bo'yicha telefon-hisobga bir martalik parol tiklash kaliti (server/passwordReset.ts) */
   resetOffer?: (tgId: number) => { ok: true; token: string; nickname: string } | { ok: false; reason: 'nophone' | 'noaccount' | 'limit' };
   channel?: string;
@@ -176,8 +178,14 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
   const cmd = text.match(/^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?/i);
   const name = cmd?.[1]?.toLowerCase();
   if (name === 'stop' || name === 'remind') {
+    const hour = name === 'remind' && /^\d{1,2}$/.test(cmd?.[2] ?? '') ? Number(cmd![2]) : null;
+    if (hour !== null) {
+      const set = d.setRemindHour?.(from.id, hour) ?? false;
+      await d.api('sendMessage', { chat_id: chatId, text: set ? tr('Eslatma vaqti: har kuni soat {0}:00 (Toshkent vaqti).').replace('{0}', String(hour)) : tr('Soat 8 dan 22 gacha bo‘lsin. Masalan: /remind 19') });
+      return;
+    }
     const on = name === 'remind'; const ok = d.setRemind(from.id, on);
-    await d.api('sendMessage', { chat_id: chatId, text: !ok ? tr('Avval Sellzen’ni bot orqali oching — hisobingiz ulangach eslatmalar ishlaydi.') : on ? tr('Kunlik eslatmalar yoqildi. O‘chirish: /stop') : tr('Eslatmalar o‘chirildi. Yoqish: /remind') });
+    await d.api('sendMessage', { chat_id: chatId, text: !ok ? tr('Avval Sellzen’ni bot orqali oching — hisobingiz ulangach eslatmalar ishlaydi.') : on ? tr('Kunlik eslatmalar yoqildi. Vaqtni tanlash: /remind 19 · o‘chirish: /stop') : tr('Eslatmalar o‘chirildi. Yoqish: /remind') });
     return;
   }
   if (name === 'help') { await d.api('sendMessage', helpMsg(chatId, tr)); return; }

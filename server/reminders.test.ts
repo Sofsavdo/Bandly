@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { byToken, createDb, loginTelegram } from './db';
-import { dueReminders, reminderMessage, runReminders, setRemind } from './reminders';
+import { dueReminders, reminderMessage, runReminders, setRemind, setRemindHour } from './reminders';
 import { awardXp } from './xp';
 
 const db = createDb();
@@ -32,3 +32,20 @@ await runReminders(db, async () => { throw new Error('Telegram sendMessage: Forb
 assert.equal(dueReminders(db, next + 86_400_000).length, 0);
 assert.match(String(reminderMessage(1, 7, 'u').text), /7 kunlik/);
 console.log('reminders: OK');
+
+// ---- O'quvchi tanlagan soat (/remind 19) ----
+{
+  const d2 = createDb();
+  const T = Date.UTC(2026, 10, 17, 7, 0);
+  const u = byToken(d2, loginTelegram(d2, 2001, 'Soat', undefined, T).token);
+  d2.prepare('UPDATE players SET streak = 3 WHERE id = ?').run(u.id);
+  const at = (h: number) => Date.UTC(2026, 10, 17, h - 5, 30); // h:30 Toshkent
+  assert.equal(dueReminders(d2, at(19)).length, 0, 'standart soat 20 — 19:30 da yozilmaydi');
+  assert.equal(setRemindHour(d2, 2001, 19), true);
+  assert.equal(dueReminders(d2, at(19)).length, 1, '19:30 — tanlangan soat');
+  assert.equal(dueReminders(d2, at(23)).length, 0, '19 dan keyin 3 soatdan ortiq o‘tdi');
+  assert.equal(setRemindHour(d2, 2001, 3), false, '8–22 oralig‘ida bo‘lsin');
+  assert.equal(setRemindHour(d2, 2001, 25), false);
+  assert.equal(setRemindHour(d2, 9999, 19), false, 'noma’lum Telegram hisobi');
+}
+console.log('reminder hour: OK');

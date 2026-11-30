@@ -53,8 +53,10 @@ import { assessmentUsage, refundAssessment, useAssessment } from './entitle';
 import { TgAuthError, appUrl, botFromEnv, nickFrom, setBotPhoto, setupBot, tgApi, tgUpload, verifyInitData, verifyWidget, webhookSecret } from './telegram';
 import { checkMember, CHANNEL, handleBot } from './botFlow';
 import { isAdminTg, statNumbers, statText } from './botStats';
-import { runReminders, setRemind } from './reminders';
+import { runReminders, setRemind, setRemindHour } from './reminders';
 import { runNudges } from './nudges';
+import { runWallOffers } from './wallOffers';
+import { assertCanSend, audienceOf, parseInput as parseBroadcast, recent as recentBroadcasts, runBroadcast } from './broadcast';
 import { runLeagueNotices } from './leagueNotify';
 import { MAX_AUDIO, NATIVE_STT_CODE, recordStt, sttAllowed, sttConfigFromEnv, transcribeLearner } from './stt';
 import { analytics } from './analytics';
@@ -335,7 +337,7 @@ const httpServer = createServer(async (req, res) => {
         hasPhone: (id) => hasBotPhone(db, id) || (() => { const p = db.prepare('SELECT id FROM players WHERE tg_id = ?').get(id) as { id: number } | undefined; return !!p && hasLead(db, p.id); })(),
         savePhone: (id, phone) => saveBotPhone(db, id, phone),
         setRef: (id, ref) => setBotRef(db, id, ref), getRef: (id) => getBotRef(db, id),
-        setRemind: (id, on) => setRemind(db, id, on),
+        setRemind: (id, on) => setRemind(db, id, on), setRemindHour: (id, h) => setRemindHour(db, id, h),
         resetOffer: (id) => offerReset(db, id),
         stats: BOT_STATS, sendPhoto: (msg) => sendWelcomePhoto(bot.token, msg),
         isAdmin: (id) => isAdminTg(db, id),
@@ -462,6 +464,17 @@ const httpServer = createServer(async (req, res) => {
       const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
       const on = (await readJson(req, 64)).active === true; setCodeActive(db, pcm[1]!, on); audit(db, me.id, 'promo.active', null, { code: pcm[1], on });
       return send(res, 200, { codes: listCodes(db) });
+    }
+    if (url.pathname === '/api/admin/broadcast' && (req.method === 'GET' || req.method === 'POST')) {
+      const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
+      if (req.method === 'GET') return send(res, 200, { recent: recentBroadcasts(db), enabled: !!bot?.publicUrl, counts: { all: audienceOf(db, 'all', Date.now()).length, free: audienceOf(db, 'free', Date.now()).length, inactive: audienceOf(db, 'inactive', Date.now()).length } });
+      if (!bot?.publicUrl) throw new ApiError(503, 'Telegram bot sozlanmagan');
+      const b = await readJson(req, 2048); const input = parseBroadcast(b); const count = audienceOf(db, input.audience, Date.now()).length;
+      if (b.confirm !== true) return send(res, 200, { count });
+      assertCanSend(db, Date.now());
+      audit(db, me.id, 'broadcast', null, { audience: input.audience, route: input.route, count });
+      void runBroadcast(db, input, me.id, (m) => tgApi(bot.token, 'sendMessage', m).then(() => undefined), (route) => appUrl(bot.publicUrl!, route), (lang, t) => trServer(db, lang ?? undefined, t)).then((r) => console.log('broadcast done: %j', r)).catch((e) => console.warn('broadcast failed', (e as Error).message));
+      return send(res, 200, { started: true, count });
     }
     if (url.pathname === '/api/admin/pass-promo' && (req.method === 'GET' || req.method === 'PUT')) {
       const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
@@ -1059,11 +1072,13 @@ if (live) attachLive(httpServer, {
 httpServer.listen(PORT, HOST, () => console.log(`Sellzen: http://${HOST}:${PORT} (AI: ${ai.provider}${ai.backup ? ` + zaxira ${ai.backup.provider}` : ''}${aiOffReason() ? ` — ${aiOffReason()}` : ''}, TTS: ${tts.provider}, Telegram: ${bot ? 'bor' : 'yo‘q'}, To‘lov: ${hapi ? 'Hamyon' : 'yo‘q (demo)'}, Live: ${live ? `${live.model}/${live.voice}` : 'yo‘q'})`));
 
 // Yo'qolgan callbacklar uchun xavfsizlik to'ri: har 90 soniyada ochiq to'lovlar Hamyondan tekshiriladi
-// Seriya eslatmalari (Telegram): TG_REMINDERS=1 bo'lsa, har 10 daqiqada tekshiradi (20:00–23:00 Toshkent)
-if (bot?.publicUrl && process.env.TG_REMINDERS === '1') setInterval(() => { runLeagueNotices(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), appUrl(bot.publicUrl!, '/league'), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t)).then((n) => { if (n) console.log('Liga natijasi yuborildi: %s ta', n); }).catch((e) => console.warn('liga xabari xato', (e as Error).message)); }, 10 * 60_000);
-if (bot?.publicUrl && process.env.TG_REMINDERS === '1') setInterval(() => { runReminders(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), appUrl(bot.publicUrl!, '/learn'), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t)).then((n) => { if (n) console.log('Eslatma yuborildi: %s ta', n); }).catch((e) => console.warn('eslatma xato', (e as Error).message)); }, 10 * 60_000);
+// Seriya eslatmalari (Telegram): sukut bo'yicha yoqilgan (o'chirish: TG_REMINDERS=0); har 10 daqiqada tekshiradi; o'quvchi soatini /remind 19 bilan tanlaydi (standart 20:00 Toshkent)
+if (bot?.publicUrl && process.env.TG_REMINDERS !== '0') setInterval(() => { runLeagueNotices(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), appUrl(bot.publicUrl!, '/league'), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t)).then((n) => { if (n) console.log('Liga natijasi yuborildi: %s ta', n); }).catch((e) => console.warn('liga xabari xato', (e as Error).message)); }, 10 * 60_000);
+if (bot?.publicUrl && process.env.TG_REMINDERS !== '0') setInterval(() => { runReminders(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), appUrl(bot.publicUrl!, '/learn'), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t)).then((n) => { if (n) console.log('Eslatma yuborildi: %s ta', n); }).catch((e) => console.warn('eslatma xato', (e as Error).message)); }, 10 * 60_000);
+// Bepul limitga urilgan o'quvchiga qisqa taklif (Kun/Hafta pass + promo kod): kuniga 1 marta, 9:00–22:00 Toshkent. O'chirish: TG_WALL_OFFERS=0
+if (bot?.publicUrl && process.env.TG_WALL_OFFERS !== '0') setInterval(() => { runWallOffers(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), appUrl(bot.publicUrl!, '/pricing'), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t)).then((n) => { if (n) console.log('wall offers sent: %s', n); }).catch((e) => console.warn('wall offer failed', (e as Error).message)); }, 5 * 60_000);
 // Aloqa xabarlari (Telegram): har bir ulangan o'quvchiga kamida 2–3 kunda bitta (18:00–21:00 Toshkent). O'chirish: TG_NUDGES=0
-if (bot?.publicUrl && process.env.TG_NUDGES !== '0') setInterval(() => { runNudges(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), (route) => appUrl(bot.publicUrl!, route), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t), process.env.TG_REMINDERS === '1').then((n) => { if (n) console.log('nudges sent: %s', n); }).catch((e) => console.warn('nudge failed', (e as Error).message)); }, 10 * 60_000);
+if (bot?.publicUrl && process.env.TG_NUDGES !== '0') setInterval(() => { runNudges(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), (route) => appUrl(bot.publicUrl!, route), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t), process.env.TG_REMINDERS !== '0').then((n) => { if (n) console.log('nudges sent: %s', n); }).catch((e) => console.warn('nudge failed', (e as Error).message)); }, 10 * 60_000);
 setInterval(() => { void runMemoryJobs(db, summarizeMemory); }, 60_000).unref(); // xotira navbati: qayta urinishlar
 setInterval(() => { reconcile(db, payApi, hcfg?.shopId ?? '').then((n) => { if (n) console.log('To‘lov reconcile: %s ta to‘lov yakunlandi', n); }).catch((e) => console.warn('reconcile xato', e)); }, 90_000);
 // Karta-xabarlari (Telegram): TG_API_ID/TG_API_HASH/TG_SESSION berilgan bo'lsa kuzatuvchi ishga tushadi, lekin rejim off bo'lsa Telegram'ga ulanmaydi
