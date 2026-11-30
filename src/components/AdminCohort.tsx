@@ -8,7 +8,7 @@ export interface Cohort2 {
   steps: { key: string; users: number; pct: number | null }[];
   retention: { d1: number | null; d7: number | null; d30: number | null; eligible: { d1: number; d7: number; d30: number } };
   activated: number; activationPct: number | null; paid: number; activationToPaidPct: number | null; freeToPaidPct: number | null; renewed: number; renewalPct: number | null;
-  period: { activeUsers: number; revenue: number; arpu: number | null; aiUsd: number; aiUsdPerActive: number | null; aiEvalUsd: number; aiEvals: number; aiUsdPerEval: number | null; byPlan?: { plan: string; payments: number; revenue: number }[] };
+  period: { activeUsers: number; revenue: number; arpu: number | null; aiUsd: number; aiUsdPerActive: number | null; aiEvalUsd: number; aiEvals: number; aiUsdPerEval: number | null; payAttempts?: { status: string; n: number; users: number; reason: string }[]; byPlan?: { plan: string; payments: number; revenue: number }[] };
   adoption: { feature: string; users: number }[];
 }
 
@@ -64,6 +64,13 @@ export function CohortPanel({ c }: { c: Cohort2 }) {
         <div className="table-scroll"><table className="data wrap">
           <thead><tr><th>{L('Tarif')}</th><th>{L('To‘lovlar')}</th><th>{L('Daromad')}</th></tr></thead>
           <tbody>{c.period.byPlan.map((p) => <tr key={p.plan}><td>{SALE_PLANS.find((x) => x.id === p.plan)?.title ?? p.plan}</td><td>{num(p.payments)}</td><td>{num(p.revenue)} {L('so‘m')}</td></tr>)}</tbody>
+        </table></div>
+      </>}
+      {!!c.period.payAttempts?.length && <>
+        <h4>{L('To‘lovlar')} · {L('Holat')}</h4>
+        <div className="table-scroll"><table className="data wrap">
+          <thead><tr><th>{L('Holat')}</th><th>{L('To‘lovlar')}</th><th>{L('Foydalanuvchilar')}</th><th>{L('Sabab')}</th></tr></thead>
+          <tbody>{c.period.payAttempts.map((p) => <tr key={p.status}><td>{p.status}</td><td>{num(p.n)}</td><td>{num(p.users)}</td><td>{p.reason || '—'}</td></tr>)}</tbody>
         </table></div>
       </>}
       <details className="fold">
