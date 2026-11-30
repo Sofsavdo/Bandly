@@ -139,8 +139,8 @@ console.log('ai.test: OK');
   assert.equal(cfe({ AI_PROVIDER: 'openai', AI_API_KEY: 'sk-abc' }).model, 'gpt-4o-mini', 'openai has a default model');
   assert.equal(cfe({ AI_PROVIDER: 'gemini', AI_API_KEY: 'AIza1' }).provider, 'gemini');
   assert.equal(cfe({ AI_PROVIDER: 'anthropic', AI_API_KEY: '' }).provider, 'none');
-  assert.equal(why({ AI_PROVIDER: 'anthropic', AI_API_KEY: '' }), 'AI_API_KEY bo‘sh');
-  assert.match(why({ AI_PROVIDER: 'xyz', AI_API_KEY: 'abc' })!, /AI_PROVIDER noma’lum/);
+  assert.equal(why({ AI_PROVIDER: 'anthropic', AI_API_KEY: '' }), 'AI_API_KEY is empty');
+  assert.match(why({ AI_PROVIDER: 'xyz', AI_API_KEY: 'abc' })!, /AI_PROVIDER is not recognised/);
   assert.equal(why({ AI_PROVIDER: 'anthropic', AI_API_KEY: 'sk-ant-1' }), null);
 }
 
