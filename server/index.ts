@@ -26,7 +26,7 @@ import { claimBotPhone, ensureLeadsTable, getBotRef, hasBotPhone, hasLead, listL
 import { liveCost, livePrice, setUsageSink, textCost, textPrice, withAiCtx } from './aiUsage';
 import { cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor } from './payments';
 import { demoMode, PERIODS, PLAN_IDS, priceFor } from './pricing';
-import { isPassOnly, passVoice } from './passes';
+import { getPromo, isPassOnly, passVoice, setPromo } from './passes';
 import { addCall, callLeft, planMonthSeconds, premiumDailySeconds, ttsSeconds, voiceLeft } from './callMinutes';
 import { ensureSettings, listSettings, publicLimits, settingValue, updateSettings } from './settings';
 import { addBand, bandStats, deleteBand, listBands, summary as bandSummary } from './bands';
@@ -445,6 +445,11 @@ const httpServer = createServer(async (req, res) => {
       if (req.method === 'PUT') { const b = await readJson(req, 8192); return send(res, 200, { items: updateSettings(db, (b.values ?? {}) as Record<string, unknown>, me.id) }); }
     }
     // ---- O'z karta-to'lov moduli: sozlama, kartalar, holat (faqat admin) ----
+    if (url.pathname === '/api/admin/pass-promo' && (req.method === 'GET' || req.method === 'PUT')) {
+      const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
+      if (req.method === 'PUT') { const b = await readJson(req, 512); const w = setPromo(db, b.startsAt, b.endsAt); audit(db, me.id, 'pass.promo', null, w); return send(res, 200, w); }
+      return send(res, 200, getPromo(db));
+    }
     if (url.pathname === '/api/admin/pay/own' || url.pathname === '/api/admin/pay/own/config' || url.pathname === '/api/admin/pay/cards' || /^\/api\/admin\/pay\/tg\/(start|code|password|logout)$/.test(url.pathname) || /^\/api\/admin\/pay\/cards\/[a-f0-9]{12}$/.test(url.pathname)) {
       const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
       const cid = url.pathname.match(/^\/api\/admin\/pay\/cards\/([a-f0-9]{12})$/)?.[1];
@@ -852,7 +857,7 @@ const httpServer = createServer(async (req, res) => {
     }
     // ---------------- To'lov (Hamyon) ----------------
     if (req.method === 'GET' && url.pathname === '/api/pay/config') {
-      return send(res, 200, { enabled: payReady(), demo: DEMO, limits: publicLimits(), periods: PERIODS.map((p) => ({ days: p.days, label: p.label, note: p.note ?? null, prices: Object.fromEntries(PLAN_IDS.map((t) => [t, priceFor(t, p.days)])) })) });
+      return send(res, 200, { enabled: payReady(), demo: DEMO, limits: publicLimits(), promo: { ...getPromo(db), now: Date.now() }, periods: PERIODS.map((p) => ({ days: p.days, label: p.label, note: p.note ?? null, prices: Object.fromEntries(PLAN_IDS.map((t) => [t, priceFor(t, p.days)])) })) });
     }
     if (req.method === 'GET' && url.pathname === '/api/me') { const tk = String(req.headers['x-token'] ?? ''); const e = entitlements(db, tk); const pid = byToken(db, tk).id; const xl = reqLang(req); if (/^(uz|en|ru|kk|ky|tg)$/.test(xl)) db.prepare('UPDATE players SET lang = ? WHERE id = ?').run(xl, pid); return send(res, 200, { ...e, ai: assessmentUsage(db, pid), role: roleOf(db, pid), photo: (db.prepare('SELECT photo_url FROM players WHERE id = ?').get(pid) as { photo_url: string | null } | undefined)?.photo_url ?? null }); }
     if (req.method === 'POST' && url.pathname === '/api/pay/create') {

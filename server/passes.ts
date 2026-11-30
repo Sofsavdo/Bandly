@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { ApiError } from './db';
 import { settingValue } from './settings';
 
 // Kun pass / Hafta pass (aksiya): qisqa muddatli ruxsat — General English bo'limlari (grammar, mocks) + CHEKLANGAN ovozli suhbat daqiqasi.
@@ -21,6 +22,7 @@ export function activePasses(env: NodeJS.ProcessEnv = process.env): { kind: Pass
 }
 
 export function ensurePassTable(db: DatabaseSync): void {
+  db.exec('CREATE TABLE IF NOT EXISTS pass_promo (id INTEGER PRIMARY KEY CHECK (id = 1), starts_at INTEGER, ends_at INTEGER)');
   db.exec('CREATE TABLE IF NOT EXISTS passes (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL, kind TEXT NOT NULL, starts_at INTEGER NOT NULL, until INTEGER NOT NULL, voice_sec REAL NOT NULL, used_sec REAL NOT NULL DEFAULT 0, payment_id TEXT UNIQUE)');
   db.exec('CREATE INDEX IF NOT EXISTS passes_player ON passes (player_id, until)');
 }
@@ -57,4 +59,24 @@ export function spendPass(db: DatabaseSync, playerId: number, seconds: number, n
     const take = Math.min(rest, Math.max(0, r.voice_sec - r.used_sec));
     if (take > 0) { db.prepare('UPDATE passes SET used_sec = used_sec + ? WHERE id = ?').run(take, r.id); rest -= take; }
   }
+}
+
+// ---- Aksiya oynasi (admin): bo'sh = doim yoqiq; faqat tugash sanasi ham bo'lishi mumkin ----
+export interface PromoWindow { startsAt: number | null; endsAt: number | null }
+export function getPromo(db: DatabaseSync): PromoWindow {
+  const r = db.prepare('SELECT starts_at AS s, ends_at AS e FROM pass_promo WHERE id = 1').get() as { s: number | null; e: number | null } | undefined;
+  return { startsAt: r?.s ?? null, endsAt: r?.e ?? null };
+}
+export function setPromo(db: DatabaseSync, startsAt: unknown, endsAt: unknown): PromoWindow {
+  const num = (v: unknown): number | null => (v === null || v === undefined || v === '' ? null : Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : NaN);
+  const s = num(startsAt), e = num(endsAt);
+  if ((s !== null && Number.isNaN(s)) || (e !== null && Number.isNaN(e))) throw new ApiError(400, 'Sana noto‘g‘ri');
+  if (s !== null && e !== null && e <= s) throw new ApiError(400, 'Tugash sanasi boshlanishdan keyin bo‘lsin');
+  db.prepare('INSERT INTO pass_promo (id, starts_at, ends_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET starts_at = excluded.starts_at, ends_at = excluded.ends_at').run(s, e);
+  return getPromo(db);
+}
+/** Aksiya hozir yoqiqmi (oyna sozlanmagan bo'lsa — har doim). */
+export function promoOpen(db: DatabaseSync, now: number): boolean {
+  const w = getPromo(db);
+  return (w.startsAt === null || now >= w.startsAt) && (w.endsAt === null || now < w.endsAt);
 }

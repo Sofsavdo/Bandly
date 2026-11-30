@@ -3,7 +3,7 @@ import { ApiError, byToken, createDb, join } from './db';
 import type { Created, HamyonApi } from './hamyon';
 import { applyResult, createPayment, entitlements } from './payments';
 import { addCall, voiceLeft } from './callMinutes';
-import { activePasses, isPassOnly, passVoice } from './passes';
+import { activePasses, getPromo, isPassOnly, passVoice, promoOpen, setPromo } from './passes';
 
 const DAY = 86_400_000;
 const T0 = Date.UTC(2026, 0, 1);
@@ -60,4 +60,18 @@ const mp = await createPayment(db, api, m.token, 'general', 30, T0, {});
 applyResult(db, mp.id, 'paid', { paidAmount: mp.pay_amount ?? mp.amount }, T0 + 10);
 assert.equal(isPassOnly(db, m.id, T0 + 20), false);
 assert.equal(voiceLeft(db, m.id, 'general', T0 + 20), 3600, 'General oylik: 60 daqiqa');
+// ---- Aksiya oynasi: boshlanish/tugash; oyna tashqarisida sotilmaydi ----
+const dbp = createDb(':memory:'); const pu = join(dbp, 'Promo User', T0);
+assert.deepEqual(getPromo(dbp), { startsAt: null, endsAt: null });
+assert.equal(promoOpen(dbp, T0), true, 'oyna yo‘q — doim yoqiq');
+setPromo(dbp, T0 + DAY, T0 + 3 * DAY);
+assert.equal(promoOpen(dbp, T0), false, 'hali boshlanmagan');
+assert.equal(promoOpen(dbp, T0 + 2 * DAY), true);
+assert.equal(promoOpen(dbp, T0 + 3 * DAY), false, 'tugagan');
+await assert.rejects(createPayment(dbp, api, pu.token, 'pass_day', 1, T0, {}), (e: ApiError) => e.status === 400, 'oynadan oldin sotilmaydi');
+const okp = await createPayment(dbp, api, pu.token, 'pass_day', 1, T0 + 2 * DAY, {});
+assert.equal(okp.amount, 7900, 'oyna ichida sotiladi');
+assert.throws(() => setPromo(dbp, T0 + 5 * DAY, T0 + DAY), (e: ApiError) => e.status === 400, 'tugash boshlanishdan keyin');
+assert.throws(() => setPromo(dbp, 'abc', null), (e: ApiError) => e.status === 400);
+assert.deepEqual(setPromo(dbp, null, null), { startsAt: null, endsAt: null }, 'tozalash');
 console.log('passes.test: OK');

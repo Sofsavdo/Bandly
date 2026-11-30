@@ -4,7 +4,7 @@ import type { TrackId } from '../src/lib/types';
 import { ApiError, byToken, tx } from './db';
 import { HamyonError, type HamyonApi } from './hamyon';
 import { PERIODS, isPlan, priceFor, tracksOf } from './pricing';
-import { PASS_DAYS, grantPass, hasActivePass, hasMonthlySub, isPassTrack, passInfo, passKindOf } from './passes';
+import { PASS_DAYS, promoOpen, grantPass, hasActivePass, hasMonthlySub, isPassTrack, passInfo, passKindOf } from './passes';
 
 export const OPEN = ['pending', 'prepared'] as const;
 const OPEN_SQL = OPEN.map((s) => `'${s}'`).join(',');
@@ -47,7 +47,7 @@ export async function createPayment(db: DatabaseSync, api: HamyonApi, token: str
   const p = byToken(db, token);
   const passKind = passKindOf(track);
   if (passKind) {
-    if (passInfo(passKind, env).price <= 0) throw new ApiError(400, 'Noma’lum tarif');
+    if (passInfo(passKind, env).price <= 0 || !promoOpen(db, now)) throw new ApiError(400, 'Noma’lum tarif');
     days = PASS_DAYS[passKind];
     if (hasMonthlySub(db, p.id, now) || hasActivePass(db, p.id, now) || (db.prepare('SELECT 1 FROM subscriptions WHERE player_id = ? AND until > ? LIMIT 1').get(p.id, now))) throw new ApiError(409, 'Sizda faol obuna yoki pass bor.');
   } else {
