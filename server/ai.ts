@@ -58,9 +58,9 @@ export function coachConfig(cfg: AiConfig, env: Record<string, string | undefine
 export function aiOffReason(env: Record<string, string | undefined> = process.env): string | null {
   const key = (env.AI_API_KEY ?? '').trim();
   if (configFromEnv(env).provider !== 'none') return null;
-  if (!key) return 'AI_API_KEY bo‘sh';
-  if (detectProvider(env.AI_PROVIDER ?? '', key) === 'none') return `AI_PROVIDER noma’lum ("${(env.AI_PROVIDER ?? '').trim().slice(0, 20)}"): anthropic, openai yoki gemini yozing`;
-  return 'AI_MODEL bo‘sh';
+  if (!key) return 'AI_API_KEY is empty';
+  if (detectProvider(env.AI_PROVIDER ?? '', key) === 'none') return `AI_PROVIDER is not recognised ("${(env.AI_PROVIDER ?? '').trim().slice(0, 20)}")`;
+  return 'AI_MODEL is empty';
 }
 
 export class AiError extends Error {

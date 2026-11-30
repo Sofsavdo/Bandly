@@ -2,13 +2,13 @@ import { getAccount } from './account';
 import type { Emotion } from '../content/roasts';
 
 // Server orqali o'zbekcha neyron ovoz (agar serverda TTS_KEY sozlangan bo'lsa). Ovoz yozib olinmaydi: faqat matn yuboriladi.
-interface TtsStatus { enabled: boolean; provider: 'azure' | 'elevenlabs' | 'none' }
+interface TtsStatus { enabled: boolean; expressive: boolean }
 let status: Promise<TtsStatus> | null = null;
 const ttsStatus = (): Promise<TtsStatus> =>
-  (status ??= fetch('/api/tts/status').then((r) => (r.ok ? r.json() : {})).then((j: { enabled?: boolean; provider?: TtsStatus['provider'] }) => ({ enabled: !!j.enabled, provider: j.enabled ? j.provider ?? 'azure' : 'none' })).catch(() => ({ enabled: false, provider: 'none' as const })));
+  (status ??= fetch('/api/tts/status').then((r) => (r.ok ? r.json() : {})).then((j: { enabled?: boolean; expressive?: boolean }) => ({ enabled: !!j.enabled, expressive: !!j.enabled && !!j.expressive })).catch(() => ({ enabled: false, expressive: false })));
 export const uzTtsEnabled = (): Promise<boolean> => ttsStatus().then((s) => s.enabled);
-/** ElevenLabs ovozida kulgi, jahl va h.k. ovozning o'zida bo'ladi — brauzerdagi qo'shimcha "ha-ha" kerak emas. */
-export const uzTtsExpressive = (): Promise<boolean> => ttsStatus().then((s) => s.enabled && s.provider === 'elevenlabs');
+/** Ifodali ovozda kulgi, jahl va h.k. ovozning o'zida bo'ladi — brauzerdagi qo'shimcha "ha-ha" kerak emas. */
+export const uzTtsExpressive = (): Promise<boolean> => ttsStatus().then((s) => s.expressive);
 
 const STYLE: Record<Emotion, { rate: number; pitch: number }> = {
   happy: { rate: 1.0, pitch: 6 },

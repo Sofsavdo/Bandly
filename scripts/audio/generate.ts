@@ -42,13 +42,13 @@ export function castFor(names: Record<string, string>, order: string[]): Record<
 }
 
 const manifestPath = join(PUB, 'manifest.json');
-type Manifest = { clips: string[]; listening: Record<string, { file: string; seconds: number; provider?: string }>; elevenlabs?: string[] };
+type Manifest = { clips: string[]; listening: Record<string, { file: string; seconds: number; gen?: boolean }>; voiced?: string[] };
 const manifest: Manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-manifest.elevenlabs ??= [];
-const elDone = new Set(manifest.elevenlabs);
+manifest.voiced ??= [];
+const elDone = new Set(manifest.voiced);
 const saveManifest = () => {
   manifest.clips = [...new Set(manifest.clips)].sort();
-  manifest.elevenlabs = [...elDone].sort();
+  manifest.voiced = [...elDone].sort();
   writeFileSync(manifestPath, JSON.stringify(manifest) + '\n');
 };
 
@@ -88,7 +88,7 @@ async function tts(text: string, voice: string): Promise<string> {
 const seconds = (f: string): number => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim()) || 0;
 
 async function doListening(id: string): Promise<boolean> {
-  if (manifest.listening[id]?.provider === 'elevenlabs') return true;
+  if (manifest.listening[id]?.gen === true) return true;
   const t = listeningTests.find((x) => x.id === id)!;
   const cast = castFor(t.names as Record<string, string>, t.script.map((l) => l.speaker));
   const parts: string[] = [];
@@ -103,7 +103,7 @@ async function doListening(id: string): Promise<boolean> {
   mkdirSync(join(PUB, 'listening'), { recursive: true });
   const out = join(PUB, 'listening', `${id}.mp3`);
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-ac', '1', '-ar', '44100', '-b:a', '64k', out]);
-  manifest.listening[id] = { file: `/audio/listening/${id}.mp3`, seconds: Math.round(seconds(out) * 10) / 10, provider: 'elevenlabs' };
+  manifest.listening[id] = { file: `/audio/listening/${id}.mp3`, seconds: Math.round(seconds(out) * 10) / 10, gen: true };
   saveManifest();
   console.log(`✓ listening ${id} (${manifest.listening[id]!.seconds}s) · credits left ${credits}`);
   return true;
@@ -130,7 +130,7 @@ const queue: (() => Promise<unknown>)[] = [
   ...ORDER.slice(1).flatMap((cat) => clips.filter((c) => c.category === cat).map((c) => () => doClip(c))),
 ];
 
-const todoChars = minis.concat(fulls).filter((id) => manifest.listening[id]?.provider !== 'elevenlabs').reduce((s, id) => s + (listeningInventory().find((l) => l.id === id)?.chars ?? 0), 0)
+const todoChars = minis.concat(fulls).filter((id) => manifest.listening[id]?.gen !== true).reduce((s, id) => s + (listeningInventory().find((l) => l.id === id)?.chars ?? 0), 0)
   + clips.filter((c) => !elDone.has(c.key)).reduce((s, c) => s + c.text.length, 0);
 await refreshCredits();
 console.log(`Navbat: ${queue.length} ish · qolgan matn ${todoChars} belgi ≈ ${Math.ceil(todoChars * 0.5)} kredit · hisobda ${credits} kredit · zaxira ${RESERVE}`);
@@ -145,6 +145,6 @@ for (const job of queue) {
 }
 saveManifest();
 await refreshCredits();
-const left = clips.filter((c) => !elDone.has(c.key)).length + lis.filter((t) => manifest.listening[t.id]?.provider !== 'elevenlabs').length;
-console.log(`Tayyor. ElevenLabs klip: ${elDone.size}, listening: ${Object.values(manifest.listening).filter((x) => x.provider === 'elevenlabs').length}/${lis.length}. Qolgan ish: ${left}. Kredit: ${credits}`);
+const left = clips.filter((c) => !elDone.has(c.key)).length + lis.filter((t) => manifest.listening[t.id]?.gen !== true).length;
+console.log(`Tayyor. ElevenLabs klip: ${elDone.size}, listening: ${Object.values(manifest.listening).filter((x) => x.gen === true).length}/${lis.length}. Qolgan ish: ${left}. Kredit: ${credits}`);
 process.exit(0);

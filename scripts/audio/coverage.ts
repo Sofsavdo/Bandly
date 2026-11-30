@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { clipInventory, listeningInventory } from './inventory';
 
 const R = new URL('../../public/audio/', import.meta.url).pathname;
-const m = JSON.parse(readFileSync(`${R}manifest.json`, 'utf8')) as { clips: string[]; listening: Record<string, { file: string; provider?: string }> };
+const m = JSON.parse(readFileSync(`${R}manifest.json`, 'utf8')) as { clips: string[]; listening: Record<string, { file: string; gen?: boolean }> };
 const inManifest = new Set(m.clips);
 const by: Record<string, { total: number; missing: number; missChars: number; chars: number }> = {};
 let missing = 0, missChars = 0;
@@ -15,7 +15,7 @@ for (const c of clipInventory()) {
 }
 for (const [k, b] of Object.entries(by)) console.log(k.padEnd(16), `jami ${String(b.total).padStart(5)}  yetishmaydi ${String(b.missing).padStart(5)}  (${b.missChars} belgi)`);
 const lis = listeningInventory();
-const lisMissing = lis.filter((l) => !(m.listening[l.id]?.provider === 'elevenlabs' && existsSync(`${R}listening/${l.id}.mp3`)));
+const lisMissing = lis.filter((l) => !(m.listening[l.id]?.gen === true && existsSync(`${R}listening/${l.id}.mp3`)));
 console.log('listening'.padEnd(16), `jami ${String(lis.length).padStart(5)}  yetishmaydi ${String(lisMissing.length).padStart(5)}`);
 console.log(`\nYetishmaydi: ${missing} klip, ${missChars} belgi (≈${Math.ceil(missChars * 0.3)}–${Math.ceil(missChars * 0.5)} kredit) + ${lisMissing.length} listening`);
 if (process.argv.includes('--strict') && (missing || lisMissing.length)) process.exit(1);

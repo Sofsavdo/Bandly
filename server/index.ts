@@ -645,7 +645,7 @@ const httpServer = createServer(async (req, res) => {
       }
       if (req.method === 'POST' && p[0] === 'lesson' && p[1] && p[2] === 'voice') {
         const el = elevenLabsFromEnv();
-        if (!el) throw new ApiError(503, 'Ovozlashtirish uchun ElevenLabs kaliti sozlanmagan');
+        if (!el) throw new ApiError(503, 'Ovozlashtirish kaliti sozlanmagan');
         // Kabinet uchun alohida kunlik chegara (belgi), umumiy AI xarajatlar jurnaliga yoziladi
         const day = `studio-voice:${tzDay(Date.now())}`;
         const used = (db.prepare('SELECT calls FROM ai_global_usage WHERE day = ?').get(day) as { calls: number } | undefined)?.calls ?? 0;
@@ -743,7 +743,7 @@ const httpServer = createServer(async (req, res) => {
       const b = await readJson(req);
       return send(res, 200, submitDuel(db, String(b.token ?? ''), dm[1], Number(b.score), Number(b.correct), Number(b.ms)));
     }
-    if (req.method === 'GET' && url.pathname === '/api/ai/status') return send(res, 200, { enabled: ai.provider !== 'none' && COACH_GLOBAL_DAILY() > 0, provider: ai.provider, coach: ai.provider !== 'none' && COACH_GLOBAL_DAILY() > 0, configured: ai.provider !== 'none', stt: !!stt, live: !!live && COACH_GLOBAL_DAILY() > 0 });
+    if (req.method === 'GET' && url.pathname === '/api/ai/status') return send(res, 200, { enabled: ai.provider !== 'none' && COACH_GLOBAL_DAILY() > 0, coach: ai.provider !== 'none' && COACH_GLOBAL_DAILY() > 0, configured: ai.provider !== 'none', stt: !!stt, live: !!live && COACH_GLOBAL_DAILY() > 0 });
     if (req.method === 'GET' && url.pathname === '/api/coach/minutes') {
       const tk = String(req.headers['x-token'] ?? ''); const pid = byToken(db, tk).id; const sub = entitlements(db, tk).plan !== null;
       const planNow = sub ? entitlements(db, String(req.headers['x-token'] ?? '')).plan : null;
@@ -839,7 +839,7 @@ const httpServer = createServer(async (req, res) => {
       }
       return send(res, 404, { error: 'Topilmadi' });
     }
-    if (req.method === 'GET' && url.pathname === '/api/tts/status') return send(res, 200, { enabled: tts.provider !== 'none', provider: tts.provider, voice: tts.provider === 'none' ? null : tts.voice, model: tts.model ?? null });
+    if (req.method === 'GET' && url.pathname === '/api/tts/status') return send(res, 200, { enabled: tts.provider !== 'none', expressive: tts.provider === 'elevenlabs' });
     if (req.method === 'POST' && url.pathname === '/api/tts') {
       if (tts.provider === 'none') throw new TtsError(503, 'Ovoz xizmati yoqilmagan');
       const b = await readJson(req, 2048);
