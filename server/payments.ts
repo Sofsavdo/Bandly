@@ -181,4 +181,14 @@ export function grant(db: DatabaseSync, nickname: string, track: string, days: n
   return tx(db, () => { let until = 0; for (const t of tracksOf(track)) until = Math.max(until, extend(db, pl.id, t, Math.floor(days), now)); return until; });
 }
 
+/** Admin qo'lda tasdiqlaydi (pul haqiqatan tushganini ko'rgach): ochiq, bekor yoki muddati o'tgan to'lov yetkaziladi. */
+export function approveManually(db: DatabaseSync, id: string, now = Date.now()): 'delivered' | 'already' | 'missing' | 'not-allowed' {
+  const p = get(db, id);
+  if (!p) return 'missing';
+  if (!['pending', 'prepared', 'cancelled', 'expired'].includes(p.status) && p.status !== 'success') return 'not-allowed';
+  const r = applyResult(db, id, 'paid', {}, now);
+  if (r === 'delivered') db.prepare("UPDATE payments SET note = COALESCE(NULLIF(note, ''), '') || ' [qo‘lda tasdiqlandi]' WHERE id = ?").run(id);
+  return r === 'delivered' ? 'delivered' : 'already';
+}
+
 export const recent = (db: DatabaseSync, limit = 100) => db.prepare('SELECT p.id, pl.nickname, p.track, p.days, p.amount, p.hamyon_amount, p.status, p.note, p.error, p.created_at, p.paid_at FROM payments p JOIN players pl ON pl.id = p.player_id ORDER BY p.created_at DESC LIMIT ?').all(limit);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { ApiError, createDb, join } from './db';
 import { HamyonError, hamyonApi, hamyonConfigFromEnv, hamyonSign, verifySign, type Created, type HamyonApi, type HamyonStatus } from './hamyon';
-import { MAX_OPEN_PER_PLAYER, applyResult, cancelPayment, createPayment, entitlements, extend, findByCallback, grant, markPrepared, reconcile, statusFor } from './payments';
+import { MAX_OPEN_PER_PLAYER, approveManually, applyResult, cancelPayment, createPayment, entitlements, extend, findByCallback, grant, markPrepared, reconcile, statusFor } from './payments';
 import { monthlyPrice, priceFor, tracksOf } from './pricing';
 
 const DAY = 86_400_000;
@@ -212,5 +212,15 @@ assert.equal(extend(db, 1, 'exam', 1, T0) > T0, true);
   assert.equal(callbackOutcome('paid'), 'paid'); assert.equal(callbackOutcome(' PAID '), 'paid');
   for (const c of ['cancel', 'canceled', 'cancelled']) assert.equal(callbackOutcome(c), 'cancel');
   for (const x of ['', undefined, 'pending', 'processing', 'success?', 'error']) assert.equal(callbackOutcome(x), null, String(x));
+}
+// Admin qo'lda tasdiqlash: bekor qilingan to'lov ham yetkaziladi; takrorlanmaydi; noma'lum id
+{
+  const d9 = createDb(':memory:'); const u9j = join(d9, 'Qolda', T0);
+  const w = await createPayment(d9, f.api, u9j.token, 'general', 30, T0, {});
+  await cancelPayment(d9, f.api, u9j.token, w.id, T0 + 1000);
+  assert.equal(approveManually(d9, w.id, T0 + 2000), 'delivered');
+  assert.ok(entitlements(d9, u9j.token, T0 + 3000).subs.grammar! > T0);
+  assert.equal(approveManually(d9, w.id, T0 + 4000), 'already', 'ikkinchi marta berilmaydi');
+  assert.equal(approveManually(d9, 'ffffffffffffffff'), 'missing');
 }
 console.log('payments.test: OK');

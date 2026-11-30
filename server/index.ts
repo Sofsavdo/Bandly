@@ -24,7 +24,7 @@ import { ensureElchiTables, elchiByCode, elchiInfo, onVideoApproved, reconcileEl
 import { ensurePartnersTable, joinPartner, listApplications, publicTerms, setApplicationStatus, submitApplication } from './partners';
 import { claimBotPhone, ensureLeadsTable, getBotRef, hasBotPhone, hasLead, listLeads, saveBotPhone, saveLead, setBotRef, updateLead } from './leads';
 import { liveCost, livePrice, setUsageSink, textCost, textPrice, withAiCtx } from './aiUsage';
-import { cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor } from './payments';
+import { approveManually, cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor } from './payments';
 import { demoMode, PERIODS, PLAN_IDS, priceFor } from './pricing';
 import { getPromo, isPassOnly, passVoice, setPromo } from './passes';
 import { createCode, listCodes, redeemCode, setCodeActive } from './promo';
@@ -475,6 +475,15 @@ const httpServer = createServer(async (req, res) => {
       audit(db, me.id, 'broadcast', null, { audience: input.audience, route: input.route, count });
       void runBroadcast(db, input, me.id, (m) => tgApi(bot.token, 'sendMessage', m).then(() => undefined), (route) => appUrl(bot.publicUrl!, route), (lang, t) => trServer(db, lang ?? undefined, t)).then((r) => console.log('broadcast done: %j', r)).catch((e) => console.warn('broadcast failed', (e as Error).message));
       return send(res, 200, { started: true, count });
+    }
+    const apr = url.pathname.match(/^\/api\/admin\/payments\/([a-f0-9]{8,40})\/approve$/);
+    if (apr && req.method === 'POST') {
+      const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
+      const r = approveManually(db, apr[1]!);
+      if (r === 'missing') throw new ApiError(404, 'To‘lov topilmadi');
+      if (r === 'not-allowed') throw new ApiError(409, 'Bu holatdagi to‘lovni tasdiqlab bo‘lmaydi');
+      audit(db, me.id, 'pay.approve', apr[1]!, { result: r });
+      return send(res, 200, { result: r });
     }
     if (url.pathname === '/api/admin/pass-promo' && (req.method === 'GET' || req.method === 'PUT')) {
       const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
