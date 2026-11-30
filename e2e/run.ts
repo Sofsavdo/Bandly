@@ -384,10 +384,18 @@ try {
     assert.match(ex, /100 000 ko‘rish, 100 o‘quvchi 50 000 \+ 200 000 \+ 150 000 = 400 000 so‘m/, '3-misol: eng yuqori');
     assert.match((await g.locator('.vp-month').innerText()).replace(/[\s\u00a0\u202f]+/g, ' '), /15 × 400 000 = 6 000 000 so‘mgacha/, 'oyiga 15 video');
     assert.ok(await g.getByText('Summa tasdiqlangach 14 kun ichida to‘lanadi.').count(), 'to‘lov muddati ko‘rinadi');
-    await g.getByLabel('Ismingiz').fill('E2E Bloger');
-    await g.getByLabel('Sahifangiz yoki kanalingiz').fill('tiktok.com/@e2e.bloger');
-    await g.getByLabel('Obunachilar soni').selectOption('10k-100k');
-    await g.getByLabel('Telegram yoki telefon').fill('@e2e_bloger');
+    // Mehmon «Bloger bo'lish» bosadi → kirish sahifasi (bosh sahifaga emas!), qaytish manzili — shu sahifa
+    await g.getByRole('button', { name: 'Kirish va bloger bo‘lish' }).first().click();
+    await g.waitForFunction(() => location.hash.startsWith('#/login?next='), undefined, { timeout: 8000 });
+    assert.match(decodeURIComponent(await g.evaluate(() => location.hash)), /^#\/login\?next=#\/partners$/, 'kirishdan keyin hamkorlik sahifasiga qaytadi');
+    await g.goto(`${base}/#/partners`);
+    await g.getByRole('heading', { name: 'O‘qituvchimisiz? Ariza qoldiring' }).waitFor({ timeout: 8000 });
+    // O'qituvchi ariza qoldiradi (bloger va elchi uchun ariza yo'q — ular tasdiqsiz boshlaydi)
+    const form = g.locator('.partner-form');
+    await form.getByLabel('Ismingiz').fill('E2E Ustoz');
+    await form.getByLabel('Sahifangiz yoki kanalingiz').fill('tiktok.com/@e2e.ustoz');
+    await form.getByLabel('Obunachilar soni').selectOption('10k-100k');
+    await form.getByLabel('Telegram yoki telefon').fill('@e2e_bloger');
     const send = g.getByRole('button', { name: 'Ariza yuborish' });
     assert.ok(await send.isDisabled(), 'rozilikdan oldin yuborib bo‘lmaydi');
     await g.getByLabel('Ma’lumotlarimni hamkorlik bo‘yicha bog‘lanish uchun ishlatishga roziman').check();
@@ -397,12 +405,12 @@ try {
     await a.goto(`${base}/#/admin`);
     await a.getByRole('tab', { name: 'Hamkorlar' }).click();
     await a.getByRole('tab', { name: 'Arizalar' }).click();
-    await a.getByText('E2E Bloger').waitFor({ timeout: 8000 });
+    await a.getByText('E2E Ustoz').waitFor({ timeout: 8000 });
     assert.ok(await a.getByText('@e2e_bloger').count(), 'aloqa ko‘rinadi');
     await a.getByLabel('Holat').first().selectOption('contacted');
     await a.getByText('Saqlandi').waitFor({ timeout: 8000 });
     const apps = (await api('/api/staff/partners', { token: adminToken })).json.apps as { name: string; status: string }[];
-    assert.equal(apps.find((x) => x.name === 'E2E Bloger')?.status, 'contacted');
+    assert.equal(apps.find((x) => x.name === 'E2E Ustoz')?.status, 'contacted');
     // Admin video to'lov shartlarini tahrirlaydi — hamkorlik sahifasi yangi qiymatni ko'rsatadi
     await a.getByRole('tab', { name: 'Video to‘lovlari' }).click();
     await a.getByText('Shartlarni o‘zgartirish').click();
@@ -492,47 +500,78 @@ try {
     await a.context().close();
   });
 
-  await step('L. Elchi: kabinetdagi elchi havolasi → bloger kiradi, ariza qoldiradi (1 000 dan kam — yo‘q) → elchi kabinetida va admin arizasida ko‘rinadi', async () => {
+  await step('L. Elchi: bir bosishda elchi bo‘lish (tasdiqsiz) → havola → mehmon kirishga yo‘naltiriladi → bloger bir bosishda bloger bo‘ladi va elchiga bog‘lanadi', async () => {
     const mk = async (nickname: string) => String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname }) })).json.token);
     const elT = await mk('E2E Elchi'), blT = await mk('E2E Elchi Bloger');
-    assert.equal((await api('/api/staff/role', { method: 'POST', token: adminToken, body: JSON.stringify({ nickname: 'E2E Elchi', role: 'creator' }) })).status, 200);
+    assert.equal((await api('/api/me', { token: elT })).json.role ?? null, null, 'boshida rol yo‘q');
     const el = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: elT, nickname: 'E2E Elchi' }) });
-    await el.goto(`${base}/#/creator`);
+    await el.goto(`${base}/#/partners`);
+    await el.getByRole('button', { name: 'Elchi bo‘lish' }).first().click();
     await el.getByRole('heading', { name: 'Elchi: blogerlarni olib keling' }).waitFor({ timeout: 10000 });
-    const cab = (await el.locator('.elchi-card').innerText()).replace(/[\s  ]+/g, ' ');
+    assert.match(el.url(), /#\/creator$/, 'tugma bosh sahifaga emas, hamkor kabinetiga olib boradi');
+    assert.equal((await api('/api/me', { token: elT })).json.role, 'creator', 'rol avtomatik berildi — administrator tasdig‘isiz');
+    const cab = (await el.locator('.elchi-card').innerText()).replace(/[\s\u00a0\u202f]+/g, ' ');
     assert.match(cab, /Har faol bloger uchun 25 000 so‘m\. Oyda 5 ta — \+50 000 so‘m\. Oyda 10 ta — \+150 000 so‘m\./, 'egasi tasdiqlagan summalar');
     const link = (await el.locator('.elchi-card code').innerText()).trim();
     assert.match(link, /#\/partners\?elchi=[a-z2-9]{6,10}$/);
-    // Mehmon: elchi havolasi — avval kirish kerak
+    // Mehmon: elchi havolasi → «Kirish va bloger bo'lish» kirish sahifasiga olib boradi, qaytish manzilida elchi kodi saqlanadi
     const g = await page();
     await g.goto(link.replace(/^https?:\/\/[^/]+/, base));
     await g.getByRole('heading', { name: 'Video qilmaysizmi? Elchi bo‘ling' }).waitFor({ timeout: 8000 });
     await g.getByText('Sizni Sellzen elchisi taklif qildi.').waitFor({ timeout: 8000 });
-    assert.equal(await g.getByRole('button', { name: 'Ariza yuborish' }).count(), 0, 'mehmon elchi havolasi bilan ariza yubormaydi');
-    assert.ok(await g.getByRole('link', { name: 'Kirish va ariza yuborish' }).count(), 'kirish havolasi');
+    await g.getByRole('button', { name: 'Kirish va bloger bo‘lish' }).first().click();
+    await g.waitForFunction(() => location.hash.startsWith('#/login?next='), undefined, { timeout: 8000 });
+    assert.match(decodeURIComponent(await g.evaluate(() => location.hash)), /^#\/login\?next=#\/partners\?elchi=[a-z2-9]{6,10}$/, 'qaytish manzili elchi kodini saqlaydi');
     await g.context().close();
-    // Bloger hisobi bilan
+    // Bloger hisobi: bir bosish — bloger bo'ladi, elchiga bog'lanadi (ariza yo'q)
     const b = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: blT, nickname: 'E2E Elchi Bloger' }) });
     await b.goto(link.replace(/^https?:\/\/[^/]+/, base));
     await b.getByText('Sizni Sellzen elchisi taklif qildi.').waitFor({ timeout: 8000 });
-    await b.getByLabel('Ismingiz').fill('E2E Elchi Bloger');
-    await b.getByLabel('Sahifangiz yoki kanalingiz').fill('instagram.com/e2e.elchi.bloger');
-    await b.getByLabel('Telegram yoki telefon').fill('@e2e_elchi_bloger');
-    await b.getByLabel('Ma’lumotlarimni hamkorlik bo‘yicha bog‘lanish uchun ishlatishga roziman').check();
-    await b.getByLabel('Obunachilar soni').selectOption('<1k');
-    await b.getByText('Video uchun hamkorlikka kamida 1 000 obunachi kerak.', { exact: false }).waitFor({ timeout: 5000 });
-    assert.ok(await b.getByRole('button', { name: 'Ariza yuborish' }).isDisabled(), '1 000 dan kam — yuborib bo‘lmaydi');
-    await b.getByLabel('Obunachilar soni').selectOption('1k-10k');
-    await b.getByRole('button', { name: 'Ariza yuborish' }).click();
-    await b.getByText('Arizangiz qabul qilindi').waitFor({ timeout: 8000 });
+    await b.getByRole('button', { name: 'Bloger bo‘lish', exact: true }).click();
+    await b.getByRole('heading', { name: 'Hamkor kabineti' }).first().waitFor({ timeout: 10000 });
+    assert.match(b.url(), /#\/creator$/);
+    assert.equal((await api('/api/me', { token: blT })).json.role, 'creator');
     await b.context().close();
     const info = (await api('/api/creator/elchi', { token: elT })).json;
     assert.deepEqual(info.bloggers.map((x: { nickname: string; activeAt: number | null }) => [x.nickname, x.activeAt]), [['E2E Elchi Bloger', null]], 'bloger elchiga bog‘landi, hali faol emas');
-    const apps = (await api('/api/staff/partners', { token: adminToken })).json.apps as { name: string; elchi: string | null }[];
-    assert.equal(apps.find((x) => x.name === 'E2E Elchi Bloger')?.elchi, 'E2E Elchi', 'admin arizada elchini ko‘radi');
+    const apps = (await api('/api/staff/partners', { token: adminToken })).json.apps as { name: string; elchi: string | null; status: string }[];
+    const ba = apps.find((x) => x.name === 'E2E Elchi Bloger');
+    assert.equal(ba?.elchi, 'E2E Elchi', 'admin yozuvda elchini ko‘radi'); assert.equal(ba?.status, 'approved', 'avtomatik tasdiqlangan yozuv');
     await el.reload();
     await el.getByText('birinchi video kutilmoqda').waitFor({ timeout: 8000 });
     await el.context().close();
+  });
+
+  await step('N. Hamkorlik tasdiqsiz: bloger bo‘lish, do‘st taklifi, kirishdan qaytgach avtomatik davom etish; boshqa rol buzilmaydi', async () => {
+    const mk = async (nickname: string) => String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname }) })).json.token);
+    const t1 = await mk('E2E Ochiq Bloger'), t2 = await mk('E2E Kirgan Bloger'), t3 = await mk('E2E Ustoz Rol');
+    // 1) Kirgan foydalanuvchi: sahifada do'st taklifi ham bor; «Bloger bo'lish» → kabinet (administratorsiz)
+    const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: t1, nickname: 'E2E Ochiq Bloger' }) });
+    await p.goto(`${base}/#/partners`);
+    await p.getByRole('heading', { name: 'Do‘stlarni taklif qiling' }).first().waitFor({ timeout: 8000 });
+    await p.getByRole('button', { name: 'Bloger bo‘lish', exact: true }).click();
+    await p.getByRole('heading', { name: 'Hamkor kabineti' }).first().waitFor({ timeout: 10000 });
+    await p.waitForSelector('a[href="#/creator"]', { state: 'attached', timeout: 8000 }); // menyuda «Hamkor kabineti» darhol paydo bo'ldi (telefonda menyu yig'ilgan — ko'rinmasligi mumkin)
+    assert.equal((await api('/api/me', { token: t1 })).json.role, 'creator');
+    // qayta kirish: endi sahifada «Hamkor kabineti» tugmasi
+    await p.goto(`${base}/#/partners`); await p.reload();
+    await p.getByRole('link', { name: 'Hamkor kabineti' }).first().waitFor({ timeout: 8000 });
+    assert.equal(await p.getByRole('button', { name: 'Bloger bo‘lish', exact: true }).count(), 0);
+    await p.context().close();
+    // 2) Kirishdan qaytgach tanlangan yo'l o'zi bajariladi (sessionStorage'dagi niyat)
+    const q = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: t2, nickname: 'E2E Kirgan Bloger' }) });
+    await q.addInitScript(() => { try { sessionStorage.setItem('sellzen.partner.intent', 'blogger'); } catch { /* */ } });
+    await q.goto(`${base}/#/partners`);
+    await q.getByRole('heading', { name: 'Hamkor kabineti' }).first().waitFor({ timeout: 10000 });
+    assert.equal((await api('/api/me', { token: t2 })).json.role, 'creator', 'kirishdan qaytgach avtomatik bloger bo‘ldi');
+    await q.context().close();
+    // 3) Boshqa rol (o'qituvchi) buzilmaydi: tushunarli xabar
+    assert.equal((await api('/api/staff/role', { method: 'POST', token: adminToken, body: JSON.stringify({ nickname: 'E2E Ustoz Rol', role: 'teacher' }) })).status, 200);
+    const r = await api('/api/partners/join', { method: 'POST', token: t3, body: JSON.stringify({ kind: 'blogger' }) });
+    assert.equal(r.status, 409); assert.equal((await api('/api/me', { token: t3 })).json.role, 'teacher');
+    // 4) Mehmon API'ga kira olmaydi; noto'g'ri tur rad etiladi
+    assert.equal((await api('/api/partners/join', { method: 'POST', body: JSON.stringify({ kind: 'blogger' }) })).status, 401);
+    assert.equal((await api('/api/partners/join', { method: 'POST', token: t1, body: JSON.stringify({ kind: 'admin' }) })).status, 400);
   });
 
   assert.deepEqual(problems, [], 'brauzerda JS xatosi yoki 5xx bo‘lmasligi kerak');

@@ -1,8 +1,11 @@
-// Hamkorlik: blogerlar, o'qituvchilar va ijtimoiy tarmog'i bor o'quvchilar uchun ommaviy sahifa (mehmon ham ochadi).
+// Hamkorlik: blogerlar, elchilar va ijtimoiy tarmog'i bor o'quvchilar uchun ommaviy sahifa (mehmon ham ochadi).
+// Egasi (2026-11-28): bloger va elchi bo'lish TASDIQSIZ — kirgan har bir foydalanuvchi bir bosishda hamkor bo'ladi (POST /api/partners/join);
+// admin tekshiruvi daromadni tasdiqlashda (video: tasdiqlash / o'zgartirish so'rash / rad etish). Faqat o'qituvchi ariza qoldiradi.
 // Egasi (2026-11-26): "ko'p qismlar tushunarsiz va murakkab" — sahifa soddalashtirildi: bitta jadval, egasining 3 ta misoli, 4 ta qisqa shart.
 // Summalar va normalar serverdan (admin tahrirlaydi: server/videoPay.ts) — sahifada qattiq yozilgan summa yo'q.
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check, Megaphone, Users } from 'lucide-react';
+import { InviteCard } from '../components/InviteCard';
 import { getAccount } from '../lib/account';
 import { fmtSum } from '../lib/pay';
 import { L } from '../i18n';
@@ -10,15 +13,15 @@ import { L } from '../i18n';
 interface Tier { min: number; som: number }
 interface VideoTerms { baseSom: number; windowDays: number; payDays: number; viewTiers: Tier[]; learnerTiers: Tier[]; instagram: string }
 interface Terms { elchiOk?: boolean; rules: { kind: string; pct: number | null; som: number | null; holdDays: number }[]; invite: { xp: number; days: number }; video: VideoTerms | null; elchi: { som: number; tiers: Tier[]; payDays: number } | null }
-type Kind = 'blogger' | 'teacher' | 'learner' | 'elchi';
+type JoinKind = 'blogger' | 'elchi';
+/** Kirish sahifasiga ketishdan oldingi tanlov: kirgandan keyin shu yo'l darhol bajariladi. */
+const INTENT_KEY = 'sellzen.partner.intent';
 /** Elchi havolasi (#/partners?elchi=kod): kirish sahifasidan qaytganda ham saqlanadi. */
 const ELCHI_KEY = 'sellzen.elchi';
 function elchiCode(): string {
   const c = new URLSearchParams(location.hash.split('?')[1] ?? '').get('elchi') ?? '';
   try { if (/^[a-z2-9]{6,10}$/.test(c)) sessionStorage.setItem(ELCHI_KEY, c); return sessionStorage.getItem(ELCHI_KEY) ?? ''; } catch { return /^[a-z2-9]{6,10}$/.test(c) ? c : ''; }
 }
-/** Video qiladigan hamkor — kamida 1 000 obunachi (egasi, 2026-11-26). */
-const needsAudience = (k: Kind): boolean => k === 'blogger' || k === 'learner';
 const n = (x: number): string => fmtSum(x);
 const som = (x: number): string => L('{0} so‘m', [n(x)]);
 
@@ -43,32 +46,55 @@ function examples(v: VideoTerms): { views: number; learners: number; parts: numb
 export default function Partners() {
   const acc = getAccount();
   const [terms, setTerms] = useState<Terms | null>(null);
-  const [kind, setKind] = useState<Kind>('blogger');
   const [f, setF] = useState({ name: '', link: '', audience: '', contact: '', note: '' });
+  const [det, setDet] = useState({ link: '', contact: '', audience: '' });
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
+  const [joining, setJoining] = useState<JoinKind | null>(null);
+  const [joinErr, setJoinErr] = useState('');
+  const [role, setRole] = useState<string | null>(null);
   const [elchi, setElchi] = useState(elchiCode);
   useEffect(() => { void fetch(`/api/partners/terms${elchi ? `?elchi=${elchi}` : ''}`).then((r) => (r.ok ? r.json() : null)).then((t: Terms | null) => {
     setTerms(t);
-    if (t && elchi && t.elchiOk === false) { try { sessionStorage.removeItem(ELCHI_KEY); } catch { /* */ } setElchi(''); } // noto'g'ri yoki o'chirilgan kod — mehmon odatdagidek ariza yuboradi
+    if (t && elchi && t.elchiOk === false) { try { sessionStorage.removeItem(ELCHI_KEY); } catch { /* */ } setElchi(''); } // noto'g'ri yoki o'chirilgan kod — odatdagidek bloger bo'ladi
   }).catch(() => undefined); }, [elchi]);
+  useEffect(() => { if (acc) void fetch('/api/me', { headers: { 'x-token': acc.token } }).then((r) => (r.ok ? r.json() : null)).then((j: { role?: string | null } | null) => setRole(j?.role ?? null)).catch(() => undefined); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const v = terms?.video ?? null;
   const el = terms?.elchi ?? null;
-  const small = needsAudience(kind) && f.audience === '<1k';
-  const needLogin = !!elchi && !acc && kind !== 'elchi';
-  const loginHref = `#/login?next=${encodeURIComponent(`#/partners?elchi=${elchi}`)}`;
+  const isPartner = role === 'creator' || role === 'admin';
+  const loginHref = `#/login?next=${encodeURIComponent(elchi ? `#/partners?elchi=${elchi}` : '#/partners')}`;
+  /** Bloger/elchi bo'lish: tasdiqsiz. Kirmagan bo'lsa — avval kirish (qaytgach tanlangan yo'l o'zi bajariladi). */
+  const join = async (kind: JoinKind): Promise<void> => {
+    if (!acc) { try { sessionStorage.setItem(INTENT_KEY, kind); } catch { /* */ } window.location.hash = loginHref; return; }
+    setJoinErr(''); setJoining(kind);
+    try {
+      const r = await fetch('/api/partners/join', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': acc.token }, body: JSON.stringify({ kind, ...det, ...(elchi && kind === 'blogger' ? { elchi } : {}) }) });
+      const j = await r.json().catch(() => ({})) as { error?: string };
+      if (!r.ok) throw new Error(j.error || L('Yuborib bo‘lmadi — qayta urinib ko‘ring.'));
+      try { sessionStorage.removeItem(INTENT_KEY); sessionStorage.removeItem(ELCHI_KEY); } catch { /* */ }
+      window.dispatchEvent(new Event('sellzen:role')); // menyudagi «Hamkor kabineti» darhol paydo bo'lsin
+      window.location.hash = '#/creator';
+    } catch (x) { setJoinErr((x as Error).message); } finally { setJoining(null); }
+  };
+  useEffect(() => {
+    if (!acc) return;
+    let k: string | null = null;
+    try { k = sessionStorage.getItem(INTENT_KEY); sessionStorage.removeItem(INTENT_KEY); } catch { /* */ }
+    if (k === 'blogger' || k === 'elchi') void join(k);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true);
     try {
-      const r = await fetch('/api/partners/apply', { method: 'POST', headers: { 'content-type': 'application/json', ...(acc ? { 'x-token': acc.token } : {}) }, body: JSON.stringify({ kind, ...f, consent, ...(elchi && kind !== 'elchi' ? { elchi } : {}) }) });
+      const r = await fetch('/api/partners/apply', { method: 'POST', headers: { 'content-type': 'application/json', ...(acc ? { 'x-token': acc.token } : {}) }, body: JSON.stringify({ kind: 'teacher', ...f, consent }) });
       const j = await r.json().catch(() => ({})) as { error?: string };
       if (!r.ok) throw new Error(j.error || L('Yuborib bo‘lmadi — qayta urinib ko‘ring.'));
       setSent(true);
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  const setD = (k: keyof typeof det) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setDet({ ...det, [k]: e.target.value });
   const ex = v ? examples(v) : [];
   const best = ex.length ? ex.at(-1)!.parts.reduce((a, b) => a + b, 0) : 0;
 
@@ -81,9 +107,38 @@ export default function Partners() {
           <p className="lead">{v
             ? (best > v.baseSom ? L('Har bir video uchun {0}. Video yaxshi natija bersa — {1} so‘mgacha.', [som(v.baseSom), n(best)]) : L('Har bir video uchun {0}.', [som(v.baseSom)]))
             : L('Blogerlar, o‘qituvchilar va ijtimoiy tarmog‘i bor o‘quvchilar uchun: shaxsiy havola va har bir kelgan o‘quvchi kabinetingizda ko‘rinadi.')}</p>
-          <a className="btn primary lg" href="#partner-form">{L('Ariza qoldirish')} <ArrowRight size={18} /></a>
+          <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+            {isPartner
+              ? <a className="btn primary lg" href="#/creator">{L('Hamkor kabineti')} <ArrowRight size={18} /></a>
+              : <button type="button" className="btn primary lg" disabled={joining !== null} onClick={() => void join('blogger')}>{acc ? L('Bloger bo‘lish') : L('Kirish va bloger bo‘lish')} <ArrowRight size={18} /></button>}
+            {!isPartner && el && <button type="button" className="btn lg" disabled={joining !== null} onClick={() => void join('elchi')}>{acc ? L('Elchi bo‘lish') : L('Kirish va elchi bo‘lish')}</button>}
+          </div>
+          {!isPartner && <p className="muted" style={{ margin: '10px 0 0', fontSize: 14 }}>{L('Ariza va kutish yo‘q: bir bosishda boshlaysiz. Admin daromadni tasdiqlashda tekshiradi.')}</p>}
+          {joinErr && <p className="notice" role="alert" style={{ marginTop: 10 }}>{joinErr}</p>}
+          {!isPartner && (
+            <details className="fold" style={{ marginTop: 10 }}>
+              <summary>{L('Sahifangiz va aloqangiz (ixtiyoriy)')}</summary>
+              <label>{L('Sahifangiz yoki kanalingiz')}<input maxLength={200} value={det.link} onChange={setD('link')} placeholder={L('instagram.com/… yoki @kanal')} /></label>
+              <label>{L('Telegram yoki telefon')}<input maxLength={60} value={det.contact} onChange={setD('contact')} placeholder={L('@username yoki +998 90 123 45 67')} /></label>
+              <label>{L('Obunachilar soni')}
+                <select value={det.audience} onChange={setD('audience')}>
+                  <option value="">{L('Tanlang')}</option>
+                  <option value="<1k">{L('1 000 gacha')}</option>
+                  <option value="1k-10k">{'1 000 – 10 000'}</option>
+                  <option value="10k-100k">{'10 000 – 100 000'}</option>
+                  <option value="100k+">{L('100 000 dan ko‘p')}</option>
+                </select>
+              </label>
+            </details>
+          )}
+          {elchi && !isPartner && <p className="evidence" role="note" style={{ marginTop: 8 }}>{L('Sizni Sellzen elchisi taklif qildi.')}</p>}
         </div>
       </section>
+
+      <div className="section-title"><h2>{L('Do‘stlarni taklif qiling')}</h2></div>
+      {acc
+        ? <InviteCard />
+        : <section className="card"><p style={{ margin: '0 0 10px' }}>{L('Kirgach shaxsiy havolangizni olasiz — do‘stlaringiz ro‘yxatdan o‘tsa, bonus olasiz.')}</p><a className="btn primary" href={loginHref}>{L('Kirish')} <ArrowRight size={16} /></a></section>}
 
       {v ? (
         <>
@@ -121,6 +176,7 @@ export default function Partners() {
               <li><Check size={16} />{v.instagram ? L('Videoda Instagram sahifamizni belgilang: {0}.', [`@${v.instagram}`]) : L('Videoda Sellzen Instagram sahifasini belgilang.')}</li>
               <li><Check size={16} />{L('Hisob video joylanganidan {0} kun o‘tib, bir marta qilinadi. Keyingi ko‘rishlar hisobga olinmaydi.', [v.windowDays])}</li>
               <li><Check size={16} />{L('Summa tasdiqlangach {0} kun ichida to‘lanadi.', [v.payDays])}</li>
+              <li><Check size={16} />{L('Admin har bir videoni va hisobni tekshiradi: tasdiqlaydi, tuzatishga qaytaradi yoki rad etadi. Video uchun to‘lov — sahifangizda kamida 1 000 obunachi bo‘lsa.')}</li>
             </ul>
             <p className="muted" style={{ marginBottom: 0 }}>{L('O‘quvchi — havolangiz orqali ro‘yxatdan o‘tib, darsni boshlagan odam.')}</p>
           </section>
@@ -138,33 +194,29 @@ export default function Partners() {
             {el.tiers.map((t) => <div className="vp-row" key={`e${t.min}`}><span>{L('Oyda {0} ta faol bloger', [n(t.min)])}</span><b>+{som(t.som)}</b></div>)}
             <p className="muted">{(() => { const k = el.tiers.at(-1)?.min ?? 10; return L('Misol: oyda {0} ta faol bloger — {0} × {1} + {2} = {3}.', [n(k), n(el.som), n(bonus(el.tiers, k)), som(el.som * k + bonus(el.tiers, k))]); })()}</p>
             <p className="muted" style={{ marginBottom: 8 }}>{L('Elchi bir vaqtda bloger ham bo‘la oladi. Pul tasdiqdan keyin {0} kun ichida to‘lanadi.', [el.payDays])}</p>
-            <a className="btn sm" href="#partner-form" onClick={() => setKind('elchi')}>{L('Elchi bo‘lish')} <ArrowRight size={16} /></a>
+            {isPartner
+              ? <a className="btn sm" href="#/creator">{L('Hamkor kabineti')} <ArrowRight size={16} /></a>
+              : <button type="button" className="btn sm" disabled={joining !== null} onClick={() => void join('elchi')}>{acc ? L('Elchi bo‘lish') : L('Kirish va elchi bo‘lish')} <ArrowRight size={16} /></button>}
           </section>
         </>
       )}
 
       <div className="section-title"><h2>{L('Qanday boshlanadi?')}</h2></div>
       <ol className="how-steps">
-        <li><b>1</b><div><h3>{L('Ariza qoldirasiz')}</h3><p>{L('1 daqiqa: sahifangiz va aloqa.')}</p></div></li>
-        <li><b>2</b><div><h3>{L('Havola olasiz')}</h3><p>{L('Bog‘lanib, kabinet va shaxsiy havolangizni beramiz.')}</p></div></li>
+        <li><b>1</b><div><h3>{L('Bir bosishda hamkor bo‘lasiz')}</h3><p>{L('Ariza ham, kutish ham yo‘q.')}</p></div></li>
+        <li><b>2</b><div><h3>{L('Havola olasiz')}</h3><p>{L('Kabinet va shaxsiy havolangiz darhol tayyor.')}</p></div></li>
         <li><b>3</b><div><h3>{L('Video joylaysiz')}</h3><p>{L('Ko‘rishlar, o‘quvchilar va balansingiz kabinetda ko‘rinadi.')}</p></div></li>
       </ol>
 
-      <div className="section-title" id="partner-form"><h2>{L('Ariza')}</h2></div>
+      <div className="section-title" id="partner-form"><h2>{L('O‘qituvchimisiz? Ariza qoldiring')}</h2></div>
       <section className="card partner-form">
         {sent ? (
           <div className="partner-sent" role="status"><Check size={22} /><h3>{L('Arizangiz qabul qilindi')}</h3><p>{L('Ko‘rsatgan aloqangiz orqali bog‘lanamiz.')}</p></div>
         ) : (
           <form onSubmit={(e) => void submit(e)}>
-            <div className="seg" role="group" aria-label={L('Kim siz?')}>
-              {([['blogger', L('Bloger')], ['teacher', L('O‘qituvchi')], ['learner', L('O‘quvchi')], ...(el ? [['elchi', L('Elchi')] as const] : [])] as const).map(([k, t]) => (
-                <button key={k} type="button" className={`btn sm${kind === k ? ' primary' : ''}`} aria-pressed={kind === k} onClick={() => setKind(k)}>{t}</button>
-              ))}
-            </div>
             <label>{L('Ismingiz')}<input required maxLength={60} value={f.name} onChange={set('name')} autoComplete="name" /></label>
             <label>{L('Sahifangiz yoki kanalingiz')}<input required maxLength={200} value={f.link} onChange={set('link')} placeholder={L('instagram.com/… yoki @kanal')} /></label>
-            {elchi && kind !== 'elchi' && <p className="evidence" role="note">{L('Sizni Sellzen elchisi taklif qildi.')}</p>}
-            {kind !== 'elchi' && <label>{L('Obunachilar soni')}
+            <label>{L('Obunachilar soni')}
               <select required value={f.audience} onChange={set('audience')}>
                 <option value="" disabled>{L('Tanlang')}</option>
                 <option value="<1k">{L('1 000 gacha')}</option>
@@ -172,15 +224,12 @@ export default function Partners() {
                 <option value="10k-100k">{'10 000 – 100 000'}</option>
                 <option value="100k+">{L('100 000 dan ko‘p')}</option>
               </select>
-            </label>}
-            {small && <p className="notice" role="alert">{L('Video uchun hamkorlikka kamida 1 000 obunachi kerak. Video qilmasangiz — elchi bo‘lib blogerlarni olib keling.')}</p>}
+            </label>
             <label>{L('Telegram yoki telefon')}<input required maxLength={60} value={f.contact} onChange={set('contact')} placeholder={L('@username yoki +998 90 123 45 67')} inputMode="text" /></label>
             <label>{L('Izoh (ixtiyoriy)')}<textarea maxLength={500} rows={3} value={f.note} onChange={set('note')} placeholder={L('Qanday kontent qilasiz, qaysi auditoriya')} /></label>
             <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> {L('Ma’lumotlarimni hamkorlik bo‘yicha bog‘lanish uchun ishlatishga roziman')}</label>
             {err && <p className="notice" role="alert">{err}</p>}
-            {needLogin
-              ? <a className="btn primary lg" href={loginHref}>{L('Kirish va ariza yuborish')} <ArrowRight size={18} /></a>
-              : <button className="btn primary lg" type="submit" disabled={busy || !consent || small}>{busy ? L('Yuborilmoqda…') : L('Ariza yuborish')}</button>}
+            <button className="btn primary lg" type="submit" disabled={busy || !consent}>{busy ? L('Yuborilmoqda…') : L('Ariza yuborish')}</button>
           </form>
         )}
       </section>

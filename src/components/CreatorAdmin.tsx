@@ -190,6 +190,7 @@ function VideoPay({ run }: { run: Run }) {
         const settle = () => void run(async () => { await call(`/api/creatoradmin/videos/${v.postId}/settle`, { views: fm.views === '' ? null : Number(fm.views), baseSom: fm.base === '' ? null : Number(fm.base), bio: fm.bio, comment: fm.comment, tag: fm.tag, note: fm.note }); load(); }, L('Hisoblandi — endi tasdiqlang'));
         const decide = (decision: string) => void run(async () => { await call(`/api/creatoradmin/ledger/${v.entry!.id}/decision`, { decision, note: fm.note }); load(); }, L('Qaror saqlandi'));
         const review = (decision: string) => void run(async () => { await call(`/api/creatoradmin/posts/${v.postId}/review`, { decision, note: fm.note }); load(); }, L('Qaror saqlandi'));
+        const back = () => void run(async () => { await call(`/api/creatoradmin/videos/${v.postId}/return`, { note: fm.note }); load(); }, L('Qaror saqlandi')); // hisobni tasdiqlashda xato topilsa: hisob bekor, video bloger tuzatishi uchun qaytadi
         const paid = () => void run(async () => { await call(`/api/creatoradmin/ledger/${v.entry!.id}/paid`, { ref: fm.ref }); load(); }, L('To‘langan deb belgilandi'));
         const b = v.entry?.basis;
         return (
@@ -204,13 +205,14 @@ function VideoPay({ run }: { run: Run }) {
                 <div className="row">
                   <input className="input" value={fm.note} placeholder={L('Izoh (rad etishda majburiy)')} onChange={(e) => set({ note: e.target.value })} />
                   <button className="btn primary sm" onClick={() => review('approved')}>{L('Videoni tasdiqlash')}</button>
+                  <button className="btn sm" onClick={() => review('needs_changes')}>{L('O‘zgartirish so‘rash')}</button>
                   <button className="btn sm" onClick={() => review('rejected')}>{L('Rad etish')}</button>
                 </div>
               </>
             ) : v.entry && b ? (
               <>
                 <p style={{ margin: '4px 0' }}>{L('Asosiy {0} + ko‘rishlar ({1}) {2} + o‘quvchilar ({3}) {4} = {5} so‘m', [fmtSum(b.baseSom), fmtSum(b.views), fmtSum(b.viewBonusSom), b.learners, fmtSum(b.learnerBonusSom), fmtSum(b.totalSom)])} · <b>{LEDGER_STATUS()[v.entry.status] ?? v.entry.status}</b></p>
-                {v.entry.status === 'pending' && <div className="row"><input className="input" value={fm.note} placeholder={L('Izoh (rad etishda majburiy)')} onChange={(e) => set({ note: e.target.value })} /><button className="btn primary sm" onClick={() => decide('approved')}>{L('Tasdiqlash')}</button><button className="btn sm" onClick={() => decide('rejected')}>{L('Rad etish')}</button></div>}
+                {v.entry.status === 'pending' && <div className="row"><input className="input" value={fm.note} placeholder={L('Izoh (rad etishda majburiy)')} onChange={(e) => set({ note: e.target.value })} /><button className="btn primary sm" onClick={() => decide('approved')}>{L('Tasdiqlash')}</button><button className="btn sm" onClick={back}>{L('O‘zgartirish so‘rash')}</button><button className="btn sm" onClick={() => decide('rejected')}>{L('Rad etish')}</button></div>}
                 {v.entry.status === 'approved' && v.entry.payBy && <p className={v.entry.overdue ? 'notice' : 'evidence'} style={{ margin: '4px 0' }}>{v.entry.overdue ? L('To‘lov muddati o‘tdi: {0}', [day(v.entry.payBy)]) : L('{0} gacha to‘lanishi kerak', [day(v.entry.payBy)])}</p>}
                 {v.entry.status === 'approved' && <div className="row"><input className="input" value={fm.ref} placeholder={L('To‘lov havolasi yoki izohi')} onChange={(e) => set({ ref: e.target.value })} /><button className="btn primary sm" onClick={paid}>{L('To‘landi')}</button></div>}
               </>

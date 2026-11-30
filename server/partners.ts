@@ -3,9 +3,11 @@
 // Mukofot: video uchun to'lov shartlari (egasi 2026-11-26 belgilagan, admin tahrirlaydi — videoPay.ts) va admin yoqqan hamkor qoidalari ko'rsatiladi.
 // Ariza adminga tushadi, u hamkor rolini beradi.
 import type { DatabaseSync } from 'node:sqlite';
-import { ApiError } from './db';
+import { ApiError, tx } from './db';
+import { audit } from './certificates';
+import { selfSetProfile } from './creatorOps';
 import { listRules } from './creatorLedger';
-import { refPlanDays, refXp } from './referral';
+import { refCodeOf, refPlanDays, refXp } from './referral';
 import { videoTerms, type VideoTerms } from './videoPay';
 import { bindElchi, elchiByCode, elchiNickOfApp, ensureElchiTables } from './elchi';
 
@@ -95,4 +97,51 @@ export function publicTerms(db: DatabaseSync, now = Date.now(), env: NodeJS.Proc
     .map((r) => ({ kind: r.kind, pct: r.kind === 'paid_pct' ? r.pct : null, som: r.kind === 'paid_pct' || r.amountMinor === null ? null : Math.round(r.amountMinor / 100), holdDays: r.holdDays }));
   const v = videoTerms(db);
   return { rules, invite: { xp: refXp(env), days: refPlanDays(env) }, video: v.enabled ? { baseSom: v.baseSom, windowDays: v.windowDays, payDays: v.payDays, viewTiers: v.viewTiers, learnerTiers: v.learnerTiers, instagram: v.instagram } : null, elchi: v.enabled && v.elchiSom > 0 ? { som: v.elchiSom, tiers: v.elchiTiers, payDays: v.payDays } : null };
+}
+
+// ---------------- Tasdiqsiz boshlash (egasi, 2026-11-28) ----------------
+// "Hamma bloger yoki elchi bo'lishi, do'stini taklif qilishi mumkin" — ariza va admin roli kerak emas: kirgan har bir foydalanuvchi bir bosishda
+// hamkor bo'ladi (rol creator, shaxsiy havola). Tekshiruv KEYIN — daromadni tasdiqlash paytida: admin videoni tasdiqlaydi, tahrirga qaytaradi yoki rad etadi,
+// hisobni tasdiqlaydi yoki rad etadi. Admin istalgan hamkorni to'xtata oladi (creator_profiles.status = paused/rejected) — shundan keyin qayta qo'shila olmaydi.
+export const JOIN_KINDS = ['blogger', 'elchi'] as const;
+const joins = new Map<string, number[]>();
+/** Bir manzildan soatiga 20 tadan ko'p yangi hamkor qo'shilmaydi (ommaviy hisoblar ochib, havola yig'ishdan himoya). */
+function allowJoin(ip: string, now: number): boolean {
+  const a = (joins.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+  if (a.length >= 20) return false;
+  a.push(now); joins.set(ip, a); return true;
+}
+
+export interface JoinResult { kind: string; role: 'creator' | 'admin'; code: string; elchiBound: boolean; created: boolean }
+/** Kirgan foydalanuvchini bloger yoki elchi qiladi. Ixtiyoriy: sahifa havolasi, aloqa, auditoriya, elchi kodi (blogerni elchiga bog'lash). Takroriy chaqiruv xavfsiz. */
+export function joinPartner(db: DatabaseSync, playerId: number, b: Record<string, unknown>, o: { ip: string; fp?: string | null }, now = Date.now()): JoinResult {
+  const kind = (JOIN_KINDS as readonly string[]).includes(String(b.kind)) ? String(b.kind) : null;
+  if (!kind) throw new ApiError(400, 'Bloger yoki elchi bo‘lishni tanlang');
+  const p = db.prepare('SELECT nickname, role FROM players WHERE id = ?').get(playerId) as { nickname: string; role: string | null } | undefined;
+  if (!p) throw new ApiError(404, 'Foydalanuvchi topilmadi');
+  if (p.role && p.role !== 'creator' && p.role !== 'admin') throw new ApiError(409, 'Hisobingizda boshqa rol bor (o‘qituvchi, metodist yoki operator). Hamkor bo‘lish uchun boshqa hisob oching.');
+  const prof = db.prepare('SELECT status FROM creator_profiles WHERE player_id = ?').get(playerId) as { status: string } | undefined;
+  if (prof && (prof.status === 'paused' || prof.status === 'rejected')) throw new ApiError(403, 'Hamkorlik hisobingiz administrator tomonidan to‘xtatilgan');
+  const link = b.link === undefined || b.link === null || String(b.link).trim() === '' ? '-' : normLink(b.link);
+  if (!link) throw new ApiError(400, 'Sahifangiz havolasi noto‘g‘ri (masalan, instagram.com/… yoki @kanal) — yoki bo‘sh qoldiring');
+  const contact = b.contact === undefined || b.contact === null || String(b.contact).trim() === '' ? '-' : normContact(b.contact);
+  if (!contact) throw new ApiError(400, 'Aloqa noto‘g‘ri: Telegram (@username) yoki telefon raqam — yoki bo‘sh qoldiring');
+  const audience = AUDIENCES.includes(b.audience as never) ? String(b.audience) : '-';
+  const already = p.role === 'creator' || p.role === 'admin';
+  if (!already && !allowJoin(o.ip, now)) throw new ApiError(429, 'Juda ko‘p urinish — birozdan keyin qayta urinib ko‘ring');
+  return tx(db, () => {
+    // Ariza yozuvi — admin ro'yxatida "kim va qachon qo'shilgan" ko'rinishi uchun (holat: tasdiqlangan, avtomatik)
+    const prev = db.prepare("SELECT id FROM partner_applications WHERE player_id = ? AND kind = ? AND admin_note LIKE 'avto%'").get(playerId, kind) as { id: number } | undefined;
+    let appId: number;
+    if (prev) { appId = prev.id; db.prepare('UPDATE partner_applications SET name = ?, link = CASE WHEN ? = \'-\' THEN link ELSE ? END, contact = CASE WHEN ? = \'-\' THEN contact ELSE ? END, audience = CASE WHEN ? = \'-\' THEN audience ELSE ? END, updated_at = ? WHERE id = ?').run(p.nickname, link, link, contact, contact, audience, audience, now, appId); }
+    else appId = Number(db.prepare("INSERT INTO partner_applications (kind, name, link, audience, contact, note, player_id, status, admin_note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NULL, ?, 'approved', 'avto: tasdiqsiz qo‘shildi', ?, ?)").run(kind, p.nickname, link, audience, contact, playerId, now, now).lastInsertRowid);
+    // Elchi orqali kelgan bloger: rol berilishidan OLDIN bog'lanadi (avvaldan hamkor bo'lganlar bog'lanmaydi)
+    const elchiId = kind === 'blogger' && b.elchi !== undefined && b.elchi !== null && b.elchi !== '' ? elchiByCode(db, b.elchi) : null;
+    const elchiBound = elchiId !== null && !already && bindElchi(db, elchiId, playerId, appId, audience, o.fp ?? null, now);
+    let created = false;
+    if (!p.role) { db.prepare("UPDATE players SET role = 'creator' WHERE id = ? AND role IS NULL").run(playerId); created = true; }
+    selfSetProfile(db, playerId, { ...(link !== '-' ? { social: link } : {}), platforms: kind === 'elchi' ? 'elchi' : 'video' }, now);
+    if (created) audit(db, null, 'partner.join', p.nickname, { kind, elchiBound }, now);
+    return { kind, role: (p.role === 'admin' ? 'admin' : 'creator') as 'creator' | 'admin', code: refCodeOf(db, playerId), elchiBound, created };
+  });
 }

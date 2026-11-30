@@ -21,7 +21,7 @@ import { listeningTests } from '../src/content/listeningTests';
 import { readingTests } from '../src/content/readingTests';
 import { consumeReset, ensureResetTable, offerReset, resetValid } from './passwordReset';
 import { ensureElchiTables, elchiByCode, elchiInfo, onVideoApproved, reconcileElchi } from './elchi';
-import { ensurePartnersTable, listApplications, publicTerms, setApplicationStatus, submitApplication } from './partners';
+import { ensurePartnersTable, joinPartner, listApplications, publicTerms, setApplicationStatus, submitApplication } from './partners';
 import { claimBotPhone, ensureLeadsTable, getBotRef, hasBotPhone, hasLead, listLeads, saveBotPhone, saveLead, setBotRef, updateLead } from './leads';
 import { liveCost, livePrice, setUsageSink, textCost, textPrice, withAiCtx } from './aiUsage';
 import { cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor } from './payments';
@@ -61,7 +61,7 @@ import { cohortReport, DEFINITIONS, ensureUserEventsTable, recordUserEvent } fro
 import { maybeRewardReferral, refStats } from './referral';
 import { creatorStats, creatorsOverview } from './creator';
 import { bridgeHtml, pickBridgeLang } from './creatorBridge';
-import { settleVideo, setVideoTerms, videoPayOf, videoQueue, videoTerms } from './videoPay';
+import { returnVideoForEdit, settleVideo, setVideoTerms, videoPayOf, videoQueue, videoTerms } from './videoPay';
 import { accrueRewards, addManualEntry, adminLedger, balances, createRule, creatorCosts, creatorEarnings, creatorRanking, decideEntry, disableRule, enableRule, ledgerHistory, listRules, markPaid, programKpis, recordRefund, ruleUsage, updateRule } from './creatorLedger';
 import { adminCreators, adminSetProfile, createCampaign, creatorsCsv, listCampaigns, listFlags, postsForAdmin, postsOf, profileOf as creatorProfileOf, resolveFlag, reviewPost, savePost, selfSetProfile, updateCampaign } from './creatorOps';
 import { attachAttribution, clientFingerprint, creditMode, createLink, creatorFunnel, linksOf, noteCreatorDevice, purgeCreatorData, recordClick, recordClickEvent, scanClickBursts, setLinkActive, isClickId } from './creatorLinks';
@@ -542,6 +542,7 @@ const httpServer = createServer(async (req, res) => {
       if (sub === 'video-terms' && req.method === 'POST') { const b = await readJson(req, 4096); return send(res, 200, { terms: setVideoTerms(db, adm.id, b) }); }
       if (sub === 'videos' && req.method === 'GET') return send(res, 200, { terms: videoTerms(db), videos: videoQueue(db) });
       const vm = sub.match(/^videos\/(\d+)\/settle$/); if (vm && req.method === 'POST') { const b = await readJson(req, 1024); return send(res, 200, { entry: settleVideo(db, adm.id, Number(vm[1]), b) }); }
+      const vr = sub.match(/^videos\/(\d+)\/return$/); if (vr && req.method === 'POST') { const b = await readJson(req, 2048); returnVideoForEdit(db, adm.id, Number(vr[1]), b.note); return send(res, 200, { ok: true }); }
       return send(res, 404, { error: 'Topilmadi' });
     }
     // ---- Metodist kabineti (rol: methodologist yoki admin) ----
@@ -889,6 +890,11 @@ const httpServer = createServer(async (req, res) => {
       const b = await readJson(req, 4096);
       let pid: number | null = null; try { const tk = String(req.headers['x-token'] ?? ''); if (tk) pid = byToken(db, tk).id; } catch { /* mehmon */ }
       return send(res, 200, submitApplication(db, b, { ip, playerId: pid, fp: clientFingerprint(db, ip, String(req.headers['user-agent'] ?? '')) }));
+    }
+    // Tasdiqsiz boshlash: kirgan har bir foydalanuvchi bir bosishda bloger/elchi bo'ladi (tekshiruv — daromadni tasdiqlashda)
+    if (req.method === 'POST' && url.pathname === '/api/partners/join') {
+      const b = await readJson(req, 2048);
+      return send(res, 200, joinPartner(db, byToken(db, String(req.headers['x-token'] ?? '')).id, b, { ip, fp: clientFingerprint(db, ip, String(req.headers['user-agent'] ?? '')) }));
     }
     if (req.method === 'GET' && url.pathname === '/api/staff/partners') { requireRole(db, String(req.headers['x-token'] ?? ''), []); return send(res, 200, { apps: listApplications(db, url.searchParams.get('status')) }); }
     if (req.method === 'POST' && url.pathname === '/api/staff/partners') { requireRole(db, String(req.headers['x-token'] ?? ''), []); const b = await readJson(req); setApplicationStatus(db, Number(b.id), b.status, b.note); return send(res, 200, { ok: true }); }
