@@ -4,7 +4,7 @@
 // Egasi (2026-11-26): "ko'p qismlar tushunarsiz va murakkab" — sahifa soddalashtirildi: bitta jadval, egasining 3 ta misoli, 4 ta qisqa shart.
 // Summalar va normalar serverdan (admin tahrirlaydi: server/videoPay.ts) — sahifada qattiq yozilgan summa yo'q.
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, Megaphone, Users } from 'lucide-react';
+import { ArrowRight, Check, Gift, Megaphone, Users, Video } from 'lucide-react';
 import { InviteCard } from '../components/InviteCard';
 import { getAccount } from '../lib/account';
 import { fmtSum } from '../lib/pay';
@@ -98,25 +98,39 @@ export default function Partners() {
   const ex = v ? examples(v) : [];
   const best = ex.length ? ex.at(-1)!.parts.reduce((a, b) => a + b, 0) : 0;
 
+  const detail = !!(v || el);
   return (
     <div className="partners">
       <section className="w-hero partners-hero">
         <div>
           <span className="eyebrow"><Megaphone size={15} />  {L('Hamkorlik')}</span>
-          <h1>{L('Sellzen haqida video qiling — pul ishlang')}</h1>
-          <p className="lead">{v
-            ? (best > v.baseSom ? L('Har bir video uchun {0}. Video yaxshi natija bersa — {1} so‘mgacha.', [som(v.baseSom), n(best)]) : L('Har bir video uchun {0}.', [som(v.baseSom)]))
-            : L('Blogerlar, o‘qituvchilar va ijtimoiy tarmog‘i bor o‘quvchilar uchun: shaxsiy havola va har bir kelgan o‘quvchi kabinetingizda ko‘rinadi.')}</p>
-          <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-            {isPartner
-              ? <a className="btn primary lg" href="#/creator">{L('Hamkor kabineti')} <ArrowRight size={18} /></a>
-              : <button type="button" className="btn primary lg" disabled={joining !== null} onClick={() => void join('blogger')}>{acc ? L('Bloger bo‘lish') : L('Kirish va bloger bo‘lish')} <ArrowRight size={18} /></button>}
-            {!isPartner && el && <button type="button" className="btn lg" disabled={joining !== null} onClick={() => void join('elchi')}>{acc ? L('Elchi bo‘lish') : L('Kirish va elchi bo‘lish')}</button>}
-          </div>
-          {!isPartner && <p className="muted" style={{ margin: '10px 0 0', fontSize: 14 }}>{L('Ariza va kutish yo‘q: bir bosishda boshlaysiz. Admin daromadni tasdiqlashda tekshiradi.')}</p>}
+          <h1>{L('Uch yo‘l: taklif qiling, video qiling, elchi bo‘ling')}</h1>
+          <p className="lead">{L('Ariza va kutish yo‘q: bir bosishda boshlaysiz. Admin daromadni tasdiqlashda tekshiradi.')}</p>
+          {isPartner && <a className="btn primary lg" href="#/creator">{L('Hamkor kabineti')} <ArrowRight size={18} /></a>}
           {joinErr && <p className="notice" role="alert" style={{ marginTop: 10 }}>{joinErr}</p>}
+          {elchi && !isPartner && <p className="evidence" role="note" style={{ marginTop: 8 }}>{L('Sizni Sellzen elchisi taklif qildi.')}</p>}
+        </div>
+      </section>
+
+      {/* Uchta aniq yo'l: har birida bitta jumla va bitta tugma */}
+      <div className="path-grid">
+        <section className="card path-card">
+          <span className="blob orange"><Gift /></span>
+          <h2>{L('Do‘stlarni taklif qiling')}</h2>
+          {acc
+            ? <InviteCard />
+            : <><p className="muted">{L('Kirgach shaxsiy havolangizni olasiz — do‘stlaringiz ro‘yxatdan o‘tsa, bonus olasiz.')}</p><a className="btn primary" href={loginHref}>{L('Kirish')} <ArrowRight size={16} /></a></>}
+        </section>
+
+        <section className="card path-card">
+          <span className="blob blue"><Video /></span>
+          <h2>{L('Bloger bo‘lish')}</h2>
+          <p className="path-pay">{v ? L('Har bir video uchun {0}.', [som(v.baseSom)]) : L('Blogerlar, o‘qituvchilar va ijtimoiy tarmog‘i bor o‘quvchilar uchun: shaxsiy havola va har bir kelgan o‘quvchi kabinetingizda ko‘rinadi.')}</p>
+          {isPartner
+            ? <a className="btn primary" href="#/creator">{L('Hamkor kabineti')} <ArrowRight size={16} /></a>
+            : <button type="button" className="btn primary" disabled={joining !== null} onClick={() => void join('blogger')}>{acc ? L('Bloger bo‘lish') : L('Kirish va bloger bo‘lish')} <ArrowRight size={16} /></button>}
           {!isPartner && (
-            <details className="fold" style={{ marginTop: 10 }}>
+            <details className="fold">
               <summary>{L('Sahifangiz va aloqangiz (ixtiyoriy)')}</summary>
               <label>{L('Sahifangiz yoki kanalingiz')}<input maxLength={200} value={det.link} onChange={setD('link')} placeholder={L('instagram.com/… yoki @kanal')} /></label>
               <label>{L('Telegram yoki telefon')}<input maxLength={60} value={det.contact} onChange={setD('contact')} placeholder={L('@username yoki +998 90 123 45 67')} /></label>
@@ -131,89 +145,82 @@ export default function Partners() {
               </label>
             </details>
           )}
-          {elchi && !isPartner && <p className="evidence" role="note" style={{ marginTop: 8 }}>{L('Sizni Sellzen elchisi taklif qildi.')}</p>}
-        </div>
-      </section>
+        </section>
 
-      <div className="section-title"><h2>{L('Do‘stlarni taklif qiling')}</h2></div>
-      {acc
-        ? <InviteCard />
-        : <section className="card"><p style={{ margin: '0 0 10px' }}>{L('Kirgach shaxsiy havolangizni olasiz — do‘stlaringiz ro‘yxatdan o‘tsa, bonus olasiz.')}</p><a className="btn primary" href={loginHref}>{L('Kirish')} <ArrowRight size={16} /></a></section>}
-
-      {v ? (
-        <>
-          <div className="section-title"><h2>{L('Bitta video uchun qancha olasiz?')}</h2></div>
-          <section className="card vp-table">
-            <div className="vp-row base"><span>{L('Video joylaganingiz uchun')}</span><b>{som(v.baseSom)}</b></div>
-            {v.viewTiers.map((t) => <div className="vp-row" key={`v${t.min}`}><span>{L('{0} va undan ko‘p ko‘rish', [n(t.min)])}</span><b>+{som(t.som)}</b></div>)}
-            {v.learnerTiers.map((t) => <div className="vp-row" key={`l${t.min}`}><span>{L('{0} va undan ko‘p o‘quvchi', [n(t.min)])}</span><b>+{som(t.som)}</b></div>)}
-            <p className="muted">{L('Ko‘rish va o‘quvchi bonuslari ustma-ust qo‘shilmaydi: har biridan eng yuqorisi olinadi.')}</p>
+        {el && (
+          <section className="card path-card">
+            <span className="blob purple"><Users /></span>
+            <h2>{L('Elchi bo‘lish')}</h2>
+            <p className="path-pay">{L('Har faol bloger uchun')} — {som(el.som)}</p>
+            {isPartner
+              ? <a className="btn primary" href="#/creator">{L('Hamkor kabineti')} <ArrowRight size={16} /></a>
+              : <button type="button" className="btn primary" disabled={joining !== null} onClick={() => void join('elchi')}>{acc ? L('Elchi bo‘lish') : L('Kirish va elchi bo‘lish')} <ArrowRight size={16} /></button>}
           </section>
+        )}
+      </div>
 
-          {ex.length > 0 && (
+      {detail && (
+        <details className="fold partners-more">
+          <summary>{L('Batafsil: narxlar, misollar va shartlar')}</summary>
+          {v && (
             <>
-              <div className="section-title"><h2>{L('Misollar')}</h2></div>
-              <div className="vp-examples">
-                {ex.map((e) => {
-                  const total = e.parts.reduce((a, b) => a + b, 0);
-                  return (
-                    <section className="card vp-ex" key={`${e.views}-${e.learners}`}>
-                      <p className="vp-ex-in">{L('{0} ko‘rish, {1} o‘quvchi', [n(e.views), n(e.learners)])}</p>
-                      <p className="vp-ex-calc">{e.parts.length > 1 ? `${e.parts.map(n).join(' + ')} =` : L('faqat video uchun')}</p>
-                      <b className="vp-ex-total">{som(total)}</b>
-                    </section>
-                  );
-                })}
-              </div>
-              {best > 0 && <p className="vp-month">{L('Oyiga 15 ta video: 15 × {0} = {1} so‘mgacha', [n(best), n(best * 15)])}</p>}
+              <h3>{L('Bitta video uchun qancha olasiz?')}</h3>
+              <section className="vp-table">
+                <div className="vp-row base"><span>{L('Video joylaganingiz uchun')}</span><b>{som(v.baseSom)}</b></div>
+                {v.viewTiers.map((t) => <div className="vp-row" key={`v${t.min}`}><span>{L('{0} va undan ko‘p ko‘rish', [n(t.min)])}</span><b>+{som(t.som)}</b></div>)}
+                {v.learnerTiers.map((t) => <div className="vp-row" key={`l${t.min}`}><span>{L('{0} va undan ko‘p o‘quvchi', [n(t.min)])}</span><b>+{som(t.som)}</b></div>)}
+                <p className="muted">{L('Ko‘rish va o‘quvchi bonuslari ustma-ust qo‘shilmaydi: har biridan eng yuqorisi olinadi.')}</p>
+              </section>
+              {ex.length > 0 && (
+                <>
+                  <h3>{L('Misollar')}</h3>
+                  <div className="vp-examples">
+                    {ex.map((e) => {
+                      const total = e.parts.reduce((a, b) => a + b, 0);
+                      return (
+                        <section className="card vp-ex" key={`${e.views}-${e.learners}`}>
+                          <p className="vp-ex-in">{L('{0} ko‘rish, {1} o‘quvchi', [n(e.views), n(e.learners)])}</p>
+                          <p className="vp-ex-calc">{e.parts.length > 1 ? `${e.parts.map(n).join(' + ')} =` : L('faqat video uchun')}</p>
+                          <b className="vp-ex-total">{som(total)}</b>
+                        </section>
+                      );
+                    })}
+                  </div>
+                  {best > 0 && <p className="vp-month">{L('Oyiga 15 ta video: 15 × {0} = {1} so‘mgacha', [n(best), n(best * 15)])}</p>}
+                </>
+              )}
+              <h3>{L('Shartlar')}</h3>
+              <ul className="vp-rules">
+                <li><Check size={16} />{L('sellzen.uz yoki shaxsiy havolangiz profil bio’sida va video izohida tursin.')}</li>
+                <li><Check size={16} />{v.instagram ? L('Videoda Instagram sahifamizni belgilang: {0}.', [`@${v.instagram}`]) : L('Videoda Sellzen Instagram sahifasini belgilang.')}</li>
+                <li><Check size={16} />{L('Hisob video joylanganidan {0} kun o‘tib, bir marta qilinadi. Keyingi ko‘rishlar hisobga olinmaydi.', [v.windowDays])}</li>
+                <li><Check size={16} />{L('Summa tasdiqlangach {0} kun ichida to‘lanadi.', [v.payDays])}</li>
+                <li><Check size={16} />{L('Admin har bir videoni va hisobni tekshiradi: tasdiqlaydi, tuzatishga qaytaradi yoki rad etadi. Video uchun to‘lov — sahifangizda kamida 1 000 obunachi bo‘lsa.')}</li>
+              </ul>
+              <p className="muted">{L('O‘quvchi — havolangiz orqali ro‘yxatdan o‘tib, darsni boshlagan odam.')}</p>
             </>
           )}
-
-          <div className="section-title"><h2>{L('Shartlar')}</h2></div>
-          <section className="card">
-            <ul className="vp-rules">
-              <li><Check size={16} />{L('sellzen.uz yoki shaxsiy havolangiz profil bio’sida va video izohida tursin.')}</li>
-              <li><Check size={16} />{v.instagram ? L('Videoda Instagram sahifamizni belgilang: {0}.', [`@${v.instagram}`]) : L('Videoda Sellzen Instagram sahifasini belgilang.')}</li>
-              <li><Check size={16} />{L('Hisob video joylanganidan {0} kun o‘tib, bir marta qilinadi. Keyingi ko‘rishlar hisobga olinmaydi.', [v.windowDays])}</li>
-              <li><Check size={16} />{L('Summa tasdiqlangach {0} kun ichida to‘lanadi.', [v.payDays])}</li>
-              <li><Check size={16} />{L('Admin har bir videoni va hisobni tekshiradi: tasdiqlaydi, tuzatishga qaytaradi yoki rad etadi. Video uchun to‘lov — sahifangizda kamida 1 000 obunachi bo‘lsa.')}</li>
-            </ul>
-            <p className="muted" style={{ marginBottom: 0 }}>{L('O‘quvchi — havolangiz orqali ro‘yxatdan o‘tib, darsni boshlagan odam.')}</p>
-          </section>
-        </>
-      ) : (
-        <section className="card"><p style={{ margin: 0 }}>{L('Mukofot shartlari auditoriyangiz va formatga qarab ariza ko‘rib chiqilgach siz bilan kelishiladi.')}</p></section>
+          {el && (
+            <>
+              <h3><Users size={18} style={{ verticalAlign: -3 }} /> {L('Video qilmaysizmi? Elchi bo‘ling')}</h3>
+              <section className="vp-table">
+                <p style={{ marginTop: 0 }}>{L('Tanish blogerlaringizni elchi havolangiz orqali olib keling. Blogeringizning birinchi videosi tasdiqlansa — siz to‘lov olasiz.')}</p>
+                <div className="vp-row base"><span>{L('Har faol bloger uchun')}</span><b>{som(el.som)}</b></div>
+                {el.tiers.map((t) => <div className="vp-row" key={`e${t.min}`}><span>{L('Oyda {0} ta faol bloger', [n(t.min)])}</span><b>+{som(t.som)}</b></div>)}
+                <p className="muted">{(() => { const k = el.tiers.at(-1)?.min ?? 10; return L('Misol: oyda {0} ta faol bloger — {0} × {1} + {2} = {3}.', [n(k), n(el.som), n(bonus(el.tiers, k)), som(el.som * k + bonus(el.tiers, k))]); })()}</p>
+                <p className="muted">{L('Elchi bir vaqtda bloger ham bo‘la oladi. Pul tasdiqdan keyin {0} kun ichida to‘lanadi.', [el.payDays])}</p>
+              </section>
+            </>
+          )}
+        </details>
       )}
 
-      {el && (
-        <>
-          <div className="section-title"><h2><Users size={20} style={{ verticalAlign: -3 }} /> {L('Video qilmaysizmi? Elchi bo‘ling')}</h2></div>
-          <section className="card vp-table">
-            <p style={{ marginTop: 0 }}>{L('Tanish blogerlaringizni elchi havolangiz orqali olib keling. Blogeringizning birinchi videosi tasdiqlansa — siz to‘lov olasiz.')}</p>
-            <div className="vp-row base"><span>{L('Har faol bloger uchun')}</span><b>{som(el.som)}</b></div>
-            {el.tiers.map((t) => <div className="vp-row" key={`e${t.min}`}><span>{L('Oyda {0} ta faol bloger', [n(t.min)])}</span><b>+{som(t.som)}</b></div>)}
-            <p className="muted">{(() => { const k = el.tiers.at(-1)?.min ?? 10; return L('Misol: oyda {0} ta faol bloger — {0} × {1} + {2} = {3}.', [n(k), n(el.som), n(bonus(el.tiers, k)), som(el.som * k + bonus(el.tiers, k))]); })()}</p>
-            <p className="muted" style={{ marginBottom: 8 }}>{L('Elchi bir vaqtda bloger ham bo‘la oladi. Pul tasdiqdan keyin {0} kun ichida to‘lanadi.', [el.payDays])}</p>
-            {isPartner
-              ? <a className="btn sm" href="#/creator">{L('Hamkor kabineti')} <ArrowRight size={16} /></a>
-              : <button type="button" className="btn sm" disabled={joining !== null} onClick={() => void join('elchi')}>{acc ? L('Elchi bo‘lish') : L('Kirish va elchi bo‘lish')} <ArrowRight size={16} /></button>}
-          </section>
-        </>
-      )}
-
-      <div className="section-title"><h2>{L('Qanday boshlanadi?')}</h2></div>
-      <ol className="how-steps">
-        <li><b>1</b><div><h3>{L('Bir bosishda hamkor bo‘lasiz')}</h3><p>{L('Ariza ham, kutish ham yo‘q.')}</p></div></li>
-        <li><b>2</b><div><h3>{L('Havola olasiz')}</h3><p>{L('Kabinet va shaxsiy havolangiz darhol tayyor.')}</p></div></li>
-        <li><b>3</b><div><h3>{L('Video joylaysiz')}</h3><p>{L('Ko‘rishlar, o‘quvchilar va balansingiz kabinetda ko‘rinadi.')}</p></div></li>
-      </ol>
-
-      <div className="section-title" id="partner-form"><h2>{L('O‘qituvchimisiz? Ariza qoldiring')}</h2></div>
-      <section className="card partner-form">
+      <details className="fold partners-more" id="partner-form">
+        <summary>{L('O‘qituvchimisiz? Ariza qoldiring')}</summary>
         {sent ? (
           <div className="partner-sent" role="status"><Check size={22} /><h3>{L('Arizangiz qabul qilindi')}</h3><p>{L('Ko‘rsatgan aloqangiz orqali bog‘lanamiz.')}</p></div>
         ) : (
-          <form onSubmit={(e) => void submit(e)}>
+          <form className="partner-form" onSubmit={(e) => void submit(e)}>
             <label>{L('Ismingiz')}<input required maxLength={60} value={f.name} onChange={set('name')} autoComplete="name" /></label>
             <label>{L('Sahifangiz yoki kanalingiz')}<input required maxLength={200} value={f.link} onChange={set('link')} placeholder={L('instagram.com/… yoki @kanal')} /></label>
             <label>{L('Obunachilar soni')}
@@ -232,7 +239,7 @@ export default function Partners() {
             <button className="btn primary lg" type="submit" disabled={busy || !consent}>{busy ? L('Yuborilmoqda…') : L('Ariza yuborish')}</button>
           </form>
         )}
-      </section>
+      </details>
     </div>
   );
 }

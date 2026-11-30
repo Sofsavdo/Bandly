@@ -1927,3 +1927,15 @@ main.container.fit .idle-call { margin-block: 0; }
   .app-header .lang-pick.compact .lang-btn { padding: 6px 8px; gap: 4px; font-size: 13px; }
   .app-header.guest .container { gap: 4px; }
 }
+
+/* Hamkorlik: uchta aniq yo'l */
+.path-grid { display: grid; gap: 12px; margin: 14px 0; }
+@media (min-width: 820px) { .path-grid { grid-template-columns: repeat(3, 1fr); } }
+.path-card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.path-card h2 { margin: 0; font-size: 20px; }
+.path-card .path-pay { margin: 0; font-weight: 700; }
+.path-card .invite { box-shadow: none; padding: 0; background: transparent; border: 0; width: 100%; }
+.path-card .invite h3 { display: none; }
+.partners-more { margin-top: 12px; }
+.partners-more h3 { margin: 16px 0 8px; font-size: 17px; }
+.path-card .invite .blob { display: none; }

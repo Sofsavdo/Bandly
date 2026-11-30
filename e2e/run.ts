@@ -397,7 +397,10 @@ try {
     const g = await page();
     await g.goto(`${base}/#/welcome`);
     await g.locator('a.partner-promo').click();
-    await g.getByRole('heading', { name: 'Sellzen haqida video qiling — pul ishlang' }).waitFor({ timeout: 8000 });
+    await g.getByRole('heading', { name: 'Uch yo‘l: taklif qiling, video qiling, elchi bo‘ling' }).waitFor({ timeout: 8000 });
+    // Uchta aniq yo'l (taklif, bloger, elchi); narxlar va shartlar «Batafsil» ichida
+    assert.equal(await g.locator('.path-card').count(), 3, 'uchta yo‘l kartasi');
+    await g.getByText('Batafsil: narxlar, misollar va shartlar').click();
     await g.getByRole('heading', { name: 'Bitta video uchun qancha olasiz?' }).waitFor({ timeout: 8000 });
     // Egasining 3 ta misoli: bonuslar ustma-ust qo'shilmaydi
     const ex = (await g.locator('.vp-examples').innerText()).replace(/[\s\u00a0\u202f]+/g, ' ');
@@ -411,7 +414,7 @@ try {
     await g.waitForFunction(() => location.hash.startsWith('#/login?next='), undefined, { timeout: 8000 });
     assert.match(decodeURIComponent(await g.evaluate(() => location.hash)), /^#\/login\?next=#\/partners$/, 'kirishdan keyin hamkorlik sahifasiga qaytadi');
     await g.goto(`${base}/#/partners`);
-    await g.getByRole('heading', { name: 'O‘qituvchimisiz? Ariza qoldiring' }).waitFor({ timeout: 8000 });
+    await g.getByText('O‘qituvchimisiz? Ariza qoldiring').click();
     // O'qituvchi ariza qoldiradi (bloger va elchi uchun ariza yo'q — ular tasdiqsiz boshlaydi)
     const form = g.locator('.partner-form');
     await form.getByLabel('Ismingiz').fill('E2E Ustoz');
@@ -441,6 +444,7 @@ try {
     await a.getByText('Shartlar saqlandi').waitFor({ timeout: 8000 });
     assert.equal((await api('/api/partners/terms')).json.video.instagram, 'sellzen.uz');
     await g.goto(`${base}/#/partners`); await g.reload();
+    await g.getByText('Batafsil: narxlar, misollar va shartlar').click();
     await g.getByText('Videoda Instagram sahifamizni belgilang: @sellzen.uz.').waitFor({ timeout: 8000 });
   });
 
@@ -539,6 +543,7 @@ try {
     // Mehmon: elchi havolasi → «Kirish va bloger bo'lish» kirish sahifasiga olib boradi, qaytish manzilida elchi kodi saqlanadi
     const g = await page();
     await g.goto(link.replace(/^https?:\/\/[^/]+/, base));
+    await g.getByText('Batafsil: narxlar, misollar va shartlar').click();
     await g.getByRole('heading', { name: 'Video qilmaysizmi? Elchi bo‘ling' }).waitFor({ timeout: 8000 });
     await g.getByText('Sizni Sellzen elchisi taklif qildi.').waitFor({ timeout: 8000 });
     await g.getByRole('button', { name: 'Kirish va bloger bo‘lish' }).first().click();
