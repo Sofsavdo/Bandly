@@ -88,7 +88,7 @@ export async function transcribe(cfg: SttConfig, audio: Buffer, mime: string, la
   if (language) form.append('language_code', language);
   form.append('file', new Blob([new Uint8Array(audio)], { type }), `turn.${type.split('/')[1]}`);
   const r = await (cfg.fetchImpl ?? fetch)(`${cfg.baseUrl ?? 'https://api.elevenlabs.io'}/v1/speech-to-text`, { method: 'POST', headers: { 'xi-api-key': cfg.key }, body: form, signal: signal ? AbortSignal.any([AbortSignal.timeout(30_000), signal]) : AbortSignal.timeout(30_000) });
-  if (!r.ok) throw new ApiError(502, `Nutqni tanib bo‘lmadi (${r.status})`);
+  if (!r.ok) throw new ApiError([401, 402, 429].includes(r.status) ? 503 : 502, [401, 402, 429].includes(r.status) ? 'Ovozli tanish bugun vaqtincha band. Yozib yuboring.' : `Nutqni tanib bo‘lmadi (${r.status})`);
   const j = await r.json() as { text?: string; language_code?: string; words?: { end?: number; type?: string; logprob?: number }[] };
   const words = (j.words ?? []).filter((w) => w.type !== 'spacing');
   const seconds = words.length ? Math.max(...words.map((w) => w.end ?? 0)) : 0;

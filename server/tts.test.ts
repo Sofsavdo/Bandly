@@ -38,7 +38,7 @@ assert.equal(readdirSync(dir).length, 2);
 
 // Xatolar
 await assert.rejects(synthesize({ ...cfg, provider: 'none' }, 'x'), (e: TtsError) => e.status === 503);
-await assert.rejects(synthesize({ ...cfg, fetchImpl: (async () => new Response('no', { status: 401 })) as unknown as typeof fetch }, 'Boshqa matn'), (e: TtsError) => e.status === 502);
+await assert.rejects(synthesize({ ...cfg, fetchImpl: (async () => new Response('no', { status: 401 })) as unknown as typeof fetch }, 'Boshqa matn'), (e: TtsError) => e.status === 503);
 await assert.rejects(synthesize({ ...cfg, fetchImpl: (async () => new Response(new Uint8Array(5), { status: 200 })) as unknown as typeof fetch }, 'Yana matn'), (e: TtsError) => e.status === 502);
 await assert.rejects(synthesize({ ...cfg, fetchImpl: (async () => { throw new Error('net'); }) as unknown as typeof fetch }, 'Tarmoq'), (e: TtsError) => e.status === 502);
 
@@ -71,7 +71,7 @@ assert.equal(e2.cached, true); assert.equal(e2.chars, 0); assert.equal(elCalls, 
 await synthesize(el, 'Voy, «shkul» deysanmi? [whispers] School!', { emotion: 'laugh' });
 assert.equal(elCalls, 2, 'boshqa emotsiya — boshqa kesh');
 assert.ok(Math.abs(estimateCostUsd(el, 1000) - 0.04) < 1e-9, 'turbo: $0.04 / 1000 belgi');
-await assert.rejects(synthesize({ ...el, fetchImpl: (async () => new Response('quota', { status: 401 })) as unknown as typeof fetch }, 'Yangi gap'), (e: TtsError) => e.status === 502);
+await assert.rejects(synthesize({ ...el, fetchImpl: (async () => new Response('quota', { status: 401 })) as unknown as typeof fetch }, 'Yangi gap'), (e: TtsError) => e.status === 503);
 await assert.rejects(synthesize(el, '[shouting]'), (e: TtsError) => e.status === 400);
 
 rmSync(dir, { recursive: true, force: true });

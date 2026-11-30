@@ -34,7 +34,7 @@ export function telegramFeed(creds: TgCreds, sources: string[], log: (m: string)
       const { NewMessage } = await import('telegram/events');
       const { LogLevel } = await import('telegram/extensions/Logger');
       client = new TelegramClient(new StringSession(creds.session), creds.apiId, creds.apiHash, { connectionRetries: 5 });
-      client.setLogLevel(LogLevel.ERROR);
+      client.setLogLevel(LogLevel.NONE); // GramJS yangilanish tsiklining 'TIMEOUT' shovqini jurnalni to'ldirmasin; haqiqiy xatolar start/poll orqali o'zimizda yoziladi
       await client.connect();
       if (!(await client.isUserAuthorized())) throw new Error('Telegram session invalid (revoked) - log in again: npm run pay:login');
       for (const s of sources) {
