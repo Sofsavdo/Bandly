@@ -339,8 +339,7 @@ const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: str
           'Rozilik bergan bo‘lsangiz — siz bilan bog‘lanish.',
         ] },
         { h: '3. Kimlarga uzatiladi', p: ['Xizmat ishlashi uchun quyidagi ishonchli xizmatlardan foydalanamiz. Ma’lumotlaringizni sotmaymiz va reklama uchun uzatmaymiz.'], ul: [
-          'Google (Gemini) — AI ustoz va baholash uchun matn va ovoz.',
-          'ElevenLabs — nutqni tanish va ovoz sintezi.',
+          'Sun’iy intellekt va ovoz xizmatlari provayderlari — AI ustoz, baholash, nutqni tanish va ovoz sintezi uchun matn va ovoz.',
           'Telegram — kirish va xabarlar.',
           'Hamyon — to‘lovni qabul qilish.',
           'Railway — hosting (serverlar Yevropada joylashgan), zaxira nusxalar xavfsiz omborda.',
@@ -377,8 +376,7 @@ const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: str
           'Связь с вами — если вы дали согласие.',
         ] },
         { h: '3. Кому передаются данные', p: ['Для работы сервиса мы используем следующие сервисы. Мы не продаём ваши данные и не передаём их для рекламы.'], ul: [
-          'Google (Gemini) — текст и голос для AI-наставника и оценивания.',
-          'ElevenLabs — распознавание речи и синтез голоса.',
+          'Провайдеры сервисов искусственного интеллекта и голоса — текст и голос для AI-наставника, оценивания, распознавания речи и синтеза голоса.',
           'Telegram — вход и сообщения.',
           'Hamyon — приём платежей.',
           'Railway — хостинг (серверы в Европе), резервные копии в защищённом хранилище.',
