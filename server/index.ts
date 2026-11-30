@@ -27,6 +27,7 @@ import { liveCost, livePrice, setUsageSink, textCost, textPrice, withAiCtx } fro
 import { cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor } from './payments';
 import { demoMode, PERIODS, PLAN_IDS, priceFor } from './pricing';
 import { getPromo, isPassOnly, passVoice, setPromo } from './passes';
+import { createCode, listCodes, redeemCode, setCodeActive } from './promo';
 import { addCall, callLeft, planMonthSeconds, premiumDailySeconds, ttsSeconds, voiceLeft } from './callMinutes';
 import { ensureSettings, listSettings, publicLimits, settingValue, updateSettings } from './settings';
 import { addBand, bandStats, deleteBand, listBands, summary as bandSummary } from './bands';
@@ -91,6 +92,7 @@ const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID ?? '').trim() || null;
 const phoneFails = new AttemptLimiter(5, 15 * 60_000);   // bitta raqamga 15 daqiqada 5 ta xato parol — keyin blok
 const ipFails = new AttemptLimiter(20, 15 * 60_000);     // bitta IP'dan 15 daqiqada 20 ta muvaffaqiyatsiz kirish
 const signupsByIp = new AttemptLimiter(10, 60 * 60_000); // bitta IP'dan soatiga 10 ta yangi hisob (spam hisoblarga qarshi)
+const promoFails = new AttemptLimiter(8, 15 * 60_000);   // promo kodni topishga urinishlar (IP bo'yicha)
 const resetFails = new AttemptLimiter(10, 15 * 60_000); // parol tiklash: noto'g'ri/eskirgan kalit bilan urinishlar
 const DB_FILE = process.env.DB_PATH ?? new URL('./data.sqlite', import.meta.url).pathname;
 const db = createDb(DB_FILE);
@@ -445,6 +447,22 @@ const httpServer = createServer(async (req, res) => {
       if (req.method === 'PUT') { const b = await readJson(req, 8192); return send(res, 200, { items: updateSettings(db, (b.values ?? {}) as Record<string, unknown>, me.id) }); }
     }
     // ---- O'z karta-to'lov moduli: sozlama, kartalar, holat (faqat admin) ----
+    if (req.method === 'POST' && url.pathname === '/api/promo/redeem') {
+      const p = byToken(db, String(req.headers['x-token'] ?? ''));
+      promoFails.check(ip);
+      try { const r = redeemCode(db, p.id, (await readJson(req, 512)).code); return send(res, 200, r); } catch (e) { if (e instanceof ApiError && e.status === 404) promoFails.fail(ip); throw e; }
+    }
+    if (url.pathname === '/api/admin/promo-codes' && (req.method === 'GET' || req.method === 'POST')) {
+      const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
+      if (req.method === 'POST') { const c = createCode(db, await readJson(req, 1024)); audit(db, me.id, 'promo.create', null, { code: c.code, days: c.days, maxUses: c.maxUses }); return send(res, 200, { codes: listCodes(db), created: c.code }); }
+      return send(res, 200, { codes: listCodes(db) });
+    }
+    const pcm = url.pathname.match(/^\/api\/admin\/promo-codes\/([A-Za-z0-9]{4,20})\/active$/);
+    if (pcm && req.method === 'POST') {
+      const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
+      const on = (await readJson(req, 64)).active === true; setCodeActive(db, pcm[1]!, on); audit(db, me.id, 'promo.active', null, { code: pcm[1], on });
+      return send(res, 200, { codes: listCodes(db) });
+    }
     if (url.pathname === '/api/admin/pass-promo' && (req.method === 'GET' || req.method === 'PUT')) {
       const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
       if (req.method === 'PUT') { const b = await readJson(req, 512); const w = setPromo(db, b.startsAt, b.endsAt); audit(db, me.id, 'pass.promo', null, w); return send(res, 200, w); }

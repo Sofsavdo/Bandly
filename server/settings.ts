@@ -39,6 +39,8 @@ export const SETTINGS: SettingDef[] = [
   { key: 'REF_XP', group: 'referral', label: 'Taklif bonusi: ikkala tomonga XP', def: 100, min: 0, max: 150 },
   { key: 'REF_PLAN_DAYS', group: 'referral', label: 'Taklif bonusi: ikkala tomonga All Access kunlari', hint: '0 — o‘chiq', def: 0, min: 0, max: 30, unit: 'day' },
   { key: 'REF_PLAN_MONTHLY_CAP', group: 'referral', label: 'Taklif qilgan bir kishiga 30 kunda ko‘pi bilan bonus', def: 3, min: 0, max: 100 },
+  { key: 'INVITE_TARGET', group: 'referral', label: 'Taklif aksiyasi: nechta faol do‘st kerak', def: 3, min: 1, max: 50 },
+  { key: 'INVITE_DAYS', group: 'referral', label: 'Taklif aksiyasi: bepul General English kunlari', hint: '0 — o‘chiq', def: 30, min: 0, max: 365, unit: 'day' },
   // Creator (hamkor) dasturi: mukofot qoidalari (summa, foiz, byudjet) "Hamkorlar → Mukofot" bo'limida; bu yerda — umumiy qoida
   { key: 'CREATOR_CREDIT_FIRST', group: 'creator', label: 'Creator krediti: qaysi havola hisobga olinadi', hint: 'Faqat yangi hisob-kitoblarga ta’sir qiladi', def: 0, min: 0, max: 1 },
   // Narxlar (so'm / oy; 3 va 12 oylik narx shundan hisoblanadi)
@@ -128,7 +130,7 @@ export function publicLimits(env: NodeJS.ProcessEnv = process.env) {
       premium: { voiceMin: v('PREMIUM_DAILY_MINUTES') * 30, voiceDaily: v('PREMIUM_DAILY_MINUTES'), writing: v('PLAN_PREMIUM_WRITING'), speaking: v('PLAN_PREMIUM_SPEAKING') },
     },
     passes: { day: { price: v('PASS_DAY_PRICE'), voiceMin: v('PASS_DAY_VOICE_MIN') }, week: { price: v('PASS_WEEK_PRICE'), voiceMin: v('PASS_WEEK_VOICE_MIN') } },
-    referral: { xp: v('REF_XP'), planDays: v('REF_PLAN_DAYS') },
+    referral: { xp: v('REF_XP'), planDays: v('REF_PLAN_DAYS'), inviteTarget: v('INVITE_TARGET'), inviteDays: v('INVITE_DAYS') },
     coach: { textPerDay: v('AI_COACH_DAILY_LIMIT') },
   };
 }

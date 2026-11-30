@@ -7,6 +7,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { awardXp } from './xp';
 import { extend } from './payments';
 import { tracksOf } from './pricing';
+import { grantFree } from './passes';
+import { settingValue } from './settings';
 
 /** Ikkala tomonga beriladigan XP (admin panel: REF_XP). Har chaqiruvda o'qiladi. */
 export const refXp = (env: NodeJS.ProcessEnv = process.env): number => Math.max(0, Math.min(150, Math.floor(Number(env.REF_XP ?? 100) || 0)));
@@ -81,11 +83,30 @@ export function maybeRewardReferral(db: DatabaseSync, playerId: number, now = Da
       db.prepare('UPDATE players SET ref_host_days = ? WHERE id = ?').run(days, playerId);
     }
   }
+  try { maybeInviteReward(db, p.referred_by, now, env); } catch (e) { console.error('[invite]', (e as Error).message); }
   return true;
 }
 
-export interface RefStats { code: string; invited: number; activated: number; xpEach: number; planDays: number }
+/** Aksiya: har `INVITE_TARGET` ta faol do'st uchun taklif qilganga `INVITE_DAYS` kun bepul General English (Sellzen ovozisiz — xarajatsiz).
+ *  Faol do'st: birinchi mashg'ulotni bajargan va Telegram yoki telefon bilan bog'langan hisob (ommaviy soxta hisoblarga qarshi). */
+export function qualifiedFriends(db: DatabaseSync, inviterId: number): number {
+  return (db.prepare('SELECT COUNT(*) AS n FROM players WHERE referred_by = ? AND ref_rewarded = 1 AND (tg_id IS NOT NULL OR phone IS NOT NULL)').get(inviterId) as { n: number }).n;
+}
+export function maybeInviteReward(db: DatabaseSync, inviterId: number, now = Date.now(), env: NodeJS.ProcessEnv = process.env): number {
+  const days = settingValue('INVITE_DAYS', env), target = settingValue('INVITE_TARGET', env);
+  if (days <= 0 || target <= 0) return 0;
+  const batches = Math.floor(qualifiedFriends(db, inviterId) / target);
+  const done = (db.prepare('SELECT COUNT(*) AS n FROM invite_rewards WHERE inviter_id = ?').get(inviterId) as { n: number }).n;
+  let given = 0;
+  for (let b = done + 1; b <= batches; b++) {
+    if (Number(db.prepare('INSERT OR IGNORE INTO invite_rewards (inviter_id, batch, at) VALUES (?, ?, ?)').run(inviterId, b, now).changes) === 0) continue;
+    grantFree(db, inviterId, days, 0, 'invite', now); given += days;
+  }
+  return given;
+}
+
+export interface RefStats { code: string; invited: number; activated: number; xpEach: number; planDays: number; qualified: number; inviteTarget: number; inviteDays: number }
 export function refStats(db: DatabaseSync, playerId: number): RefStats {
   const r = db.prepare('SELECT COUNT(*) AS invited, COALESCE(SUM(ref_rewarded), 0) AS activated FROM players WHERE referred_by = ?').get(playerId) as { invited: number; activated: number };
-  return { code: refCodeOf(db, playerId), invited: r.invited, activated: r.activated, xpEach: refXp(), planDays: refPlanDays() };
+  return { code: refCodeOf(db, playerId), invited: r.invited, activated: r.activated, xpEach: refXp(), planDays: refPlanDays(), qualified: qualifiedFriends(db, playerId), inviteTarget: settingValue('INVITE_TARGET'), inviteDays: settingValue('INVITE_DAYS') };
 }

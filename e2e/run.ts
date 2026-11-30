@@ -448,6 +448,24 @@ try {
     await g.getByText('Videoda Instagram sahifamizni belgilang: @sellzen.uz.').waitFor({ timeout: 8000 });
   });
 
+  await step('F5. Promo kod: admin yaratadi → o‘quvchi «Tariflar»da kiritadi → bepul General English (ovozsiz); ikkinchi marta rad etiladi', async () => {
+    assert.ok(adminToken, 'admin tokeni');
+    const mkc = await api('/api/admin/promo-codes', { method: 'POST', token: adminToken, body: JSON.stringify({ code: 'E2EPROMO', days: 30, maxUses: 5, note: 'e2e' }) });
+    assert.equal(mkc.status, 200, JSON.stringify(mkc.json));
+    assert.equal((await api('/api/promo/redeem', { method: 'POST', body: JSON.stringify({ code: 'E2EPROMO' }) })).status, 401, 'kirmagan foydalanuvchi ishlata olmaydi');
+    const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Promo Buyer' }) })).json.token);
+    const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Promo Buyer' }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A1', xp: 0 }) });
+    await p.goto(`${base}/#/pricing`); await p.waitForTimeout(1200);
+    await p.locator('#promo-code').fill('e2epromo');
+    await p.getByRole('button', { name: 'Faollashtirish' }).click();
+    await p.getByText('Promo kod faollashdi: 30 kun General English.').waitFor({ timeout: 8000 });
+    assert.equal((await api('/api/me', { token: tk })).json.plan, 'general', 'bo‘limlar ochildi');
+    assert.equal((await api('/api/coach/minutes', { token: tk })).json.total, 0, 'Sellzen daqiqasi yo‘q');
+    assert.equal((await api('/api/promo/redeem', { method: 'POST', token: tk, body: JSON.stringify({ code: 'E2EPROMO' }) })).status, 409, 'ikkinchi marta rad etiladi');
+    assert.equal((await api('/api/promo/redeem', { method: 'POST', token: tk, body: JSON.stringify({ code: 'NOSUCHCODE' }) })).status, 404);
+    await p.context().close();
+  });
+
   await step('K. Admin paneli: hamkor mukofot qoidasi — so‘mda yaratish, tahrirlash, yoqish; kredit rejimi «Limitlar»da', async () => {
     const a = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: adminToken, nickname: 'E2E Admin' }) });
     await a.goto(`${base}/#/admin`);

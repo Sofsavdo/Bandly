@@ -6,7 +6,7 @@ import { useCached } from '../lib/cached';
 import { getAccount } from '../lib/account';
 import { L } from '../i18n';
 
-interface Ref { code: string; invited: number; activated: number; xpEach: number; planDays?: number; bot: string | null }
+interface Ref { code: string; invited: number; activated: number; xpEach: number; planDays?: number; qualified?: number; inviteTarget?: number; inviteDays?: number; bot: string | null }
 
 export function InviteCard() {
   const acc = getAccount();
@@ -30,6 +30,13 @@ export function InviteCard() {
           <p className="muted" style={{ margin: '2px 0 10px' }}>{r.planDays ? L('Do‘stingiz birinchi darsni tugatsa — ikkalangizga +{0} kun All Access va +{1} XP.', [r.planDays, r.xpEach]) : L('Do‘stingiz birinchi darsni tugatsa — ikkalangizga +{0} XP.', [r.xpEach])}</p>
         </div>
       </div>
+      {!!r.inviteDays && !!r.inviteTarget && (
+        <div className="invite-goal">
+          <p><b>{L('{0} ta do‘st taklif qiling — {1} kun General English bepul (Sellzen ovozli suhbatsiz).', [r.inviteTarget, r.inviteDays])}</b></p>
+          <div className="invite-bar" role="progressbar" aria-valuemin={0} aria-valuemax={r.inviteTarget} aria-valuenow={(r.qualified ?? 0) % r.inviteTarget}><i style={{ width: `${(((r.qualified ?? 0) % r.inviteTarget) / r.inviteTarget) * 100}%` }} /></div>
+          <small className="muted">{L('Hisobga olingan do‘stlar: {0} / {1}', [(r.qualified ?? 0) % r.inviteTarget, r.inviteTarget])}</small>
+        </div>
+      )}
       <div className="invite-link"><code>{link.replace(/^https?:\/\//, '')}</code><button className="icon-btn sm" aria-label={L('Nusxalash')} onClick={() => { void navigator.clipboard?.writeText(link).then(() => setMsg(L('Havola nusxalandi'))); }}><Copy size={16} /></button></div>
       <div className="row" style={{ marginTop: 10, justifyContent: 'space-between' }}>
         <span className="muted">{L('Taklif qilinganlar: {0} · faol: {1}', [r.invited, r.activated])}</span>
