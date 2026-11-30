@@ -5,6 +5,7 @@ import { fmtDate, fmtSum, payConfig, startPurchase, type PayConfig } from '../li
 import { setPlan, useProfile } from '../lib/store';
 import { Illo } from '../components/Illo';
 import { PassOffer } from '../components/PassOffer';
+import { PromoRedeem } from '../components/PromoRedeem';
 import { track, trackUser } from '../lib/track';
 import { L } from '../i18n';
 
@@ -47,6 +48,7 @@ export default function Pricing() {
       </div>
 
       <PassOffer />
+      <PromoRedeem />
       <div className="plans4">
         <div className="card plan free">
           <span className="blob green"><Gift /></span>

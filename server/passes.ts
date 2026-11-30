@@ -25,6 +25,9 @@ export function ensurePassTable(db: DatabaseSync): void {
   db.exec('CREATE TABLE IF NOT EXISTS pass_promo (id INTEGER PRIMARY KEY CHECK (id = 1), starts_at INTEGER, ends_at INTEGER)');
   db.exec('CREATE TABLE IF NOT EXISTS passes (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL, kind TEXT NOT NULL, starts_at INTEGER NOT NULL, until INTEGER NOT NULL, voice_sec REAL NOT NULL, used_sec REAL NOT NULL DEFAULT 0, payment_id TEXT UNIQUE)');
   db.exec('CREATE INDEX IF NOT EXISTS passes_player ON passes (player_id, until)');
+  db.exec('CREATE TABLE IF NOT EXISTS promo_codes (code TEXT PRIMARY KEY, days INTEGER NOT NULL, voice_min INTEGER NOT NULL DEFAULT 0, max_uses INTEGER, used INTEGER NOT NULL DEFAULT 0, expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1, note TEXT, created_at INTEGER NOT NULL)');
+  db.exec('CREATE TABLE IF NOT EXISTS promo_redeems (code TEXT NOT NULL, player_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (code, player_id))');
+  db.exec('CREATE TABLE IF NOT EXISTS invite_rewards (inviter_id INTEGER NOT NULL, batch INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (inviter_id, batch))');
 }
 
 /** To'lov yetkazilganda chaqiriladi (payments.applyResult tranzaksiyasi ichida). Voice daqiqasi to'lov paytidagi sozlamadan. */
@@ -79,4 +82,17 @@ export function setPromo(db: DatabaseSync, startsAt: unknown, endsAt: unknown): 
 export function promoOpen(db: DatabaseSync, now: number): boolean {
   const w = getPromo(db);
   return (w.startsAt === null || now >= w.startsAt) && (w.endsAt === null || now < w.endsAt);
+}
+
+/** Bepul General English (promo kod yoki taklif mukofoti): bo'limlar `days` kunga ochiladi, Sellzen ovozi faqat `voiceMin` daqiqa (standart 0 — xarajatsiz). */
+export function grantFree(db: DatabaseSync, playerId: number, days: number, voiceMin: number, kind: 'promo' | 'invite', now: number): number {
+  const last = (db.prepare('SELECT MAX(until) AS u FROM passes WHERE player_id = ?').get(playerId) as { u: number | null }).u ?? 0;
+  const start = Math.max(now, last);
+  db.prepare('INSERT INTO passes (player_id, kind, starts_at, until, voice_sec) VALUES (?, ?, ?, ?, ?)').run(playerId, kind, start, start + days * DAY, voiceMin * 60);
+  for (const t of ['grammar', 'mocks']) {
+    const cur = db.prepare('SELECT until FROM subscriptions WHERE player_id = ? AND track = ?').get(playerId, t) as { until: number } | undefined;
+    const until = Math.max(now, cur?.until ?? 0) + days * DAY;
+    db.prepare('INSERT INTO subscriptions (player_id, track, until) VALUES (?, ?, ?) ON CONFLICT(player_id, track) DO UPDATE SET until = excluded.until').run(playerId, t, until);
+  }
+  return start + days * DAY;
 }

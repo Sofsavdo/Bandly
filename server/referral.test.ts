@@ -18,7 +18,7 @@ assert.equal(attachReferral(db, guest.id, code), true);
 assert.equal(attachReferral(db, guest.id, code), false);
 assert.equal(attachReferral(db, host.id, code), false);
 assert.equal(attachReferral(db, guest.id, 'BAD!!'), false);
-assert.deepEqual({ ...refStats(db, host.id), code: 'x' }, { code: 'x', invited: 1, activated: 0, xpEach: refXp(), planDays: refPlanDays() });
+assert.deepEqual({ ...refStats(db, host.id), code: 'x' }, { code: 'x', invited: 1, activated: 0, xpEach: refXp(), planDays: refPlanDays(), qualified: 0, inviteTarget: 3, inviteDays: 30 });
 
 // O'yin o'ynash mukofot bermaydi; birinchi dars — ikkalasiga XP, faqat bir marta
 const xp = (id: number) => (db.prepare('SELECT COALESCE(SUM(accepted),0) AS s FROM xp_events WHERE player_id = ?').get(id) as { s: number }).s;
