@@ -2,6 +2,7 @@
 // Google topa oladigan oddiy HTML (SPA emas): matn sahifaning o'zida, hisoblash kichik ichki skript bilan.
 // Ishlatish: npx tsx scripts/seo/gen.ts   (test: scripts/seo/gen.test.ts — fayllar kontent bilan mosligini tekshiradi)
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { articleFiles, articleUrls } from './articles';
 import { join } from 'node:path';
 import { LISTENING_TABLE, READING_ACADEMIC_TABLE, READING_GENERAL_TABLE } from '../../src/lib/band';
 import { UZ_MULTILEVEL } from '../../src/content/examFormats';
@@ -473,11 +474,12 @@ export function generate(): Record<string, string> {
     'shartlar.html': legalPage('terms', 'uz'),
     'ru/konfidentsialnost.html': legalPage('privacy', 'ru'),
     'ru/usloviya.html': legalPage('terms', 'ru'),
+    ...articleFiles(),
     'robots.txt': `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /r/\nSitemap: ${SITE}/sitemap.xml\n`,
   };
   // lastmod — qidiruv tizimlari yangilangan sahifalarni tezroq qayta o'qishi uchun (kontent o'zgarganda yangilang)
-  const LASTMOD = '2026-11-25';
-  const urls = ['/', '/vositalar/', ...PAGES.map((p) => pathOf('uz', p.slug)), '/ru/vositalar/', ...RU_PAGES.map((p) => pathOf('ru', p.slug)), ...Object.values(LEGAL_PATHS).flatMap((v) => [v.uz, v.ru])];
+  const LASTMOD = '2026-12-01';
+  const urls = ['/', '/vositalar/', ...PAGES.map((p) => pathOf('uz', p.slug)), '/ru/vositalar/', ...RU_PAGES.map((p) => pathOf('ru', p.slug)), ...Object.values(LEGAL_PATHS).flatMap((v) => [v.uz, v.ru]), ...articleUrls()];
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${LASTMOD}</lastmod>${u === '/' ? '<changefreq>weekly</changefreq><priority>1.0</priority>' : ''}</url>`).join('\n')}\n</urlset>\n`;
   return files;
 }
