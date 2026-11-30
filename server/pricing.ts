@@ -23,6 +23,7 @@ export function priceFor(plan: PlanId, days: number, env: NodeJS.ProcessEnv = pr
 
 /** To'lov yozuvidagi nom → ochiladigan bo'limlar. Yangi to'lovlarda tarif (general/exam/all), eskilarida bo'lim nomi. */
 export function tracksOf(planOrTrack: string): TrackId[] {
+  if (planOrTrack === 'pass_day' || planOrTrack === 'pass_week') return ['grammar', 'mocks']; // Kun/Hafta pass = General English bo'limlari
   const sp = SALE_PLANS.find((p) => p.id === planOrTrack);
   if (sp) return sp.tracks;
   return (TRACKS as string[]).includes(planOrTrack) ? [planOrTrack as TrackId] : [];

@@ -8,6 +8,7 @@ import { L } from '../i18n';
 export interface PayConfig { enabled: boolean; demo: boolean; limits?: import('../config').ServerLimits; periods: { days: number; label: string; note?: string | null; prices: Record<PlanId, number> }[] }
 export interface PayView { id: string; status: 'pending' | 'prepared' | 'success' | 'cancelled' | 'failed' | 'expired'; track: string; days: number; amount: number; pay_amount: number | null; card: string | null; expire_at: number; expires_in: number }
 
+export type PayTrack = PlanId | 'pass_day' | 'pass_week';
 export const PAY_EVENT = 'sellzen:pay';
 const OPEN_KEY = 'bandly.pay.open';
 
@@ -43,7 +44,7 @@ export async function refreshEntitlements(): Promise<void> {
   }
 }
 
-export const createPayment = (track: PlanId, days: number): Promise<PayView> =>
+export const createPayment = (track: PayTrack, days: number): Promise<PayView> =>
   api<PayView>('/api/pay/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: getAccount()?.token ?? '', track, days }) });
 export const payStatus = (id: string): Promise<PayView> => api<PayView>(`/api/pay/status/${id}`, { headers: hdr() });
 export const payCancel = (id: string): Promise<PayView> => api<PayView>(`/api/pay/cancel/${id}`, { method: 'POST', headers: hdr() });
@@ -52,7 +53,7 @@ export const rememberOpen = (id: string | null): void => { try { if (id) localSt
 export const openPaymentId = (): string | null => { try { return localStorage.getItem(OPEN_KEY); } catch { return null; } };
 
 /** Sotib olish oynasini ochadi (hisob bo'lmasa, avval laqab so'raydi). */
-export function startPurchase(track: PlanId, days = 30): void {
+export function startPurchase(track: PayTrack, days = 30): void {
   trackEvent('checkout_start');
   window.dispatchEvent(new CustomEvent(PAY_EVENT, { detail: { track, days } }));
 }

@@ -4,6 +4,7 @@ import { FREE_INFO, SALE_PERIODS, SALE_PLANS, periodPrice, type PlanId } from '.
 import { fmtDate, fmtSum, payConfig, startPurchase, type PayConfig } from '../lib/pay';
 import { setPlan, useProfile } from '../lib/store';
 import { Illo } from '../components/Illo';
+import { PassOffer } from '../components/PassOffer';
 import { track, trackUser } from '../lib/track';
 import { L } from '../i18n';
 
@@ -45,6 +46,7 @@ export default function Pricing() {
         <Illo kind="star" size={124} />
       </div>
 
+      <PassOffer />
       <div className="plans4">
         <div className="card plan free">
           <span className="blob green"><Gift /></span>

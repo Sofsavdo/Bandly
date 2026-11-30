@@ -26,6 +26,7 @@ import { claimBotPhone, ensureLeadsTable, getBotRef, hasBotPhone, hasLead, listL
 import { liveCost, livePrice, setUsageSink, textCost, textPrice, withAiCtx } from './aiUsage';
 import { cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor } from './payments';
 import { demoMode, PERIODS, PLAN_IDS, priceFor } from './pricing';
+import { isPassOnly, passVoice } from './passes';
 import { addCall, callLeft, planMonthSeconds, premiumDailySeconds, ttsSeconds, voiceLeft } from './callMinutes';
 import { ensureSettings, listSettings, publicLimits, settingValue, updateSettings } from './settings';
 import { addBand, bandStats, deleteBand, listBands, summary as bandSummary } from './bands';
@@ -724,6 +725,7 @@ const httpServer = createServer(async (req, res) => {
       const tk = String(req.headers['x-token'] ?? ''); const pid = byToken(db, tk).id; const sub = entitlements(db, tk).plan !== null;
       const planNow = sub ? entitlements(db, String(req.headers['x-token'] ?? '')).plan : null;
       if (planNow === 'premium') return send(res, 200, { subscribed: true, premium: true, total: Math.round(premiumDailySeconds() / 60), left: Math.floor(voiceLeft(db, pid, planNow) / 60) });
+      if (planNow === 'general' && isPassOnly(db, pid, Date.now())) return send(res, 200, { subscribed: true, total: Math.round(passVoice(db, pid, Date.now()).total / 60), left: Math.floor(voiceLeft(db, pid, planNow) / 60) }); // Kun/Hafta pass
       return send(res, 200, { subscribed: sub, total: Math.round(planMonthSeconds(planNow) / 60), left: Math.floor((sub ? voiceLeft(db, pid, planNow) : callLeft(db, pid, false)) / 60) });
     }
     // Nutqni tanish: brauzer yozib olgan bitta navbat (ovoz) → matn. Ovoz saqlanmaydi.

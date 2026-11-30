@@ -1897,3 +1897,14 @@ main.container.fit .idle-call { margin-block: 0; }
 .home .insights { background: linear-gradient(160deg, var(--sky-50) 0%, var(--surface) 60%); }
 .home .daily-card.word { background: linear-gradient(160deg, var(--butter-50) 0%, var(--surface) 70%); }
 .home .prog-bar i { background: linear-gradient(90deg, var(--teal), var(--brand)); }
+
+/* Aksiya: Kun/Hafta pass */
+.pass-offer { margin: 14px 0; padding: 14px; border-radius: 16px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: rgba(255, 180, 60, .08); }
+.pass-offer h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 6px; font-size: 16px; }
+.pass-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.pass-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.04); }
+.pass-card .price { font-size: 20px; font-weight: 800; }
+.pass-card p { margin: 0; font-size: 13px; }
+.pass-card .btn { margin-top: auto; }
+.pass-offer.compact { margin: 8px 0 0; padding: 8px; }
+.pass-offer.compact .pass-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

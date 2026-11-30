@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { ApiError, byToken, createDb, join } from './db';
+import type { Created, HamyonApi } from './hamyon';
+import { applyResult, createPayment, entitlements } from './payments';
+import { addCall, voiceLeft } from './callMinutes';
+import { activePasses, isPassOnly, passVoice } from './passes';
+
+const DAY = 86_400_000;
+const T0 = Date.UTC(2026, 0, 1);
+let n = 0;
+const api: HamyonApi = {
+  async create(_o: string, amount: number, busy?: Set<number>) { let a = amount; while (busy?.has(a)) a++; return { payment_id: `H${++n}`, card: '8600111122223333', amount: a, expire_at: Math.floor(T0 / 1000) + 300 } satisfies Created; },
+  async status() { return { status: 'pending', amount: 0, shop_id: '1' }; },
+  async cancel() { /* */ },
+} as unknown as HamyonApi;
+
+// ---- Sozlama: standart narxlar va daqiqalar ----
+assert.deepEqual(activePasses({}).map((p) => [p.kind, p.price, p.voiceMin, p.days]), [['day', 7900, 10, 1], ['week', 24900, 40, 7]]);
+assert.deepEqual(activePasses({ PASS_DAY_PRICE: '0' }).map((p) => p.kind), ['week'], 'narx 0 — o‘chiq');
+
+const db = createDb(':memory:');
+const u0 = join(db, 'Ali', T0);
+const u = { ...u0, id: byToken(db, u0.token).id };
+
+// ---- Kun pass: summa serverdan, bo'limlar ochiladi, ovoz daqiqasi cheklangan ----
+const pay = await createPayment(db, api, u.token, 'pass_day', 999, T0, {});
+assert.equal(pay.amount, 7900, 'mijoz yuborgan kun soni va summa e’tiborsiz');
+assert.equal(pay.days, 1);
+assert.equal(applyResult(db, pay.id, 'paid', { paidAmount: pay.pay_amount ?? pay.amount }, T0 + 1000), 'delivered');
+assert.equal(applyResult(db, pay.id, 'paid', { paidAmount: pay.pay_amount ?? pay.amount }, T0 + 2000), 'already', 'ikki marta berilmaydi');
+const ent = entitlements(db, u.token, T0 + 5000);
+assert.equal(ent.plan, 'general');
+assert.ok(ent.subs.grammar! > T0 + 5000 && ent.subs.grammar! <= T0 + DAY + 1000, 'bir kunlik');
+assert.equal(isPassOnly(db, u.id, T0 + 5000), true);
+assert.equal(voiceLeft(db, u.id, 'general', T0 + 5000), 600, '10 daqiqa');
+addCall(db, u.id, 240, T0 + 6000);
+assert.equal(voiceLeft(db, u.id, 'general', T0 + 7000), 360, 'sarflangani ayriladi');
+assert.deepEqual(passVoice(db, u.id, T0 + 7000), { total: 600, left: 360 });
+addCall(db, u.id, 9999, T0 + 8000);
+assert.equal(voiceLeft(db, u.id, 'general', T0 + 9000), 0, 'daqiqa tugadi, manfiy emas');
+assert.equal(voiceLeft(db, u.id, 'general', T0 + DAY + 10), 0, 'pass tugagach — passda daqiqa yo‘q');
+
+// ---- Faol pass/obuna bor bo'lsa, yana sotilmaydi ----
+await assert.rejects(createPayment(db, api, u.token, 'pass_week', 7, T0 + 100, {}), (e: ApiError) => e.status === 409);
+
+// ---- Pass tugagach: hafta pass, 7 kun, 40 daqiqa ----
+const T1 = T0 + 3 * DAY;
+const w = await createPayment(db, api, u.token, 'pass_week', 7, T1, {});
+assert.equal(w.amount, 24900);
+applyResult(db, w.id, 'paid', { paidAmount: w.pay_amount ?? w.amount }, T1 + 10);
+assert.equal(voiceLeft(db, u.id, 'general', T1 + 20), 2400);
+assert.equal(entitlements(db, u.token, T1 + 6 * DAY).plan, 'general');
+assert.equal(entitlements(db, u.token, T1 + 8 * DAY).plan, null, '7 kundan keyin yopiladi');
+
+// ---- O'chirilgan pass sotilmaydi; oylik obunada ovoz oylik hisobdan ----
+await assert.rejects(createPayment(db, api, join(db, 'Vali', T0).token, 'pass_day', 1, T0, { PASS_DAY_PRICE: '0' }), (e: ApiError) => e.status === 400);
+const m0 = join(db, 'Lola', T0);
+const m = { ...m0, id: byToken(db, m0.token).id };
+const mp = await createPayment(db, api, m.token, 'general', 30, T0, {});
+applyResult(db, mp.id, 'paid', { paidAmount: mp.pay_amount ?? mp.amount }, T0 + 10);
+assert.equal(isPassOnly(db, m.id, T0 + 20), false);
+assert.equal(voiceLeft(db, m.id, 'general', T0 + 20), 3600, 'General oylik: 60 daqiqa');
+console.log('passes.test: OK');

@@ -23,6 +23,7 @@ import { addMistake } from '../lib/mistakes';
 import { logErrors } from '../lib/adaptive/store';
 import { isTaxonomyId, type TaxonomyId } from '../lib/adaptive/taxonomy';
 import { L } from '../i18n';
+import { PassOffer } from '../components/PassOffer';
 import { FREE_INFO, SALE_PLANS } from '../config';
 
 type Phase = 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking' | 'error';
@@ -381,6 +382,7 @@ export default function Coach() {
           </div>
         </div>
         {limitMsg && <p className="notice voice-limit" role="status">{limitMsg} {limitKind === 'quota' && <a href="#/pricing">{minutes?.subscribed ? L('Premium: kuniga {0} daqiqa', [SALE_PLANS.find((x) => x.id === 'premium')?.voiceDaily ?? 30]) : L('Obuna: oyiga {0} daqiqadan', [SALE_PLANS[0]!.voiceMin])}</a>}</p>}
+        {limitMsg && limitKind === 'quota' && <PassOffer compact />}
         {status && !status.coach && <p className="notice">{L('Sellzen tez orada ochiladi.')}</p>}
         {acc ? <TutorSetup onStart={start} disabled={!status?.coach} /> : <JoinForm onJoined={setAcc} text={L('Suhbat uchun hisobingizga kiring.')} />}
       </section>
@@ -415,6 +417,7 @@ export default function Coach() {
             {liveFailed && !!status?.live && <p className="notice" role="status">{L('Jonli ovozli suhbat hozir ishlamayapti — oddiy ovozli rejimda davom etamiz: siz gapirasiz, Sellzen matn va ovoz bilan javob beradi.')}</p>}
             {err && <p className="tutor-err">{err}</p>}
             {limitMsg && <p className="notice voice-limit" role="status">{limitMsg} {limitKind === 'quota' && <a href="#/pricing">{minutes?.subscribed ? L('Premium: kuniga {0} daqiqa', [SALE_PLANS.find((x) => x.id === 'premium')?.voiceDaily ?? 30]) : L('Obuna: oyiga {0} daqiqadan', [SALE_PLANS[0]!.voiceMin])}</a>}</p>}
+        {limitMsg && limitKind === 'quota' && <PassOffer compact />}
           </div>
         )}
       </main>
