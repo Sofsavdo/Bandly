@@ -31,8 +31,13 @@ export function PaySheet() {
 
   const begin = useCallback(async (w: { track: PayTrack; days: number }) => {
     setErr(''); setStage('creating'); trackUser('checkout_start');
+    const attempt = async (): Promise<PayView> => createPayment(w.track, w.days);
     try {
-      const v = await createPayment(w.track, w.days);
+      let v: PayView;
+      try { v = await attempt(); } catch (first) {
+        // Vaqtinchalik uzilish (to'lov xizmati band / tarmoq): bir marta o'zi qayta urinadi — foydalanuvchi "xato" ko'rib ketib qolmasin
+        if (/hozir javob bermayapti|aloqa yo‘q/i.test((first as Error).message)) { await new Promise((r) => setTimeout(r, 1500)); v = await attempt(); } else throw first;
+      }
       rememberOpen(v.id); setPay(v); deadline.current = Date.now() + v.expires_in * 1000; setLeft(v.expires_in); setStage('pending');
     } catch (e) { setErr((e as Error).message); setStage('error'); }
   }, []);
@@ -94,6 +99,17 @@ export function PaySheet() {
     try { await payCancel(pay.id); } catch { /* */ }
     rememberOpen(null); setStage('ended');
   };
+  /** «Men o'tkazdim»: holatni darhol so'raydi (server Hamyon'dan o'zi tekshiradi) va natijani aytadi. */
+  const checkNow = async (): Promise<void> => {
+    if (!pay) return;
+    setNote(L('To‘lov kutilmoqda…'));
+    try {
+      const v = await payStatus(pay.id);
+      if (v.status === 'success') { setStage('success'); rememberOpen(null); sfx('level'); confetti(80); void refreshEntitlements(); setNote(''); }
+      else if (v.status === 'cancelled' || v.status === 'expired' || v.status === 'failed') { setStage('ended'); rememberOpen(null); setNote(''); }
+      else setNote(L('Hali tushmadi. Bir necha soniya kuting — tizim avtomatik tekshiradi.'));
+    } catch { setNote(L('Hali tushmadi. Bir necha soniya kuting — tizim avtomatik tekshiradi.')); }
+  };
   const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
 
   return (
@@ -139,6 +155,7 @@ export function PaySheet() {
               <li>{L('O‘tkazma qilingach, obuna bir necha soniyada o‘zi yoqiladi.')}</li>
             </ol>
             <p className="evidence"><Loader2 className="spin" size={14} />  {L('To‘lov kutilmoqda…')}</p>
+            <button className="btn primary" style={{ width: '100%' }} onClick={() => void checkNow()}>{L('Men o‘tkazdim — tekshirish')}</button>
             <div className="row"><button className="btn" onClick={cancel}>{L('Bekor qilish')}</button><button className="btn" onClick={close}>{L('Yopish (fonda kuzatiladi)')}</button></div>
           </div>
         )}

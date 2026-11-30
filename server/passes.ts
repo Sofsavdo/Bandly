@@ -27,6 +27,8 @@ export function ensurePassTable(db: DatabaseSync): void {
   db.exec('CREATE INDEX IF NOT EXISTS passes_player ON passes (player_id, until)');
   db.exec('CREATE TABLE IF NOT EXISTS promo_codes (code TEXT PRIMARY KEY, days INTEGER NOT NULL, voice_min INTEGER NOT NULL DEFAULT 0, max_uses INTEGER, used INTEGER NOT NULL DEFAULT 0, expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1, note TEXT, created_at INTEGER NOT NULL)');
   db.exec('CREATE TABLE IF NOT EXISTS promo_redeems (code TEXT NOT NULL, player_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (code, player_id))');
+  db.exec('CREATE TABLE IF NOT EXISTS broadcasts (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, admin_id INTEGER, text TEXT NOT NULL, route TEXT NOT NULL, audience TEXT NOT NULL, total INTEGER NOT NULL, sent INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL)');
+  db.exec('CREATE TABLE IF NOT EXISTS wall_offers (player_id INTEGER NOT NULL, day TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (player_id, day))');
   db.exec('CREATE TABLE IF NOT EXISTS invite_rewards (inviter_id INTEGER NOT NULL, batch INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (inviter_id, batch))');
 }
 
