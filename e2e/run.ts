@@ -215,6 +215,7 @@ try {
     const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Pass Buyer' }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A1', xp: 0 }) });
     const before = hp.size;
     await p.goto(`${base}/#/pricing`); await p.waitForTimeout(1200);
+    assert.ok(await p.locator('.plans-pill').first().isVisible(), '«Obuna» tugmasi sarlavhada doim ko‘rinadi');
     await p.locator('main .pass-offer').waitFor({ timeout: 8000 });
     assert.match(await p.locator('main .pass-offer').innerText(), /Kun pass[\s\S]*7\s900[\s\S]*Hafta pass[\s\S]*24\s900/, 'ikkala pass narxi bilan ko‘rinadi');
     await p.locator('main .pass-card button').first().click();

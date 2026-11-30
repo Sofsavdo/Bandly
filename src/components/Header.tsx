@@ -1,5 +1,5 @@
 import { Logo } from './Logo';
-import { BarChart3, Megaphone, Users, Flame, LogIn, LogOut, Menu, Pencil, Phone, Star, Target, User, X } from 'lucide-react';
+import { BarChart3, Crown, Megaphone, Users, Flame, LogIn, LogOut, Menu, Pencil, Phone, Star, Target, User, X } from 'lucide-react';
 import { getAccount, onAccountChange } from '../lib/account';
 import { SignOutDialog } from './SignOutDialog';
 import { LangPicker } from './LangPicker';
@@ -64,7 +64,7 @@ export function Header({ hash }: { hash: string }) {
           </nav>
           <div className="header-right">
             <Stats />
-            <a className="btn primary sm header-cta" href="#/pricing">{t('cta.plans')}</a>
+            <a className="plans-pill" href="#/pricing" aria-label={L('Obuna turlari')}><Crown size={16} aria-hidden="true" /><span>{L('Obuna')}</span></a>
             <a className="icon-btn desk-only" href={PROFILE.href} aria-label={t('nav.profile')}><User size={18} /></a>
             <button className="icon-btn menu-btn" aria-label={t('nav.menu')} onClick={() => setOpen(true)}><Menu size={20} /></button>
           </div>
