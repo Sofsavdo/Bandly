@@ -129,13 +129,15 @@ export async function statusFor(db: DatabaseSync, api: HamyonApi | null, shopId:
   return view(p, now);
 }
 
-export async function cancelPayment(db: DatabaseSync, api: HamyonApi | null, token: string, id: string, now = Date.now()) {
+/** Foydalanuvchi to'lovni nega bekor qilgani (ixtiyoriy so'rov): analitikada «nega to'lamayapti» ni ko'rsatadi. */
+export const CANCEL_WHY = ['trust', 'price', 'method', 'later', 'other'] as const;
+export async function cancelPayment(db: DatabaseSync, api: HamyonApi | null, token: string, id: string, now = Date.now(), why?: unknown) {
   const pl = byToken(db, token);
   const p = get(db, id);
   if (!p || p.player_id !== pl.id) throw new ApiError(404, 'To‘lov topilmadi');
   if ((OPEN as readonly string[]).includes(p.status)) {
     if (api && p.hamyon_payment_id) { try { await api.cancel(p.hamyon_payment_id); } catch { /* Hamyon o'zi 5 daqiqada yopadi */ } }
-    applyResult(db, id, 'cancel', { reason: 'user' }, now);
+    applyResult(db, id, 'cancel', { reason: (CANCEL_WHY as readonly string[]).includes(String(why)) ? `user:${String(why)}` : 'user' }, now);
   }
   return view(get(db, id)!, now);
 }

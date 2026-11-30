@@ -70,7 +70,7 @@ export function CohortPanel({ c }: { c: Cohort2 }) {
         <h4>{L('To‘lovlar')} · {L('Holat')}</h4>
         <div className="table-scroll"><table className="data wrap">
           <thead><tr><th>{L('Holat')}</th><th>{L('To‘lovlar')}</th><th>{L('Foydalanuvchilar')}</th><th>{L('Sabab')}</th></tr></thead>
-          <tbody>{c.period.payAttempts.map((p) => <tr key={p.status}><td>{p.status}</td><td>{num(p.n)}</td><td>{num(p.users)}</td><td>{p.reason || '—'}</td></tr>)}</tbody>
+          <tbody>{c.period.payAttempts.map((p) => <tr key={`${p.status}:${p.reason}`}><td>{p.status}</td><td>{num(p.n)}</td><td>{num(p.users)}</td><td>{p.reason || '—'}</td></tr>)}</tbody>
         </table></div>
       </>}
       <details className="fold">

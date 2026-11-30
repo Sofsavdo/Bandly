@@ -899,7 +899,7 @@ const httpServer = createServer(async (req, res) => {
     const ps = url.pathname.match(/^\/api\/pay\/(status|cancel)\/([a-f0-9]{8,40})$/);
     if (ps && req.method === (ps[1] === 'status' ? 'GET' : 'POST')) {
       const tok = String(req.headers['x-token'] ?? '');
-      return send(res, 200, ps[1] === 'status' ? await statusFor(db, payApi, hcfg?.shopId ?? '', tok, ps[2]) : await cancelPayment(db, payApi, tok, ps[2]));
+      return send(res, 200, ps[1] === 'status' ? await statusFor(db, payApi, hcfg?.shopId ?? '', tok, ps[2]) : await cancelPayment(db, payApi, tok, ps[2], Date.now(), ((await readJson(req, 256).catch(() => ({}))) as { why?: unknown }).why));
     }
     if (req.method === 'POST' && (url.pathname === '/api/pay/hamyon/prepare' || url.pathname === '/api/pay/hamyon/complete')) {
       if (!hcfg) throw new ApiError(503, 'To‘lov hali ulanmagan');

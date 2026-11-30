@@ -105,6 +105,15 @@ const c4 = await cancelPayment(db, f.api, b.token, pay4.id, T0 + 1000);
 assert.equal(c4.status, 'cancelled'); assert.equal(f.calls.cancel, 1);
 assert.equal(applyResult(db, pay4.id, 'paid', { paidAmount: pay4.pay_amount! }, T0 + 2000), 'delivered', 'kech kelgan to‘lov yo‘qolmaydi');
 assert.ok(entitlements(db, b.token, T0 + 3000).subs.exam! > T0);
+// Bekor qilish sababi (ixtiyoriy): analitikada «nega to'lamayapti» ni ko'rsatadi; noma'lum sabab e'tiborsiz
+{
+  const w = await createPayment(db, f.api, b.token, 'general', 30, T0 + 10_000, {});
+  await cancelPayment(db, f.api, b.token, w.id, T0 + 11_000, 'trust');
+  assert.equal((db.prepare('SELECT note FROM payments WHERE id = ?').get(w.id) as { note: string }).note, 'user:trust');
+  const w2 = await createPayment(db, f.api, b.token, 'general', 30, T0 + 20_000, {});
+  await cancelPayment(db, f.api, b.token, w2.id, T0 + 21_000, '<script>');
+  assert.equal((db.prepare('SELECT note FROM payments WHERE id = ?').get(w2.id) as { note: string }).note, 'user');
+}
 // Cancel callback allaqachon to'langan to'lovni bekor qilmaydi
 assert.equal(applyResult(db, pay4.id, 'cancel', {}), 'already');
 
