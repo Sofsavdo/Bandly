@@ -5,7 +5,13 @@ export const SLUGS = [
   'grammatikani-qayerdan-boshlash', 'gapirishni-oqish', 'soz-boyligini-oshirish', 'tinglab-tushunish-konikmasi', 'ai-ustoz-bilan-oqish',
   'maktab-oquvchilari-uchun-ingliz-tili', 'ingliz-tili-darajasini-aniqlash', 'kuniga-15-daqiqa-odat', 'xatolar-ustida-ishlash', 'talaffuz-ozbek-tilida-gapiruvchilar',
 ] as const;
-export type Slug = (typeof SLUGS)[number];
+/** Qo'shimcha maqolalar (more-<til>.ts). */
+export const SLUGS_MORE = [
+  'ielts-writing-task-1-qanday-yoziladi', 'ielts-mock-testlar-qanday-ishlatiladi', 'ingliz-tilida-email-yozish', 'frazal-fellar-qanday-oqish', 'idiomalar-va-iboralar',
+  'ish-suhbati-uchun-ingliz-tili', 'chet-elda-oqish-uchun-til-talablari', 'present-perfect-oson-tushuntirish', 'film-va-musiqa-bilan-ingliz-tili', 'imtihon-stressini-kamaytirish',
+] as const;
+export const ALL_SLUGS: readonly string[] = [...SLUGS, ...SLUGS_MORE];
+export type Slug = (typeof SLUGS)[number] | (typeof SLUGS_MORE)[number];
 /** secs: har biri [sarlavha, ...paragraflar]. faq: [savol, javob]. */
 export interface ArticleBody { title: string; desc: string; intro: string; secs: string[][]; faq: [string, string][] }
 export type Lang6 = 'uz' | 'ru' | 'en' | 'kk' | 'ky' | 'tg';
