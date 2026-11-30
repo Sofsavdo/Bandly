@@ -1,17 +1,23 @@
 // SEO maqolalar (qidiruvdan kirish uchun): 6 tilda, bir xil slug'lar. Natija: public/<til-yo'li>/<slug>.html va indeks sahifalari.
 // Kontent: scripts/seo/articles/<til>.ts. Faqat ochiq (hisobsiz) sahifalar; ilovada ko'rsatilishi shart emas.
-import { SLUGS, type Lang6, type Slug } from './articles/types';
+import { ALL_SLUGS as SLUGS, type ArticleBody, type Lang6, type Slug } from './articles/types';
 import { UZ } from './articles/uz';
 import { RU } from './articles/ru';
 import { EN } from './articles/en';
 import { KK } from './articles/kk';
 import { KY } from './articles/ky';
 import { TG } from './articles/tg';
+import { MORE_UZ } from './articles/more-uz';
+import { MORE_RU } from './articles/more-ru';
+import { MORE_EN } from './articles/more-en';
+import { MORE_KK } from './articles/more-kk';
+import { MORE_KY } from './articles/more-ky';
+import { MORE_TG } from './articles/more-tg';
 
 export const SITE = 'https://sellzen.uz';
 export const ARTICLE_DATE = '2026-12-01';
 export const LANGS: Lang6[] = ['uz', 'ru', 'en', 'kk', 'ky', 'tg'];
-const SETS = { uz: UZ, ru: RU, en: EN, kk: KK, ky: KY, tg: TG };
+const SETS: Record<Lang6, Record<string, ArticleBody>> = { uz: { ...UZ, ...MORE_UZ }, ru: { ...RU, ...MORE_RU }, en: { ...EN, ...MORE_EN }, kk: { ...KK, ...MORE_KK }, ky: { ...KY, ...MORE_KY }, tg: { ...TG, ...MORE_TG } };
 /** Til yo'li: uz — /maqolalar, boshqalari — /<til>/<bo'lim>. */
 export const ART_DIR: Record<Lang6, string> = { uz: '/maqolalar', ru: '/ru/stati', en: '/en/articles', kk: '/kk/makalalar', ky: '/ky/makalalar', tg: '/tg/maqolaho' };
 const NAME: Record<Lang6, string> = { uz: 'O‘zbekcha', ru: 'Русский', en: 'English', kk: 'Қазақша', ky: 'Кыргызча', tg: 'Тоҷикӣ' };
@@ -27,7 +33,7 @@ const UI: Record<Lang6, Ui> = {
   tg: { all: 'Ҳамаи мақолаҳо', h1: 'Мақолаҳо дар бораи забони англисӣ, IELTS, CEFR ва SAT', lead: 'Дастурҳои амалӣ оид ба омодагӣ ба имтиҳон, грамматика, захираи луғат ва гуфтугӯ.', app: 'Кушодани барнома', related: 'Инчунин хонед', faq: 'Саволҳои зиёд додашаванда', ctaH: 'Бо санҷиши ройгони сатҳ оғоз кунед', ctaP: 'Сатҳи худро тақрибан дар 3 дақиқа муайян кунед ва нақшаи шахсӣ гиред — бе қайд шудан.', ctaB: 'Оғози санҷиш', tag: 'Забони англисӣ, IELTS, CEFR ва SAT — бо устоди AI.', home: 'Саҳифаи асосӣ', updated: 'Навсозӣ шуд', footApp: 'Барнома', footTest: 'Санҷиши сатҳ', footPricing: 'Нархҳо', footBot: 'Боти Telegram', footLegal: ['Махфият', 'Шартҳо'], langLabel: 'Забон' },
 };
 /** Ochiq vositalar sahifalari (faqat uz va ru'da mavjud) — maqolalardan ichki havola. */
-const TOOL: Partial<Record<Slug, Partial<Record<Lang6, [string, string]>>>> = {
+const TOOL: Record<string, Partial<Record<Lang6, [string, string]>>> = {
   'ielts-band-qanday-hisoblanadi': { uz: ['/vositalar/ielts-band-kalkulyator', 'IELTS band kalkulyatori'] },
   'cefr-darajalari-qaysi-daraja': { uz: ['/vositalar/cefr-darajalari', 'CEFR darajalari jadvali'], ru: ['/ru/vositalar/urovni-cefr', 'Таблица уровней CEFR'] },
   'multilevel-imtihoni': { uz: ['/vositalar/multilevel-ball-hisoblash', 'Multilevel ball hisoblagich'], ru: ['/ru/vositalar/multilevel-bally', 'Калькулятор баллов Multilevel'] },
@@ -119,7 +125,7 @@ ${inner}
 /** Tanlangan tilni ilova bilan bir xil kalitda (bandly.lang) saqlaydi: «Testni boshlash» bosilganda ilova shu tilda ochiladi. Qidiruv botlariga ta'sir qilmaydi (qayta yo'naltirish yo'q). */
 const SCRIPT = (lang: Lang6): string => `(function(){var K='bandly.lang';try{if(!localStorage.getItem(K))localStorage.setItem(K,'${lang}')}catch(e){}document.querySelectorAll('.lang-menu a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem(K,a.getAttribute('data-l'))}catch(e){}})});document.addEventListener('click',function(e){var d=document.querySelector('details.lang-pick');if(d&&d.open&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=document.querySelector('details.lang-pick');if(d)d.open=false}})})();`;
 
-function articlePage(lang: Lang6, slug: Slug): string {
+function articlePage(lang: Lang6, slug: string): string {
   const u = UI[lang], a = SETS[lang][slug];
   const idx = SLUGS.indexOf(slug);
   const rel = [1, 2, 3].map((k) => SLUGS[(idx + k) % SLUGS.length]!);
