@@ -94,10 +94,13 @@ export function PaySheet() {
   const key = pay?.track ?? want?.track;
   const plan = key ? (key === 'pass_day' ? { title: L('Kun pass') } : key === 'pass_week' ? { title: L('Hafta pass') } : (SALE_PLANS.find((p) => p.id === key) ?? { title: TRACK_NAME[key as keyof typeof TRACK_NAME] ?? L('Obuna') })) : null;
   const close = () => { if (stage === 'pending') setNote(L('To‘lov fonda kuzatiladi: o‘tkazma qilsangiz, obuna avtomatik yoqiladi.')); setOpen(false); };
-  const cancel = async () => {
-    if (!pay || !window.confirm(L('To‘lovni bekor qilasizmi?'))) return;
-    try { await payCancel(pay.id); } catch { /* */ }
-    rememberOpen(null); setStage('ended');
+  const [asking, setAsking] = useState(false);
+  const cancel = (): void => { if (pay) setAsking(true); };
+  /** Bekor qilish sababini bir bosishda so'raymiz (ixtiyoriy) — nega to'lanmayotganini bilish uchun. */
+  const cancelWith = async (why?: string): Promise<void> => {
+    if (!pay) return;
+    try { await payCancel(pay.id, why); } catch { /* */ }
+    setAsking(false); rememberOpen(null); setStage('ended');
   };
   /** «Men o'tkazdim»: holatni darhol so'raydi (server Hamyon'dan o'zi tekshiradi) va natijani aytadi. */
   const checkNow = async (): Promise<void> => {
@@ -156,6 +159,17 @@ export function PaySheet() {
             </ol>
             <p className="evidence"><Loader2 className="spin" size={14} />  {L('To‘lov kutilmoqda…')}</p>
             <button className="btn primary" style={{ width: '100%' }} onClick={() => void checkNow()}>{L('Men o‘tkazdim — tekshirish')}</button>
+            {asking && (
+              <div className="pay-why" role="group" aria-label={L('Nega bekor qilyapsiz?')}>
+                <b>{L('Nega bekor qilyapsiz?')}</b>
+                <button className="btn sm" onClick={() => void cancelWith('trust')}>{L('Kartaga o‘tkazishga ishonchim komil emas')}</button>
+                <button className="btn sm" onClick={() => void cancelWith('price')}>{L('Narx qimmat')}</button>
+                <button className="btn sm" onClick={() => void cancelWith('method')}>{L('Boshqa to‘lov usuli kerak')}</button>
+                <button className="btn sm" onClick={() => void cancelWith('later')}>{L('Keyinroq to‘layman')}</button>
+                <button className="btn sm" onClick={() => void cancelWith('other')}>{L('Boshqa sabab')}</button>
+                <button className="btn sm" onClick={() => setAsking(false)}>{L('Davom etaman')}</button>
+              </div>
+            )}
             <div className="row"><button className="btn" onClick={cancel}>{L('Bekor qilish')}</button><button className="btn" onClick={close}>{L('Yopish (fonda kuzatiladi)')}</button></div>
           </div>
         )}

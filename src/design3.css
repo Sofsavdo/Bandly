@@ -1948,3 +1948,6 @@ main.container.fit .idle-call { margin-block: 0; }
 .invite-goal p { margin: 0 0 6px; font-size: 14px; }
 .invite-bar { height: 8px; border-radius: 6px; background: var(--surface-2, rgba(0,0,0,.08)); overflow: hidden; margin-bottom: 4px; }
 .invite-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd04d, #ffa31a); border-radius: 6px; }
+
+.pay-why { display: grid; gap: 6px; margin: 10px 0; }
+.pay-why .btn { text-align: left; }
