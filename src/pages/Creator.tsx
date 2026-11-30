@@ -19,7 +19,7 @@ export default function Creator() {
   useEffect(() => {
     void fetch('/api/creator', { headers: { 'x-token': getAccount()?.token ?? '' } }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error((j as { error?: string }).error ?? L('Xato {0}', [r.status])); setD(j); }).catch((e: Error) => setErr(e.message));
   }, []);
-  if (err) return <div className="card"><h2>{L('Hamkor kabineti')}</h2><p className="notice">{err}</p><p className="muted">{L('Hamkor bo‘lish uchun administrator bilan bog‘laning.')}</p></div>;
+  if (err) return <div className="card"><h2>{L('Hamkor kabineti')}</h2><p className="notice">{err}</p><p className="muted">{L('Hamkor bo‘lish uchun ariza yoki administrator kerak emas — bir bosishda boshlang.')}</p><a className="btn primary" href="#/partners">{L('Hamkorlik')}</a></div>;
   if (!d) return <div className="card"><h2>{L('Hamkor kabineti')}</h2><p className="muted">{L('Yuklanmoqda…')}</p></div>;
   const m = d.me, link = d.bot ? `https://t.me/${d.bot}?start=ref_${m.code}` : `${location.origin}/?ref=${m.code}`;
   const conv = m.invited ? Math.round((m.payers / m.invited) * 1000) / 10 : 0;
@@ -70,7 +70,7 @@ export default function Creator() {
       {d.all && (
         <section className="card">
           <h3 style={{ marginTop: 0 }}>{L('Barcha hamkorlar (admin)')}</h3>
-          {d.all.length === 0 ? <p className="muted">{L('Hali hamkor yo‘q. Admin kabineti → Xodimlar bo‘limida «hamkor (bloger)» rolini bering.')}</p> : (
+          {d.all.length === 0 ? <p className="muted">{L('Hali hamkor yo‘q.')}</p> : (
             <div className="table-scroll"><table className="data"><thead><tr><th>{L('Laqab')}</th><th>{L('Kelganlar')}</th><th>{L('Faol')}</th><th>{L('To‘lov qilgan')}</th><th>{L('Tushum')}</th></tr></thead>
               <tbody>{d.all.map((x) => <tr key={x.code}><td>{x.nickname}</td><td>{x.invited}</td><td>{x.activated}</td><td>{x.payers}</td><td>{fmtSum(x.revenue)}</td></tr>)}</tbody></table></div>
           )}

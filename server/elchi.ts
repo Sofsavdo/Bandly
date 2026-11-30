@@ -39,7 +39,7 @@ export function elchiByCode(db: DatabaseSync, code: unknown): number | null {
 
 /** Arizadan keyin blogerni elchiga bog'laydi. Bog'lanmaydi: o'zi, allaqachon hamkor, allaqachon boshqa elchiga bog'langan, kichik auditoriya, bir qurilma gumoni. */
 export function bindElchi(db: DatabaseSync, elchiId: number, bloggerId: number, appId: number, audience: string, fp: string | null, now = Date.now()): boolean {
-  if (elchiId === bloggerId || !ELCHI_AUDIENCES.includes(audience)) return false;
+  if (elchiId === bloggerId || audience === '<1k') return false; // aniq 1 000 dan kam deb yozgan — bog'lanmaydi; ko'rsatilmagan bo'lsa bog'lanadi (admin to'lov paytida sahifani tekshiradi)
   if (one(db, "SELECT 1 FROM players WHERE id = ? AND role = 'creator'", bloggerId)) return false; // avvaldan hamkor — elchi olib kelmagan
   if (one(db, 'SELECT 1 FROM creator_flags WHERE dedupe_key = ?', `sr:${elchiId}:${bloggerId}`)) return false; // tasdiqlangan o'z-o'zini taklif
   // O'zining ikkinchi hisobi bo'lishi mumkin (elchi kirgan qurilma = bloger qurilmasi): bog'lanadi, lekin to'lov admin tasdig'ini kutadi

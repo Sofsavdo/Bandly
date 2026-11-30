@@ -33,10 +33,12 @@ export function Header({ hash }: { hash: string }) {
   useEffect(() => onAccountChange(() => setAcc(getAccount())), []);
   // Xodimlar (metodist/admin) uchun kabinet havolasi — rol serverdan
   const [role, setRole] = useState<string | null>(null);
+  const [roleTick, setRoleTick] = useState(0);
+  useEffect(() => { const h = (): void => setRoleTick((n) => n + 1); window.addEventListener('sellzen:role', h); return () => window.removeEventListener('sellzen:role', h); }, []); // hamkor bo'lgach menyu darhol yangilansin
   useEffect(() => {
     if (!acc) { setRole(null); return; }
     void fetch('/api/me', { headers: { 'x-token': acc.token } }).then((r) => (r.ok ? r.json() : null)).then((j: { role?: string | null } | null) => setRole(j?.role ?? null)).catch(() => setRole(null));
-  }, [acc]);
+  }, [acc, roleTick]);
   const staff = role === 'admin' || role === 'methodologist';
   // Rolga qarab qo'shimcha bo'limlar: admin — analitika, hamkor — hamkor kabineti, o'qituvchi — guruhlar
   const extra = [

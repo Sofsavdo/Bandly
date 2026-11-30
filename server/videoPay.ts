@@ -155,3 +155,23 @@ export function settleVideo(db: DatabaseSync, adminId: number, postId: number, b
     return entryOf(db, postId, now)!;
   });
 }
+
+/** Admin: kutilayotgan (hali tasdiqlanmagan) hisobni videoni tahrirlash uchun qaytaradi: hisob yozuvi bekor qilinadi (izoh bilan), video "o'zgartirish kerak" holatiga o'tadi.
+ *  Bloger videoni tuzatib qayta topshiradi → admin qayta tasdiqlaydi → hisob qayta qilinadi (har bir video bir marta to'lanadi: bekor qilingan yozuv hisobga kirmaydi). */
+export function returnVideoForEdit(db: DatabaseSync, adminId: number, postId: number, note: unknown, now = Date.now()): void {
+  const n = typeof note === 'string' ? note.trim().slice(0, 1000) : '';
+  if (!n) throw new ApiError(400, 'Izoh majburiy: blogerga nimani tuzatish kerakligini yozing');
+  tx(db, () => {
+    const p = one<PostRow>(db, 'SELECT * FROM creator_posts WHERE id = ?', postId); if (!p) throw new ApiError(404, 'Video topilmadi');
+    const e = one<{ id: number; status: string }>(db, "SELECT id, status FROM creator_ledger WHERE event_key = ? AND kind = 'video'", `video:${postId}`);
+    if (e && e.status !== 'pending') throw new ApiError(409, 'Tasdiqlangan yoki to‘langan hisobni qaytarib bo‘lmaydi');
+    if (p.status !== 'approved' && p.status !== 'submitted') throw new ApiError(409, 'Faqat topshirilgan yoki tasdiqlangan videoni qaytarish mumkin');
+    if (e) {
+      db.prepare("UPDATE creator_ledger SET status = 'rejected', event_key = event_key || ?, note = ?, decided_by = ?, decided_at = ? WHERE id = ?").run(`:r${now}`, n, adminId, now, e.id);
+      db.prepare('INSERT INTO creator_ledger_history (ledger_id, ts, actor_id, from_status, to_status, note) VALUES (?, ?, ?, ?, ?, ?)').run(e.id, now, adminId, 'pending', 'rejected', 'returned_for_edit');
+    }
+    db.prepare("UPDATE creator_posts SET status = 'needs_changes', admin_note = ?, reviewed_by = ?, reviewed_at = ?, verified_views = NULL, updated_at = ? WHERE id = ?").run(n, adminId, now, now, postId);
+    db.prepare('INSERT INTO creator_post_history (post_id, ts, actor_id, from_status, to_status, note) VALUES (?, ?, ?, ?, ?, ?)').run(postId, now, adminId, p.status, 'needs_changes', n);
+    audit(db, adminId, 'creator.video.return', String(postId), { had_entry: !!e }, now);
+  });
+}
