@@ -23,6 +23,7 @@ export default function Pricing() {
     void payConfig().then(setCfg);
     void fetch('/api/ai/status').then((r) => r.json()).then((j: { enabled?: boolean }) => setAi(!!j.enabled)).catch(() => setAi(false));
   }, []);
+  const ready = cfg !== null && ai !== null; // sozlamalar kelmaguncha pastki bloklar chizilmaydi: sahifa «sakramaydi»
   const live = !!cfg?.enabled;
   const demo = !live && !!cfg?.demo; // tarmoq xatosida demo tugmalari chiqmaydi
   const per = SALE_PERIODS.find((x) => x.days === days)!;
@@ -41,12 +42,13 @@ export default function Pricing() {
         <div className="price-tabs" role="tablist" aria-label={L('Muddat')}>
           {SALE_PERIODS.map((x) => <button key={x.days} role="tab" aria-selected={x.days === days} className={x.days === days ? 'on' : ''} onClick={() => setDays(x.days)}>{x.label}{x.note && <small> {x.note}</small>}</button>)}
         </div>
-        {demo && <p className="note muted">{L('Demo rejim: to‘lov hali ulanmagan.')}</p>}
-        {cfg && !live && !demo && <p className="note muted">{L('To‘lov ma’lumotini yuklab bo‘lmadi. Sahifani yangilang.')}</p>}
-        {ai === false && <p className="note muted"><Info size={14} />  {L('AI imkoniyatlari tez orada — limitlar AI yoqilgan kundan hisoblanadi.')}</p>}
+        {ready && demo && <p className="note muted">{L('Demo rejim: to‘lov hali ulanmagan.')}</p>}
+        {ready && cfg && !live && !demo && <p className="note muted">{L('To‘lov ma’lumotini yuklab bo‘lmadi. Sahifani yangilang.')}</p>}
+        {ready && ai === false && <p className="note muted"><Info size={14} />  {L('AI imkoniyatlari tez orada — limitlar AI yoqilgan kundan hisoblanadi.')}</p>}
         <Illo kind="star" size={124} />
       </div>
 
+      {!ready ? <div className="card skel" role="status" aria-label={L('Yuklanmoqda…')} style={{ minHeight: 900 }} /> : <>
       <PassOffer />
       <PromoRedeem />
       <div className="plans4">
@@ -94,6 +96,7 @@ export default function Pricing() {
         </ul>
         </details>
       </div>
+      </>}
     </div>
   );
 }

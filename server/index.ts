@@ -321,7 +321,7 @@ const httpServer = createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/telegram/webhook') {
       if (!bot?.publicUrl || String(req.headers['x-telegram-bot-api-secret-token'] ?? '') !== webhookSecret(bot.token)) {
         // diagnostika: 10 daqiqada bir marta, sir qiymatlarsiz (sarlavha bormi / bot sozlanganmi)
-        if (Date.now() - lastWebhookDeny > 600_000) { lastWebhookDeny = Date.now(); console.warn(`[bot] webhook denied: header=${req.headers['x-telegram-bot-api-secret-token'] ? 'wrong' : 'none'} bot=${bot?.publicUrl ? 'set' : 'none'}`); }
+        if (Date.now() - lastWebhookDeny > 600_000) { lastWebhookDeny = Date.now(); console.warn(`[bot] webhook denied: header=${req.headers['x-telegram-bot-api-secret-token'] ? 'wrong' : 'none'} bot=${bot?.publicUrl ? 'set' : 'none'} manba=${/^(149\.154\.(1[6-9][0-9]|17[0-5])\.|91\.108\.)/.test(ip) ? 'telegram-IP' : 'boshqa-IP'}`); }
         return send(res, 403, { error: 'Taqiqlangan' });
       }
       const upd = await readJson(req, 65_536);
@@ -968,8 +968,15 @@ const httpServer = createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/staff/grant') {
       const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
       const b = await readJson(req);
-      const until = grant(db, String(b.nickname ?? ''), String(b.track ?? ''), Number(b.days));
-      audit(db, me.id, 'subscription.grant', String(b.nickname ?? ''), { track: b.track, days: b.days });
+      const nick = String(b.nickname ?? ''), track = String(b.track ?? ''), days = Number(b.days);
+      const reason = String(b.reason ?? '').trim().slice(0, 200);
+      if (reason.length < 3) throw new ApiError(400, 'Sababini yozing (kamida 3 belgi)');
+      // Ikki marta bosish himoyasi: bir xil admin shu foydalanuvchiga shu tarifni 15 soniya ichida qayta bermaydi
+      const dup = db.prepare("SELECT 1 FROM admin_audit WHERE actor_id = ? AND action = 'subscription.grant' AND target = ? AND ts > ? AND json_extract(detail, '$.track') = ? AND json_extract(detail, '$.days') = ? LIMIT 1").get(me.id, nick, Date.now() - 15_000, track, days);
+      if (dup) throw new ApiError(409, 'Bu obuna hozirgina berilgan — qayta bosmang');
+      const before = (db.prepare('SELECT MAX(s.until) AS u FROM subscriptions s JOIN players p ON p.id = s.player_id WHERE lower(p.nickname) = lower(?)').get(nick) as { u: number | null } | undefined)?.u ?? null;
+      const until = grant(db, nick, track, days);
+      audit(db, me.id, 'subscription.grant', nick, { track, days, reason, before, until });
       return send(res, 200, { until });
     }
     if (url.pathname.startsWith('/api/admin/')) {
