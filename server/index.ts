@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { resolvePersona, coachTurn, once, MAX_HISTORY, buildLivePrompt, liveKickoff } from './coach';
 import { enqueueMemoryJob, ensureMemoryTable, getMemory, memoryForPrompt, runMemoryJobs } from './coachMemory';
 import { tzDay, tzDayStart } from './day';
@@ -134,6 +134,8 @@ const payReady = (): boolean => !!hapi || ownLiveReady();
 // Demo rejim (to'lovsiz yoqish) faqat to'lov ulanmaganda; PAY_DEMO=1 bilan majburan yoqish mumkin
 const DEMO = demoMode(process.env, payReady());
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN ?? '').trim();
+/** Eski /api/admin/* tokenini doimiy vaqtda solishtirish (taqqoslash vaqti orqali taxmin qilib bo'lmasin). */
+const adminTokenOk = (h: unknown): boolean => { const a = Buffer.from(String(h ?? '')), b = Buffer.from(ADMIN_TOKEN); return !!ADMIN_TOKEN && a.length === b.length && timingSafeEqual(a, b); };
 // Telegram bot (ixtiyoriy): TELEGRAM_BOT_TOKEN bo'lsa — Telegram orqali kirish, webhook va Mini App tugmasi yoqiladi
 let lastWebhookDeny = 0;
 const bot = botFromEnv();
@@ -178,7 +180,7 @@ let langsCache: { at: number; langs: string[] } | null = null; // tayyor tillar 
 /** So'rov tili: ilova sarlavhasi (x-lang), bo'lmasa brauzer tili. */
 const reqLang = (req: IncomingMessage): string => String(req.headers['x-lang'] ?? String(req.headers['accept-language'] ?? '').split(/[,;-]/)[0] ?? '').toLowerCase();
 const send = (res: ServerResponse, status: number, body: unknown) => {
-  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'strict-transport-security': 'max-age=15552000' });
   res.end(JSON.stringify(body));
 };
 
@@ -989,7 +991,7 @@ const httpServer = createServer(async (req, res) => {
       return send(res, 200, { until });
     }
     if (url.pathname.startsWith('/api/admin/')) {
-      if (!ADMIN_TOKEN || String(req.headers['x-admin'] ?? '') !== ADMIN_TOKEN) throw new ApiError(403, 'Taqiqlangan');
+      if (!adminTokenOk(req.headers['x-admin'])) throw new ApiError(403, 'Taqiqlangan');
       if (req.method === 'GET' && url.pathname === '/api/admin/payments') return send(res, 200, { payments: recent(db, 100) });
       if (req.method === 'GET' && url.pathname === '/api/admin/pay/notices') return send(res, 200, { mode: getCardCfg().mode, notices: recentNotices(db, 100), shadow: shadowReport(db, Date.now() - 7 * 86_400_000) });
       if (req.method === 'GET' && url.pathname === '/api/admin/ai-costs') return send(res, 200, aiCostSummary(db, Number(url.searchParams.get('days') ?? 30) || 30));
