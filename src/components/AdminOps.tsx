@@ -12,7 +12,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return j as T;
 }
 const ROLE_UZ: Record<string, string> = { admin: 'admin', methodologist: L('metodist'), creator: L('hamkor (bloger)'), teacher: L('o‘qituvchi'), sales: L('operator (sotuv)') };
-const TRACK_UZ: Record<string, string> = { exam: L('Imtihon'), grammar: 'General English', mocks: L('Mock'), general: 'General English', all: 'All Access' };
+const TRACK_UZ: Record<string, string> = { exam: L('Imtihon'), grammar: 'General English', mocks: L('Mock'), general: 'General English', all: 'All Access', premium: 'Premium', voice: L('Ovozli ustoz') };
 const STATUS_UZ: Record<string, string> = { success: L('to‘langan'), pending: L('kutilmoqda'), prepared: L('kutilmoqda'), cancel: L('bekor'), cancelled: L('bekor'), expired: L('muddati o‘tgan'), error: L('xato') };
 /** All Access = barcha yo'llar bir xil muddatgacha: bitta qator bo'lib ko'rinadi. */
 function groupSubs(subs: { track: string; until: number }[]): { track: string; until: number }[] {
@@ -31,11 +31,16 @@ export function UsersPanel() {
   const [msg, setMsg] = useState('');
   const [plan, setPlan] = useState('all');
   const [days, setDays] = useState(30);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
   const search = async (keepMsg = false) => { try { setUsers((await call<{ users: User[] }>(`/api/staff/users?q=${encodeURIComponent(q.trim())}`)).users); if (!keepMsg) setMsg(''); } catch (e) { setMsg((e as Error).message); } };
   useEffect(() => { void search(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const give = async (nickname: string) => {
+    if (busy) return;
+    if (reason.trim().length < 3) { setMsg(L('Avval sababini yozing (masalan: to‘lov kvitansiyasi, kompensatsiya).')); return; }
     if (!window.confirm(L('{0} ga {1} — {2} kun obuna berilsinmi?', [nickname, TRACK_UZ[plan]!, days]))) return;
-    try { const r = await call<{ until: number }>('/api/staff/grant', { method: 'POST', body: JSON.stringify({ nickname, track: plan, days }) }); setMsg(L('{0}: obuna {1} gacha.', [nickname, fmtDate(r.until)])); await search(true); } catch (e) { setMsg((e as Error).message); }
+    setBusy(true);
+    try { const r = await call<{ until: number }>('/api/staff/grant', { method: 'POST', body: JSON.stringify({ nickname, track: plan, days, reason: reason.trim() }) }); setMsg(L('{0}: obuna {1} gacha.', [nickname, fmtDate(r.until)])); setReason(''); await search(true); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
   };
   const now = Date.now();
   return (
@@ -47,8 +52,9 @@ export function UsersPanel() {
       </form>
       <div className="row" style={{ marginTop: 10 }}>
         <span className="muted" style={{ fontSize: 13 }}>{L('Qo‘lda obuna:')}</span>
-        <select value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={L('Tarif')}>{['all', 'general', 'exam'].map((t) => <option key={t} value={t}>{TRACK_UZ[t]}</option>)}</select>
+        <select value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={L('Tarif')}>{['all', 'premium', 'general', 'exam'].map((t) => <option key={t} value={t}>{TRACK_UZ[t]}</option>)}</select>
         <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label={L('Muddat')}>{[7, 30, 90, 365].map((d) => <option key={d} value={d}>{L('{0} kun', [d])}</option>)}</select>
+        <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={L('Sabab (majburiy)')} aria-label={L('Sabab')} style={{ ...inputStyle, flex: '1 1 160px' }} />
       </div>
       {msg && <p className="notice" role="status">{msg}</p>}
       {users && (users.length === 0 ? <p className="muted">{L('Topilmadi.')}</p> : (
@@ -57,7 +63,7 @@ export function UsersPanel() {
             const active = groupSubs(u.subs.filter((s) => s.until > now));
             return (
               <tr key={u.id}>
-                <td><b>{u.nickname}</b>{u.role && <small className="muted"> · {ROLE_UZ[u.role] ?? u.role}</small>}<br /><small className="muted">{fmtDate(u.createdAt)}</small><br /><button className="btn sm" style={{ marginTop: 6 }} onClick={() => void give(u.nickname)}>{L('Obuna berish')}</button></td>
+                <td><b>{u.nickname}</b>{u.role && <small className="muted"> · {ROLE_UZ[u.role] ?? u.role}</small>}<br /><small className="muted">{fmtDate(u.createdAt)}</small><br /><button className="btn sm" style={{ marginTop: 6 }} disabled={busy} onClick={() => void give(u.nickname)}>{L('Obuna berish')}</button></td>
                 <td>{u.xp}<br /><small className="muted">🔥 {u.streak}</small></td>
                 <td>{active.length ? active.map((s) => <div key={s.track}><small>{TRACK_UZ[s.track] ?? s.track}: {fmtDate(s.until)}</small></div>) : <small className="muted">{L('Bepul')}</small>}</td>
                 <td>{u.paidCount ? <>{u.paidCount} · {fmtSum(u.paidSum)}</> : '—'}</td>

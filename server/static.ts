@@ -45,7 +45,7 @@ export function serveStatic(req: IncomingMessage, res: ServerResponse, root: str
   const size = statSync(hit.file).size;
   const headers: Record<string, string | number> = {
     'content-type': MIME[extname(hit.file)] ?? 'application/octet-stream',
-    'cache-control': hashed ? 'public, max-age=31536000, immutable' : isAudio ? 'public, max-age=86400' : 'no-cache',
+    'cache-control': hashed ? 'public, max-age=31536000, immutable' : isAudio ? (/\/audio\/clips\/[\w-]+\.mp3$/.test(hit.file) ? 'public, max-age=2592000' : 'public, max-age=86400') : 'no-cache',
     'accept-ranges': 'bytes',
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'strict-origin-when-cross-origin',
