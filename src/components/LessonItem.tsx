@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Item } from '../content/lessons/types';
 import { checkItem, correctAnswerText, optionOrder, type ItemAnswer } from '../lib/lessons';
 import { say, stopSpeaking } from '../lib/speech';
-import { hasClip } from '../lib/clips';
+import { clipKnown, hasClip } from '../lib/clips';
 import { L } from '../i18n';
 
 /** Renders one deterministic exercise item (choice / gap / order) with optional reveal of the answer. Shared by lessons and mistake review. */
@@ -72,7 +72,7 @@ export function OrderInput({ item, value, onChange, disabled }: { item: Extract<
  *  Audio fayli hali tayyor bo'lmasa — brauzer ovozi ishlatilmaydi, matn darhol ko'rsatiladi. */
 function ListenClip({ text, revealed }: { text: string; revealed: boolean }) {
   const [plays, setPlays] = useState(0);
-  const [ready, setReady] = useState<boolean | null>(null);
+  const [ready, setReady] = useState<boolean | null>(clipKnown(text) ?? true); // manifest kelmagan bo'lsa ham tugma darhol ko'rinadi
   useEffect(() => { let on = true; void hasClip(text).then((ok) => { if (on) setReady(ok); }); return () => { on = false; }; }, [text]);
   const play = () => { stopSpeaking(); setPlays((n) => n + 1); void say(text, { cancelled: false }); };
   return (
