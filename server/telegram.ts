@@ -87,8 +87,20 @@ export function botFromEnv(env: NodeJS.ProcessEnv = process.env): BotConfig | nu
 }
 
 type Fetch = typeof fetch;
+/** JSON: yolg'iz surrogate (masalan, 32 belgiga qirqilgan emoji ism) Telegram'da «strings must be encoded in UTF-8» xatosini beradi — U+FFFD bilan almashtiriladi. */
+export function safeJson(v: unknown): string {
+  return JSON.stringify(v).replace(/\\ud[89ab][0-9a-f]{2}(?!\\ud[c-f][0-9a-f]{2})|(?<!\\ud[89ab][0-9a-f]{2})\\ud[c-f][0-9a-f]{2}/gi, '\\ufffd');
+}
+/** Tarmoq uzilishi (Railway → api.telegram.org vaqti-vaqti bilan «fetch failed»): so'rov ikki marta qayta uriniladi. Telegram javob bergan xato (4xx) qaytarilmaydi. */
+async function netRetry<T>(run: () => Promise<T>, delays = [400, 1200]): Promise<T> {
+  for (let i = 0; ; i++) {
+    try { return await run(); }
+    catch (e) { if (i >= delays.length || !(e instanceof TypeError)) throw e; await new Promise((r) => setTimeout(r, delays[i])); }
+  }
+}
 export async function tgApi<T = unknown>(token: string, method: string, body: unknown, f: Fetch = fetch): Promise<T> {
-  const r = await f(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const json = safeJson(body);
+  const r = await netRetry(() => f(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: json }));
   const j = (await r.json().catch(() => ({}))) as { ok?: boolean; result?: T; description?: string };
   if (!j.ok) throw new Error(`Telegram ${method}: ${j.description ?? r.status}`);
   return j.result as T;
@@ -146,9 +158,9 @@ export const BOT_COMMANDS = [
 /** Fayl bilan so'rov (multipart): masalan sendPhoto rasm faylini to'g'ridan-to'g'ri yuklaydi (URL orqali Telegram yuklab ololmasligi mumkin). */
 export async function tgUpload<T = unknown>(token: string, method: string, fields: Record<string, unknown>, file: { field: string; bytes: Uint8Array; name: string; type: string }, f: Fetch = fetch): Promise<T> {
   const fd = new FormData();
-  for (const [k, v] of Object.entries(fields)) if (v !== undefined) fd.append(k, typeof v === 'string' ? v : JSON.stringify(v));
+  for (const [k, v] of Object.entries(fields)) if (v !== undefined) fd.append(k, typeof v === 'string' ? v.toWellFormed() : safeJson(v));
   fd.append(file.field, new Blob([file.bytes], { type: file.type }), file.name);
-  const r = await f(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', body: fd });
+  const r = await netRetry(() => f(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', body: fd }));
   const j = (await r.json().catch(() => ({}))) as { ok?: boolean; result?: T; description?: string };
   if (!j.ok) throw new Error(`Telegram ${method}: ${j.description ?? r.status}`);
   return j.result as T;

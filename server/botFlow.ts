@@ -78,7 +78,7 @@ export interface BotStats { lessons: number; ielts: number; mocks: number }
 export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: string, ref?: string, _channel = CHANNEL, stats?: BotStats, profile?: BotProfile | null): Record<string, unknown> {
   const app = (route: string) => ({ url: appUrl(publicUrl, route, ref) });
   const install = { text: `📲 ${tr('O‘rnatish')}`, url: installUrl(publicUrl, 'bot') };
-  const nm = name ? name.slice(0, 32) : '';
+  const nm = name ? Array.from(name.toWellFormed()).slice(0, 32).join('') : ''; // kod nuqtalari bo'yicha: emoji o'rtasidan qirqilmaydi
   if (isReturning(profile)) {
     const head = nm ? tr('Qaytganingiz bilan, {0}!').replace('{0}', nm) : tr('Qaytganingiz bilan!');
     const facts = [profile.streak > 0 ? `🔥 ${tr('Seriya: {0} kun').replace('{0}', String(profile.streak))}` : '', profile.level ? `🎓 ${tr('Daraja {0}').replace('{0}', profile.level)}` : ''].filter(Boolean).join(' · ');

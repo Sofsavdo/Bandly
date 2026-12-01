@@ -134,3 +134,18 @@ console.log('telegram.test: OK');
   assert.equal(safePhoto(42), undefined);
   console.log('telegram photo: OK');
 }
+
+// Yolg'iz surrogate (qirqilgan emoji) Telegram'ga «U+FFFD» bo'lib ketadi; tarmoq uzilishida so'rov qayta uriniladi, Telegram xatosida emas
+{
+  const { safeJson, tgApi } = await import('./telegram');
+  const bad = '😀'.slice(0, 1) + 'Ali';
+  assert.ok(!/\\ud83d(?!\\ude)/i.test(safeJson({ text: bad })), 'yolg‘iz surrogate qolmadi');
+  assert.equal(JSON.parse(safeJson({ t: '😀 Ali' })).t, '😀 Ali', 'to‘g‘ri emoji saqlanadi');
+  let n = 0;
+  const flaky = (async () => { n++; if (n < 3) throw new TypeError('fetch failed'); return { json: async () => ({ ok: true, result: 7 }) } as Response; }) as unknown as typeof fetch;
+  assert.equal(await tgApi('t', 'getMe', {}, flaky), 7); assert.equal(n, 3, 'ikki marta qayta urinildi');
+  let m = 0;
+  const denied = (async () => { m++; return { status: 400, json: async () => ({ ok: false, description: 'Bad Request' }) } as Response; }) as unknown as typeof fetch;
+  await assert.rejects(() => tgApi('t', 'sendMessage', {}, denied), /Bad Request/); assert.equal(m, 1, 'Telegram xatosi qayta urinilmaydi');
+  console.log('telegram retry/utf8: OK');
+}
