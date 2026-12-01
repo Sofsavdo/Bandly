@@ -1,10 +1,12 @@
 // 1-unit: salomlashish va tanishuv. A1 boshlanishi. Har dars — bitta real vazifa ("can-do").
-import { readText } from '../../../lang/hangul';
+import { pronounce } from '../../../lang/pronounce';
+import { autoRead } from './make';
 import type { Card, LangLesson, LangModule, Sentence } from '../../../lang/types';
 
-const ph = (id: string, tx: string, uz: string, read: string, note?: string): Card => ({ id: `ko.${id}`, tx, read, uz, kind: 'phrase', note });
-const wd = (id: string, tx: string, uz: string, read?: string, note?: string): Card => ({ id: `ko.${id}`, tx, read: read ?? readText(tx), uz, kind: 'word', note });
-const sn = (id: string, parts: string[], uz: string, read: string): Sentence => ({ id: `ko.${id}`, parts, tx: parts.join(' '), read, uz });
+const ph = (id: string, tx: string, uz: string, _read?: string, note?: string): Card => ({ id: `ko.${id}`, tx, read: pronounce(tx), uz, kind: 'phrase', note });
+const wd = (id: string, tx: string, uz: string, _read?: string, note?: string): Card => ({ id: `ko.${id}`, tx, read: pronounce(tx), uz, kind: 'word', note });
+/** parts — bo'laklar (qo'shimchalar alohida); tx — to'g'ri bo'sh joyli gap */
+const sn = (id: string, parts: string[], uz: string, _read: string, tx = parts.join(' ')): Sentence => ({ id: `ko.${id}`, parts, tx, read: pronounce(tx), uz });
 
 const U1L1: LangLesson = {
   id: 'ko.u1l1', titleUz: 'Salom, xayr, rahmat', canDoUz: 'Salomlashish, xayrlashish va rahmat aytishni koreyscha bajara olasiz', minutes: 8, typing: false,
@@ -26,10 +28,10 @@ const U1L1: LangLesson = {
     { id: 'ko.u1l1.w2', promptUz: 'Yozing: Rahmat. (rasmiy)', hintUz: '감사… yoki 고맙…', accept: ['감사합니다', '고맙습니다'] },
     { id: 'ko.u1l1.w3', promptUz: 'Yozing: Xayr (ketayotgan kishiga).', hintUz: '안녕히 + 가세요', accept: ['안녕히 가세요'] },
   ],
-  sentences: [sn('u1l1.s1', ['안녕히', '가세요'], 'Xayr (ketayotgan kishiga).', 'annyonghi gaseyo'), sn('u1l1.s2', ['안녕히', '계세요'], 'Xayr (qolayotgan kishiga).', 'annyonghi gyeseyo')],
+  sentences: [sn('u1l1.s1', ['안녕히', '가세요'], 'Xayr (ketayotgan kishiga).', ''), sn('u1l1.s2', ['안녕히', '계세요'], 'Xayr (qolayotgan kishiga).', '')],
   dialog: [
-    { who: 'A', tx: '안녕하세요?', read: 'annyong haseyo', uz: 'Salom!' }, { who: 'B', tx: '안녕하세요!', read: 'annyong haseyo', uz: 'Salom!' },
-    { who: 'A', tx: '감사합니다.', read: 'gamsahamnida', uz: 'Rahmat.' }, { who: 'B', tx: '네, 안녕히 가세요.', read: 'ne, annyonghi gaseyo', uz: 'Ha, xayr (salomat boring).' },
+    { who: 'A', tx: '안녕하세요?', read: '', uz: 'Salom!' }, { who: 'B', tx: '안녕하세요!', read: '', uz: 'Salom!' },
+    { who: 'A', tx: '감사합니다.', read: '', uz: 'Rahmat.' }, { who: 'B', tx: '네, 안녕히 가세요.', read: '', uz: 'Ha, xayr (salomat boring).' },
   ],
 };
 
@@ -51,17 +53,17 @@ const U1L2: LangLesson = {
     ph('u1l2.q3', '아니요, 의사입니다', 'Yo‘q, shifokorman.', 'aniyo, ïysa imnida'),
   ],
   dialog: [
-    { who: 'A', tx: '안녕하세요? 학생입니까?', read: 'annyong haseyo? haksseng imnikka', uz: 'Salom! Talabamisiz?' },
-    { who: 'B', tx: '네, 저는 학생입니다.', read: 'ne, jonïn haksseng imnida', uz: 'Ha, men talabaman.' },
-    { who: 'A', tx: '선생님입니까?', read: 'sonsengnim imnikka', uz: 'O‘qituvchimisiz?' },
-    { who: 'B', tx: '아니요, 저는 의사입니다.', read: 'aniyo, jonïn ïysa imnida', uz: 'Yo‘q, men shifokorman.' },
+    { who: 'A', tx: '안녕하세요? 학생입니까?', read: '', uz: 'Salom! Talabamisiz?' },
+    { who: 'B', tx: '네, 저는 학생입니다.', read: '', uz: 'Ha, men talabaman.' },
+    { who: 'A', tx: '선생님입니까?', read: '', uz: 'O‘qituvchimisiz?' },
+    { who: 'B', tx: '아니요, 저는 의사입니다.', read: '', uz: 'Yo‘q, men shifokorman.' },
   ],
   writing: [
     { id: 'ko.u1l2.w1', promptUz: 'Yozing: Men talabaman.', hintUz: '저는 … + 입니다', accept: ['저는 학생입니다', '저는 학생이에요'] },
     { id: 'ko.u1l2.w2', promptUz: 'Yozing: Men shifokorman.', hintUz: '의사 — shifokor', accept: ['저는 의사입니다', '저는 의사예요'] },
     { id: 'ko.u1l2.w3', promptUz: 'Yozing: Talabamisiz?', hintUz: '-입니까?', accept: ['학생입니까'] },
   ],
-  sentences: [sn('u1l2.b1', ['저', '는', '학생', '입니다'], 'Men talabaman.', 'jonïn haksseng imnida'), sn('u1l2.b2', ['저', '는', '의사', '입니다'], 'Men shifokorman.', 'jonïn ïysa imnida'), sn('u1l2.b3', ['저', '는', '회사원', '입니다'], 'Men kompaniya xodimiman.', 'jonïn hwesawon imnida')],
+  sentences: [sn('u1l2.b1', ['저', '는', '학생', '입니다'], 'Men talabaman.', '', '저는 학생입니다'), sn('u1l2.b2', ['저', '는', '의사', '입니다'], 'Men shifokorman.', '', '저는 의사입니다'), sn('u1l2.b3', ['저', '는', '회사원', '입니다'], 'Men kompaniya xodimiman.', '', '저는 회사원입니다')],
 };
 
 const U1L3: LangLesson = {
@@ -84,18 +86,18 @@ const U1L3: LangLesson = {
     { id: 'ko.u1l3.w3', promptUz: 'Yozing: Tanishganimdan xursandman.', hintUz: '만나서 …', accept: ['만나서 반갑습니다'] },
   ],
   sentences: [
-    sn('u1l3.b1', ['제', '이름은', '알리', '입니다'], 'Mening ismim Ali.', 'je irïmïn alli imnida'),
-    sn('u1l3.b2', ['저', '는', '우즈베키스탄', '사람', '입니다'], 'Men O‘zbekistonlikman.', 'jonïn ujï bekisïtan saram imnida'),
+    sn('u1l3.b1', ['제', '이름은', '알리', '입니다'], 'Mening ismim Ali.', '', '제 이름은 알리입니다'),
+    sn('u1l3.b2', ['저', '는', '우즈베키스탄', '사람', '입니다'], 'Men O‘zbekistonlikman.', '', '저는 우즈베키스탄 사람입니다'),
   ],
   dialog: [
-    { who: 'A', tx: '안녕하세요? 저는 알리입니다.', read: 'annyong haseyo? jonïn alli imnida', uz: 'Salom! Men Aliman.' },
-    { who: 'B', tx: '안녕하세요? 저는 민수입니다.', read: 'annyong haseyo? jonïn minsu imnida', uz: 'Salom! Men Minsuman.' },
-    { who: 'A', tx: '만나서 반갑습니다.', read: 'mannaso bangapsïmnida', uz: 'Tanishganimdan xursandman.' },
-    { who: 'B', tx: '네, 반갑습니다.', read: 'ne, bangapsïmnida', uz: 'Ha, men ham xursandman.' },
+    { who: 'A', tx: '안녕하세요? 저는 알리입니다.', read: '', uz: 'Salom! Men Aliman.' },
+    { who: 'B', tx: '안녕하세요? 저는 민수입니다.', read: '', uz: 'Salom! Men Minsuman.' },
+    { who: 'A', tx: '만나서 반갑습니다.', read: '', uz: 'Tanishganimdan xursandman.' },
+    { who: 'B', tx: '네, 반갑습니다.', read: '', uz: 'Ha, men ham xursandman.' },
   ],
 };
 
 export const UNIT1: LangModule = {
   id: 'ko.u1', titleUz: '1-unit: Tanishuv', descUz: 'Salomlashish, o‘zingizni tanishtirish. Hangul’dan keyin.',
-  lessons: [U1L1, U1L2, U1L3],
+  lessons: [U1L1, U1L2, U1L3].map(autoRead),
 };

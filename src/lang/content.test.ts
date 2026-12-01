@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { COURSES, lessonsOf } from '../content/course';
 import { audioTexts } from './audioTexts';
+import { rd } from '../content/course/ko/make';
 import { decompose, normalizeKo, readText } from './hangul';
 
 const ko = COURSES.ko;
@@ -35,6 +36,13 @@ for (const l of lessons) {
 const letters = lessons.flatMap((l) => l.cards).filter((c) => c.kind === 'letter').map((c) => c.tx);
 assert.equal(new Set(letters).size, letters.length, 'harflar takrorlanmagan');
 for (const j of 'ㅏㅓㅗㅜㅡㅣㅇㄴㅁㄹㄱㄷㅂㅅㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅑㅕㅛㅠㅐㅔㅘㅝㅟㅢ') assert.ok(letters.includes(j), `harf o'rgatilmagan: ${j}`);
+
+// O'qilishi (read) bitta manbadan: yozilishdan generator + READ_FIX istisnolari (qo'lda yozilgan farqlar yo'q)
+for (const l of lessons) {
+  for (const c of l.cards) if (c.kind !== 'letter' && !/[ㄱ-ㅣ]/.test(c.tx)) assert.equal(c.read, rd(c.tx), `${c.id}: ${c.tx} o'qilishi generator bilan mos emas`);
+  for (const s of l.sentences ?? []) assert.equal(s.read, rd(s.tx), `${s.id}: gap o'qilishi`);
+  for (const d of l.dialog ?? []) assert.equal(d.read, rd(d.tx), `${l.id}: suhbat o'qilishi «${d.tx}»`);
+}
 
 // Audio: kursdagi har bir matn uchun fayl va manifest yozuvi bor
 const man = JSON.parse(readFileSync('public/audio/ko/manifest.json', 'utf8')) as { clips: string[] };
