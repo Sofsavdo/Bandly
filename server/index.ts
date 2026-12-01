@@ -3,6 +3,7 @@ import { resolvePersona, coachTurn, once, MAX_HISTORY, buildLivePrompt, liveKick
 import { enqueueMemoryJob, ensureMemoryTable, getMemory, memoryForPrompt, runMemoryJobs } from './coachMemory';
 import { tzDay, tzDayStart } from './day';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { createHandoff, redeemHandoff } from './handoff';
 import { ApiError, PROGRESS_BODY_MAX, tx, expireIdleSessions, refundGlobalAi, revokeSession, requireRole, roleOf, setRole, staffList, aiCostSummary, byToken, createDb, getProgress, loginTelegram, putProgress, createDuel, getDuel, join, leaderboard, recordAiCost, refundAi, refundGlobalVoiceChars, submitDuel, sync, useAi, useGlobalAi, useGlobalVoiceChars } from './db';
 import { fileURLToPath } from 'node:url';
 import { serveStatic } from './static';
@@ -316,6 +317,9 @@ const httpServer = createServer(async (req, res) => {
       const bad = passwordProblem(b.password); if (bad) throw new ApiError(400, bad);
       try { return send(res, 200, consumeReset(db, b.token, await hashPassword(String(b.password)))); } catch (e) { resetFails.fail(ip); throw e; }
     }
+    // Brauzerga o'tkazish (ilovani o'rnatish uchun): kirgan o'quvchi bir martalik kod oladi, yangi brauzer uni sessiyaga almashtiradi
+    if (req.method === 'POST' && url.pathname === '/api/auth/handoff') return send(res, 200, { code: createHandoff(db, String(req.headers['x-token'] ?? '')) });
+    if (req.method === 'POST' && url.pathname === '/api/auth/handoff/redeem') { const b = await readJson(req, 512); return send(res, 200, redeemHandoff(db, b.code)); }
     if (req.method === 'POST' && url.pathname === '/api/auth/logout') {
       revokeSession(db, String(req.headers['x-token'] ?? '')); // shu qurilma tokeni endi ishlamaydi
       return send(res, 200, { ok: true });

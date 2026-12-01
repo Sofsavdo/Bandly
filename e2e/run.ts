@@ -300,15 +300,30 @@ try {
     await c.ctx.close();
   });
 
-  await step('PWA-3. Bosh sahifadagi «Ilovani o‘rnating» tasmasi: ikkinchi kirishdan, rad etilsa jim, kompyuterda yo‘q', async () => {
+  await step('PWA-5. Brauzerga o‘tkazish: Telegram’dan kirgan o‘quvchi tashqi brauzerda qayta kirmasdan ochiladi (kod bir martalik)', async () => {
+    const nick = `Hand${Date.now() % 1e6}`;
+    const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);
+    assert.equal((await api('/api/auth/handoff', { method: 'POST' })).status, 401, 'kirmagan o‘quvchiga kod berilmaydi');
+    const code = String((await api('/api/auth/handoff', { method: 'POST', token: tk })).json.code);
+    assert.match(code, /^[\w-]{22}$/);
+    const c = await uaPage(UA.android); await c.p.goto(`${base}/?h=${code}#/ilova`);
+    await c.p.waitForFunction(() => !!localStorage.getItem('bandly.account.v1'), null, { timeout: 15000 });
+    const acc = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.account.v1')!)) as { token: string; nickname: string };
+    assert.equal(acc.nickname, nick); assert.notEqual(acc.token, tk, 'yangi qurilma — yangi sessiya');
+    assert.ok(!c.p.url().includes('h='), 'kod manzildan olib tashlanadi'); await c.ctx.close();
+    assert.equal((await api('/api/auth/handoff/redeem', { method: 'POST', body: JSON.stringify({ code }) })).status, 410, 'kod ikkinchi marta ishlamaydi');
+    assert.equal((await api('/api/auth/handoff/redeem', { method: 'POST', body: JSON.stringify({ code: 'x' }) })).status, 400);
+  });
+
+  await step('PWA-3. Bosh sahifadagi «Ilovani o‘rnating» tasmasi: birinchi kirishdan, rad etilsa jim, kompyuterda yo‘q', async () => {
     const nick = `Inst${Date.now() % 1e6}`;
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);
     const seed = { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: nick }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'B1', xp: 10 }) };
     const today = await (async () => { const c0 = await uaPage(UA.android); const d = await c0.p.evaluate(() => new Date().toDateString()); await c0.ctx.close(); return d; })();
-    // birinchi kirish: tasma yo'q
+    // birinchi kirishdayoq tasma bor (yangi va eski o'quvchilar ilovadan xabar topsin)
     let c = await uaPage(UA.android, { seed }); await c.p.goto(`${base}/#/`); await c.p.locator('.hello').waitFor({ timeout: 10000 });
-    assert.equal(await c.p.locator('.install-banner').count(), 0, 'birinchi kirishda bezovta qilmaymiz'); await c.ctx.close();
-    // ikkinchi kirish: tasma bor; ✕ → 7 kun jim (qayta yuklaganda ham)
+    await c.p.locator('.install-banner').waitFor({ timeout: 10000 }); await c.ctx.close();
+    // keyingi kirish: tasma bor; ✕ → 7 kun jim (qayta yuklaganda ham)
     c = await uaPage(UA.android, { seed: { ...seed, 'sz.install.visits': '2', 'sz.install.day': today } }); await c.p.goto(`${base}/#/`);
     await c.p.locator('.install-banner').waitFor({ timeout: 10000 });
     assert.match(await c.p.locator('.install-banner').innerText(), /telefoningizda ilova/);

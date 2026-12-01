@@ -43,7 +43,8 @@ assert.equal(installMode({ ...base, platform: 'desktop', hasPrompt: true }), 'de
 const now = 1_800_000_000_000;
 const ok = { platform: 'android' as const, standalone: false, installed: false, visits: BANNER_MIN_VISITS, dismissedAt: 0, now };
 assert.equal(shouldShowBanner(ok), true);
-assert.equal(shouldShowBanner({ ...ok, visits: 1 }), false, 'birinchi kirishda bezovta qilmaymiz');
+assert.equal(shouldShowBanner({ ...ok, visits: 0 }), false, 'kirish sanalmagan — ko‘rsatilmaydi');
+assert.equal(shouldShowBanner({ ...ok, visits: 1 }), true, 'birinchi kirishdan boshlab ko‘rinadi');
 assert.equal(shouldShowBanner({ ...ok, platform: 'desktop' }), false, 'kompyuterda tasma yo‘q');
 assert.equal(shouldShowBanner({ ...ok, standalone: true }), false);
 assert.equal(shouldShowBanner({ ...ok, installed: true }), false);

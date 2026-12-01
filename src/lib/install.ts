@@ -41,9 +41,9 @@ export function installMode(e: InstallEnv): InstallMode {
   return e.hasPrompt ? 'desktop-prompt' : 'desktop-qr';
 }
 
-export const BANNER_MIN_VISITS = 2;
+export const BANNER_MIN_VISITS = 1;
 export const BANNER_SNOOZE_MS = 7 * 86_400_000;
-/** Bosh sahifadagi «Ilovani o'rnating» tasmasi: faqat telefonda, ikkinchi kirishdan boshlab, o'rnatilmagan bo'lsa, rad etilgandan 7 kun keyin. */
+/** Bosh sahifadagi «Ilovani o'rnating» tasmasi: faqat telefonda, birinchi kirishdan boshlab, o'rnatilmagan bo'lsa, rad etilgandan 7 kun keyin. */
 export function shouldShowBanner(s: { platform: Platform; standalone: boolean; installed: boolean; visits: number; dismissedAt: number; now: number }): boolean {
   if (s.platform === 'desktop' || s.standalone || s.installed) return false;
   if (s.visits < BANNER_MIN_VISITS) return false;
@@ -102,4 +102,22 @@ export function useInstallEnv(inTelegram: boolean): InstallEnv {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   const platform = detectPlatform(ua, typeof navigator !== 'undefined' ? navigator.maxTouchPoints : 0, typeof navigator !== 'undefined' ? navigator.platform : '');
   return { platform, standalone: isStandalone(), inApp: inAppBrowser(ua, platform, inTelegram), hasPrompt: hasInstallPrompt(), ios: platform === 'ios' ? iosBrowser(ua) : undefined };
+}
+
+// ---------------- Brauzerga o'tkazish (hisobni saqlab) ----------------
+const ACC_KEY = 'bandly.account.v1';
+/** Telegram'dan tashqi brauzerda ochilgan havola (?h=kod): kod sessiyaga almashtiriladi, o'quvchi shu brauzerda ham kirgan bo'ladi
+ *  (Android'da o'rnatilgan ilova brauzer bilan bir xil xotirani ishlatadi, shuning uchun ilovada ham kirgan bo'ladi). */
+export function redeemHandoffFromUrl(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const u = new URL(location.href); const code = u.searchParams.get('h');
+    if (!code) return;
+    u.searchParams.delete('h'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+    if (get(ACC_KEY)) return; // bu brauzerda hisob allaqachon bor
+    void fetch('/api/auth/handoff/redeem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((a: { token: string; nickname: string; tg: boolean; photo: string | null }) => { set(ACC_KEY, JSON.stringify({ token: a.token, nickname: a.nickname, tg: a.tg, photo: a.photo })); track('install_handoff_ok'); location.reload(); })
+      .catch(() => track('install_handoff_fail'));
+  } catch { /* havola buzuq — oddiy ochiladi */ }
 }
