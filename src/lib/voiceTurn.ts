@@ -207,6 +207,29 @@ export async function serverTurn(o: TurnOptions): Promise<TurnResult> {
   }
 }
 
+/** Uzoq gapirish (Challenge o'yini): mikrofon uzluksiz yoziladi, har `chunkMs` da bo'lak serverga yuboriladi va matn qismlab to'planadi
+ *  (jonlilik ~bo'lak uzunligicha kechikadi). Brauzer tanishi ishlatilmaydi. "Tugatdim"/vaqt tugasa — kutilayotgan bo'laklar tanilgach natija qaytadi. */
+export async function chunkedListen(o: { chunkMs: number; maxMs: number; signal: { cancelled: boolean }; endRef: { current: (() => void) | null }; onText: (t: string) => void; onLevel?: (v: number) => void; onSpeech?: () => void }): Promise<{ text: string; seconds: number }> {
+  const t0 = performance.now();
+  const parts: string[] = []; const pending: Promise<void>[] = [];
+  let stopped = false, seconds = 0, lastErr: SttError | null = null, sent = 0;
+  const inner = { current: null as (() => void) | null };
+  o.endRef.current = () => { stopped = true; inner.current?.(); };
+  try {
+    while (!stopped && !o.signal.cancelled && performance.now() - t0 < o.maxMs) {
+      const r = await recordTurn({ silenceMs: 1e9, noSpeechMs: 1e9, maxMs: Math.min(o.chunkMs, o.maxMs - (performance.now() - t0)), endRef: inner, signal: o.signal, ...(o.onLevel ? { onLevel: o.onLevel } : {}), ...(o.onSpeech ? { onSpeech: o.onSpeech } : {}) });
+      if (!r.blob) continue;
+      seconds += r.speechMs / 1000; sent++;
+      const idx = parts.length; parts.push('');
+      pending.push(transcribeTurn(r, 'en').then((t) => { parts[idx] = t.text; o.onText(parts.join(' ').replace(/\s+/g, ' ').trim()); }).catch((e: unknown) => { if (e instanceof SttError) lastErr = e; }));
+    }
+  } finally { o.endRef.current = null; }
+  await Promise.race([Promise.all(pending), new Promise<void>((r) => setTimeout(r, 12_000))]);
+  const text = parts.join(' ').replace(/\s+/g, ' ').trim();
+  if (!text && sent && lastErr) throw new SpeechError((lastErr as SttError).status === 0 ? 'network' : 'unstable', (lastErr as SttError).message);
+  return { text, seconds };
+}
+
 /** Ochiq mikrofon (ruxsat bir marta so'raladi) — Gemini Live qo'ng'irog'i ham shu oqimni ishlatadi. */
 /** Qo'ng'iroq avtomatik boshlanganda (foydalanuvchi bosmasdan) iOS/Telegram ovozni "suspended" holatda ushlab turishi mumkin:
  *  birinchi tegishda (bosib-gapirish) shu yerdan uyg'otiladi — kutib turgan salom ovozi shunda eshitiladi. */

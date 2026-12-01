@@ -4,7 +4,7 @@ import type { Item } from '../content/lessons/types';
 import { checkItem } from '../lib/lessons';
 import { estimate, loadSkills, saveSkill, setFor } from '../lib/skillCheck';
 import { recordTestAnswers } from '../lib/adaptive/record';
-import { say, stopSpeaking, ttsSupported } from '../lib/speech';
+import { say, stopSpeaking } from '../lib/speech';
 import { useProfile } from '../lib/store';
 import { Illo } from '../components/Illo';
 import { L } from '../i18n';
@@ -40,7 +40,7 @@ export default function SkillCheck() {
   const [rShown, setRShown] = useState(false);
   const [plays, setPlays] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const tts = typeof window !== 'undefined' && ttsSupported();
+  const [audioErr, setAudioErr] = useState(false);
   const prev = loadSkills();
 
   const score = (items: Item[], ans: (number | undefined)[]) => items.filter((it, i) => checkItem(it, ans[i])).length;
@@ -59,7 +59,8 @@ export default function SkillCheck() {
   const play = async () => {
     if (plays >= MAX_PLAYS || playing) return;
     setPlaying(true); setPlays((n) => n + 1);
-    try { await say(set.listening.script, { cancelled: false }, 'en-GB', { pitch: 1, rate: 0.92, volume: 1 }); } finally { setPlaying(false); }
+    setAudioErr(false);
+    try { if (!(await say(set.listening.script, { cancelled: false }))) { setPlays((n) => Math.max(0, n - 1)); setAudioErr(true); } } finally { setPlaying(false); } // audio chalinmasa urinish hisobdan yechilmaydi
   };
   const skills = loadSkills();
 
@@ -86,16 +87,12 @@ export default function SkillCheck() {
       {phase === 'listening' && (
         <section className="card">
           <h3><Headphones size={18} />  {L('Listening ·')} {set.listening.title}</h3>
-          {tts ? (
+          {(
             <>
               <button className="btn" disabled={plays >= MAX_PLAYS || playing} onClick={() => void play()}><Play size={14} /> {playing ? L('O‘qilmoqda…') : L('Eshitish ({0} marta qoldi)', [MAX_PLAYS - plays])}</button>
+              {audioErr && <p className="bad" role="alert">{L('Audio hozir yuklanmadi — qayta urinib ko‘ring. Bo‘lmasa Listening’ni o‘tkazib yuborishingiz mumkin.')} <button className="btn sm" onClick={() => setPhase('done')}>{L('Natijaga o‘tish')}</button></p>}
               <Questions items={set.listening.questions} answers={lAns} show={false} onPick={(i, v) => setLAns((a) => { const n = [...a]; n[i] = v; return n; })} />
               <button className="btn primary" disabled={plays === 0 || lAns.filter((x) => x !== undefined).length < set.listening.questions.length} onClick={finishListening}>{L('Natijani ko‘rish')}</button>
-            </>
-          ) : (
-            <>
-              <p className="bad">{L('Brauzer ovozni qo‘llamaydi — Listening o‘tkazib yuboriladi.')}</p>
-              <button className="btn" onClick={() => setPhase('done')}>{L('Natijaga o‘tish')}</button>
             </>
           )}
         </section>

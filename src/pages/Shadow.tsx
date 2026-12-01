@@ -28,7 +28,7 @@ function usePlayer() {
   const stop = () => { sig.current.cancelled = true; stopClip(); setActive(null); };
   useEffect(() => () => { sig.current.cancelled = true; stopClip(); }, []);
   const line = async (text: string, rate = 1) => {
-    if (!(await playClip(text, sig.current, rate))) await say(text, sig.current, 'en-GB', { pitch: 1, rate: 0.9 * rate, volume: 1 });
+    if (!(await playClip(text, sig.current, rate))) await say(text, sig.current);
   };
   const all = async (texts: string[], rate: number, pause = 450) => {
     stop(); sig.current = { cancelled: false };
@@ -243,8 +243,8 @@ function SceneView({ sc }: { sc: Scene }) {
         <h2 style={{ margin: '6px 0' }}>{sc.title}</h2>
         <p className="evidence">{sc.about}</p>
         <div className="exam-brief"><Mascot mood="think" size={64} /><div><b>{L('Senior Examiner:')}</b> <span>{sc.brief}</span></div></div>
-        <div className="tabs" role="tablist" style={{ marginTop: 12 }}>
-          {STEPS.map((s, k) => <button key={s.id} className={`btn ${step === s.id ? 'primary' : ''}`} onClick={() => setStep(s.id)}>{prog.steps.includes(s.id) ? <CheckCircle2 size={14} /> : <s.icon size={14} />}{k + 1}. {s.label}{prog.best[s.id as 'quiz'] !== undefined ? ` · ${prog.best[s.id as 'quiz']}%` : ''}</button>)}
+        <div className="tabs" role="tablist" aria-label={L('Shadowing bosqichlari')} style={{ marginTop: 12 }}>
+          {STEPS.map((s, k) => <button key={s.id} role="tab" aria-selected={step === s.id} className={`btn ${step === s.id ? 'primary' : ''}`} onClick={() => setStep(s.id)}>{prog.steps.includes(s.id) ? <CheckCircle2 size={14} /> : <s.icon size={14} />}{k + 1}. {s.label}{prog.best[s.id as 'quiz'] !== undefined ? ` · ${prog.best[s.id as 'quiz']}%` : ''}</button>)}
         </div>
         <p className="evidence"><b>{S.label}.</b> {S.tip}</p>
       </div>

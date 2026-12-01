@@ -93,7 +93,7 @@ export function PaySheet() {
 
   if (!open) return null;
   const key = pay?.track ?? want?.track;
-  const plan = key ? (key === 'pass_day' ? { title: L('Kun pass') } : key === 'pass_week' ? { title: L('Hafta pass') } : (SALE_PLANS.find((p) => p.id === key) ?? { title: TRACK_NAME[key as keyof typeof TRACK_NAME] ?? L('Obuna') })) : null;
+  const plan = key ? (key === 'pass_day' ? { title: L('1 kunga faollashtirish') } : key === 'pass_week' ? { title: L('7 kunga faollashtirish') } : (SALE_PLANS.find((p) => p.id === key) ?? { title: TRACK_NAME[key as keyof typeof TRACK_NAME] ?? L('Obuna') })) : null;
   const close = () => { if (stage === 'pending') setNote(L('To‘lov fonda kuzatiladi: o‘tkazma qilsangiz, obuna avtomatik yoqiladi.')); setOpen(false); };
   const cancel = (): void => { if (pay) setAsking(true); };
   /** Bekor qilish sababini bir bosishda so'raymiz (ixtiyoriy) — nega to'lanmayotganini bilish uchun. */

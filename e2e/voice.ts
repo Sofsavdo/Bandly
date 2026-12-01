@@ -157,7 +157,7 @@ async function openLessonSpeak(f: string, token: string, lessonId: string) {
   const lesson = lessonById(lessonId)!.lesson;
   const items = [...lesson.practice, ...lesson.check];
   await p.goto(`${base}/#/learn/${lessonId}`);
-  const speakShown = async () => /Eshiting, so‘ng mikrofonni bosib ayting|Brauzer nutqni tanimaydi/.test((await p.locator('main').innerText()).replace(/\s+/g, ' '));
+  const speakShown = async () => /Eshiting, so‘ng mikrofonni bosib ayting|Ovozli tanish hozir mavjud emas/.test((await p.locator('main').innerText()).replace(/\s+/g, ' '));
   for (let i = 0; i < 200 && !(await speakShown()); i++) {
     const body = (await p.locator('main').innerText()).replace(/\s+/g, ' ');
     if (/Juftini top/.test(body)) for (const v of lesson.vocab ?? []) { await p.locator('main button:not([disabled])', { hasText: new RegExp(`^${v.en}$`) }).first().click({ timeout: 800 }).catch(() => undefined); await p.locator('main button:not([disabled])', { hasText: v.uz }).first().click({ timeout: 800 }).catch(() => undefined); }
@@ -602,6 +602,35 @@ try {
       assert.ok(er.audio.length >= 3, `javoblar ovozi yuborildi (${er.audio.length} ta bo‘lak)`);
       assert.ok(er.audio.every((a) => a.mime.startsWith('audio/') && a.data.length > 600 && Number.isInteger(a.turn) && a.turn >= 0 && a.turn < er.turns.length), 'har bir bo‘lak savol raqami va formati bilan');
     } finally { scribeText = savedText; scribeWords = savedWords; }
+    await ctx.close();
+  });
+  await step('S3. Challenge: nutq serverda bo‘laklab taniladi (brauzer tanishi yo‘q), matn jonli to‘planadi, mashq ovozli suhbat daqiqasidan ayirilmaydi', async () => {
+    const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+    await ctx.addInitScript(([t]) => {
+      try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', minutes: 20 })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'B1', xp: 0 })); } } catch { /* */ }
+      const w = window as unknown as { __sr: number; SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+      w.__sr = 0; const Fake = function () { w.__sr++; return { start() {}, stop() {}, abort() {} }; } as unknown; w.SpeechRecognition = Fake; w.webkitSpeechRecognition = Fake;
+    }, [token]);
+    const p = await ctx.newPage(); p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
+    const savedText = scribeText; scribeText = 'I think learning English is very important because it helps me find a good job';
+    // Ovozli suhbat daqiqalari hisobi (call_usage): bazadan to'g'ridan-to'g'ri o'qiymiz (obunasiz o'quvchida /api/coach/minutes o'zgarmaydi)
+    const minutes = async () => { const { DatabaseSync } = await import('node:sqlite'); const d = new DatabaseSync(join(dir, 'v.sqlite'), { readOnly: true }); try { return JSON.stringify(d.prepare('SELECT COALESCE(SUM(seconds), 0) AS s FROM call_usage WHERE player_id = (SELECT player_id FROM sessions WHERE token_hash = ?)').get((await import('node:crypto')).createHash('sha256').update(token).digest('hex'))); } finally { d.close(); } };
+    try {
+      const m0 = await minutes();
+      await p.goto(`${base}/#/challenge`);
+      await p.getByRole('button', { name: /Qurishni boshlash/ }).waitFor({ timeout: 15000 });
+      assert.equal(await p.getByRole('button', { name: /Qurishni boshlash/ }).isDisabled(), false, 'server tanishi tayyor — o‘yin boshlanadi');
+      const s0 = scribeCalls.length;
+      await p.getByRole('button', { name: /Qurishni boshlash/ }).click();
+      await p.getByRole('button', { name: /To‘xtatish/ }).waitFor({ timeout: 40000 });
+      await p.locator('main', { hasText: 'learning English is very important' }).waitFor({ timeout: 20000 }); // birinchi bo‘lak tanildi va matn ko‘rindi
+      assert.ok(scribeCalls.length > s0, 'bo‘lak serverdagi Scribe’ga yuborildi');
+      await p.getByRole('button', { name: /To‘xtatish/ }).click();
+      await p.locator('main', { hasText: /Minora|qavat/ }).first().waitFor({ timeout: 15000 });
+      assert.equal(await p.evaluate(() => (window as unknown as { __sr: number }).__sr), 0, 'brauzer nutq tanishi chaqirilmadi');
+      assert.equal(await minutes(), m0, 'mashq (x-expect: en) ovozli suhbat daqiqasidan ayirilmadi');
+    } finally { scribeText = savedText; }
     await ctx.close();
   });
 } catch (e) {

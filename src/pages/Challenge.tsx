@@ -1,7 +1,8 @@
 import { Mic, RotateCcw, Share2, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BRICKS_PER_FLOOR, LEVELS, LINKER_BONUS, ROUND_MS, START_GRACE_MS, bricksOf, checkFall, floorsOf, levelOf, pickTopic, reaction, result, score, wobble, type ChallengeLevel, type RoundResult } from '../lib/silenceGame';
-import { listenTurn, say, SpeechError, stopSpeaking, sttSupported } from '../lib/speech';
+import { say, SpeechError, sttSupported, stopSpeaking } from '../lib/speech';
+import { chunkedListen, serverSttReady, sttStatusPending, waitSttStatus } from '../lib/voiceTurn';
 import { findIssues } from '../lib/grammarCheck';
 import { addMistake } from '../lib/mistakes';
 import { renderCard, shareCard } from '../lib/shareCard';
@@ -49,6 +50,8 @@ export default function Challenge() {
   const linkersSeen = useRef(0);
   const endRef = useRef<(() => void) | null>(null);
   const sig = useRef({ cancelled: false });
+  const [, bump] = useState(0);
+  useEffect(() => { if (sttStatusPending()) void waitSttStatus().then(() => bump((n) => n + 1)); }, []); // server tanishi holati kelgach qayta chizamiz
   const stt = typeof window !== 'undefined' && sttSupported();
   const lv = levelOf(level);
   const lim = lv.silenceMs;
@@ -84,11 +87,14 @@ export default function Challenge() {
     sig.current = { cancelled: false };
     startAt.current = Date.now(); lastVoice.current = Date.now() + START_GRACE_MS; setNow(Date.now()); setPhase('playing');
     try {
-      const r = await listenTurn({
-        silenceMs: ROUND_MS * 2, noSpeechMs: ROUND_MS * 2, // jimlik raundni tugatmaydi — faqat qavat quladi
-        maxMs: ROUND_MS, lang: 'en-US', signal: sig.current, endRef, live: true,
-        onInterim: (t) => { setLive(t); lastVoice.current = Date.now(); },
-        onStatus: (s) => { if (s === 'speech') lastVoice.current = Date.now(); },
+      if (sttStatusPending()) await waitSttStatus();
+      if (!serverSttReady()) throw new SpeechError('unsupported', L('Ovozli tanish hozir mavjud emas.'));
+      // Server har 4 soniyalik bo'lakni taniydi (brauzer tanishi yo'q): minora bo'lak tanilgach o'sadi; jimlik esa ovoz balandligidan o'lchanadi
+      const r = await chunkedListen({
+        chunkMs: 4000, maxMs: ROUND_MS, signal: sig.current, endRef,
+        onText: (t) => setLive(t),
+        onLevel: (v) => { if (v > 0.08) lastVoice.current = Date.now(); },
+        onSpeech: () => { lastVoice.current = Date.now(); },
       });
       const rr = result(level, Date.now() - startAt.current, r.text, fallenRef.current);
       setLive(r.text); setRes(rr); setPhase('over');
@@ -133,7 +139,7 @@ export default function Challenge() {
           <div className="seg" role="group" aria-label={L('Daraja')} style={{ margin: '12px 0' }}>{LEVELS.map((l) => <button key={l.id} type="button" className={level === l.id ? 'on' : ''} onClick={() => setLevel(l.id)}>{l.labelUz.split(/ ·| \(/)[0]}</button>)}</div>
           <p className="muted" style={{ margin: '0 0 12px' }}>{Number.isFinite(lim) ? L('{0} s jim qolsangiz, bitta qavat quladi. Maqsad: {1} qavat.', [lim / 1000, lv.goal]) : L('Qavatlar qulamaydi. Maqsad: {0} qavat.', [lv.goal])}</p>
           <div><button type="button" className="btn primary lg" disabled={!stt} onClick={() => void play()}><Mic size={18} />  {L('Qurishni boshlash')}</button></div>
-          {!stt && <p className="bad">{L('Bu brauzerda mikrofon ishlamaydi — Chrome’da oching.')}</p>}
+          {!stt && <p className="bad">{L('Ovozli tanish hozir mavjud emas — hisobingizga kiring yoki keyinroq urinib ko‘ring.')}</p>}
           {err && <p className="bad">{err}</p>}
         </section>
       )}
