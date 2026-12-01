@@ -8,6 +8,8 @@ import './design3.css'; // Design 3.0 qatlami: pastel ranglar, qora pill tugmala
 import { deepTranslate, getLang, initI18n } from './i18n';
 import { captureRef } from './lib/referral';
 import { installNetRetry } from './lib/netRetry';
+import { initInstall } from './lib/install';
+initInstall(); // «O'rnatish» hodisalari React'dan oldin ushlanadi (beforeinstallprompt erta keladi)
 installNetRetry(); // deploy paytidagi qisqa uzilishda o'qish so'rovlari o'zi qayta uriniladi
 
 captureRef(); // taklif havolasi (Telegram URL'ni tozalashidan oldin)
@@ -28,6 +30,17 @@ window.fetch = (input, init) => {
   }
   return nativeFetch(input, init);
 };
+
+// Service worker (faqat HTTPS, production): ilovani o'rnatish va offlayn sahifa uchun. Xato bo'lsa — ?nosw=1 bilan o'chiriladi.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  const q = new URLSearchParams(location.search);
+  if (q.get('nosw') === '1') {
+    void navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister())).catch(() => undefined);
+    void caches.keys().then((ks) => ks.forEach((k) => void caches.delete(k))).catch(() => undefined);
+  } else if (location.protocol === 'https:' || q.get('sw') === '1') {
+    window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
+  }
+}
 
 // Avval til lug'ati, keyin ilova modullari: modul darajasidagi matnlar ham tanlangan tilda hosil bo'ladi
 void initI18n().then(async () => {

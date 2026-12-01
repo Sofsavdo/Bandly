@@ -43,6 +43,7 @@ export function BroadcastPanel() {
             <option value="learn">{L('Darsni boshlash')}</option>
             <option value="coach">{L('Gaplashish')}</option>
             <option value="placement">{L('Daraja testi')}</option>
+            <option value="ilova">{L('Ilovani o‘rnatish')}</option>
           </select>
         </label>
         {count === null

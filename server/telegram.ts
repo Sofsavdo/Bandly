@@ -134,6 +134,7 @@ export const BOT_PROFILE = {
 export const BOT_COMMANDS = [
   { command: 'start', description: 'Boshlash' },
   { command: 'app', description: 'Ilovani ochish' },
+  { command: 'ilova', description: 'Ilovani telefonga o‘rnatish' },
   { command: 'level', description: 'Darajamni aniqlash' },
   { command: 'mock', description: 'Bepul mock test' },
   { command: 'coach', description: 'Sellzen bilan suhbat' },

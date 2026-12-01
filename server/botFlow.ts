@@ -87,7 +87,30 @@ export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: str
     reply_markup: { inline_keyboard: [
       [{ text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') }],
       [{ text: `🎯 ${tr('Darajamni aniqlash')}`, web_app: app('/placement') }, { text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }],
+      [{ text: `📲 ${tr('Ilovani telefonga o‘rnatish')}`, url: installUrl(publicUrl, 'bot') }],
     ] },
+  };
+}
+
+/** Ilovani o'rnatish sahifasi (tashqi brauzerda ochiladi): sellzen.uz/ilova */
+export const installUrl = (publicUrl: string, src: string): string => `${publicUrl}/ilova?src=${src}`;
+
+/** /ilova buyrug'i: ilovani telefonga o'rnatish havolasi. */
+export function installMsg(chatId: number, publicUrl: string, tr: Tr): Record<string, unknown> {
+  return {
+    chat_id: chatId,
+    text: [`📲 ${tr('Sellzen ilovasini telefoningizga o‘rnating: bosh ekranda ikonka bo‘ladi va bir bosishda ochiladi.')}`, '', tr('Havola Telegram ichida ochilsa: yuqoridagi «⋮» ni bosib «Brauzerda ochish» ni tanlang.')].join('\n'),
+    reply_markup: { inline_keyboard: [[{ text: `📲 ${tr('Ilovani o‘rnatish')}`, url: installUrl(publicUrl, 'cmd') }]] },
+    link_preview_options: { is_disabled: true },
+  };
+}
+
+/** Kanalga qadab qo'yiladigan post (faqat admin buyrug'i bilan; kanal tilida — o'zbekcha). */
+export function channelInstallPost(publicUrl: string): Record<string, unknown> {
+  return {
+    text: ['📲 Sellzen endi telefoningizda ilova sifatida!', '', '• Bosh ekranda ikonka — bot ham, brauzer ham qidirmaysiz', '• To‘liq ekran, tez ochiladi', '• Yangilanishlar o‘zi keladi', '', 'Android va iPhone uchun o‘rnatish ko‘rsatmasi 👇'].join('\n'),
+    reply_markup: { inline_keyboard: [[{ text: '📲 Ilovani o‘rnatish', url: installUrl(publicUrl, 'kanal') }]] },
+    link_preview_options: { is_disabled: true },
   };
 }
 
@@ -96,7 +119,7 @@ export function helpMsg(chatId: number, tr: Tr): Record<string, unknown> {
     chat_id: chatId,
     text: [
       tr('Buyruqlar:'),
-      `/start — ${tr('boshlash')}`, `/app — ${tr('ilovani ochish')}`, `/level — ${tr('darajani aniqlash')}`, `/mock — ${tr('bepul mock test')}`, `/coach — ${tr('Sellzen')}`,
+      `/start — ${tr('boshlash')}`, `/app — ${tr('ilovani ochish')}`, `/ilova — ${tr('ilovani telefonga o‘rnatish')}`, `/level — ${tr('darajani aniqlash')}`, `/mock — ${tr('bepul mock test')}`, `/coach — ${tr('Sellzen')}`,
       `/remind — ${tr('kunlik eslatmani yoqish')}`, `/stop — ${tr('eslatmani o‘chirish')}`, `/parol — ${tr('parolni tiklash (telefon raqam bilan kirsangiz)')}`,
       '', tr('Savol bo‘lsa, shu yerga yozing — jamoamiz javob beradi.'),
     ].join('\n'),
@@ -189,6 +212,14 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
     return;
   }
   if (name === 'help') { await d.api('sendMessage', helpMsg(chatId, tr)); return; }
+  if (name === 'ilova') { await d.api('sendMessage', installMsg(chatId, d.publicUrl, tr)); return; }
+  // /kanalpost — faqat admin: «Ilovani o'rnatish» postini majburiy obuna kanaliga yuboradi (bot kanalda post yozish huquqiga ega bo'lishi kerak)
+  if (name === 'kanalpost' && d.isAdmin?.(from.id)) {
+    const ch = d.channel ?? CHANNEL;
+    try { await d.api('sendMessage', { chat_id: ch, ...channelInstallPost(d.publicUrl) }); await d.api('sendMessage', { chat_id: chatId, text: `✅ ${ch}: post yuborildi. Uni kanalda qadab qo‘ying (Pin).` }); }
+    catch (e) { await d.api('sendMessage', { chat_id: chatId, text: `❌ ${ch}: post yuborilmadi — bot kanalda admin va «Xabar yozish» huquqi borligini tekshiring. (${String((e as Error).message).slice(0, 120)})` }); }
+    return;
+  }
   if (name === 'stat' && d.statText && d.isAdmin?.(from.id)) { await d.api('sendMessage', { chat_id: chatId, text: await d.statText(), link_preview_options: { is_disabled: true } }); return; }
   if (name === 'parol' || (name === 'start' && cmd?.[2] === 'reset')) { await sendReset(d, chatId, from, tr); return; }
   if (name === 'start') { const ref = cmd?.[2]?.match(/^ref_([a-z2-9]{6,10})$/)?.[1]; if (ref) d.setRef(from.id, ref); }

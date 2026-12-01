@@ -385,6 +385,11 @@ const httpServer = createServer(async (req, res) => {
       const p = byToken(db, String(req.headers['x-token'] ?? ''));
       return send(res, 200, { ...refStats(db, p.id), bot: botUsername });
     }
+    // Qisqa havola: sellzen.uz/ilova → «Ilovani o'rnatish» sahifasi (bot, kanal, reklama). Faqat `src` belgisi saqlanadi (qaysi joydan kelgani).
+    if ((req.method === 'GET' || req.method === 'HEAD') && /^\/ilova\/?$/.test(url.pathname)) {
+      const src = (url.searchParams.get('src') ?? '').replace(/[^\w-]/g, '').slice(0, 20);
+      res.writeHead(302, { location: `/${src ? `?src=${src}` : ''}#/ilova`, 'cache-control': 'no-store' }); return void res.end();
+    }
     // ---- Hamkor kabineti (rol: creator; admin — barcha hamkorlar) ----
     // Qisqa tracking link: /r/<kod> — click yoziladi, yengil bridge sahifa ko'rsatiladi (web yoki Telegram). Noma'lum/yopiq kod — oddiy bosh sahifaga (404 emas).
     {

@@ -34,6 +34,8 @@ assert.equal(refStats(db, host.id).activated, 1);
 // Telegram: /start ref_KOD — ilova tugmalari havolasida kod bor
 const rep = welcomeMsg(7, 'https://app.example', (t) => t, 'Ali', code);
 assert.match(JSON.stringify(rep), new RegExp(`ref=${code}`));
+// Xush kelibsiz xabarida «Ilovani telefonga o'rnatish» havolasi (tashqi brauzerda ochiladigan oddiy `url` tugmasi, Mini App emas)
+assert.match(JSON.stringify(rep), /"url":"https:\/\/app\.example\/ilova\?src=bot"/);
 // Obuna kunlari mukofoti (REF_PLAN_DAYS): standart o'chiq; yoqilganda ikkalasiga All Access, taklif qilganga 30 kunda cheklov
 assert.equal(refPlanDays({}), 0, 'standart: o‘chiq (egasi qarori)');
 assert.equal(refPlanDays({ REF_PLAN_DAYS: '99' }), 30, 'eng ko‘pi 30 kun');

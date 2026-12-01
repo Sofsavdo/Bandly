@@ -62,6 +62,7 @@ const IeltsCourse = lazy(() => import('./pages/IeltsCourse'));
 const SatCourse = lazy(() => import('./pages/SatCourse'));
 const CefrCourse = lazy(() => import('./pages/CefrCourse'));
 const Certificates = lazy(() => import('./pages/Certificates'));
+const Install = lazy(() => import('./pages/Install'));
 const CertificateVerify = lazy(() => import('./pages/CertificateVerify'));
 const Loading = () => <div className="page-loading" role="status" aria-label={L('Yuklanmoqda…')}><div className="card skel" /><div className="card skel" /></div>; // sahifa joyini egallaydi — footer sakramaydi
 
@@ -100,6 +101,7 @@ const routes: Record<string, () => ReactNode> = {
   '#/duel': () => <DuelHub />,
   '#/profile': () => <Profile />,
   '#/certificates': () => <Certificates />,
+  '#/ilova': () => <Install />,
   '#/placement': () => <Placement />,
   '#/start': () => <Start />,
   '#/practice': () => <Practice />,
