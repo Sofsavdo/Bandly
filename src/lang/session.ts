@@ -52,10 +52,10 @@ const MODES: Record<Card['kind'], PickMode[]> = {
 };
 const isHangulOnly = (s: string): boolean => [...s.replace(/\s/g, '')].every((c) => !!decompose(c));
 
-export interface BuildOptions { course: LangCourse; lesson: LangLesson; progress: LangProgress; now: number; rnd: Rnd; max?: number }
+export interface BuildOptions { course: LangCourse; lesson: LangLesson; progress: LangProgress; now: number; rnd: Rnd; max?: number; /** Gapirish mashqlari (hisob + mikrofon + server tanishi kerak) */ speak?: boolean }
 
 /** Darsga mos mashqlar ketma-ketligi: o'rgatish (yangi kartalar) → aralash mashq + takrorlash → juftlash → ishlab chiqarish (yozish/gap tuzish). */
-export function buildSession({ course, lesson, progress, now, rnd, max = SESSION_MAX }: BuildOptions): Exercise[] {
+export function buildSession({ course, lesson, progress, now, rnd, max = SESSION_MAX, speak = false }: BuildOptions): Exercise[] {
   const srs = progress.srs;
   const allLessons = course.modules.flatMap((m) => m.lessons);
   const idx = allLessons.findIndex((l) => l.id === lesson.id);
@@ -112,6 +112,11 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
     }
   }
 
+  // Gapirish: so'z/ibora kartalaridan 2 tasi (eshitib takrorlash). Faqat mikrofon va tanish bor bo'lsa
+  if (speak) {
+    for (const c of shuffle(own.filter((x) => (x.kind === 'word' || x.kind === 'phrase') && [...x.tx.replace(/\s/g, '')].length >= 2), rnd).slice(0, 2)) tail.push({ kind: 'speak', cardId: c.id, tx: c.tx, read: c.read, uz: c.uz, say: c.say ?? c.tx });
+  }
+
   // Hajm: o'rgatish va ishlab chiqarish saqlanadi, o'rtadagi aralash mashq qisqartiriladi
   // Takrorlash mashqlari qisqartirishda tushib qolmaydi: o'rtadagi aralash mashqlar orasiga teng taqsimlab qo'yiladi
   const room = Math.max(4, max - teach.length - tail.length - reviews.length);
@@ -131,6 +136,7 @@ export function grade(ex: Exercise, a: Answer): boolean {
     case 'build': return 'tiles' in a && normalizeKo(a.tiles.join('')) === normalizeKo(ex.answer);
     case 'type': return 'text' in a && normalizeKo(a.text) === normalizeKo(ex.answer);
     case 'match': return 'matched' in a && a.matched === ex.pairs.length && a.mistakes === 0;
+    case 'speak': return false; // tekshiruv interfeysda (compareKo): serverdan matn kelgandan keyin
   }
 }
 

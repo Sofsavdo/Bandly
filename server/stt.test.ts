@@ -66,6 +66,10 @@ console.log('stt: OK');
   const c7: (string | null)[] = [];
   const r7 = await transcribeLearner({ ...base, fetchImpl: mk({ eng: { text: 'I go to school', lp: -0.01 } }, c7) }, audio, 'audio/wav', 'uzb', 'en');
   assert.deepEqual(c7, ['eng'], 'bitta so‘rov, ingliz tili majburiy'); assert.equal(r7.text, 'I go to school');
+  // Til kursi (koreys): faqat koreyscha, bitta so'rov
+  const c7k: (string | null)[] = [];
+  const r7k = await transcribeLearner({ ...base, fetchImpl: mk({ kor: { text: '안녕하세요', lp: -0.02 } }, c7k) }, audio, 'audio/wav', 'uzb', 'ko');
+  assert.deepEqual(c7k, ['kor'], 'bitta so‘rov, koreys tili majburiy'); assert.equal(r7k.text, '안녕하세요');
   // 7) Moslashuvchan tartib: o'quvchi inglizcha gapirayotgan bo'lsa avval inglizcha — ishonchli bo'lsa BITTA so'rov
   const c8: (string | null)[] = [];
   const r8 = await transcribeLearner({ ...base, fetchImpl: mk({ eng: { text: 'I went to the market', lp: -0.04 } }, c8) }, audio, 'audio/wav', 'uzb', 'en-first');

@@ -46,8 +46,8 @@ console.log(`content.test: OK (${lessons.length} dars, ${lessons.flatMap((l) => 
 // Mashq dvigateli ovozlashtirishni faqat kursdagi matnlar bilan so'raydi (aks holda 404): har bir sessiyadagi barcha `say` ro'yxatda
 import { buildSession, seeded, emptyProgress } from './session';
 const keys = new Set(audioTexts(ko).map((x) => x.text));
-for (const l of lessons) for (let sd = 1; sd <= 6; sd++) for (const e of buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd) })) {
-  const says = e.kind === 'learn' ? [e.card.say ?? e.card.tx] : e.kind === 'pick' || e.kind === 'type' || e.kind === 'build' ? [e.say ?? ''] : e.kind === 'match' ? e.pairs.map((p) => p.say ?? p.a) : [];
+for (const l of lessons) for (let sd = 1; sd <= 6; sd++) for (const e of buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd), speak: true })) {
+  const says = e.kind === 'learn' ? [e.card.say ?? e.card.tx] : e.kind === 'pick' || e.kind === 'type' || e.kind === 'build' || e.kind === 'speak' ? [e.say ?? ''] : e.kind === 'match' ? e.pairs.map((p) => p.say ?? p.a) : [];
   for (const t of says) if (t) assert.ok(keys.has(t), `${l.id}: «${t}» uchun audio yo'q (${e.kind})`);
 }
 console.log('content.test (audio qamrovi): OK');

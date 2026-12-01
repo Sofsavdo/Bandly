@@ -32,7 +32,7 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 4. **Foydalanuvchi shikoyati** tugmasi (keyingi PR) va admin ko'rib chiqishi.
 
 ## Navbatdagi ishlar
-- Gapirish: shadowing + talaffuz baholash (server STT `x-expect` ni `ko`/`de` ga kengaytirish, Gemini audio baholash).
+- Gapirish (1-bosqich TAYYOR): `speak` mashqi — eshiting, takrorlang; server koreyscha taniydi (`x-expect: ko`), `speakCheck.ts` bo'g'in va jamo darajasida solishtiradi, aniq maslahat beradi (nafasli/tarang undosh, lab shakli, patchim). Bu "tanish mosligi": tizim sizni tushundimi — akustik baho emas. Keyingi bosqich: Gemini audio baholash (talaffuzni eshitib), nemis uchun `x-expect: de`.
 - Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).
 - Daraja testi (noldan boshlovchi yoki bilgan): hozir faqat Hangul tekshiruvi.
 - 1-unit davomi (A1: 8–10 unit), tayyorlik balli, nemis tili.

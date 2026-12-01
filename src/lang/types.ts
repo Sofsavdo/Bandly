@@ -39,6 +39,7 @@ export type Exercise =
   | { kind: 'pick'; mode: PickMode; cardId: string; prompt: string; say?: string; options: string[]; answer: number }
   | { kind: 'build'; id: string; promptUz: string; tiles: string[]; answer: string; say?: string }
   | { kind: 'type'; cardId: string; promptUz: string; answer: string; say?: string }
+  | { kind: 'speak'; cardId: string; tx: string; read: string; uz: string; say: string }
   | { kind: 'match'; pairs: { id: string; a: string; b: string; say?: string }[] };
 
 export interface LangProgress {

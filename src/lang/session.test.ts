@@ -77,3 +77,12 @@ import { hangulCheck } from './session';
 const hc = hangulCheck(ko, seeded(7));
 assert.ok(hc.length >= 12 && hc.every((e) => e.kind === 'pick' && e.mode === 'read'), 'Hangul tekshiruvi: faqat o‘qish savollari');
 console.log('session.test (hangulCheck): OK');
+
+// Gapirish mashqlari: faqat speak yoqilganda, faqat so'z/ibora kartalaridan
+const noSpeak = buildSession({ course: ko, lesson: lessons[2]!, progress: emptyProgress(), now: 1, rnd: seeded(3) });
+assert.ok(!noSpeak.some((e) => e.kind === 'speak'));
+const withSpeak = buildSession({ course: ko, lesson: lessons[2]!, progress: emptyProgress(), now: 1, rnd: seeded(3), speak: true });
+const sp = withSpeak.filter((e): e is Extract<Exercise, { kind: 'speak' }> => e.kind === 'speak');
+assert.equal(sp.length, 2); for (const e of sp) assert.ok([...e.tx].length >= 2 && e.say);
+assert.equal(grade(sp[0]!, { text: sp[0]!.tx }), false, 'speak interfeysda baholanadi');
+console.log('session.test (speak): OK');

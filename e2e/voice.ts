@@ -633,6 +633,64 @@ try {
     } finally { scribeText = savedText; }
     await ctx.close();
   });
+  await step('K1. Koreys kursi: gapirish mashqi — ovoz serverda koreyscha taniladi (x-expect: ko), bo‘g‘in bo‘yicha solishtiriladi, maslahat chiqadi; ustoz daqiqasidan ayirilmaydi', async () => {
+    const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+    await ctx.addInitScript(([t]) => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'A1', xp: 10 })); } } catch { /* */ } }, [token]);
+    const p = await ctx.newPage(); p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
+    const expects: string[] = []; p.on('request', (r) => { if (r.url().includes('/api/ai/stt')) expects.push(r.headers()['x-expect'] ?? ''); });
+    const minutes = async () => { const { DatabaseSync } = await import('node:sqlite'); const d = new DatabaseSync(join(dir, 'v.sqlite'), { readOnly: true }); try { return JSON.stringify(d.prepare('SELECT COALESCE(SUM(seconds), 0) AS s FROM call_usage WHERE player_id = (SELECT player_id FROM sessions WHERE token_hash = ?)').get((await import('node:crypto')).createHash('sha256').update(token).digest('hex'))); } finally { d.close(); } };
+    const savedText = scribeText; const m0 = await minutes();
+    try {
+      await p.goto(`${base}/#/til/ko/ko.h1`);
+      await p.getByRole('button', { name: /^Boshlash/ }).click();
+      // speak mashqigacha: boshqa mashqlarga ixtiyoriy javob beramiz
+      let guard = 0;
+      while (guard++ < 160 && !(await p.locator('.ex-speak').count())) {
+        if (await p.locator('.fb').count()) { await p.locator('.fb .btn').click(); continue; }
+        if (await p.locator('.ex-learn').count()) { await p.locator('.ex-next').click(); continue; }
+        if (await p.locator('.match').count()) {
+          for (let k = 0; k < 8 && !(await p.locator('.fb').count()); k++) {
+            const l = p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click();
+            const rs = p.locator('.match-col').nth(1).locator('.opt:not(.ok)'); const n = await rs.count();
+            for (let j = 0; j < n; j++) { await rs.nth(j).click(); if (!(await p.locator('.match-col').first().locator('.opt.sel').count())) break; }
+          }
+          continue;
+        }
+        if (await p.locator('.tiles').count()) { const ts = p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+        if (await p.locator('.jamo').count()) { await p.locator('.jamo-key').first().click(); await p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+        const o = p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
+        await p.waitForTimeout(80);
+      }
+      await p.locator('.ex-speak').waitFor({ timeout: 5000 });
+      const target = (await p.locator('.ex-speak .big-tx').innerText()).trim();
+      // 1) to'g'ri aytilgan: 100%
+      scribeText = target; const s0 = scribeCalls.length;
+      await p.getByRole('button', { name: 'Aytish', exact: true }).click(); await wait(1300);
+      await p.getByRole('button', { name: /Tugatdim/ }).click();
+      await p.locator('.sp-res.ok').waitFor({ timeout: 8000 });
+      if (process.env.E2E_SHOT) await p.screenshot({ path: `${process.env.E2E_SHOT}/ko_speak_ok.png` });
+      assert.match(await p.locator('.sp-res').innerText(), /100%/); assert.ok(scribeCalls.length > s0, 'Scribe’ga yuborildi'); assert.deepEqual([...new Set(expects)], ['ko'], 'x-expect: ko');
+      // 2) noto'g'ri: boshqa matn → pastroq ball, yaxshisi hisobga olinadi (100% saqlanadi)
+      scribeText = '가가가가'; await p.getByRole('button', { name: /Qayta aytish/ }).click(); await wait(1300); await p.getByRole('button', { name: /Tugatdim/ }).click();
+      await p.locator('.sp-res.bad').waitFor({ timeout: 8000 }); assert.ok(await p.locator('.sp-diff span').count() > 0, 'bo‘g‘inlar bo‘yicha farq ko‘rsatildi');
+      await p.getByRole('button', { name: /Davom etish/ }).click();
+      // mashq tugaguncha davom etamiz
+      for (let g = 0; g < 80 && !(await p.locator('.lang-done').count()); g++) {
+        if (await p.locator('.ex-speak').count()) { await p.getByRole('button', { name: /O‘tkazib yuborish/ }).first().click(); continue; }
+        if (await p.locator('.fb').count()) { await p.locator('.fb .btn').click(); continue; }
+        if (await p.locator('.ex-learn').count()) { await p.locator('.ex-next').click(); continue; }
+        if (await p.locator('.tiles').count()) { const ts = p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+        if (await p.locator('.jamo').count()) { await p.locator('.jamo-key').first().click(); await p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+        if (await p.locator('.match').count()) { for (let k = 0; k < 8 && !(await p.locator('.fb').count()); k++) { const l = p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click(); const rs = p.locator('.match-col').nth(1).locator('.opt:not(.ok)'); const n = await rs.count(); for (let j = 0; j < n; j++) { await rs.nth(j).click(); if (!(await p.locator('.match-col').first().locator('.opt.sel').count())) break; } } continue; }
+        const o = p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
+        await p.waitForTimeout(80);
+      }
+      await p.locator('.lang-done').waitFor({ timeout: 5000 });
+      assert.equal(await minutes(), m0, 'koreys gapirish mashqi ovozli suhbat daqiqasidan ayirilmadi');
+    } finally { scribeText = savedText; }
+    await ctx.close();
+  });
 } catch (e) {
   console.error(`\n✗ ${scenario}\n`, e, '\n--- server log (oxiri) ---\n', log.slice(-1500), '\n', problems.join('\n'));
   process.exitCode = 1;

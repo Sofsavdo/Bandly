@@ -100,3 +100,13 @@
   .lang-flag, .ex-tag, .lr-ico, .read-line, .speak-btn, .lp-flag { color: var(--lilac); }
   .lesson-row.done .lr-ico { color: var(--green); }
 }
+
+/* Gapirish mashqi */
+.ex-speak .mic-live { display: grid; gap: 10px; justify-items: center; }
+.sp-res { width: 100%; border-radius: var(--r); padding: 14px; display: grid; gap: 8px; justify-items: center; }
+.sp-res.ok { background: var(--green-50); } .sp-res.bad { background: var(--coral-50); }
+.sp-diff { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; font: 700 30px var(--display); }
+.sp-res b { color: var(--ink); }
+.sp-diff .ok { color: var(--ink); } .sp-diff .near { color: var(--orange); } .sp-diff .miss { color: var(--red); text-decoration: underline wavy; }
+.sp-tip { margin: 0; max-width: 40ch; text-align: left; font-size: 15px; }
+.sp-actions { display: grid; gap: 8px; justify-items: center; }
