@@ -22,6 +22,10 @@ export const TTS_DAILY_LIMIT = Number(process.env.TTS_DAILY_LIMIT ?? 400);
 
 /** Bir foydalanuvchiga kuniga nechta yangi (xarajatli) ovozli javob — egasi qarori OD-25: 5 ta. Keshdan berilganlar hisoblanmaydi. */
 export const VOICE_DAILY_ANSWERS = Number(process.env.VOICE_DAILY_ANSWERS ?? 5);
+/** Speaking imtihonchisi: AI qo'shimcha savollari (tayyor klipi yo'q) — bir foydalanuvchiga kuniga nechta YANGI ovozli savol. Keshdan berilganlar sanalmaydi. */
+export const EXAM_VOICE_DAILY = Number(process.env.EXAM_VOICE_DAILY ?? 40);
+/** Imtihonchi ovozi: scripts/audio/generate.ts dagi `narrator` (Alice, britaniyalik) — tayyor klip va jonli savollar bir ovozda. */
+export const EXAMINER_VOICE = 'Xb7hH8MSUJpSbSDYk0k2';
 
 const EL_PRICE: Record<ElModel, number> = { eleven_v4: 0.08, eleven_v4_turbo: 0.04 }; // ElevenLabs API narx sahifasi, 2026-11-14
 

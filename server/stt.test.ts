@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { ApiError, byToken, createDb, join } from './db';
-import { recordStt, sttAllowed, sttConfigFromEnv, transcribe, type SttConfig } from './stt';
+import { WEAK_LOGPROB, recordStt, sttAllowed, sttConfigFromEnv, transcribe, weakWords, type SttConfig } from './stt';
 
 assert.equal(sttConfigFromEnv({}), null, 'kalitsiz — o‘chiq');
 assert.ok(sttConfigFromEnv({ ELEVENLABS_API_KEY: 'k' }));
@@ -10,11 +10,18 @@ let sent: FormData | null = null;
 const cfg: SttConfig = { key: 'k', model: 'scribe_v1', dailySecondsPerUser: 60, globalDailySeconds: 120, pricePerHour: 0.4,
   fetchImpl: (async (_u: string, init: { body: FormData }) => { sent = init.body; return new Response(JSON.stringify({ text: ' I  go to market yesterday ', language_code: 'eng', words: [{ type: 'word', end: 0.5 }, { type: 'spacing', end: 0.6 }, { type: 'word', end: 2.4 }] }), { status: 200 }); }) as never };
 const r = await transcribe(cfg, Buffer.alloc(2000, 1), 'audio/webm;codecs=opus');
-assert.deepEqual(r, { text: 'I go to market yesterday', lang: 'eng', seconds: 2.4, score: null }, 'logprob bo‘lmasa — score null');
+assert.deepEqual(r, { text: 'I go to market yesterday', lang: 'eng', seconds: 2.4, score: null, weak: [] }, 'logprob bo‘lmasa — score null');
 assert.equal((sent as unknown as FormData).get('model_id'), 'scribe_v1');
 assert.equal((sent as unknown as FormData).get('language_code'), null, 'til avtomatik aniqlanadi');
 await assert.rejects(transcribe(cfg, Buffer.alloc(2000), 'text/html'), ApiError);
 await assert.rejects(transcribe(cfg, Buffer.alloc(100), 'audio/webm'), ApiError);
+
+// Noaniq so'zlar (tushunarlilik signali): faqat past ishonchli, 3+ harfli, takrorsiz so'zlar
+assert.deepEqual(weakWords([
+  { text: 'Hello', type: 'word', logprob: -0.01 }, { text: 'vegetable', type: 'word', logprob: -2.4 }, { text: ' ', type: 'spacing', logprob: -5 },
+  { text: 'is', type: 'word', logprob: -3 }, { text: 'Vegetable,', type: 'word', logprob: -1.9 }, { text: 'comfortable', type: 'word', logprob: WEAK_LOGPROB - 0.1 }, { text: 'ok', type: 'word', logprob: WEAK_LOGPROB },
+]), ['vegetable', 'comfortable'], 'qisqa, takror, chegaradagi va bo‘shliq so‘zlar kirmaydi');
+assert.equal(weakWords(Array.from({ length: 20 }, (_, i) => ({ text: `word${String.fromCharCode(97 + i)}x`, type: 'word', logprob: -3 }))).length, 6, 'ko‘pi bilan 6 ta');
 
 // Limitlar: o'quvchi 60 s, platforma 120 s
 const db = createDb();

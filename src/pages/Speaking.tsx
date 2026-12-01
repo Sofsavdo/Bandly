@@ -10,7 +10,10 @@ import { Mascot, type Mood } from '../components/Mascot';
 import { capBand } from '../lib/progress';
 import { reviewAll } from '../lib/speakingReview';
 import { Examiner, summarize, type Summary, type TurnStat } from '../lib/examiner';
-import { SpeechError, listenTurn, say, sayReaction, stopSpeaking, sttSupported, type MicStatus, type Signal, type TurnResult } from '../lib/speech';
+import { SpeechError, sayReaction, stopSpeaking, type MicStatus, type Signal, type TurnResult } from '../lib/speech';
+import { recorderSupported, serverSttReady, serverTurn, sttStatusPending, waitSttStatus } from '../lib/voiceTurn';
+import { sayExam } from '../lib/examVoice';
+import { clarityLevel, clarityPct, weakList } from '../lib/pronunciation';
 import type { Reaction } from '../content/roasts';
 import { detectSlip } from '../lib/roast';
 import { saveResult } from '../lib/storage';
@@ -19,19 +22,18 @@ import { L } from '../i18n';
 
 type Stage = 'intro' | 'live' | 'report';
 type Status = 'speaking' | 'listening' | 'prep' | 'thinking';
-const ACCENTS = [
-  { id: 'en-US', label: L('AQSh (en-US)'), hint: L('Ko‘pchilik uchun eng yaxshi tanish') },
-  { id: 'en-GB', label: 'Britaniya (en-GB)', hint: L('IELTS talaffuziga yaqin') },
-  { id: 'en-IN', label: 'Hind (en-IN)', hint: 'Janubiy Osiyo aksentini yaxshiroq tushunishi mumkin' },
-] as const;
-const readAccent = (): string => { try { return localStorage.getItem('bandly.stt') ?? 'en-US'; } catch { return 'en-US'; } };
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export default function Speaking() {
   const profile = useProfile();
-  const supported = sttSupported();
+  const [acct, setAcct] = useState(getAccount());
+  // Ovoz faqat serverda taniladi (ElevenLabs Scribe): brauzer tanishi ishlatilmaydi. Hisobsiz yoki server o'chiq bo'lsa — yozma rejim.
+  const [sttReady, setSttReady] = useState(() => serverSttReady());
+  useEffect(() => { void (sttStatusPending() ? waitSttStatus() : Promise.resolve()).then(() => setSttReady(serverSttReady())); }, [acct]);
+  const supported = sttReady && recorderSupported() && !!acct;
   const [stage, setStage] = useState<Stage>('intro');
-  const [textMode, setTextMode] = useState(!supported);
+  const [textOnly, setTextOnly] = useState(false);
+  const textMode = textOnly || !supported; // ovozli rejim faqat server tanishi bilan; aks holda yozma
   const [caption, setCaption] = useState('');
   const [hint, setHint] = useState('');
   const [reaction, setReaction] = useState<Reaction | null>(null);
@@ -48,17 +50,15 @@ export default function Speaking() {
   const [turns, setTurns] = useState<TurnStat[]>([]);
   const [timed, setTimed] = useState(true);
   const [aiOn, setAiOn] = useState(false);
-  const [acct, setAcct] = useState(getAccount());
   const [aiEval, setAiEval] = useState<Evaluation | null>(null);
   const [aiState, setAiState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [aiErr, setAiErr] = useState('');
-  const [accent, setAccent] = useState(readAccent);
   const [mic, setMic] = useState<MicStatus>('starting');
   const [review, setReview] = useState<string | null>(null);
   const reviewRes = useRef<((a: 'ok' | 'redo') => void) | null>(null);
   const forceText = useRef(false);
-  const accentRef = useRef(accent);
-  accentRef.current = accent;
+  const clarRef = useRef<{ score: number | null; seconds: number; weak: string[] }[]>([]);
+  const [clarity, setClarity] = useState<{ pct: number | null; weak: string[] }>({ pct: null, weak: [] });
   useEffect(() => { void aiEnabled().then(setAiOn); }, []);
 
   const sig = useRef<Signal>({ cancelled: false });
@@ -85,8 +85,8 @@ export default function Speaking() {
     try {
       if (!textModeRef.current) {
         try {
-          const r = await listenTurn({
-            silenceMs: mono ? 6000 : 2300, maxMs: mono ? 125_000 : 60_000, noSpeechMs: 12_000, lang: accentRef.current,
+          const r = await serverTurn({
+            silenceMs: mono ? 6000 : 2300, maxMs: mono ? 125_000 : 60_000, noSpeechMs: 12_000,
             onInterim: (t) => { setInterim(t); if (personaLevel() >= 1 && !flashed.current && detectSlip(t)) { flashed.current = true; setFlash(true); } },
             onStatus: setMic, signal: sig.current, endRef,
           });
@@ -95,7 +95,7 @@ export default function Speaking() {
           const msg = e instanceof SpeechError ? e.message : L('Nutqni tanishda xato');
           setErr(L('{0}. Yozma rejimga o‘tildi, suhbat davom etadi.', [msg]));
         }
-        setTextMode(true); textModeRef.current = true; setTimed(false); forceText.current = false;
+        setTextOnly(true); textModeRef.current = true; setTimed(false); forceText.current = false;
       }
       return await new Promise<TurnResult>((resolve) => { textResolve.current = resolve; });
     } finally { clearInterval(tick); }
@@ -110,7 +110,7 @@ export default function Speaking() {
   });
 
   const run = async () => {
-    setErr(''); setSummary(null); setAiEval(null); setAiState('idle'); setTimed(!textMode);
+    setErr(''); setSummary(null); setAiEval(null); setAiState('idle'); setTimed(supported && !textMode); clarRef.current = []; setClarity({ pct: null, weak: [] });
     const useAiNow = aiOn && !!getAccount();
     let aiAsked = 0;
     sig.current = { cancelled: false };
@@ -121,7 +121,7 @@ export default function Speaking() {
       setPart(step.part); setInterim(''); setTyped(''); setElapsed(0); setFlash(false); flashed.current = false;
       if (step.reaction) { setReaction(step.reaction); setStatus('speaking'); await sayReaction(step.reaction, sig.current); if (sig.current.cancelled) return; }
       setCaption(step.say); setHint(ex.hintFor(step.say) ?? ''); setStatus('speaking');
-      await say(step.say, sig.current);
+      await sayExam(step.say, sig.current); // tayyor klip → server ovozi (AI savoli) → jim (matn ekranda); brauzer ovozi yo'q
       if (sig.current.cancelled) return;
       if (step.wait === 'end') break;
       if (step.wait === 'prep') { await prep(); if (sig.current.cancelled) return; step = ex.beginMonologue(); continue; }
@@ -137,6 +137,7 @@ export default function Speaking() {
         if (sig.current.cancelled) return;
       }
       setStatus('thinking');
+      if (!textModeRef.current && r.text.trim()) clarRef.current.push({ score: r.score ?? null, seconds: r.seconds, weak: r.weak ?? [] });
       const before = ex.turns.length;
       step = ex.answer(r.text, textModeRef.current ? 0 : r.seconds, r.latencyMs);
       // AI: yaxshi javobdan keyin skriptdagi savol o'rniga javobga bog'liq savol (xatoda skript davom etadi)
@@ -152,7 +153,7 @@ export default function Speaking() {
     if (sig.current.cancelled) return;
     const useTimed = !textModeRef.current;
     const s = summarize(ex.turns, useTimed);
-    setTurns(ex.turns); setSummary(s); setTimed(useTimed); setStage('report');
+    setTurns(ex.turns); setSummary(s); setTimed(useTimed); setClarity({ pct: clarityPct(clarRef.current), weak: weakList(clarRef.current) }); setStage('report');
     if (useAiNow) { setAiState('loading'); aiEvaluateSpeaking(ex.turns.map((t) => ({ q: t.q, text: t.text }))).then((e) => { setAiEval(e); setAiState('idle'); saveResult({ kind: 'speaking', title: L('Speaking: AI baho'), correct: ex.turns.filter((t) => t.words >= 12).length, total: ex.turns.length, band: e.overall, level: profile.level ?? undefined }); }).catch((e: Error) => { setAiErr(e.message); setAiState('error'); }); }
     saveResult({ kind: 'speaking', title: 'Speaking: jonli suhbat', correct: ex.turns.filter((t) => t.words >= 12).length, total: ex.turns.length, band: capBand(Math.min(6.5, Math.round(((s.fluencyBand + s.lexicalBand) / 2) * 2) / 2), profile.level ?? undefined), level: profile.level ?? undefined });
     addXp(30);
@@ -160,7 +161,6 @@ export default function Speaking() {
 
   const abort = () => { sig.current.cancelled = true; stopSpeaking(); endRef.current?.(); prepSkip.current?.(); reviewRes.current?.('ok'); setStage('intro'); };
   const switchToText = () => { forceText.current = true; endRef.current?.(); };
-  const chooseAccent = (id: string) => { setAccent(id); try { localStorage.setItem('bandly.stt', id); } catch { /* */ } };
   const submitText = () => { if (!typed.trim()) return; textResolve.current?.({ text: typed.trim(), seconds: 0, latencyMs: 0 }); textResolve.current = null; };
 
   if (stage === 'intro') {
@@ -174,7 +174,7 @@ export default function Speaking() {
               <h2 style={{ marginBottom: 8 }}>{L('Speaking: ustoz bilan suhbat')}</h2>
               <p style={{ color: 'var(--ink-2)' }}>{L('IELTS tartibida: Part 1, Part 2 (monolog), Part 3.')}</p>
               <div className="row">
-                <span className="pill"><ShieldCheck size={14} />  {L('Ovoz yozilmaydi')}</span>
+                <span className="pill"><ShieldCheck size={14} />  {L('Ovoz saqlanmaydi')}</span>
                 <span className="pill">{L('Part 1 · 2 · 3')}</span>
                 <span className="pill">{L('~10 daqiqa')}</span>
               </div>
@@ -184,16 +184,9 @@ export default function Speaking() {
 
         <div className="card">
           <h3>{L('Boshlashdan oldin')}</h3>
-          {!supported && <p className="notice">{L('Ovozli rejim uchun Chrome yoki Safari kerak — hozircha yozib javob bering.')}</p>}
-          {aiOn && !acct && <JoinForm onJoined={setAcct} text={L('AI baho uchun hisobingizga kiring.')} />}
-                    <div style={{ margin: '12px 0' }}>
-            <b style={{ fontSize: 14 }}>{L('Nutqni tanish aksenti')}</b>
-            <div className="tabs" style={{ margin: '8px 0 4px' }}>
-              {ACCENTS.map((a) => <button key={a.id} className={`btn sm ${accent === a.id ? 'dark' : ''}`} onClick={() => chooseAccent(a.id)}>{a.label}</button>)}
-            </div>
-            <span className="evidence">{ACCENTS.find((a) => a.id === accent)?.hint}{L('. Ustoz sizni noto‘g‘ri tushunsa, boshqa aksentni sinab ko‘ring.')}</span>
-          </div>
-          <p><label><input type="checkbox" checked={textMode} disabled={!supported} onChange={(e) => setTextMode(e.target.checked)} />  {L('Mikrofonsiz rejim (yozib javob berish)')}</label></p>
+          {!supported && <p className="notice">{!acct ? L('Ovozli suhbat uchun hisobingizga kiring (ovoz serverda taniladi). Hozircha yozib javob berishingiz mumkin.') : !recorderSupported() ? L('Bu brauzer mikrofonni yozib olishni qo‘llamaydi — yozib javob bering.') : L('Ovozli tanish hozir band yoki o‘chiq — yozib javob bering.')}</p>}
+          {!acct && <JoinForm onJoined={setAcct} text={L('Ovozli suhbat va AI baho uchun hisobingizga kiring.')} />}
+          <p><label><input type="checkbox" checked={textMode} disabled={!supported} onChange={(e) => setTextOnly(e.target.checked)} />  {L('Mikrofonsiz rejim (yozib javob berish)')}</label></p>
           <button className="btn primary lg" onClick={() => void run()}><Mic size={18} />  {L('Suhbatni boshlash')}</button>
           <p className="evidence" style={{ marginTop: 14 }}>
             
@@ -215,10 +208,19 @@ export default function Speaking() {
             <div className="row">
               <span className="pill">{L('Fluency (taxm.):')} <b>{summary.fluencyBand.toFixed(1)}</b></span>
               <span className="pill">{L('Lexical (taxm.):')} <b>{summary.lexicalBand.toFixed(1)}</b></span>
+              {clarity.pct !== null && <span className="pill">{L('Tushunarlilik (taxm.):')} <b>{clarity.pct}%</b></span>}
               {!aiEval && <span className="pill">{aiState === 'loading' ? L('AI baholayapti…') : L('Grammar va Pronunciation: AI kerak')}</span>}
             </div>
           </div>
         </div>
+        {clarity.pct !== null && (
+          <div className="card">
+            <h3 style={{ marginTop: 0 }}>{L('Talaffuz: nutqingiz qanchalik tushunarli bo‘ldi')}</h3>
+            <p>{clarityLevel(clarity.pct) === 'high' ? L('Nutqingiz aniq tanildi — so‘zlarning deyarli hammasi birinchi eshitishdayoq tushunarli bo‘ldi.') : clarityLevel(clarity.pct) === 'mid' ? L('Ko‘p so‘zlar aniq tanildi, ayrimlari noaniq chiqdi. Quyidagi so‘zlarni sekinroq va aniqroq ayting.') : L('Bir qancha so‘zlar noaniq chiqdi. Sekinroq gapiring, har bir so‘zning oxirgi tovushini aniq ayting va quyidagi so‘zlarni mashq qiling.')}</p>
+            {clarity.weak.length > 0 && <p className="fb-line">{L('Noaniq chiqqan so‘zlar:')} {clarity.weak.map((w) => <span key={w} className="chip-up">{w}</span>)}</p>}
+            <p className="evidence">{L('Bu IELTS talaffuz bahosi emas: ovoz tanish tizimi so‘zlaringizni qanchalik ishonch bilan tanigani. Aniq talaffuz bahosi uchun ustoz eshitishi kerak.')}</p>
+          </div>
+        )}
         {aiEval && <EvalCard ev={aiEval} source="coach" title={L('AI baho (suhbat matni bo‘yicha)')} />}
         {aiState === 'error' && <p className="notice">{L('AI baho berolmadi:')} {aiErr}{/tarif|limit/i.test(aiErr) && <> <a href="#/pricing">{L('Tariflar')}</a></>}{L('. Quyidagi qoidaviy tahlil ishlaydi.')}</p>}
         <div className="card">

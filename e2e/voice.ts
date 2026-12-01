@@ -46,6 +46,7 @@ const LOUD = wav('talk.wav', true), QUIET = wav('quiet.wav', false);
 
 // ---- Soxta Scribe (ElevenLabs STT): navbat WAV'i jim bo'lsa — bo'sh matn; aks holda stsenariy bo'yicha matn ----
 let scribeText = 'teach me English, I go to school yesterday';
+let scribeWords: { text?: string; end: number; type: string; logprob?: number }[] | null = null; // Speaking e2e: so'z ishonchi (logprob) bilan javob
 const scribeCalls: { bytes: number; loud: boolean }[] = [];
 const scribe = createServer((req, res) => {
   const chunks: Buffer[] = []; req.on('data', (c) => chunks.push(c)); req.on('end', () => {
@@ -54,7 +55,7 @@ const scribe = createServer((req, res) => {
     const isWav = at >= 0; // dars mashqlari MediaRecorder (webm/mp4) yuboradi: jimlikni mijoz o'zi filtrlaydi, bu yerga faqat gap keladi
     const loud = isWav ? Math.sqrt(s / Math.max(1, c)) > 0.015 : body.length > 800; scribeCalls.push({ bytes: isWav ? pcm.length : body.length, loud });
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify(loud && scribeText ? { text: scribeText, language_code: 'eng', words: [{ end: pcm.length / 32000, type: 'word' }] } : { text: '', language_code: 'eng', words: [] }));
+    res.end(JSON.stringify(loud && scribeText ? { text: scribeText, language_code: 'eng', words: scribeWords ?? [{ end: pcm.length / 32000, type: 'word' }] } : { text: '', language_code: 'eng', words: [] }));
   });
 });
 await new Promise<void>((r) => scribe.listen(0, '127.0.0.1', () => r()));
@@ -522,6 +523,49 @@ try {
     assert.equal(st.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, 'Leda', 'ayol ustoz — yosh ovoz (Leda)');
     assert.match(JSON.stringify(st.systemInstruction), /YOUNG CHILD/, 'bolalar xarakteri ko‘rsatmasi');
     await q.context().close();
+  });
+  await step('S1. Speaking: ovoz FAQAT serverda taniladi (brauzer tanishi/ovozi chaqirilmaydi), server noaniq so‘zlarni qaytaradi', async () => {
+    const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+    await ctx.addInitScript(([t]) => {
+      try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', minutes: 20 })); } } catch { /* */ }
+      // Brauzer tanishi va brauzer ovozi chaqirilsa hisoblanadi — Speaking ularni umuman ishlatmasligi kerak
+      const w = window as unknown as { __sr: number; __tts: number; SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+      w.__sr = 0; w.__tts = 0;
+      const Fake = function () { w.__sr++; return { start() {}, stop() {}, abort() {} }; } as unknown;
+      w.SpeechRecognition = Fake; w.webkitSpeechRecognition = Fake;
+      try { const orig = window.speechSynthesis.speak.bind(window.speechSynthesis); window.speechSynthesis.speak = (u: SpeechSynthesisUtterance) => { w.__tts++; return orig(u); }; } catch { /* */ }
+    }, [token]);
+    const p = await ctx.newPage(); p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
+    const savedText = scribeText, savedWords = scribeWords;
+    scribeText = 'I like to eat vegetable and I live in Tashkent with my family';
+    scribeWords = [{ text: 'I', end: 0.3, type: 'word', logprob: -0.01 }, { text: ' ', end: 0.3, type: 'spacing' }, { text: 'vegetable', end: 1.1, type: 'word', logprob: -2.6 }, { text: 'Tashkent', end: 2.0, type: 'word', logprob: -0.02 }];
+    try {
+      await p.goto(`${base}/#/exam/speaking`);
+      await p.getByRole('button', { name: /Suhbatni boshlash/ }).waitFor({ timeout: 15000 });
+      const intro = await p.locator('main').innerText();
+      assert.ok(!/en-US|en-GB|aksent/i.test(intro), 'aksent tanlash (brauzer tanishi sozlamasi) endi yo‘q');
+      assert.equal(await p.locator('main input[type=checkbox]').isDisabled(), false, 'hisob bor va server tanishi tayyor: ovozli rejim mumkin');
+      const sttBodies: { text?: string; score?: number | null; weak?: string[] }[] = [];
+      p.on('response', (r) => { if (r.url().includes('/api/ai/stt') && r.ok()) void r.json().then((j) => sttBodies.push(j)).catch(() => undefined); });
+      const s0 = scribeCalls.length;
+      await p.getByRole('button', { name: /Suhbatni boshlash/ }).click();
+      await p.locator('.stage-top .pill.ok', { hasText: 'Sizni tinglayapti' }).waitFor({ timeout: 40000 });
+      await wait(1500);
+      await p.getByRole('button', { name: 'Men tugatdim' }).click();
+      await p.locator('.transcript', { hasText: 'vegetable' }).waitFor({ timeout: 10000 });
+      assert.ok(scribeCalls.length > s0, 'javob serverdagi Scribe’ga yuborildi');
+      for (let i = 0; i < 40 && !sttBodies.length; i++) await wait(50);
+      assert.deepEqual(sttBodies[0]?.weak, ['vegetable'], 'server noaniq so‘zni qaytardi (past logprob)');
+      assert.ok(typeof sttBodies[0]?.score === 'number' && sttBodies[0]!.score! < 0, 'o‘rtacha ishonch (score) qaytdi');
+      const hits = await p.evaluate(() => ({ sr: (window as unknown as { __sr: number }).__sr, tts: (window as unknown as { __tts: number }).__tts }));
+      assert.equal(hits.sr, 0, 'brauzer nutq tanishi (SpeechRecognition) chaqirilmadi');
+      assert.equal(hits.tts, 0, 'brauzer ovozi (speechSynthesis) chaqirilmadi');
+      await p.getByRole('button', { name: /To‘g‘ri, davom etish/ }).click();
+      await p.getByRole('button', { name: 'Tugatish' }).click();
+      await p.getByRole('button', { name: /Suhbatni boshlash/ }).waitFor({ timeout: 8000 });
+    } finally { scribeText = savedText; scribeWords = savedWords; }
+    await ctx.close();
   });
 } catch (e) {
   console.error(`\n✗ ${scenario}\n`, e, '\n--- server log (oxiri) ---\n', log.slice(-1500), '\n', problems.join('\n'));

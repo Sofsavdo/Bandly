@@ -94,7 +94,7 @@ export interface TurnOptions {
   endRef: { current: (() => void) | null }; // "Tugatdim" tugmasi
 }
 /** heard: mikrofon biror ovoz oldimi (false — mikrofon jim; undefined — brauzer tanishi, bilinmaydi) */
-export interface TurnResult { text: string; seconds: number; latencyMs: number; heard?: boolean }
+export interface TurnResult { text: string; seconds: number; latencyMs: number; heard?: boolean; /** Server tanishi (Scribe): so'zlar ishonchining o'rtacha logprob'i (≤ 0) va noaniq so'zlar */ score?: number | null; weak?: string[] }
 
 export class SpeechError extends Error {
   constructor(public code: 'denied' | 'network' | 'nomic' | 'unstable' | 'unsupported', message: string) { super(message); }

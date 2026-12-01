@@ -160,14 +160,14 @@ export async function watchBargeIn(onSpeech: () => void): Promise<() => void> {
 export class SttError extends Error { constructor(public status: number, message: string) { super(message); } }
 
 /** Yozilgan ovozni serverga yuboradi va tanilgan matnni qaytaradi. */
-export async function transcribeTurn(r: Recording, expect: 'en' | 'any' = 'any'): Promise<{ text: string; lang: string | null }> {
+export async function transcribeTurn(r: Recording, expect: 'en' | 'any' = 'any'): Promise<{ text: string; lang: string | null; score: number | null; weak: string[] }> {
   const a = getAccount();
-  if (!a || !r.blob) return { text: '', lang: null };
+  if (!a || !r.blob) return { text: '', lang: null, score: null, weak: [] };
   const res = await fetch('/api/ai/stt', { method: 'POST', headers: { 'content-type': r.mime.split(';')[0]!, 'x-token': a.token, 'x-expect': expect }, body: r.blob, signal: AbortSignal.timeout(35_000) })
     .catch(() => { throw new SttError(0, L('Internet aloqasi uzildi.')); });
-  const j = (await res.json().catch(() => ({}))) as { text?: string; lang?: string | null; error?: string };
+  const j = (await res.json().catch(() => ({}))) as { text?: string; lang?: string | null; score?: number | null; weak?: string[]; error?: string };
   if (!res.ok) throw new SttError(res.status, j.error ?? L('Nutqni tanib bo‘lmadi.'));
-  return { text: (j.text ?? '').trim(), lang: j.lang ?? null };
+  return { text: (j.text ?? '').trim(), lang: j.lang ?? null, score: typeof j.score === 'number' ? j.score : null, weak: Array.isArray(j.weak) ? j.weak.filter((w) => typeof w === 'string').slice(0, 6) : [] };
 }
 
 // Ilova yopilsa yoki 2 daqiqa fonda tursa — mikrofon to'liq yopiladi (keyingi safar bir marta so'raladi)
@@ -200,7 +200,7 @@ export async function serverTurn(o: TurnOptions): Promise<TurnResult> {
   try {
     // Mashqlar inglizcha: aksentli inglizchani server o'zbekcha deb aniqlab, ma'nosiz matn qaytarardi — endi faqat ingliz tilida taniladi
     const t = await transcribeTurn(r, o.mixed ? 'any' : 'en');
-    return { text: t.text, seconds: r.speechMs / 1000, latencyMs: performance.now() - start, heard: true };
+    return { text: t.text, seconds: r.speechMs / 1000, latencyMs: performance.now() - start, heard: true, score: t.score, weak: t.weak };
   } catch (e) {
     if (e instanceof SttError && (e.status === 429 || e.status === 503)) serverOk = false;
     throw e instanceof SttError ? new SpeechError(e.status === 0 ? 'network' : 'unstable', e.message) : e;
