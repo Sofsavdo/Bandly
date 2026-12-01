@@ -17,6 +17,9 @@ export interface Sentence { id: string; tx: string; parts: string[]; read: strin
 export interface Block { title?: string; body: string[]; table?: { a: string; b: string; c?: string }[] }
 export interface DialogLine { who: 'A' | 'B'; tx: string; read: string; uz: string }
 
+/** Yo'naltirilgan yozish (A1): o'quvchi maqsad tilida gap yozadi; qabul qilinadigan javoblar ro'yxati, aniq tekshiruv. */
+export interface WriteTask { id: string; promptUz: string; hintUz?: string; accept: string[] }
+
 export interface LangLesson {
   id: string;
   titleUz: string;
@@ -28,6 +31,7 @@ export interface LangLesson {
   sentences?: Sentence[];
   dialog?: DialogLine[];
   typing?: boolean;              // jamo klaviaturasi bilan yozish mashqi
+  writing?: WriteTask[];         // gap yozish topshiriqlari (A1: qisqa, aniq tekshiriladi)
 }
 export interface LangModule { id: string; titleUz: string; descUz: string; lessons: LangLesson[] }
 export interface LangCourse { id: LangId; titleUz: string; nativeName: string; status: 'beta'; modules: LangModule[]; voices: { a: string; b: string } }
@@ -39,10 +43,18 @@ export type Exercise =
   | { kind: 'pick'; mode: PickMode; cardId: string; prompt: string; say?: string; options: string[]; answer: number }
   | { kind: 'build'; id: string; promptUz: string; tiles: string[]; answer: string; say?: string }
   | { kind: 'type'; cardId: string; promptUz: string; answer: string; say?: string }
+  | { kind: 'talk'; id: string; introUz: string; turns: TalkTurn[] }
+  | { kind: 'write'; id: string; promptUz: string; hintUz?: string; accept: string[] }
   | { kind: 'speak'; cardId: string; tx: string; read: string; uz: string; say: string }
   | { kind: 'match'; pairs: { id: string; a: string; b: string; say?: string }[] };
 
+/** Suhbat-rolli o'yin: sherik (A) gapi eshitiladi, o'quvchi (B) navbatida to'g'ri javobni tanlaydi. */
+export interface TalkTurn { who: 'A' | 'B'; tx: string; read: string; uz: string; say: string; options?: string[]; answer?: number }
+export type Skill = 'listen' | 'read' | 'write' | 'speak';
+export type SkillStats = Record<Skill, { ok: number; n: number }>;
+
 export interface LangProgress {
   srs: Record<string, { box: number; due: number; seen: number; correct: number; wrong: number }>;
+  skills?: SkillStats;                                              // ko'nikmalar bo'yicha so'nggi aniqlik (tinglash, o'qish, yozish, gapirish)
   done: Record<string, { n: number; best: number; at: number }>;   // dars id → urinishlar, eng yaxshi aniqlik (0–100), oxirgi sana
 }

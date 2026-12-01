@@ -350,6 +350,59 @@ try {
     await d.p.locator('.opts .opt').first().waitFor({ timeout: 8000 }); await d.ctx.close();
   });
 
+  await step('KO-2. Koreys kursi: missiya (suhbat), yozish, takrorlash sessiyasi va ko‘nikmalar profili to‘liq ishlaydi', async () => {
+    const hangul = ['ko.h1', 'ko.h2', 'ko.h3', 'ko.h4', 'ko.h5', 'ko.h6', 'ko.h7', 'ko.h8', 'ko.u1l1'];
+    const done: Record<string, { n: number; best: number; at: number }> = {}; for (const id of hangul) done[id] = { n: 1, best: 90, at: 1 };
+    // oldingi kartalar bir necha kun oldin o'rganilgan: takrorlash kerak (muddati o'tgan)
+    const srs: Record<string, { box: number; due: number; seen: number; correct: number; wrong: number }> = {};
+    for (const id of ['ko.h8.hanguk', 'ko.h8.bap', 'ko.h8.mul', 'ko.h8.jip', 'ko.h8.chaek', 'ko.h8.saram']) srs[id] = { box: 1, due: 1, seen: 2, correct: 2, wrong: 0 };
+    const seed = { 'bandly.course.v1': JSON.stringify({ ko: { srs, done, skills: { listen: { ok: 9, n: 10 }, read: { ok: 5, n: 10 }, write: { ok: 0, n: 0 }, speak: { ok: 0, n: 0 } } } }) };
+    const c = await uaPage(UA.android, { seed });
+    await c.p.goto(`${base}/#/til/ko`);
+    // xaritada: takrorlash kartochkasi va ko'nikmalar profili
+    await c.p.locator('.review-card').waitFor({ timeout: 10000 });
+    assert.match(await c.p.locator('.review-card').innerText(), /6 ta so‘z takrorlashni kutyapti/);
+    const sk = await c.p.locator('.skills-card').innerText(); assert.match(sk, /Tinglash/); assert.match(sk, /90%/); assert.match(sk, /50%/); assert.match(sk, /Eng ko‘p mashq kerak: O‘qish/);
+    const play = async (until: () => Promise<boolean>) => {
+      let guard = 0;
+      while (guard++ < 160 && !(await until())) {
+        if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+        if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
+        if (await c.p.locator('.ex-talk').count()) {
+          const o = c.p.locator('.ex-talk .opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); await c.p.waitForTimeout(60); continue; }
+          const b = c.p.locator('.ex-talk .btn'); if (await b.count()) { await b.first().click(); continue; }
+        }
+        if (await c.p.locator('.jamo').count()) { for (const k of [0, 5, 9]) await c.p.locator('.jamo-key').nth(k).click(); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+        if (await c.p.locator('.match').count()) {
+          for (let k = 0; k < 8 && !(await c.p.locator('.fb').count()); k++) {
+            const l = c.p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click();
+            const rs = c.p.locator('.match-col').nth(1).locator('.opt:not(.ok)'); const n = await rs.count();
+            for (let j = 0; j < n; j++) { await rs.nth(j).click(); if (!(await c.p.locator('.match-col').first().locator('.opt.sel').count())) break; }
+          }
+          continue;
+        }
+        if (await c.p.locator('.tiles').count()) { const ts = c.p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+        const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
+        await c.p.waitForTimeout(80);
+      }
+    };
+    // 1) Takrorlash sessiyasi: yangi o'rgatish yo'q, tugagach natija va progress yangilanadi
+    await c.p.getByRole('button', { name: /^Takrorlash/ }).first().click(); await c.p.waitForURL(/#\/til\/ko\/review$/);
+    await c.p.locator('.player').waitFor({ timeout: 8000 });
+    assert.equal(await c.p.locator('.ex-learn').count(), 0, 'takrorlashda yangi o‘rgatish yo‘q');
+    await play(async () => (await c.p.locator('.lang-done').count()) > 0);
+    await c.p.getByText('Takrorlash tugadi!').waitFor({ timeout: 5000 });
+    // 2) Missiya + yozish: 2-unit darsi (suhbat va yozish bor)
+    await c.p.goto(`${base}/#/til/ko/ko.u1l2`); await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    const seen = { talk: false, write: false };
+    await play(async () => { if (await c.p.locator('.ex-talk').count()) seen.talk = true; if (await c.p.locator('.player-body').getByText('Koreyscha yozing').count()) seen.write = true; return (await c.p.locator('.lang-done').count()) > 0; });
+    assert.ok(seen.talk && seen.write, `missiya va yozish ko‘rindi: ${JSON.stringify(seen)}`);
+    // progress: ko'nikmalar yangilangan (yozish va tinglash hisobga olingan)
+    const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { skills?: Record<string, { n: number }>; done: Record<string, { n: number }> } };
+    assert.ok((saved.ko?.skills?.write?.n ?? 0) > 0, `yozish ko‘nikmasi hisoblandi: ${JSON.stringify(Object.keys(saved.ko?.done ?? {}))} ${JSON.stringify(saved.ko?.skills)} seen=${JSON.stringify(seen)}`); assert.equal(saved.ko?.done['ko.u1l2']?.n, 1);
+    await c.ctx.close();
+  });
+
   await step('PWA-5. Brauzerga o‘tkazish: Telegram’dan kirgan o‘quvchi tashqi brauzerda qayta kirmasdan ochiladi (kod bir martalik)', async () => {
     const nick = `Hand${Date.now() % 1e6}`;
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);

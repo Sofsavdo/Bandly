@@ -74,7 +74,8 @@ const MERGERS: Record<string, (a: unknown, b: unknown) => unknown> = {
     const out: Obj = {};
     for (const lang of new Set([...Object.keys(a), ...Object.keys(b)])) {
       const x = isObj(a[lang]) ? a[lang] as Obj : {}, y = isObj(b[lang]) ? b[lang] as Obj : {};
-      out[lang] = { srs: byKey<Obj>(isObj(x.srs) ? x.srs : {}, isObj(y.srs) ? y.srs : {}, card), done: byKey<Obj>(isObj(x.done) ? x.done : {}, isObj(y.done) ? y.done : {}, (p, q) => ({ ...q, ...p, n: Math.max(num(p.n), num(q.n)), best: Math.max(num(p.best), num(q.best)), at: Math.max(num(p.at), num(q.at)) })) };
+      const sk = isObj(x.skills) && isObj(y.skills) ? byKey<Obj>(x.skills, y.skills, (p, q) => (num((p as Obj).n) >= num((q as Obj).n) ? p : q)) : (x.skills ?? y.skills);
+      out[lang] = { ...(sk ? { skills: sk } : {}), srs: byKey<Obj>(isObj(x.srs) ? x.srs : {}, isObj(y.srs) ? y.srs : {}, card), done: byKey<Obj>(isObj(x.done) ? x.done : {}, isObj(y.done) ? y.done : {}, (p, q) => ({ ...q, ...p, n: Math.max(num(p.n), num(q.n)), best: Math.max(num(p.best), num(q.best)), at: Math.max(num(p.at), num(q.at)) })) };
     }
     return out;
   },

@@ -31,6 +31,12 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 3. **Tanlab ona tili tekshiruvi (tavsiya):** har yangi darsning 15–20% ini ona tilida so'zlashuvchi tekshirsin (o'qituvchi emas, korrektor). Hozircha hamma darslar **Beta** deb belgilangan.
 4. **Foydalanuvchi shikoyati** tugmasi (keyingi PR) va admin ko'rib chiqishi.
 
+## O'quv dvigateli (1-bosqich yakunlandi)
+- **Takrorlash sessiyasi** (`#/til/ko/review`): barcha o'tilgan kartalardan muddati kelganlar + ko'p xato qilinganlar (zaif); xaritada kartochka.
+- **Missiya (suhbat-rolli o'yin):** dars suhbatidan avtomatik; sherik gapi eshitiladi, o'quvchi javobni tanlaydi (variantlar boshqa darslardagi javoblardan).
+- **Yo'naltirilgan yozish:** `lesson.writing` (jamo klaviaturasi + bo'sh joy tugmasi), aniq tekshiruv, qabul qilinadigan variantlar ro'yxati.
+- **Ko'nikmalar profili:** tinglash, o'qish, yozish, gapirish bo'yicha so'nggi aniqlik (`LangProgress.skills`, eski natijalar 20% ga kamayadi); eng zaifi xaritada aytiladi.
+
 ## Navbatdagi ishlar
 - Gapirish (1-bosqich TAYYOR): `speak` mashqi — eshiting, takrorlang; server koreyscha taniydi (`x-expect: ko`), `speakCheck.ts` bo'g'in va jamo darajasida solishtiradi, aniq maslahat beradi (nafasli/tarang undosh, lab shakli, patchim). Bu "tanish mosligi": tizim sizni tushundimi — akustik baho emas. Keyingi bosqich: Gemini audio baholash (talaffuzni eshitib), nemis uchun `x-expect: de`.
 - Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).

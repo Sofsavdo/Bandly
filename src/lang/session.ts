@@ -2,7 +2,7 @@
 // takrorlash (SRS) bilan aralashtiradi va javoblarni deterministik tekshiradi. Sof funksiyalar: tasodifiylik tashqaridan beriladi (testlanadi).
 import { isDue } from '../lib/srs';
 import { decompose, normalizeKo, readSyllable } from './hangul';
-import type { Card, Exercise, LangCourse, LangLesson, LangProgress, PickMode } from './types';
+import type { Card, Exercise, LangCourse, LangLesson, LangProgress, PickMode, Skill, TalkTurn } from './types';
 
 export type Rnd = () => number;
 /** Test uchun barqaror tasodifiy son generatori. */
@@ -112,6 +112,10 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
     }
   }
 
+  // Missiya: dars suhbatini rol bo'yicha o'ynash (sherik gapi eshitiladi, o'quvchi javobni tanlaydi) va yozish topshiriqlari
+  const talk = talkFor(course, lesson, rnd); if (talk) tail.push(talk);
+  for (const w of shuffle(lesson.writing ?? [], rnd).slice(0, 2)) tail.push({ kind: 'write', id: w.id, promptUz: w.promptUz, ...(w.hintUz ? { hintUz: w.hintUz } : {}), accept: w.accept });
+
   // Gapirish: so'z/ibora kartalaridan 2 tasi (eshitib takrorlash). Faqat mikrofon va tanish bor bo'lsa
   if (speak) {
     for (const c of shuffle(own.filter((x) => (x.kind === 'word' || x.kind === 'phrase') && [...x.tx.replace(/\s/g, '')].length >= 2), rnd).slice(0, 2)) tail.push({ kind: 'speak', cardId: c.id, tx: c.tx, read: c.read, uz: c.uz, say: c.say ?? c.tx });
@@ -127,6 +131,18 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
 }
 
 // ---------------- Tekshirish ----------------
+/** Mashq qaysi ko'nikmani o'lchaydi (profil uchun). */
+export function skillOf(ex: Exercise): Skill | null {
+  switch (ex.kind) {
+    case 'pick': return ex.mode === 'hear' ? 'listen' : 'read';
+    case 'match': return 'read';
+    case 'talk': return 'listen';
+    case 'build': case 'type': case 'write': return 'write';
+    case 'speak': return 'speak';
+    case 'learn': return null;
+  }
+}
+
 export type Answer = { pick: number } | { tiles: string[] } | { text: string } | { matched: number; mistakes: number };
 
 export function grade(ex: Exercise, a: Answer): boolean {
@@ -137,6 +153,8 @@ export function grade(ex: Exercise, a: Answer): boolean {
     case 'type': return 'text' in a && normalizeKo(a.text) === normalizeKo(ex.answer);
     case 'match': return 'matched' in a && a.matched === ex.pairs.length && a.mistakes === 0;
     case 'speak': return false; // tekshiruv interfeysda (compareKo): serverdan matn kelgandan keyin
+    case 'talk': return false; // suhbat: xatolar sanog'i interfeysda
+    case 'write': return 'text' in a && ex.accept.some((x) => normalizeKo(x) === normalizeKo(a.text));
   }
 }
 
@@ -173,5 +191,45 @@ export function hangulCheck(course: LangCourse, rnd: Rnd, count = 16): Exercise[
   const pickSyl = shuffle(syls, rnd).slice(0, Math.ceil(count * 0.65));
   const pickWords = shuffle(words, rnd).slice(0, count - pickSyl.length);
   for (const t of shuffle([...pickSyl.map(sylCard), ...pickWords], rnd)) { const e = makePick(t, 'read', pool, rnd); if (e) out.push(e); }
+  return out;
+}
+
+/** Dars suhbatidan rolli o'yin: B (o'quvchi) gaplari uchun 3 variant (to'g'risi + boshqa darslardagi javoblar). */
+export function talkFor(course: LangCourse, lesson: LangLesson, rnd: Rnd): Exercise | null {
+  const d = lesson.dialog;
+  if (!d || !d.some((x) => x.who === 'B')) return null;
+  const lessons = course.modules.flatMap((m) => m.lessons);
+  const pool = [...new Set([...lessons.flatMap((l) => l.dialog ?? []).filter((x) => x.who === 'B').map((x) => x.tx), ...lessons.flatMap((l) => l.cards).filter((c) => c.kind === 'phrase').map((c) => c.tx)])];
+  const turns: TalkTurn[] = d.map((line) => {
+    const base: TalkTurn = { who: line.who, tx: line.tx, read: line.read, uz: line.uz, say: line.tx };
+    if (line.who !== 'B') return base;
+    const wrong = shuffle(pool.filter((t) => t !== line.tx), rnd).slice(0, 2);
+    const options = shuffle([line.tx, ...wrong], rnd);
+    return { ...base, options, answer: options.indexOf(line.tx) };
+  });
+  return { kind: 'talk', id: `${lesson.id}.talk`, introUz: lesson.titleUz, turns };
+}
+
+// ---------------- Takrorlash sessiyasi (dars ichida emas, istalgan vaqtda) ----------------
+export const allCards = (course: LangCourse): Card[] => course.modules.flatMap((m) => m.lessons).flatMap((l) => l.cards);
+/** Muddati kelgan kartalar: eng past quti birinchi. */
+export function dueCards(course: LangCourse, progress: LangProgress, now: number): Card[] {
+  return allCards(course).filter((c) => progress.srs[c.id] && isDue(progress.srs[c.id], now)).sort((a, b) => progress.srs[a.id]!.box - progress.srs[b.id]!.box || progress.srs[a.id]!.due - progress.srs[b.id]!.due);
+}
+/** "Zaif" kartalar: ko'p xato qilingan, hali takrorlash vaqti kelmagan. */
+export function weakCards(course: LangCourse, progress: LangProgress, now: number): Card[] {
+  return allCards(course).filter((c) => { const st = progress.srs[c.id]; return !!st && st.wrong > st.correct && !isDue(st, now); });
+}
+export const REVIEW_MIN = 4;
+export function buildReview({ course, progress, now, rnd, n = 14, speak = false }: { course: LangCourse; progress: LangProgress; now: number; rnd: Rnd; n?: number; speak?: boolean }): Exercise[] {
+  const due = dueCards(course, progress, now);
+  const picked = [...due.slice(0, n), ...shuffle(weakCards(course, progress, now), rnd).slice(0, Math.max(0, Math.min(4, n - due.length)))].slice(0, n);
+  if (picked.length < REVIEW_MIN) return [];
+  const pool = allCards(course);
+  const out: Exercise[] = [];
+  for (const c of picked) { const p = makePick(c, shuffle(MODES[c.kind], rnd)[0]!, pool, rnd); if (p) out.push(p); }
+  const matchable = shuffle(picked.filter((c) => c.kind !== 'phrase'), rnd).slice(0, 4);
+  if (matchable.length >= 3) out.push({ kind: 'match', pairs: matchable.map((c) => ({ id: c.id, a: c.tx, b: c.kind === 'letter' ? c.read : c.uz, say: c.say ?? c.tx })) });
+  if (speak) for (const c of shuffle(picked.filter((x) => (x.kind === 'word' || x.kind === 'phrase') && [...x.tx.replace(/\s/g, '')].length >= 2), rnd).slice(0, 1)) out.push({ kind: 'speak', cardId: c.id, tx: c.tx, read: c.read, uz: c.uz, say: c.say ?? c.tx });
   return out;
 }

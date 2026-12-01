@@ -47,7 +47,14 @@ console.log(`content.test: OK (${lessons.length} dars, ${lessons.flatMap((l) => 
 import { buildSession, seeded, emptyProgress } from './session';
 const keys = new Set(audioTexts(ko).map((x) => x.text));
 for (const l of lessons) for (let sd = 1; sd <= 6; sd++) for (const e of buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd), speak: true })) {
-  const says = e.kind === 'learn' ? [e.card.say ?? e.card.tx] : e.kind === 'pick' || e.kind === 'type' || e.kind === 'build' || e.kind === 'speak' ? [e.say ?? ''] : e.kind === 'match' ? e.pairs.map((p) => p.say ?? p.a) : [];
+  const says = e.kind === 'learn' ? [e.card.say ?? e.card.tx] : e.kind === 'pick' || e.kind === 'type' || e.kind === 'build' || e.kind === 'speak' ? [e.say ?? ''] : e.kind === 'match' ? e.pairs.map((p) => p.say ?? p.a) : e.kind === 'talk' ? e.turns.map((t) => t.say) : [];
   for (const t of says) if (t) assert.ok(keys.has(t), `${l.id}: «${t}» uchun audio yo'q (${e.kind})`);
 }
 console.log('content.test (audio qamrovi): OK');
+
+// Yozish topshiriqlari va suhbatlar: yaxlitlik
+for (const l of lessons) {
+  for (const w of l.writing ?? []) { assert.ok(w.id && w.promptUz && w.accept.length > 0, `${l.id}: yozish topshirig'i to'liq emas`); for (const a of w.accept) for (const ch of a.replace(/[\s?.,!]/g, '')) assert.ok(decompose(ch), `${w.id}: «${a}» da Hangul bo'lmagan belgi`); assert.ok(!ids.has(w.id), `yozish id takrorlangan ${w.id}`); ids.add(w.id); }
+  if (l.dialog) assert.ok(l.dialog.some((d) => d.who === 'A') && l.dialog.some((d) => d.who === 'B'), `${l.id}: suhbatda ikki rol bo'lishi kerak`);
+}
+console.log('content.test (yozish, suhbat): OK');

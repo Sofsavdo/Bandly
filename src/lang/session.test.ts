@@ -86,3 +86,43 @@ const sp = withSpeak.filter((e): e is Extract<Exercise, { kind: 'speak' }> => e.
 assert.equal(sp.length, 2); for (const e of sp) assert.ok([...e.tx].length >= 2 && e.say);
 assert.equal(grade(sp[0]!, { text: sp[0]!.tx }), false, 'speak interfeysda baholanadi');
 console.log('session.test (speak): OK');
+
+// Takrorlash sessiyasi, missiya (suhbat), yozish, ko'nikmalar
+import { buildReview, dueCards, skillOf, talkFor, REVIEW_MIN, weakCards } from './session';
+import { addSkills, applyResults as apply2, skillPct } from './store';
+{
+  const empty = buildReview({ course: ko, progress: emptyProgress(), now: 1, rnd: seeded(1) });
+  assert.equal(empty.length, 0, 'hech narsa o‘rganilmagan: takrorlash yo‘q');
+  // 3 kun o'tgach: o'rganilgan kartalar muddati keldi
+  const l1 = lessons[1]!; let pr = apply2(emptyProgress(), l1.id, l1.cards.map((c) => ({ id: c.id, ok: true })), 90, 1000);
+  const later = 1000 + 5 * 86_400_000;
+  assert.ok(dueCards(ko, pr, later).length >= REVIEW_MIN);
+  const rev = buildReview({ course: ko, progress: pr, now: later, rnd: seeded(5), speak: true });
+  assert.ok(rev.length >= REVIEW_MIN && rev.every((e) => e.kind !== 'learn'), 'takrorlashda yangi o‘rgatish yo‘q');
+  assert.ok(rev.some((e) => e.kind === 'speak'));
+  // hali vaqti kelmagan: takrorlash bo'sh, lekin ko'p xato qilingan kartalar "zaif" ro'yxatda
+  assert.equal(dueCards(ko, pr, 2000).length, 0);
+  const pw = emptyProgress(); for (const c of l1.cards) pw.srs[c.id] = { box: 2, due: 9e12, seen: 4, correct: 1, wrong: 3 }; // ko'p xato, lekin vaqti hali kelmagan
+  assert.ok(weakCards(ko, pw, 2000).length >= REVIEW_MIN);
+  assert.ok(buildReview({ course: ko, progress: pw, now: 2000, rnd: seeded(2) }).length >= REVIEW_MIN, 'zaif kartalar takrorlanadi');
+}
+{
+  const u1l2 = lessons.find((l) => l.id === 'ko.u1l2')!;
+  const talk = talkFor(ko, u1l2, seeded(3)) as Extract<Exercise, { kind: 'talk' }>;
+  assert.ok(talk && talk.turns.length === u1l2.dialog!.length);
+  for (const t of talk.turns) if (t.who === 'B') { assert.equal(t.options!.length, 3); assert.equal(t.options![t.answer!], t.tx); assert.equal(new Set(t.options).size, 3, 'variantlar takrorlanmaydi'); } else assert.equal(t.options, undefined);
+  const full = buildSession({ course: ko, lesson: u1l2, progress: emptyProgress(), now: 1, rnd: seeded(4) });
+  assert.ok(full.some((e) => e.kind === 'talk') && full.some((e) => e.kind === 'write'), 'dars missiya va yozishni o‘z ichiga oladi');
+  const w = full.find((e): e is Extract<Exercise, { kind: 'write' }> => e.kind === 'write')!;
+  assert.equal(grade(w, { text: w.accept[0]! }), true); assert.equal(grade(w, { text: ' ' + w.accept[0] + '. ' }), true, 'bo‘sh joy va tinish belgisi e’tiborsiz'); assert.equal(grade(w, { text: '틀림' }), false);
+  assert.equal(skillOf(w), 'write'); assert.equal(skillOf(talk), 'listen');
+}
+{
+  let sk = addSkills(undefined, { listen: { ok: 8, n: 10 } });
+  assert.equal(skillPct(sk, 'listen'), 80); assert.equal(skillPct(sk, 'speak'), null, 'ma’lumot kam: ko‘rsatilmaydi');
+  for (let i = 0; i < 20; i++) sk = addSkills(sk, { listen: { ok: 0, n: 10 } }); // oxirgi natijalar muhimroq
+  assert.ok((skillPct(sk, 'listen') ?? 100) < 20, 'yomon natijalar profilni tushiradi');
+  const pr = apply2(emptyProgress(), 'ko.h1', [], 80, 1, { read: { ok: 4, n: 5 } });
+  assert.equal(skillPct(pr.skills, 'read'), 80);
+}
+console.log('session.test (takrorlash, missiya, yozish, ko‘nikma): OK');
