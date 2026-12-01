@@ -1,10 +1,11 @@
 // Koreys yozuvi (Hangul) moduli: 8 dars, har biri 5–8 daqiqa. Maqsad — 0 dan o'qiy olish va yoza olish.
 // Matnlar o'zbek tilida (faqat o'zbek o'quvchisi uchun yozilgan: o'zbekcha tovushlar bilan qiyoslash). Boshqa interfeys tillarida ham o'zbekcha ko'rinadi.
-import { compose, readJamo, readText } from '../../../lang/hangul';
+import { compose, readJamo } from '../../../lang/hangul';
+import { pronounce } from '../../../lang/pronounce';
 import type { Card, LangLesson, LangModule } from '../../../lang/types';
 
 const letter = (id: string, tx: string, uz: string, say: string, note?: string): Card => ({ id: `ko.${id}`, tx, read: readJamo(tx), uz, kind: 'letter', say, note });
-const word = (id: string, tx: string, uz: string, read?: string, note?: string): Card => ({ id: `ko.${id}`, tx, read: read ?? readText(tx), uz, kind: 'word', note });
+const word = (id: string, tx: string, uz: string, _read?: string, note?: string): Card => ({ id: `ko.${id}`, tx, read: pronounce(tx), uz, kind: 'word', note });
 /** Undosh × unli jadvalidan bo'g'inlar (har biri audio bilan: 1 belgi = arzon). */
 const syl = (cons: string, vowels: string): string[] => [...cons].flatMap((c) => [...vowels].map((v) => compose(c, v)));
 

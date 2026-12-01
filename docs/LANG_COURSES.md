@@ -46,5 +46,11 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 ## Navbatdagi ishlar
 - Gapirish (1-bosqich TAYYOR): `speak` mashqi — eshiting, takrorlang; server koreyscha taniydi (`x-expect: ko`), `speakCheck.ts` bo'g'in va jamo darajasida solishtiradi, aniq maslahat beradi (nafasli/tarang undosh, lab shakli, patchim). Bu "tanish mosligi": tizim sizni tushundimi — akustik baho emas. Keyingi bosqich: Gemini audio baholash (talaffuzni eshitib), nemis uchun `x-expect: de`.
 - Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).
-- Daraja testi (noldan boshlovchi yoki bilgan): hozir faqat Hangul tekshiruvi.
-- 1-unit davomi (A1: 8–10 unit), tayyorlik balli, nemis tili.
+- Daraja testi: TAYYOR (`#/til/ko/placement`, modullar qo'shilganda avtomatik kengayadi).
+- A1 kontenti (TAYYOR, Beta): Hangul (8 dars) + 8 unit × 3 dars: tanishuv, raqamlar/vaqt, oila, narsa-joy, ovqat-xarid, kundalik fe'llar (o'tgan/kelasi zamon), transport/yo'l, ish joyi (EPS yo'nalishli).
+- Navbatdagi: unit nazorat testlari + tayyorlik balli (A1 "tayyor"mi?), nemis tili, A2.
+
+## O'qilishi (talaffuz) manbai
+- Kontentdagi `read` qo'lda yozilmaydi: `src/lang/pronounce.ts` (G2P) yozilishdan hosil qiladi (bog'lanish, burunlashish, qattiqlashish, ㅎ, ㄹ qoidalari).
+- Qoidalar qamramagan joylar (ㄴ-qo'shilishi, so'zlar orasidagi qattiqlashish) — faqat `src/content/course/ko/make.ts` dagi `READ_FIX` da; `content.test.ts` hamma `read` shu manbaga mosligini tekshiradi.
+- Yangi dars qo'shish: `mk({...})` (`make.ts`) — karta/gap/suhbat qisqa tuplelar; keyin `npx tsx scripts/lang/audio.ts ko --verify`.
