@@ -43,7 +43,7 @@ export function liveConfigFromEnv(geminiKey: string | null, env: NodeJS.ProcessE
     // Admin panelda o'zgaradi — har safar env'dan o'qiladi (getter)
     get freeWeeklySeconds() { return Math.max(0, Number(env.LIVE_FREE_WEEKLY_MINUTES ?? 5) || 0) * 60; },
     get maxSessionSec() { return Math.max(60, (Number(env.LIVE_MAX_SESSION_MINUTES ?? 10) || 10) * 60); },
-    pricePerMin: Number(env.PRICE_LIVE_PER_MIN ?? 0.03),
+    pricePerMin: Number(env.PRICE_LIVE_PER_MIN ?? 0.058),
     get freeGlobalDailySeconds() { return Math.max(0, Number(env.LIVE_FREE_GLOBAL_DAILY_MINUTES ?? 0) || 0) * 60; },
     silenceMs: Math.min(2000, Math.max(300, Number(env.LIVE_SILENCE_MS ?? 900) || 900)),
   };

@@ -28,25 +28,25 @@ const voiceLine = (n: number) => (n > 0 ? L('Sellzen bilan ovozli suhbat: {0} da
 export const SALE_PLANS: SalePlan[] = [
   {
     id: 'general', title: 'General English', short: L('A1–C2 darslar, grammar va Sellzen bilan ovozli suhbat.'), monthlyUzs: 69_000, usd: '$5.99',
-    tracks: ['grammar', 'mocks'], voiceMin: 60, writing: 0, speaking: 0,
+    tracks: ['grammar', 'mocks'], voiceMin: 30, writing: 0, speaking: 0,
     get features() { return [L('A1–C2 darslar — kunlik cheklovsiz'), L('Grammar: barcha mavzular, o‘zbekcha izohlar'), voiceLine(this.voiceMin), L('Darslar, xatolar ustida ishlash va kunlik reja')].concat(this.writing > 0 ? [L('AI Writing baholash: {0} ta / oy', [this.writing])] : [], this.speaking > 0 ? [L('AI Speaking baholash: {0} ta / oy', [this.speaking])] : []); },
   },
   {
     id: 'exam', title: 'Exam Preparation', short: L('IELTS, CEFR (Multilevel) va SAT: bo‘limlar bo‘yicha tayyorgarlik va AI baholash.'), monthlyUzs: 99_000, usd: '$7.99',
-    tracks: ['exam', 'mocks'], voiceMin: 90, writing: 10, speaking: 10,
+    tracks: ['exam', 'mocks'], voiceMin: 60, writing: 10, speaking: 10,
     get features() { return [L('IELTS kursi, CEFR va SAT — kunlik cheklovsiz'), L('Reading, Listening, Writing, Speaking mashqlari'), ...(this.writing > 0 ? [L('AI Writing baholash: {0} ta / oy', [this.writing])] : []), ...(this.speaking > 0 ? [L('AI Speaking baholash (to‘liq mock): {0} ta / oy', [this.speaking])] : []), voiceLine(this.voiceMin), L('Eshit va takrorla — cheksiz')]; },
   },
   {
     id: 'all', title: 'All Access', short: L('Hammasi bitta obunada: General English + imtihon tayyorgarligi.'), monthlyUzs: 129_000, usd: '$9.99',
-    tracks: ['exam', 'grammar', 'mocks'], voiceMin: 120, writing: 20, speaking: 20, recommended: true,
+    tracks: ['exam', 'grammar', 'mocks'], voiceMin: 80, writing: 20, speaking: 20, recommended: true,
     get features() { return [L('General English va Exam Preparation’dagi hamma narsa'), ...(this.writing > 0 ? [L('AI Writing baholash: {0} ta / oy', [this.writing])] : []), ...(this.speaking > 0 ? [L('AI Speaking baholash: {0} ta / oy', [this.speaking])] : []), voiceLine(this.voiceMin), L('Barcha Sellzen xarakterlari')]; },
   },
   {
-    // Egasi (2026-11-26): "AI ustozni cheksiz qilib yoqish uchun kattaroq tarif" → kuniga 30 daqiqa, 499 000 so'm/oy; eng yuqori AI baholash limitlari.
+    // Egasi (2026-11-26): "AI ustozni cheksiz qilib yoqish uchun kattaroq tarif" → 499 000 so'm/oy; ovoz daqiqasi 2026-12-01 dan kuniga 15 (jonli xarajat ≈ $0,058/daq); eng yuqori AI baholash limitlari.
     // Daqiqa, narx va limitlar admin panelda (PREMIUM_DAILY_MINUTES, PLAN_PRICE_PREMIUM, PLAN_PREMIUM_*).
     id: 'premium', title: 'Premium', short: L('All Access’dagi hamma narsa + har kuni Sellzen ustoz bilan uzoq ovozli suhbat.'), monthlyUzs: 499_000, usd: '$38.99',
-    tracks: ['exam', 'grammar', 'mocks', 'voice'], voiceMin: 900, voiceDaily: 30, writing: 60, speaking: 60,
-    get features() { return [L('Sellzen bilan ovozli suhbat: kuniga {0} daqiqa ({1} daqiqa / oy)', [this.voiceDaily ?? 30, this.voiceMin]), L('All Access’dagi hamma narsa'), L('Erkak yoki ayol ustoz, barcha xarakterlar'), ...(this.writing > 0 ? [L('AI Writing baholash: {0} ta / oy', [this.writing])] : []), ...(this.speaking > 0 ? [L('AI Speaking baholash: {0} ta / oy', [this.speaking])] : [])]; },
+    tracks: ['exam', 'grammar', 'mocks', 'voice'], voiceMin: 450, voiceDaily: 15, writing: 60, speaking: 60,
+    get features() { return [L('Sellzen bilan ovozli suhbat: kuniga {0} daqiqa ({1} daqiqa / oy)', [this.voiceDaily ?? 15, this.voiceMin]), L('All Access’dagi hamma narsa'), L('Erkak yoki ayol ustoz, barcha xarakterlar'), ...(this.writing > 0 ? [L('AI Writing baholash: {0} ta / oy', [this.writing])] : []), ...(this.speaking > 0 ? [L('AI Speaking baholash: {0} ta / oy', [this.speaking])] : [])]; },
   },
 ];
 /** Bepul tarif raqamlari (landing va ogohlantirishlarda ko'rsatiladi). Server qiymati bilan yangilanadi. */

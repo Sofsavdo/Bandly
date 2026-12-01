@@ -26,9 +26,9 @@ assert.throws(() => assertCanSend(db, Date.UTC(2026, 10, 17, 20, 0)), (e: ApiErr
 
 // Yuborish
 const sent: Record<string, unknown>[] = [];
-const r = await runBroadcast(db, parseInput({ text: 'Bugun aksiya: Kun pass 7 900 so‘m!', route: 'pricing', audience: 'free' }), 1, async (m) => { sent.push(m); }, (route) => `https://x/app${route}`, (_l, s) => s, T, 0);
+const r = await runBroadcast(db, parseInput({ text: 'Bugun aksiya: Kun pass 9 900 so‘m!', route: 'pricing', audience: 'free' }), 1, async (m) => { sent.push(m); }, (route) => `https://x/app${route}`, (_l, s) => s, T, 0);
 assert.deepEqual([r.total, r.sent, r.failed], [2, 2, 0]);
-assert.match(String(sent[0]!.text), /Kun pass 7 900[\s\S]*\/stop/);
+assert.match(String(sent[0]!.text), /Kun pass 9 900[\s\S]*\/stop/);
 assert.equal((sent[0]!.reply_markup as { inline_keyboard: { web_app: { url: string } }[][] }).inline_keyboard[0]![0]!.web_app.url, 'https://x/app/pricing');
 assert.equal(recent(db)[0]!.status, 'done');
 

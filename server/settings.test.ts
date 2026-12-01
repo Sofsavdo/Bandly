@@ -103,4 +103,23 @@ assert.ok(audit.n >= 3);
   const e2: NodeJS.ProcessEnv = { LIVE_FREE_DAILY_MINUTES: '0' }; const m2 = new DatabaseSync(':memory:'); ensureSettings(m2, e2);
   assert.equal(settingValue('LIVE_FREE_WEEKLY_MINUTES', e2), 0, 'Railway o‘zgaruvchisi 0 — o‘chiq qoladi');
 }
+
+// Tariflar v2: adminda saqlangan ESKI qiymatlar bir marta yangisiga o'tadi; saqlanmaganlar standartdan oladi; keyingi admin o'zgarishi saqlanadi
+{
+  const { DatabaseSync } = await import('node:sqlite');
+  const m3 = new DatabaseSync(':memory:'); const e3: NodeJS.ProcessEnv = {};
+  ensureSettings(m3, e3); // jadval hosil bo'ladi (belgi yoziladi)
+  m3.prepare("DELETE FROM app_settings WHERE key = '_pricing_v2'").run();
+  m3.prepare('INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES (?, ?, 1, NULL)').run('PLAN_ALL_VOICE_MINUTES', 120);
+  m3.prepare('INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES (?, ?, 1, NULL)').run('PASS_WEEK_PRICE', 24900);
+  const e4: NodeJS.ProcessEnv = {}; ensureSettings(m3, e4);
+  assert.equal(settingValue('PLAN_ALL_VOICE_MINUTES', e4), 80, 'saqlangan eski qiymat yangilandi');
+  assert.equal(settingValue('PASS_WEEK_PRICE', e4), 29900);
+  assert.equal(settingValue('PREMIUM_DAILY_MINUTES', e4), 15, 'saqlanmagan — yangi standart');
+  assert.equal(settingValue('PASS_DAY_PRICE', e4), 9900);
+  updateSettings(m3, { PLAN_ALL_VOICE_MINUTES: 100 }, null, Date.now(), e4);
+  const e5: NodeJS.ProcessEnv = {}; ensureSettings(m3, e5);
+  assert.equal(settingValue('PLAN_ALL_VOICE_MINUTES', e5), 100, 'migratsiya ikkinchi marta ishlamaydi: adminning yangi qiymati saqlanadi');
+  const pl = publicLimits(e5).plans; assert.equal(pl.premium.voiceDaily, 15); assert.equal(pl.premium.voiceMin, 450);
+}
 console.log('settings.test: OK');
