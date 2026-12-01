@@ -53,6 +53,7 @@ import { leagueView } from './league';
 import { assessmentUsage, refundAssessment, useAssessment } from './entitle';
 import { TgAuthError, appUrl, botFromEnv, nickFrom, setBotPhoto, setupBot, tgApi, tgUpload, verifyInitData, verifyWidget, webhookSecret } from './telegram';
 import { checkMember, CHANNEL, handleBot } from './botFlow';
+import { botProfile } from './botProfile';
 import { isAdminTg, statNumbers, statText } from './botStats';
 import { runReminders, setRemind, setRemindHour } from './reminders';
 import { runNudges } from './nudges';
@@ -345,7 +346,7 @@ const httpServer = createServer(async (req, res) => {
         setRef: (id, ref) => setBotRef(db, id, ref), getRef: (id) => getBotRef(db, id),
         setRemind: (id, on) => setRemind(db, id, on), setRemindHour: (id, h) => setRemindHour(db, id, h),
         resetOffer: (id) => offerReset(db, id),
-        stats: BOT_STATS, sendPhoto: (msg) => sendWelcomePhoto(bot.token, msg),
+        stats: BOT_STATS, sendPhoto: (msg) => sendWelcomePhoto(bot.token, msg), profile: (id) => { try { return botProfile(db, id); } catch { return null; } },
         isAdmin: (id) => isAdminTg(db, id),
         statText: async () => {
           let members: number | null = null;

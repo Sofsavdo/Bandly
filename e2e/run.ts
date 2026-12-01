@@ -282,6 +282,11 @@ try {
     // Android, brauzer hali tayyor emas → qo'lda 2 qadam
     c = await uaPage(UA.android); await c.p.goto(`${base}/#/ilova`);
     await c.p.getByText('Ilovani o‘rnatish — 2 qadam').waitFor({ timeout: 8000 }); assert.equal(await c.p.getByRole('button', { name: 'Ilovani o‘rnatish' }).count(), 0, 'tayyor bo‘lmasa tugma yo‘q'); await c.ctx.close();
+    // Ilova o'rnatilib, keyin o'chirilgan: eski «o'rnatildi» belgisi qolgan — baribir o'rnatish yo'li ko'rinadi (tugma yoki 2 qadam), «ikonkani toping» emas
+    c = await uaPage(UA.android, { promptable: true, seed: { 'sz.install.done': '1' } }); await c.p.goto(`${base}/#/ilova`);
+    await c.p.getByRole('button', { name: 'Ilovani o‘rnatish' }).waitFor({ timeout: 8000 }); assert.equal(await c.p.locator('[data-testid=install-done]').count(), 0, 'o‘chirilgan ilova «o‘rnatilgan» ko‘rinmasin'); await c.ctx.close();
+    c = await uaPage(UA.android, { seed: { 'sz.install.done': '1' } }); await c.p.goto(`${base}/#/ilova`);
+    await c.p.getByText('Ilovani o‘rnatish — 2 qadam').waitFor({ timeout: 8000 }); assert.equal(await c.p.locator('[data-testid=install-done]').count(), 0); await c.ctx.close();
     // Telegram (Android WebView): o'rnatib bo'lmaydi → tashqi brauzerda ochish va havolani nusxalash
     c = await uaPage(UA.tgAndroid); await c.p.goto(`${base}/#/ilova`);
     await c.p.getByText('Bu yerda o‘rnatib bo‘lmaydi').waitFor({ timeout: 8000 });
