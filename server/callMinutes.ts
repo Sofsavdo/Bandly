@@ -12,7 +12,7 @@ export const PLAN_VOICE_MINUTES = Math.min(...SALE_PLANS.filter((p) => !p.voiceD
 /** COACH_CALL_MONTH_MINUTES — faqat vaqtinchalik qo'lda o'zgartirish uchun (masalan xarajat nazorati); standart — tarifdagi qiymat. */
 /** General English oylik ovozli suhbat soniyalari (COACH_CALL_MONTH_MINUTES). Boshqa tariflar uchun — planMonthSeconds. */
 export const callMonthSeconds = (): number => settingValue('COACH_CALL_MONTH_MINUTES') * 60;
-/** Tarif bo'yicha oylik ovozli suhbat soniyalari (egasi, 2026-11-27): General 60, Exam 90, All Access 120 daqiqa — admin panelda o'zgaradi. */
+/** Tarif bo'yicha oylik ovozli suhbat soniyalari (egasi, 2026-11-27): General 30, Exam 60, All Access 80 daqiqa (tariflar v2, 2026-12-01) — admin panelda o'zgaradi. */
 export const planMonthSeconds = (plan: string | null): number => (plan === 'exam' ? settingValue('PLAN_EXAM_VOICE_MINUTES') : plan === 'all' ? settingValue('PLAN_ALL_VOICE_MINUTES') : settingValue('COACH_CALL_MONTH_MINUTES')) * 60;
 export const CHARS_PER_SECOND = 15;
 export const ttsSeconds = (chars: number): number => Math.max(1, chars / CHARS_PER_SECOND);

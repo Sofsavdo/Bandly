@@ -210,24 +210,24 @@ try {
     await p.context().close();
   });
 
-  await step('F4. Kun pass (aksiya): tariflarda ko‘rinadi → 7 900 so‘m to‘lov → bo‘limlar ochiladi, ovoz daqiqasi 10 bilan cheklanadi; ikkinchi pass sotilmaydi', async () => {
+  await step('F4. Kun pass (aksiya): tariflarda ko‘rinadi → 9 900 so‘m to‘lov → bo‘limlar ochiladi, ovoz daqiqasi 6 bilan cheklanadi; ikkinchi pass sotilmaydi', async () => {
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Pass Buyer' }) })).json.token);
     const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Pass Buyer' }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A1', xp: 0 }) });
     const before = hp.size;
     await p.goto(`${base}/#/pricing`); await p.waitForTimeout(1200);
     assert.ok(await p.locator('.plans-pill').first().isVisible(), '«Obuna» tugmasi sarlavhada doim ko‘rinadi');
     await p.locator('main .pass-offer').waitFor({ timeout: 8000 });
-    assert.match(await p.locator('main .pass-offer').innerText(), /Kun pass[\s\S]*7\s900[\s\S]*Hafta pass[\s\S]*24\s900/, 'ikkala pass narxi bilan ko‘rinadi');
+    assert.match(await p.locator('main .pass-offer').innerText(), /Kun pass[\s\S]*9\s900[\s\S]*Hafta pass[\s\S]*29\s900/, 'ikkala pass narxi bilan ko‘rinadi');
     await p.locator('main .pass-card button').first().click();
     for (let i = 0; i < 40 && hp.size === before; i++) await p.waitForTimeout(150);
     assert.equal(hp.size, before + 1, 'pass to‘lovi yaratildi');
     const [hid, h] = [...hp.entries()].at(-1)!;
-    assert.ok(h.amount >= 7900 && h.amount < 7910, `summa serverdan: ${h.amount}`);
+    assert.ok(h.amount >= 9900 && h.amount < 9910, `summa serverdan: ${h.amount}`);
     const f = new URLSearchParams({ shop_id: SHOP.shopId, payment_id: hid, amount: String(h.amount), order_id: h.order, status: 'paid', sign: hamyonSign(SHOP, hid, h.amount) });
     assert.equal((await fetch(`${base}/api/pay/hamyon/complete`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: f })).status, 200);
     assert.equal((await api('/api/me', { token: tk })).json.plan, 'general', 'bo‘limlar ochildi');
     const mins = (await api('/api/coach/minutes', { token: tk })).json;
-    assert.equal(mins.total, 10, `ovoz daqiqasi pass bo‘yicha: ${JSON.stringify(mins)}`);
+    assert.equal(mins.total, 6, `ovoz daqiqasi pass bo‘yicha: ${JSON.stringify(mins)}`);
     assert.equal((await api('/api/pay/create', { method: 'POST', token: tk, body: JSON.stringify({ token: tk, track: 'pass_week', days: 7 }) })).status, 409, 'faol pass bor — yana sotilmaydi');
     await p.context().close();
   });

@@ -45,4 +45,4 @@ Remove `TTS_PROVIDER` (or set `VOICE_GLOBAL_DAILY_CHARS=0`) in Railway → redep
 | `STT_GLOBAL_DAILY_MINUTES` | `600` | platform daily recognition cap (`0` = off) |
 | `STT_PROVIDER` | — | set `none` to switch server recognition off |
 | `PRICE_STT_PER_HOUR` | `0.4` | estimate for the cost ledger (`feature: stt`) |
-| `COACH_CALL_MONTH_MINUTES` | `60` | call minutes per month for subscribers (matches the pricing page) |
+| `COACH_CALL_MONTH_MINUTES` | `30` | call minutes per month for subscribers (matches the pricing page) |

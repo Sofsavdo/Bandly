@@ -22,23 +22,23 @@ assert.equal(callLeft(db, 1, true, nov, 3600), 0, 'manfiy bo‘lmaydi');
   const { planOf } = await import('./entitle');
   const { publicLimits } = await import('./settings');
   const d2 = createDb(); ensureCallTable(d2); ensureLiveTable(d2);
-  assert.equal(premiumDailySeconds(), 30 * 60, 'standart: kuniga 30 daqiqa');
+  assert.equal(premiumDailySeconds(), 15 * 60, 'standart: kuniga 15 daqiqa');
   const day1 = Date.UTC(2026, 10, 26, 8), day2 = Date.UTC(2026, 10, 27, 8);
-  assert.equal(voiceLeft(d2, 7, 'premium', day1), 1800);
-  recordLive(d2, 7, 1700, day1);
+  assert.equal(voiceLeft(d2, 7, 'premium', day1), 900);
+  recordLive(d2, 7, 800, day1);
   assert.equal(voiceLeft(d2, 7, 'premium', day1), 100, 'bugungi qoldiq');
   recordLive(d2, 7, 500, day1); assert.equal(voiceLeft(d2, 7, 'premium', day1), 0, 'manfiy bo‘lmaydi');
-  assert.equal(voiceLeft(d2, 7, 'premium', day2), 1800, 'ertasi kuni yana 30 daqiqa');
+  assert.equal(voiceLeft(d2, 7, 'premium', day2), 900, 'ertasi kuni yana 15 daqiqa');
   recordLive(d2, 8, 300, day2, true); recordLive(d2, 8, 600, day2, false);
-  assert.equal(voiceLeft(d2, 8, 'premium', day2), 1800 - 600, 'obunasiz paytdagi bepul qo‘ng‘iroq Premium kunini yemaydi');
+  assert.equal(voiceLeft(d2, 8, 'premium', day2), 900 - 600, 'obunasiz paytdagi bepul qo‘ng‘iroq Premium kunini yemaydi');
   assert.equal(voiceLeft(d2, 7, null, day1), 0, 'obunasiz — 0');
-  // Egasi (2026-11-27): General 60, Exam 90, All Access 120 daqiqa / oy
-  assert.equal(voiceLeft(d2, 7, 'general', day1), 60 * 60, 'General — 60 daqiqa / oy');
-  assert.equal(voiceLeft(d2, 7, 'exam', day1), 90 * 60, 'Exam — 90 daqiqa / oy');
-  assert.equal(voiceLeft(d2, 7, 'all', day1), 120 * 60, 'All Access — 120 daqiqa / oy');
+  // Egasi (2026-11-27): Tariflar v2 (2026-12-01): General 30, Exam 60, All Access 80 daqiqa / oy
+  assert.equal(voiceLeft(d2, 7, 'general', day1), 30 * 60, 'General — 30 daqiqa / oy');
+  assert.equal(voiceLeft(d2, 7, 'exam', day1), 60 * 60, 'Exam — 60 daqiqa / oy');
+  assert.equal(voiceLeft(d2, 7, 'all', day1), 80 * 60, 'All Access — 80 daqiqa / oy');
   const id = Number(d2.prepare('INSERT INTO players (token, nickname, created_at, updated_at) VALUES (?, ?, ?, ?)').run('tp', 'np', day1, day1).lastInsertRowid);
   for (const t of ['exam', 'grammar', 'mocks', 'voice']) d2.prepare('INSERT INTO subscriptions (player_id, track, until) VALUES (?, ?, ?)').run(id, t, day1 + 86_400_000);
   assert.equal(planOf(d2, id, day1), 'premium');
-  const pl = publicLimits({}).plans.premium; assert.equal(pl.voiceDaily, 30); assert.equal(pl.voiceMin, 900); assert.equal(pl.writing, 60);
+  const pl = publicLimits({}).plans.premium; assert.equal(pl.voiceDaily, 15); assert.equal(pl.voiceMin, 450); assert.equal(pl.writing, 60);
 }
 console.log('callMinutes: OK');

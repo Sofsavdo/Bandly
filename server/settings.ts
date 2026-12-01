@@ -17,16 +17,16 @@ export const SETTINGS: SettingDef[] = [
   { key: 'LIVE_FREE_WEEKLY_MINUTES', group: 'free', label: 'Bepul ovozli suhbat (Sellzen), haftasiga', hint: 'Har dushanba yangilanadi (Toshkent vaqti)', def: 5, min: 0, max: 600, unit: 'min' },
   { key: 'COACH_FREE_DAILY_ANSWERS', group: 'free', label: 'Kuniga bepul ovozli javoblar (matnli suhbatda)', def: 5, min: 0, max: 500 },
   // Obuna tariflari
-  { key: 'COACH_CALL_MONTH_MINUTES', group: 'plans', label: 'General English: ovozli suhbat, oyiga', def: 60, min: 0, max: 3000, unit: 'min' },
-  { key: 'PLAN_EXAM_VOICE_MINUTES', group: 'plans', label: 'Exam Preparation: ovozli suhbat, oyiga', def: 90, min: 0, max: 3000, unit: 'min' },
-  { key: 'PLAN_ALL_VOICE_MINUTES', group: 'plans', label: 'All Access: ovozli suhbat, oyiga', def: 120, min: 0, max: 3000, unit: 'min' },
+  { key: 'COACH_CALL_MONTH_MINUTES', group: 'plans', label: 'General English: ovozli suhbat, oyiga', def: 30, min: 0, max: 3000, unit: 'min' },
+  { key: 'PLAN_EXAM_VOICE_MINUTES', group: 'plans', label: 'Exam Preparation: ovozli suhbat, oyiga', def: 60, min: 0, max: 3000, unit: 'min' },
+  { key: 'PLAN_ALL_VOICE_MINUTES', group: 'plans', label: 'All Access: ovozli suhbat, oyiga', def: 80, min: 0, max: 3000, unit: 'min' },
   { key: 'PLAN_GENERAL_WRITING', group: 'plans', label: 'General English: AI Writing baholash, oyiga', def: 0, min: 0, max: 500 },
   { key: 'PLAN_GENERAL_SPEAKING', group: 'plans', label: 'General English: AI Speaking baholash, oyiga', def: 0, min: 0, max: 500 },
   { key: 'PLAN_EXAM_WRITING', group: 'plans', label: 'Exam Preparation: AI Writing baholash, oyiga', def: 10, min: 0, max: 500 },
   { key: 'PLAN_EXAM_SPEAKING', group: 'plans', label: 'Exam Preparation: AI Speaking baholash, oyiga', def: 10, min: 0, max: 500 },
   { key: 'PLAN_ALL_WRITING', group: 'plans', label: 'All Access: AI Writing baholash, oyiga', def: 20, min: 0, max: 500 },
   { key: 'PLAN_ALL_SPEAKING', group: 'plans', label: 'All Access: AI Speaking baholash, oyiga', def: 20, min: 0, max: 500 },
-  { key: 'PREMIUM_DAILY_MINUTES', group: 'plans', label: 'Premium: ovozli suhbat, kuniga', hint: 'Har kuni yangilanadi (oylik daqiqadan alohida)', def: 30, min: 0, max: 600, unit: 'min' },
+  { key: 'PREMIUM_DAILY_MINUTES', group: 'plans', label: 'Premium: ovozli suhbat, kuniga', hint: 'Har kuni yangilanadi (oylik daqiqadan alohida)', def: 15, min: 0, max: 600, unit: 'min' },
   { key: 'PLAN_PREMIUM_WRITING', group: 'plans', label: 'Premium: AI Writing baholash, oyiga', def: 60, min: 0, max: 1000 },
   { key: 'PLAN_PREMIUM_SPEAKING', group: 'plans', label: 'Premium: AI Speaking baholash, oyiga', def: 60, min: 0, max: 1000 },
   // Sellzen (hamma uchun)
@@ -49,10 +49,10 @@ export const SETTINGS: SettingDef[] = [
   { key: 'PLAN_PRICE_ALL', group: 'prices', label: 'All Access narxi, oyiga', def: 129_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_PREMIUM', group: 'prices', label: 'Premium narxi, oyiga', def: 499_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   // Aksiya: Kun pass / Hafta pass (narx 0 — o'chiq). Ovoz daqiqasi cheklangan, shu bilan xarajat nazorat qilinadi.
-  { key: 'PASS_DAY_PRICE', group: 'prices', label: 'Kun pass narxi', hint: '0 — o‘chiq', def: 7_900, min: 0, max: 1_000_000, unit: 'uzs' },
-  { key: 'PASS_DAY_VOICE_MIN', group: 'prices', label: 'Kun pass: ovozli suhbat', def: 10, min: 0, max: 600, unit: 'min' },
-  { key: 'PASS_WEEK_PRICE', group: 'prices', label: 'Hafta pass narxi', hint: '0 — o‘chiq', def: 24_900, min: 0, max: 5_000_000, unit: 'uzs' },
-  { key: 'PASS_WEEK_VOICE_MIN', group: 'prices', label: 'Hafta pass: ovozli suhbat', def: 40, min: 0, max: 3000, unit: 'min' },
+  { key: 'PASS_DAY_PRICE', group: 'prices', label: 'Kun pass narxi', hint: '0 — o‘chiq', def: 9_900, min: 0, max: 1_000_000, unit: 'uzs' },
+  { key: 'PASS_DAY_VOICE_MIN', group: 'prices', label: 'Kun pass: ovozli suhbat', def: 6, min: 0, max: 600, unit: 'min' },
+  { key: 'PASS_WEEK_PRICE', group: 'prices', label: 'Hafta pass narxi', hint: '0 — o‘chiq', def: 29_900, min: 0, max: 5_000_000, unit: 'uzs' },
+  { key: 'PASS_WEEK_VOICE_MIN', group: 'prices', label: 'Hafta pass: ovozli suhbat', def: 20, min: 0, max: 3000, unit: 'min' },
   // Xarajat himoyasi
   { key: 'AI_GLOBAL_DAILY_CALLS', group: 'safety', label: 'Platforma bo‘yicha kuniga AI so‘rovlari', hint: '0 — AI o‘chiq', def: 0, min: 0, max: 1_000_000 },
   { key: 'AI_DAILY_LIMIT', group: 'safety', label: 'Bitta o‘quvchiga kuniga AI so‘rovlari (jami)', def: 120, min: 0, max: 10_000 },
@@ -78,6 +78,23 @@ export function ensureSettings(db: DatabaseSync, env: NodeJS.ProcessEnv = proces
   }
   snapshot(env);
   for (const r of db.prepare('SELECT key, value FROM app_settings').all() as { key: string; value: number }[]) if (BY_KEY.has(r.key)) env[r.key] = String(r.value);
+  applyPricingV2(db, env);
+}
+
+/** Tariflar v2 (2026-12-01, jonli xarajat o'lchovi: ≈ $0,058 / daqiqa): ovoz daqiqalari va pass narxlari. Standartlar yuqorida yangilangan;
+ *  bu yerda faqat adminda ALLAQACHON saqlangan (eski) qiymatlar yangisiga o'tkaziladi — shunda tariflar sahifasi, admin va server bir xil raqam beradi.
+ *  Bir marta ishlaydi (belgi `_pricing_v2`); keyin admin xohlagancha o'zgartira oladi. */
+export const PRICING_V2: Record<string, number> = {
+  COACH_CALL_MONTH_MINUTES: 30, PLAN_EXAM_VOICE_MINUTES: 60, PLAN_ALL_VOICE_MINUTES: 80, PREMIUM_DAILY_MINUTES: 15,
+  PASS_DAY_PRICE: 9_900, PASS_DAY_VOICE_MIN: 6, PASS_WEEK_PRICE: 29_900, PASS_WEEK_VOICE_MIN: 20,
+};
+export function applyPricingV2(db: DatabaseSync, env: NodeJS.ProcessEnv = process.env, now = Date.now()): string[] {
+  if (db.prepare("SELECT 1 FROM app_settings WHERE key = '_pricing_v2'").get()) return [];
+  const have = new Set((db.prepare('SELECT key FROM app_settings').all() as { key: string }[]).map((r) => r.key));
+  const patch = Object.fromEntries(Object.entries(PRICING_V2).filter(([k]) => have.has(k)));
+  if (Object.keys(patch).length) updateSettings(db, patch, null, now, env);
+  db.prepare("INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('_pricing_v2', 1, ?, NULL)").run(now);
+  return Object.keys(patch);
 }
 
 const valid = (d: SettingDef, v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= d.min && v <= d.max;
