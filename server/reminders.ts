@@ -42,7 +42,7 @@ export function reminderMessage(chatId: number, streak: number, appUrl: string, 
   return {
     chat_id: chatId,
     text: `🔥 ${tr('{0} kunlik seriyangiz bugun uzilib qolmasin! 5 daqiqalik dars yoki bitta o‘yin yetarli.').replace('{0}', String(streak))}\n\n${tr('Eslatmalarni o‘chirish: /stop')}`,
-    reply_markup: { inline_keyboard: [[{ text: `▶️ ${tr('Davom ettirish')}`, web_app: { url: appUrl } }]] },
+    reply_markup: { inline_keyboard: [[{ text: `▶️ ${tr('Bugungi 5 daqiqa')}`, web_app: { url: appUrl } }]] },
   };
 }
 

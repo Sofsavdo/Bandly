@@ -26,11 +26,11 @@ const msg = (text: string, extra: Record<string, unknown> = {}) => ({ message: {
   // "Tekshirish" — hali obuna emas: ogohlantirish
   await handleBot({ callback_query: { id: 'q1', from: { id: 5 }, data: 'chk', message: { message_id: 9, chat: { id: 5 } } } }, h.d);
   assert.equal(h.calls[1]!.m, 'answerCallbackQuery'); assert.equal(h.calls[1]!.b.show_alert, true);
-  // obuna bo'ldi → xabar o'chiriladi, raqam so'raladi (request_contact)
+  // obuna bo'ldi → xabar o'chiriladi, xush kelibsiz (raqam keyinroq, daraja testidan keyin)
   h.st.member = true; h.calls.length = 0;
   await handleBot({ callback_query: { id: 'q2', from: { id: 5 }, data: 'chk', message: { message_id: 9, chat: { id: 5 } } } }, h.d);
   assert.deepEqual(h.calls.map((c) => c.m), ['answerCallbackQuery', 'deleteMessage', 'sendMessage']);
-  assert.equal(h.calls[2]!.b.reply_markup.keyboard[0][0].request_contact, true);
+  assert.ok(!JSON.stringify(h.calls[2]!.b).includes('request_contact'), 'raqam birinchi qadamda so‘ralmaydi: avval xush kelibsiz');
 }
 // 2) Birovning kontakti qabul qilinmaydi; o'zining kontakti → saqlanadi → xush kelibsiz (rasm + ilova tugmalari, ref bilan)
 {
@@ -90,11 +90,26 @@ console.error = err;
   assert.ok(!JSON.stringify(b).includes('"callback_data":"chk"'), 'obuna tekshiruvi yo‘q');
   assert.ok(String(b.caption ?? b.text).includes('Ali'), 'ism bilan xush kelibsiz');
   assert.equal(h.st.refs.get(5), 'zz9988', 'referal kodi baribir saqlanadi');
-  // faqat telefon yoqilgan: obunasiz ham telefon so'raladi
+  // telefon yoqilgan: yangi o'quvchiga so'ralmaydi (avval qiymat); darajasi bor o'quvchiga xush kelibsizdan keyin bir marta
   const h2 = harness({ member: false });
   h2.d.requireSubscribe = () => false; h2.d.requirePhone = () => true;
   await handleBot(msg('/start'), h2.d);
-  assert.ok(JSON.stringify(h2.calls[0]!.b).includes('request_contact'));
+  assert.ok(!JSON.stringify(h2.calls).includes('request_contact'), 'yangi o‘quvchidan raqam so‘ralmaydi');
+  const h3 = harness({ member: false });
+  h3.d.requireSubscribe = () => false; h3.d.requirePhone = () => true; h3.d.profile = () => ({ level: 'B1', streak: 4, doneToday: false });
+  await handleBot(msg('/start'), h3.d);
+  assert.equal(h3.calls.length, 2); assert.ok(JSON.stringify(h3.calls[1]!.b).includes('request_contact'), 'daraja testidan keyin raqam so‘raladi');
+  // qaytgan o'quvchi: rasmsiz qisqa xabar — seriya, daraja, «Davom ettirish»; darajasiz qaytgan — daraja testi tugmasi
+  const h4 = harness({ member: true, phone: true });
+  let photoSent = 0; h4.d.sendPhoto = async () => { photoSent++; };
+  h4.d.profile = () => ({ level: 'B1', streak: 4, doneToday: false });
+  await handleBot(msg('/start'), h4.d);
+  assert.equal(photoSent, 0, 'qaytganga rasm yuborilmaydi');
+  const rb = h4.calls[0]!.b; assert.match(String(rb.text), /Qaytganingiz bilan, Ali!/); assert.match(String(rb.text), /Seriya: 4 kun/); assert.match(String(rb.text), /Daraja B1/); assert.match(String(rb.text), /hali mashq qilmadingiz/);
+  assert.match(JSON.stringify(rb.reply_markup), /Davom ettirish/); assert.deepEqual(rb.reply_markup.inline_keyboard.map((r: unknown[]) => r.length), [2, 2]);
+  h4.d.profile = () => ({ level: null, streak: 2, doneToday: true }); h4.calls.length = 0;
+  await handleBot(msg('/start'), h4.d);
+  assert.match(String(h4.calls[0]!.b.text), /Bugungi mashq bajarildi/); assert.match(JSON.stringify(h4.calls[0]!.b.reply_markup), /Daraja testi/);
 }
 console.log('botFlow: OK');
 // /start login_<kod> endi maxsus emas (botga kirish olib tashlandi): oddiy /start sifatida ishlaydi va hech qanday kirish tasdig'i yubormaydi

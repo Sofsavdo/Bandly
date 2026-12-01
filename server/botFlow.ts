@@ -2,6 +2,7 @@
 // Telegram kontakti (raqamni Telegram tasdiqlaydi, faqat o'z kontakti) → xush kelibsiz xabari va ilova tugmalari.
 // Telegram API chaqiruvlari va ma'lumotlar bazasi deps orqali beriladi (test uchun soxta qilib bo'ladi).
 import { appUrl, type Tr } from './telegram';
+import { isReturning, type BotProfile } from './botProfile';
 
 export const CHANNEL = (process.env.TG_REQUIRED_CHANNEL ?? '@Sellzen_AI').trim();
 export const channelUrl = (ch = CHANNEL): string => `https://t.me/${ch.replace(/^@/, '')}`;
@@ -32,6 +33,8 @@ export interface BotDeps {
   statText?: () => Promise<string>;
   /** Rasm bilan yuborish (fayl yuklash / file_id keshi). Berilmasa yoki xato bo'lsa — matn sifatida yuboriladi. */
   sendPhoto?: (msg: Record<string, unknown>) => Promise<unknown>;
+  /** O'quvchi holati (daraja, seriya, bugungi mashq): qaytganlarga shaxsiy xabar. Berilmasa — hamma uchun bir xil. */
+  profile?: (tgId: number) => BotProfile | null;
 }
 
 interface TgFrom { id: number; first_name?: string; language_code?: string }
@@ -70,11 +73,26 @@ export function phoneMsg(chatId: number, tr: Tr): Record<string, unknown> {
 
 export interface BotStats { lessons: number; ielts: number; mocks: number }
 
-/** Raqamdan keyingi asosiy xabar: qisqa va 3 ta tugma (egasi qarori 2026-11-22: avvalgisi juda uzun, tugmalar ko'p edi).
- *  Qolgan bo'limlar ilova ichida; /help — buyruqlar, kanal va yordam. */
-export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: string, ref?: string, _channel = CHANNEL, stats?: BotStats): Record<string, unknown> {
-  const hi = name ? tr('Xush kelibsiz, {0}!').replace('{0}', name.slice(0, 32)) : tr('Xush kelibsiz!');
+/** Asosiy xabar: yangi o'quvchiga — rasm va bitta va'da (bepul test); qaytganga — seriya, daraja va «Davom ettirish» (rasmsiz, qisqa).
+ *  Tugmalar har doim teng 2x2 katakda. Qolgan bo'limlar ilova ichida; /help — buyruqlar, kanal va yordam. */
+export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: string, ref?: string, _channel = CHANNEL, stats?: BotStats, profile?: BotProfile | null): Record<string, unknown> {
   const app = (route: string) => ({ url: appUrl(publicUrl, route, ref) });
+  const install = { text: `📲 ${tr('O‘rnatish')}`, url: installUrl(publicUrl, 'bot') };
+  const nm = name ? name.slice(0, 32) : '';
+  if (isReturning(profile)) {
+    const head = nm ? tr('Qaytganingiz bilan, {0}!').replace('{0}', nm) : tr('Qaytganingiz bilan!');
+    const facts = [profile.streak > 0 ? `🔥 ${tr('Seriya: {0} kun').replace('{0}', String(profile.streak))}` : '', profile.level ? `🎓 ${tr('Daraja {0}').replace('{0}', profile.level)}` : ''].filter(Boolean).join(' · ');
+    return {
+      chat_id: chatId,
+      caption: [`👋 ${head}`, facts, profile.doneToday ? `✅ ${tr('Bugungi mashq bajarildi — zo‘r!')}` : `⏳ ${tr('Bugun hali mashq qilmadingiz — 5 daqiqa yetadi.')}`].filter(Boolean).join('\n'),
+      returning: true,
+      reply_markup: { inline_keyboard: [
+        [{ text: `📚 ${tr('Davom ettirish')}`, web_app: app('/learn') }, { text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }],
+        [profile.level ? { text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') } : { text: `🎯 ${tr('Daraja testi')}`, web_app: app('/placement') }, install],
+      ] },
+    };
+  }
+  const hi = nm ? tr('Xush kelibsiz, {0}!').replace('{0}', nm) : tr('Xush kelibsiz!');
   const lessons = stats?.lessons ? `${tr('{0} ta dars').replace('{0}', String(stats.lessons))}, ` : '';
   return {
     chat_id: chatId,
@@ -82,12 +100,12 @@ export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: str
       `🎉 ${hi}`,
       `Sellzen — ${tr('ingliz tilini o‘rganish uchun')}: ${lessons}${tr('mock testlar va ovozli suhbat.')}`,
       '',
-      `👇 ${tr('Boshlash uchun tugmani bosing.')}`,
+      `🎯 ${tr('Boshlash: 3 daqiqalik bepul test bilan darajangizni aniqlang.')}`,
     ].join('\n'),
     // 2x2 teng katak: bir xil kenglik, qisqa matn (1+2+1 tartibda tugmalar har xil o'lchamda ko'rinardi)
     reply_markup: { inline_keyboard: [
-      [{ text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') }, { text: `🎯 ${tr('Daraja testi')}`, web_app: app('/placement') }],
-      [{ text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }, { text: `📲 ${tr('O‘rnatish')}`, url: installUrl(publicUrl, 'bot') }],
+      [{ text: `🎯 ${tr('Daraja testi')}`, web_app: app('/placement') }, { text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') }],
+      [{ text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }, install],
     ] },
   };
 }
@@ -128,20 +146,23 @@ export function helpMsg(chatId: number, tr: Tr): Record<string, unknown> {
 
 const ROUTES: Record<string, string> = { app: '/', level: '/placement', mock: '/mocks', coach: '/coach', games: '/games' };
 
-/** Obuna va telefon bosqichidan o'tganini tekshiradi; o'tmagan bo'lsa — keyingi bosqich xabarini yuboradi. */
+/** Kanal obunasi tekshiriladi (telefon raqam endi birinchi qadamda so'ralmaydi: avval qiymat — daraja testi, raqam keyin). */
 async function gate(d: BotDeps, chatId: number, from: TgFrom, tr: Tr): Promise<boolean> {
   const ch = d.channel ?? CHANNEL;
   if ((d.requireSubscribe?.() ?? true) && !(await d.isMember(from.id))) { await d.api('sendMessage', subscribeMsg(chatId, tr, ch)); return false; }
-  if ((d.requirePhone?.() ?? true) && !d.hasPhone(from.id)) { await d.api('sendMessage', phoneMsg(chatId, tr)); return false; }
   return true;
 }
 /** Xush kelibsiz xabari hech qachon yo'qolmasin: rasm yuborilmasa — xuddi shu matn va tugmalar oddiy xabar bo'lib ketadi. */
 async function welcome(d: BotDeps, chatId: number, from: TgFrom, tr: Tr): Promise<void> {
-  const msg = welcomeMsg(chatId, d.publicUrl, tr, from.first_name, d.getRef(from.id), d.channel ?? CHANNEL, d.stats);
-  if (d.sendPhoto) {
-    try { await d.sendPhoto(msg); return; } catch (e) { console.error('[bot] rasm yuborilmadi, matn yuboriladi:', (e as Error).message); }
-  }
-  await d.api('sendMessage', { chat_id: msg.chat_id, text: msg.caption, reply_markup: msg.reply_markup, link_preview_options: { is_disabled: true } });
+  const prof = d.profile?.(from.id) ?? null;
+  const msg = welcomeMsg(chatId, d.publicUrl, tr, from.first_name, d.getRef(from.id), d.channel ?? CHANNEL, d.stats, prof);
+  const plain = () => d.api('sendMessage', { chat_id: msg.chat_id, text: msg.caption, reply_markup: msg.reply_markup, link_preview_options: { is_disabled: true } });
+  if (msg.returning) await plain(); // qaytgan o'quvchiga katta rasm har safar yuborilmaydi
+  else if (d.sendPhoto) {
+    try { await d.sendPhoto(msg); } catch (e) { console.error('[bot] rasm yuborilmadi, matn yuboriladi:', (e as Error).message); await plain(); }
+  } else await plain();
+  // Raqam: birinchi qiymatdan (daraja testi) keyin, bir marta yumshoq so'raladi — birinchi qadamda emas
+  if (prof?.level && (d.requirePhone?.() ?? false) && !d.hasPhone(from.id)) await d.api('sendMessage', phoneMsg(chatId, tr));
 }
 
 /** Kontakt kutilayotgan parol tiklash so'rovlari (raqam hali ulashilmagan). Xotirada, 10 daqiqa. */
@@ -177,7 +198,6 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
       if (!(await d.isMember(q.from.id))) { await d.api('answerCallbackQuery', { callback_query_id: q.id, text: tr('Hali obuna bo‘lmadingiz. Kanalga obuna bo‘lib, qayta bosing.'), show_alert: true }); return; }
       await d.api('answerCallbackQuery', { callback_query_id: q.id, text: tr('Rahmat! Obuna tasdiqlandi.') });
       if (q.message?.message_id) await d.api('deleteMessage', { chat_id: chatId, message_id: q.message.message_id }).catch(() => undefined);
-      if ((d.requirePhone?.() ?? true) && !d.hasPhone(q.from.id)) { await d.api('sendMessage', phoneMsg(chatId, tr)); return; }
       await welcome(d, chatId, q.from, tr); return;
     }
     if (q.data === 'help') { await d.api('answerCallbackQuery', { callback_query_id: q.id }); await d.api('sendMessage', helpMsg(chatId, tr)); return; }
