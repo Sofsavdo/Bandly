@@ -69,7 +69,9 @@ export class AiError extends Error {
 
 type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
-export interface CompleteOpts { maxTokens?: number; timeoutMs?: number; fetchImpl?: FetchLike; attemptTimeoutMs?: number }
+/** Ovoz bo'lagi (faqat Gemini ovozni to'g'ridan-to'g'ri eshitadi): base64, label — qaysi savolga javob ekani. Boshqa provayderlarda e'tiborga olinmaydi. */
+export interface AudioClip { mime: string; data: string; label?: string }
+export interface CompleteOpts { maxTokens?: number; timeoutMs?: number; fetchImpl?: FetchLike; attemptTimeoutMs?: number; audio?: AudioClip[] }
 
 /** Bitta so'rov: tizim ko'rsatmasi + foydalanuvchi matni → javob matni. */
 /** Vaqtinchalik xato (band 503/500/529/429 yoki javobsiz qolish): darhol keyingi zaxira modelga o'tiladi.
@@ -119,7 +121,7 @@ async function completeOnce(cfg: AiConfig, system: string, user: string, opts: C
     headers = { ...headers, 'x-goog-api-key': cfg.key };
     // Gemini 3 "o'ylaydigan" modellar: o'ylash past darajada (tez va arzon); o'ylash tokenlari ham chegara ichida bo'lishi mumkin — zaxira beramiz
     const g3 = /gemini-3/i.test(cfg.model) && !/lite/i.test(cfg.model); // Flash-Lite: o'ylash sozlamasisiz (tez)
-    body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], safetySettings: [{ category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' }], generationConfig: { maxOutputTokens: g3 ? Math.max(2048, maxTokens * 4) : maxTokens, ...(g3 ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) } };
+    body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [...(opts.audio ?? []).flatMap((a, i) => [{ text: a.label ?? `Audio clip ${i + 1}` }, { inlineData: { mimeType: a.mime.split(';')[0], data: a.data } }]), { text: user }] }], safetySettings: [{ category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' }], generationConfig: { maxOutputTokens: g3 ? Math.max(2048, maxTokens * 4) : maxTokens, ...(g3 ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) } };
   }
   try {
     const res = await f(url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal });
@@ -202,7 +204,10 @@ export interface Evaluation {
   corrections: { said: string; better: string; why?: string; criterion?: Criterion }[];
   /** Bandni eng ko'p tushirayotgan mezon va +0.5 uchun aniq qadam (o'quvchi tilida) */
   focus?: string;
+  /** Talaffuz: ovozning o'zini eshitib topilgan aniq so'z xatolari (faqat ovoz yuborilganda) */
+  pron?: PronIssue[];
 }
+export interface PronIssue { word: string; heard?: string; target?: string; tip: string }
 
 export type Criterion = 'task' | 'coherence' | 'lexical' | 'grammar' | 'fluency';
 const CRITERIA: Criterion[] = ['task', 'coherence', 'lexical', 'grammar', 'fluency'];
@@ -247,11 +252,65 @@ const WRITING_T1 = 'Task Achievement — 7: clear overview of main trends or dif
 const WRITING_COMMON = 'Coherence and Cohesion — 7: logical progression, a clear central idea in each paragraph, a range of cohesive devices used well; 6: coherent overall, cohesive devices effective but sometimes faulty or mechanical; 5: some organisation, inadequate or overused linking. Lexical Resource — 7: enough range for flexibility and precision, some less common items, occasional collocation or word-choice errors; 6: adequate range, some spelling or word-formation errors that do not block meaning; 5: limited range, noticeable errors. Grammar — 7: a variety of complex structures, frequent error-free sentences; 6: a mix of simple and complex forms, errors rarely reduce communication; 5: limited range, frequent errors.';
 const SPEAKING_DESCRIPTORS = 'Fluency and Coherence — 7: speaks at length without noticeable effort, uses a range of connectives and discourse markers flexibly; 6: willing to speak at length but may lose coherence through repetition, self-correction or hesitation; 5: keeps going but relies on repetition, self-correction or slow speech, overuses some connectives. Lexical Resource — 7: flexible vocabulary on a variety of topics, some idiomatic and less common items, effective paraphrase; 6: enough vocabulary to discuss topics at length, generally paraphrases successfully; 5: manages familiar and unfamiliar topics with limited flexibility. Grammar — 7: a range of complex structures with some flexibility, frequent error-free sentences; 6: a mix of simple and complex structures with limited flexibility, errors rarely cause comprehension problems; 5: basic sentence forms with reasonable accuracy, complex structures limited and error-prone.';
 
-export async function evaluateSpeaking(cfg: AiConfig, turns: { q: string; text: string }[], opts?: CompleteOpts, native = NATIVE_DEFAULT): Promise<Evaluation> {
-  const system = `You are a certified-style IELTS Speaking examiner. You only have a speech-to-text transcript, so pronunciation cannot be judged: set "pronunciation" to null. Score fluency (Fluency and Coherence), lexical (Lexical Resource), grammar (Grammatical Range and Accuracy) from 0 to 9 in steps of 0.5, applying the public band descriptors strictly. ${SPEAKING_DESCRIPTORS} Very short answers (under ~15 words per question) cannot score above 5 for fluency. Reply with JSON only in this shape: {"fluency":n,"lexical":n,"grammar":n,"pronunciation":null,"strengths":["..."],"improve":["..."],"corrections":[{"said":"exact words the candidate said","better":"corrected version","why":"...","criterion":"grammar|lexical|fluency"}],"focus":"..."}. Write "strengths" and "improve" in ${native}, at most 3 short items each; "corrections" at most 4: "said" copied EXACTLY from the transcript, "better" in English, "why" in ${native} (one short sentence explaining the rule); "focus" in ${native}: ONE or two sentences naming the lowest criterion and the single concrete change that would raise the overall band by 0.5. ${GUARD}`;
-  const body = turns.slice(0, 12).map((t, i) => `Q${i + 1}: ${clip(t.q, 200)}\n<candidate>${clip(t.text, 1200)}</candidate>`).join('\n\n');
-  // Talaffuz matndan baholanmaydi: model raqam qaytarsa ham e'tiborga olinmaydi va umumiy bandga qo'shilmaydi
-  const ev = parseEvaluation(await complete(cfg, system, body, { maxTokens: 900, ...opts }), ['fluency', 'lexical', 'grammar'], turns.map((t) => t.text).join('\n'));
+/** Speaking baholash so'rovining eng katta hajmi (base64 ovoz bilan): 12 bo'lak × ≤1,5 MB → ~8 MB. */
+export const SPEAKING_AUDIO_BODY_MAX = 9_000_000;
+const AUDIO_MIMES = new Set(['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/aac']);
+const CLIP_MAX_B64 = 2_000_000, TOTAL_MAX_B64 = 8_000_000;
+/** Mijoz yuborgan ovoz bo'laklarini tekshiradi: faqat ma'lum format, haqiqiy base64, har biri ≤ ~1,5 MB, jami ≤ ~6 MB, savol raqami joyida. Yaroqsizi jim tashlanadi. */
+export function parseSpeakingAudio(raw: unknown, turns: number): (AudioClip & { turn: number })[] {
+  if (!Array.isArray(raw)) return [];
+  const out: (AudioClip & { turn: number })[] = []; let total = 0;
+  for (const x of raw.slice(0, 12)) {
+    const o = x as { turn?: unknown; mime?: unknown; data?: unknown };
+    const mime = String(o?.mime ?? '').split(';')[0]!.trim().toLowerCase();
+    if (!Number.isInteger(o?.turn) || (o.turn as number) < 0 || (o.turn as number) >= turns || !AUDIO_MIMES.has(mime) || typeof o.data !== 'string') continue;
+    const data = o.data;
+    if (data.length < 600 || data.length > CLIP_MAX_B64 || total + data.length > TOTAL_MAX_B64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) continue;
+    if (out.some((c) => c.turn === o.turn)) continue;
+    total += data.length; out.push({ turn: o.turn as number, mime, data });
+  }
+  return out;
+}
+
+/** Talaffuz xatolari: faqat o'quvchi matnida haqiqatan bor so'zlarga (word yoki heard) tegishlisi qoladi — AI o'ylab topgan so'z tashlanadi. */
+export function parsePronIssues(raw: string, source: string): PronIssue[] {
+  const m = raw.match(/\{[\s\S]*\}/); if (!m) return [];
+  let j: { pron?: unknown }; try { j = JSON.parse(m[0]) as { pron?: unknown }; } catch { return []; }
+  if (!Array.isArray(j.pron)) return [];
+  const src = ` ${normEvidence(source).replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ')} `;
+  const has = (w: unknown) => typeof w === 'string' && w.trim().length >= 2 && src.includes(` ${normEvidence(w).replace(/[^a-z']/g, '')} `);
+  const out: PronIssue[] = [];
+  for (const x of j.pron.slice(0, 12)) {
+    const o = x as { word?: unknown; heard?: unknown; target?: unknown; tip?: unknown };
+    if (typeof o?.word !== 'string' || typeof o.tip !== 'string' || !o.tip.trim()) continue;
+    if (!has(o.word) && !has(o.heard)) continue;
+    if (out.some((y) => y.word.toLowerCase() === (o.word as string).toLowerCase())) continue;
+    out.push({ word: o.word.trim().slice(0, 40), ...(typeof o.heard === 'string' && o.heard.trim() ? { heard: o.heard.trim().slice(0, 60) } : {}), ...(typeof o.target === 'string' && o.target.trim() ? { target: o.target.trim().slice(0, 60) } : {}), tip: o.tip.trim().slice(0, 240) });
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+const PRON_DESCRIPTORS = 'Pronunciation — 8: wide range of pronunciation features sustained with only occasional lapses, easy to understand throughout; 7: shows all positive features of band 6 and some of band 8; 6: range of pronunciation features with mixed control, some effective use of features but not sustained, generally understood without much effort though mispronunciations of individual words or sounds reduce clarity at times; 5: all positive features of band 4 and some of band 6, mispronunciations cause some difficulty for the listener; 4: limited range of features, frequent mispronunciations, causes the listener difficulty.';
+
+export async function evaluateSpeaking(cfg: AiConfig, turns: { q: string; text: string }[], opts?: CompleteOpts, native = NATIVE_DEFAULT, audio?: (AudioClip & { turn: number })[]): Promise<Evaluation> {
+  const transcript = turns.slice(0, 12).map((t, i) => `Q${i + 1}: ${clip(t.q, 200)}\n<candidate>${clip(t.text, 1200)}</candidate>`).join('\n\n');
+  const joined = turns.map((t) => t.text).join('\n');
+  const common = `Score fluency (Fluency and Coherence), lexical (Lexical Resource), grammar (Grammatical Range and Accuracy) from 0 to 9 in steps of 0.5, applying the public band descriptors strictly. ${SPEAKING_DESCRIPTORS} Very short answers (under ~15 words per question) cannot score above 5 for fluency.`;
+  const tail = `Write "strengths" and "improve" in ${native}, at most 3 short items each; "corrections" at most 4: "said" copied EXACTLY from the transcript, "better" in English, "why" in ${native} (one short sentence explaining the rule); "focus" in ${native}: ONE or two sentences naming the lowest criterion and the single concrete change that would raise the overall band by 0.5. ${GUARD}`;
+  // 1) Ovoz bilan: examiner ovozning o'zini eshitadi → 4 mezon, jumladan Pronunciation + aniq so'z xatolari
+  if (audio?.length && cfg.provider === 'gemini') {
+    const clips = audio.slice(0, 12).map((a) => ({ mime: a.mime, data: a.data, label: `Audio of the candidate's answer to Q${a.turn + 1}:` }));
+    const system = `You are a certified-style IELTS Speaking examiner. You are given the candidate's recorded answers as audio clips and the speech-to-text transcript of them. LISTEN to the audio and judge pronunciation yourself, the way a human examiner would: intelligibility, individual sounds (e.g. th/ð, w/v, ɪ/iː, final consonants), word and sentence stress, rhythm, intonation and connected speech; consider typical first-language influence of Uzbek, Russian, Kazakh, Kyrgyz and Tajik speakers. Do not penalise a regional accent that stays easy to understand. ${common} ${PRON_DESCRIPTORS} Reply with JSON only in this shape: {"fluency":n,"lexical":n,"grammar":n,"pronunciation":n,"strengths":["..."],"improve":["..."],"corrections":[{"said":"exact words the candidate said","better":"corrected version","why":"...","criterion":"grammar|lexical|fluency"}],"pron":[{"word":"the word as it appears in the transcript","heard":"how you actually heard it","target":"correct pronunciation in simple respelling or IPA","tip":"one short practical tip in ${native} on how to produce it"}],"focus":"..."}. "pron": at most 5 words you really heard mispronounced (empty array if the speech is clear); never invent a word that is not in the transcript. ${tail}`;
+    try {
+      const raw = await complete(cfg, system, transcript, { maxTokens: 1400, ...opts, audio: clips, timeoutMs: 40_000, attemptTimeoutMs: 25_000 });
+      const ev = parseEvaluation(raw, ['fluency', 'lexical', 'grammar', 'pronunciation'], joined);
+      if (ev.bands.pronunciation !== null) return { ...ev, pron: parsePronIssues(raw, joined) };
+    } catch (e) { console.warn(`[ai] ovozli baho ishlamadi, matn bo'yicha baholanadi: ${(e as Error).message.slice(0, 100)}`); }
+  }
+  // 2) Ovoz yo'q yoki ovozli baho ishlamadi: matn bo'yicha 3 mezon (talaffuz baholanmaydi)
+  const system = `You are a certified-style IELTS Speaking examiner. You only have a speech-to-text transcript, so pronunciation cannot be judged: set "pronunciation" to null. ${common} Reply with JSON only in this shape: {"fluency":n,"lexical":n,"grammar":n,"pronunciation":null,"strengths":["..."],"improve":["..."],"corrections":[{"said":"exact words the candidate said","better":"corrected version","why":"...","criterion":"grammar|lexical|fluency"}],"focus":"..."}. ${tail}`;
+  const ev = parseEvaluation(await complete(cfg, system, transcript, { maxTokens: 900, ...opts }), ['fluency', 'lexical', 'grammar'], joined);
   return { ...ev, bands: { ...ev.bands, pronunciation: null } };
 }
 

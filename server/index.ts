@@ -71,7 +71,7 @@ import { adminCreators, adminSetProfile, createCampaign, creatorsCsv, listCampai
 import { attachAttribution, clientFingerprint, creditMode, createLink, creatorFunnel, linksOf, noteCreatorDevice, purgeCreatorData, recordClick, recordClickEvent, scanClickBursts, setLinkActive, isClickId } from './creatorLinks';
 import { archiveGroup, createGroup, groupReport, joinGroup, joinedGroups, leaveGroup, myGroups, removeMember } from './groups';
 import { coverage, dictFor, isTarget, langReady, lastRejected, listTranslations, setTranslation, translateMissing, trServer } from './i18n';
-import { complete, AiError, aiOffReason, coachConfig, configFromEnv, evaluateSpeaking, evaluateWriting, followUp, followUpPersona, lessonFeedback, nativeOf } from './ai';
+import { complete, AiError, SPEAKING_AUDIO_BODY_MAX, aiOffReason, coachConfig, configFromEnv, evaluateSpeaking, parseSpeakingAudio, evaluateWriting, followUp, followUpPersona, lessonFeedback, nativeOf } from './ai';
 
 const PORT = Number(process.env.PORT ?? 3101);
 const ai = configFromEnv();
@@ -810,8 +810,11 @@ const httpServer = createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url.pathname.startsWith('/api/ai/')) {
       if (ai.provider === 'none') throw new AiError(503, 'AI yoqilmagan');
-      const b = await readJson(req, 16_384);
-      const token = String(b.token ?? '');
+      // Speaking baholash ovoz bilan kelsa (base64) katta: tokenni AVVAL sarlavhadan tekshirib, keyin o'qiymiz (begonaga 9 MB o'qitilmaydi)
+      const bigBody = url.pathname === '/api/ai/speaking' && !!req.headers['x-token'];
+      if (bigBody) byToken(db, String(req.headers['x-token']));
+      const b = await readJson(req, bigBody ? SPEAKING_AUDIO_BODY_MAX : 16_384);
+      const token = String(b.token ?? req.headers['x-token'] ?? '');
       const now = Date.now();
       if (url.pathname === '/api/ai/followup') {
         const player = byToken(db, token);
@@ -852,7 +855,8 @@ const httpServer = createServer(async (req, res) => {
         try { useGlobalAi(db, COACH_GLOBAL_DAILY(), now); } catch (e) { refundAssessment(db, q.playerId, kind, now); throw e; }
         try {
           const nat = nativeOf(req.headers['x-lang']);
-          const r = await withAiCtx({ playerId: q.playerId, feature: `${kind}_eval` }, () => (kind === 'speaking' ? evaluateSpeaking(ai, turns, undefined, nat) : evaluateWriting(ai, Number(b.task) === 1 ? 1 : 2, String(b.prompt ?? '').slice(0, 2000), text, undefined, nat)));
+          const audio = kind === 'speaking' ? parseSpeakingAudio(b.audio, turns.length) : [];
+          const r = await withAiCtx({ playerId: q.playerId, feature: `${kind}_eval` }, () => (kind === 'speaking' ? evaluateSpeaking(ai, turns, undefined, nat, audio) : evaluateWriting(ai, Number(b.task) === 1 ? 1 : 2, String(b.prompt ?? '').slice(0, 2000), text, undefined, nat)));
           // Server natijasi (to'liq imtihon va sertifikat uchun): band AI baholashdan, mijozdan emas
           const att = /^[\w:.-]{6,60}$/.test(String(b.attemptId ?? '')) ? String(b.attemptId) : randomUUID();
           const rec = recordResult(db, q.playerId, { module: 'ai', kind, testId: `ai-${kind}`, title: kind === 'writing' ? 'Writing' : 'Speaking', attemptKey: `ai:${kind}:${att}`, band: r.overall }, now);

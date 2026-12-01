@@ -46,7 +46,13 @@ export function EvalCard({ ev, title = L('AI baho'), source = 'writing' }: { ev:
       <div className="row">
         {Object.entries(ev.bands).map(([k, v]) => <span key={k} className={`pill ${v !== null && v === low ? 'low' : ''}`}>{LABEL[k] ?? k}: <b>{v === null ? L('baholanmaydi') : v.toFixed(1)}</b></span>)}
       </div>
-      <p className="muted" style={{ fontSize: 12, margin: '6px 0 0' }}>{L('AI bahosi — IELTS’ning 4 mezoni bo‘yicha.')}{ev.bands.pronunciation === null ? ` ${L('Talaffuz matn orqali baholanmaydi.')}` : ''}</p>
+      <p className="muted" style={{ fontSize: 12, margin: '6px 0 0' }}>{ev.bands.pronunciation === undefined ? L('AI bahosi — IELTS’ning 4 mezoni bo‘yicha.') : ev.bands.pronunciation === null ? L('AI bahosi — IELTS mezonlari bo‘yicha (matn asosida).') : L('AI imtihonchi bahosi — IELTS’ning 4 mezoni bo‘yicha; talaffuz ovozingizni eshitib baholandi.')}</p>
+      {ev.pron && ev.pron.length > 0 && (
+        <>
+          <h4>{L('Talaffuz: aniq xatolar')}</h4>
+          <ul>{ev.pron.map((x) => <li key={x.word}><b>{x.word}</b>{x.heard ? <> — {L('eshitildi:')} <i>{x.heard}</i></> : null}{x.target ? <> → <b>{x.target}</b></> : null}<br /><span>{x.tip}</span></li>)}</ul>
+        </>
+      )}
       {ev.focus && <p className="eval-focus"><b>{L('+0.5 band uchun:')}</b> {ev.focus}</p>}
       {ev.strengths.length > 0 && <><h4>{L('Kuchli tomonlar')}</h4><ul>{ev.strengths.map((s) => <li key={s}>{s}</li>)}</ul></>}
       {ev.improve.length > 0 && <><h4>{L('Yaxshilash kerak')}</h4><ul>{ev.improve.map((s) => <li key={s}>{s}</li>)}</ul></>}

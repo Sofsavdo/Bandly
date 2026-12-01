@@ -567,6 +567,43 @@ try {
     } finally { scribeText = savedText; scribeWords = savedWords; }
     await ctx.close();
   });
+  await step('S2. Speaking: to‘liq imtihon → hisobotda nutq aniqligi + AI bahoga javoblar OVOZI (x-token sarlavhasi bilan) yuboriladi', async () => {
+    const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+    await ctx.addInitScript(([t]) => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', minutes: 20 })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'B1', xp: 0 })); } } catch { /* */ } }, [token]); // darajasi bor o'quvchi: daraja testiga yo'naltirilmaydi
+    const p = await ctx.newPage(); p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
+    const savedText = scribeText, savedWords = scribeWords;
+    scribeText = 'I like to eat vegetable and I live in Tashkent with my family because it is a nice city and I enjoy it very much';
+    scribeWords = [{ text: 'I', end: 0.3, type: 'word', logprob: -0.01 }, { text: 'vegetable', end: 1.1, type: 'word', logprob: -2.6 }, { text: 'Tashkent', end: 2.0, type: 'word', logprob: -0.02 }];
+    let evalReq: { token: string | undefined; audio: { turn: number; mime: string; data: string }[]; turns: unknown[] } | null = null;
+    await p.route('**/api/ai/speaking', async (route) => { const r = route.request(); const j = JSON.parse(r.postData() ?? '{}') as { audio?: { turn: number; mime: string; data: string }[]; turns?: unknown[] }; evalReq = { token: r.headers()['x-token'], audio: j.audio ?? [], turns: j.turns ?? [] }; await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ bands: { fluency: 6, lexical: 6, grammar: 6, pronunciation: 5.5 }, overall: 6, strengths: ['a'], improve: ['b'], corrections: [], pron: [{ word: 'vegetable', heard: 'vej-ta-bul', target: 'VEJ-tuh-bul', tip: 'Uchta bo‘g‘in: VEJ-tuh-bul.' }], focus: 'f' }) }); });
+    try {
+      await p.goto(`${base}/#/exam/speaking`);
+      await p.getByRole('button', { name: /Suhbatni boshlash/ }).click();
+      const t0 = Date.now();
+      let reported = false;
+      while (Date.now() - t0 < 300_000) {
+        if (await p.getByText('Suhbat tugadi').count()) { reported = true; break; }
+        if (await p.getByRole('button', { name: 'Tayyorman' }).count()) await p.getByRole('button', { name: 'Tayyorman' }).click().catch(() => undefined);
+        else if (await p.getByRole('button', { name: /To‘g‘ri, davom etish/ }).count()) await p.getByRole('button', { name: /To‘g‘ri, davom etish/ }).click().catch(() => undefined);
+        else if (await p.locator('.stage-top .pill.ok', { hasText: 'Sizni tinglayapti' }).count()) { await wait(1200); await p.getByRole('button', { name: 'Men tugatdim' }).click({ timeout: 3000 }).catch(() => undefined); }
+        await wait(250);
+      }
+      assert.ok(reported, `imtihon oxirigacha yetdi va hisobot chiqdi; oxirgi ekran: ${(await p.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 400)}`);
+      await p.getByText('Talaffuz: aniq xatolar').waitFor({ timeout: 15000 });
+      const body = await p.locator('main').innerText();
+      assert.match(body, /Nutq aniqligi/, 'nutq aniqligi kartasi');
+      assert.match(body, /vegetable/, 'noaniq/xato so‘z ko‘rinadi');
+      assert.match(body, /VEJ-tuh-bul/, 'AI talaffuz xatosi to‘g‘ri so‘z va maslahat bilan');
+      assert.doesNotMatch(body, /ustoz eshitishi kerak|IELTS talaffuz bahosi emas/, 'ishonchsizlik matni yo‘q');
+      const er = evalReq as unknown as NonNullable<typeof evalReq>;
+      assert.ok(er, 'AI baho so‘rovi yuborildi');
+      assert.ok(er.token, 'token sarlavhada (katta so‘rov avval tekshiriladi)');
+      assert.ok(er.audio.length >= 3, `javoblar ovozi yuborildi (${er.audio.length} ta bo‘lak)`);
+      assert.ok(er.audio.every((a) => a.mime.startsWith('audio/') && a.data.length > 600 && Number.isInteger(a.turn) && a.turn >= 0 && a.turn < er.turns.length), 'har bir bo‘lak savol raqami va formati bilan');
+    } finally { scribeText = savedText; scribeWords = savedWords; }
+    await ctx.close();
+  });
 } catch (e) {
   console.error(`\n✗ ${scenario}\n`, e, '\n--- server log (oxiri) ---\n', log.slice(-1500), '\n', problems.join('\n'));
   process.exitCode = 1;

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EvalCard } from '../components/EvalCard';
 import { JoinForm } from '../components/JoinForm';
 import { getAccount } from '../lib/account';
-import { aiEnabled, aiEvaluateSpeaking, aiFollowup, type Evaluation } from '../lib/ai';
+import { aiEnabled, aiEvaluateSpeaking, aiFollowup, packAudio, type Evaluation } from '../lib/ai';
 import { Mascot, type Mood } from '../components/Mascot';
 import { capBand } from '../lib/progress';
 import { reviewAll } from '../lib/speakingReview';
@@ -57,6 +57,7 @@ export default function Speaking() {
   const [review, setReview] = useState<string | null>(null);
   const reviewRes = useRef<((a: 'ok' | 'redo') => void) | null>(null);
   const forceText = useRef(false);
+  const clipsRef = useRef<{ turn: number; blob: Blob; mime: string }[]>([]); // javoblar ovozi: faqat xotirada, hisobotda AI eshitishi uchun; ekrandan chiqilsa o'chadi
   const clarRef = useRef<{ score: number | null; seconds: number; weak: string[] }[]>([]);
   const [clarity, setClarity] = useState<{ pct: number | null; weak: string[] }>({ pct: null, weak: [] });
   useEffect(() => { void aiEnabled().then(setAiOn); }, []);
@@ -110,7 +111,7 @@ export default function Speaking() {
   });
 
   const run = async () => {
-    setErr(''); setSummary(null); setAiEval(null); setAiState('idle'); setTimed(supported && !textMode); clarRef.current = []; setClarity({ pct: null, weak: [] });
+    setErr(''); setSummary(null); setAiEval(null); setAiState('idle'); setTimed(supported && !textMode); clarRef.current = []; clipsRef.current = []; setClarity({ pct: null, weak: [] });
     const useAiNow = aiOn && !!getAccount();
     let aiAsked = 0;
     sig.current = { cancelled: false };
@@ -140,6 +141,7 @@ export default function Speaking() {
       if (!textModeRef.current && r.text.trim()) clarRef.current.push({ score: r.score ?? null, seconds: r.seconds, weak: r.weak ?? [] });
       const before = ex.turns.length;
       step = ex.answer(r.text, textModeRef.current ? 0 : r.seconds, r.latencyMs);
+      if (!textModeRef.current && r.blob && r.mime && ex.turns.length > before) clipsRef.current.push({ turn: before, blob: r.blob, mime: r.mime });
       // AI: yaxshi javobdan keyin skriptdagi savol o'rniga javobga bog'liq savol (xatoda skript davom etadi)
       const last = ex.turns.at(-1);
       if (useAiNow && aiAsked < 4 && ex.turns.length > before && last && last.words >= 8 && step.wait === 'answer' && (step.part === 1 || step.part === 3)) {
@@ -154,7 +156,7 @@ export default function Speaking() {
     const useTimed = !textModeRef.current;
     const s = summarize(ex.turns, useTimed);
     setTurns(ex.turns); setSummary(s); setTimed(useTimed); setClarity({ pct: clarityPct(clarRef.current), weak: weakList(clarRef.current) }); setStage('report');
-    if (useAiNow) { setAiState('loading'); aiEvaluateSpeaking(ex.turns.map((t) => ({ q: t.q, text: t.text }))).then((e) => { setAiEval(e); setAiState('idle'); saveResult({ kind: 'speaking', title: L('Speaking: AI baho'), correct: ex.turns.filter((t) => t.words >= 12).length, total: ex.turns.length, band: e.overall, level: profile.level ?? undefined }); }).catch((e: Error) => { setAiErr(e.message); setAiState('error'); }); }
+    if (useAiNow) { setAiState('loading'); void packAudio(clipsRef.current).then((audio) => aiEvaluateSpeaking(ex.turns.map((t) => ({ q: t.q, text: t.text })), audio)).then((e) => { setAiEval(e); setAiState('idle'); saveResult({ kind: 'speaking', title: L('Speaking: AI baho'), correct: ex.turns.filter((t) => t.words >= 12).length, total: ex.turns.length, band: e.overall, level: profile.level ?? undefined }); }).catch((e: Error) => { setAiErr(e.message); setAiState('error'); }); }
     saveResult({ kind: 'speaking', title: 'Speaking: jonli suhbat', correct: ex.turns.filter((t) => t.words >= 12).length, total: ex.turns.length, band: capBand(Math.min(6.5, Math.round(((s.fluencyBand + s.lexicalBand) / 2) * 2) / 2), profile.level ?? undefined), level: profile.level ?? undefined });
     addXp(30);
   };
@@ -215,10 +217,9 @@ export default function Speaking() {
         </div>
         {clarity.pct !== null && (
           <div className="card">
-            <h3 style={{ marginTop: 0 }}>{L('Talaffuz: nutqingiz qanchalik tushunarli bo‘ldi')}</h3>
+            <h3 style={{ marginTop: 0 }}>{L('Nutq aniqligi')}: <span className="big">{clarity.pct}%</span></h3>
             <p>{clarityLevel(clarity.pct) === 'high' ? L('Nutqingiz aniq tanildi — so‘zlarning deyarli hammasi birinchi eshitishdayoq tushunarli bo‘ldi.') : clarityLevel(clarity.pct) === 'mid' ? L('Ko‘p so‘zlar aniq tanildi, ayrimlari noaniq chiqdi. Quyidagi so‘zlarni sekinroq va aniqroq ayting.') : L('Bir qancha so‘zlar noaniq chiqdi. Sekinroq gapiring, har bir so‘zning oxirgi tovushini aniq ayting va quyidagi so‘zlarni mashq qiling.')}</p>
             {clarity.weak.length > 0 && <p className="fb-line">{L('Noaniq chiqqan so‘zlar:')} {clarity.weak.map((w) => <span key={w} className="chip-up">{w}</span>)}</p>}
-            <p className="evidence">{L('Bu IELTS talaffuz bahosi emas: ovoz tanish tizimi so‘zlaringizni qanchalik ishonch bilan tanigani. Aniq talaffuz bahosi uchun ustoz eshitishi kerak.')}</p>
           </div>
         )}
         {aiEval && <EvalCard ev={aiEval} source="coach" title={L('AI baho (suhbat matni bo‘yicha)')} />}

@@ -200,7 +200,7 @@ export async function serverTurn(o: TurnOptions): Promise<TurnResult> {
   try {
     // Mashqlar inglizcha: aksentli inglizchani server o'zbekcha deb aniqlab, ma'nosiz matn qaytarardi — endi faqat ingliz tilida taniladi
     const t = await transcribeTurn(r, o.mixed ? 'any' : 'en');
-    return { text: t.text, seconds: r.speechMs / 1000, latencyMs: performance.now() - start, heard: true, score: t.score, weak: t.weak };
+    return { text: t.text, seconds: r.speechMs / 1000, latencyMs: performance.now() - start, heard: true, score: t.score, weak: t.weak, blob: r.blob, mime: r.mime };
   } catch (e) {
     if (e instanceof SttError && (e.status === 429 || e.status === 503)) serverOk = false;
     throw e instanceof SttError ? new SpeechError(e.status === 0 ? 'network' : 'unstable', e.message) : e;

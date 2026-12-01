@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { FORBIDDEN } from '../src/content/roasts';
-import { AiError, cleanQuestion, lessonFeedback, lessonFeedbackPrompt, parseLessonFeedback, followUpPersona, safeReaction, complete, configFromEnv, evaluateSpeaking, evaluateWriting, followUp, parseEvaluation, roundBand } from './ai';
+import { parseSpeakingAudio, parsePronIssues, AiError, cleanQuestion, lessonFeedback, lessonFeedbackPrompt, parseLessonFeedback, followUpPersona, safeReaction, complete, configFromEnv, evaluateSpeaking, evaluateWriting, followUp, parseEvaluation, roundBand } from './ai';
 import { ApiError, createDb, join, useAi } from './db';
 
 // ---- Sozlama ----
@@ -267,5 +267,45 @@ assert.equal((await import('./ai')).configFromEnv({ AI_API_KEY: 'AQ.Ab12' }).pro
   for (const bad of ['', 'xato', '{"better":"x"}', '{"feedback":"   "}', '{feedback}']) assert.throws(() => parseLessonFeedback(bad), (e: unknown) => e instanceof AiError && e.status === 502, JSON.stringify(bad));
   const cfg = configFromEnv({ AI_PROVIDER: 'openai', AI_API_KEY: 'k', AI_MODEL: 'm', AI_BASE_URL: base });
   assert.ok((await lessonFeedback(cfg, 'Write one sentence.', 'I am student', 'English', 'A1', { fetchImpl: (async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '{"feedback":"Good start. Add “a”: a student.","better":"I am a student.","level":"A1"}' } }] }) })) as never })).better, 'I am a student.');
-  console.log('ai lesson feedback: OK');
+  // Speaking: ovozni eshitib talaffuzni baholash (Gemini) — ovoz so'rovga qo'shiladi, 4 mezon, o'ylab topilgan so'zlar tashlanadi, ovoz ishlamasa matnga qaytiladi
+{
+  const g = configFromEnv({ AI_PROVIDER: 'gemini', AI_API_KEY: 'AIzaTest', AI_MODEL: 'gemini-test', AI_FALLBACK_MODEL: ' ', AI_BASE_URL: 'http://x' });
+  const turns = [{ q: 'Where do you live?', text: 'I live in Tashkent and I like to eat vegetable every day' }, { q: 'Why?', text: 'Because it is healthy and I think my family likes it' }];
+  const b64 = Buffer.alloc(900, 7).toString('base64');
+  const audio = [{ turn: 0, mime: 'audio/webm', data: b64 }, { turn: 1, mime: 'audio/webm', data: b64 }];
+  const sent: { contents: { parts: Record<string, unknown>[] }[]; systemInstruction: { parts: { text: string }[] } }[] = [];
+  const mk = (reply: string, status = 200) => ((async (_u: string, init: { body: string }) => { sent.push(JSON.parse(init.body)); return { ok: status === 200, status, json: async () => ({ candidates: [{ content: { parts: [{ text: reply }] } }] }) }; }) as never);
+  const full = '{"fluency":6,"lexical":6,"grammar":6.5,"pronunciation":5.5,"strengths":["a"],"improve":["b"],"corrections":[],"pron":[{"word":"vegetable","heard":"vej-ta-bul","target":"VEJ-tuh-bul","tip":"3 bo‘g‘in"},{"word":"zebra","tip":"matnda yo‘q — tashlanadi"},{"word":"through","heard":"srough","tip":"th"},{"word":"think","heard":"sink","tip":"th"}],"focus":"f"}';
+  const e = await evaluateSpeaking(g, turns, { fetchImpl: mk(full) }, 'Uzbek (Latin script)', audio);
+  assert.equal(e.bands.pronunciation, 5.5, 'talaffuz bahosi ovozdan keldi');
+  assert.equal(e.overall, roundBand((6 + 6 + 6.5 + 5.5) / 4), 'umumiy band 4 mezondan');
+  const parts = sent[0]!.contents[0]!.parts;
+  assert.equal(parts.filter((p) => 'inlineData' in p).length, 2, 'ikkala ovoz bo‘lagi so‘rovga qo‘shildi');
+  assert.equal((parts.find((p) => 'inlineData' in p) as { inlineData: { mimeType: string } }).inlineData.mimeType, 'audio/webm');
+  assert.match(String(parts[0]!.text), /answer to Q1/, 'bo‘lak savolga bog‘langan');
+  assert.match(sent[0]!.systemInstruction.parts[0]!.text, /LISTEN to the audio/);
+  assert.deepEqual(e.pron!.map((x) => x.word), ['vegetable', 'think'], 'matnda yo‘q so‘zlar (zebra, through) tashlandi; matndagilari qoldi');
+  // Ovozli baho xato bersa — matn bo'yicha baholanadi (talaffuz null)
+  sent.length = 0;
+  let n = 0;
+  const flaky = (async (_u: string, init: { body: string }) => { sent.push(JSON.parse(init.body)); n++; return n === 1 ? { ok: false, status: 400, json: async () => ({ error: { message: 'bad audio' } }) } : { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"fluency":6,"lexical":6,"grammar":6,"pronunciation":null,"strengths":[],"improve":[],"corrections":[]}' }] } }] }) }; }) as never;
+  const e2 = await evaluateSpeaking(g, turns, { fetchImpl: flaky }, 'Uzbek (Latin script)', audio);
+  assert.equal(e2.bands.pronunciation, null); assert.equal(e2.overall, 6); assert.equal(e2.pron, undefined);
+  assert.equal(sent.length, 2); assert.ok(!JSON.stringify(sent[1]).includes('inlineData'), 'ikkinchi urinishda ovoz yo‘q');
+  // Ovoz berilmasa yoki provayder Gemini emas — oddiy matnli baho
+  sent.length = 0;
+  const e3 = await evaluateSpeaking(g, turns, { fetchImpl: mk('{"fluency":6,"lexical":6,"grammar":6,"pronunciation":9,"strengths":[],"improve":[],"corrections":[]}') });
+  assert.equal(e3.bands.pronunciation, null); assert.ok(!JSON.stringify(sent[0]).includes('inlineData'));
+  // Kiruvchi ovozni tekshirish
+  const ok = { turn: 0, mime: 'audio/webm;codecs=opus', data: b64 };
+  assert.equal(parseSpeakingAudio([ok], 2).length, 1);
+  assert.equal(parseSpeakingAudio([ok, { ...ok }], 2).length, 1, 'bir savolga bitta bo‘lak');
+  assert.equal(parseSpeakingAudio([{ ...ok, turn: 5 }], 2).length, 0, 'savol raqami chegaradan tashqarida');
+  assert.equal(parseSpeakingAudio([{ ...ok, mime: 'text/html' }], 2).length, 0, 'noma’lum format');
+  assert.equal(parseSpeakingAudio([{ ...ok, data: 'x'.repeat(700) + '!' }], 2).length, 0, 'base64 emas');
+  assert.equal(parseSpeakingAudio([{ ...ok, data: 'A'.repeat(2_100_000) }], 2).length, 0, 'bo‘lak juda katta');
+  assert.equal(parseSpeakingAudio('x', 2).length, 0);
+  assert.deepEqual(parsePronIssues('{"pron":"x"}', 'a b'), []);
+}
+console.log('ai lesson feedback: OK');
 }
