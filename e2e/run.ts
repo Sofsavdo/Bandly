@@ -210,6 +210,24 @@ try {
     await p.context().close();
   });
 
+  await step('G. Dars ovozi: manifest sekin kelsa ham tugma darhol ko‘rinadi va BIRINCHI bosish ovozni boshlaydi (manifestni kutmaydi)', async () => {
+    const nick = `Clip${Date.now() % 1e6}`;
+    const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);
+    const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: nick }), 'bandly.onboard.v1': JSON.stringify({ goal: 'general', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A1', xp: 0 }) });
+    let manifestDone = 0; const clipReq: number[] = [];
+    p.on('request', (r) => { if (/\/audio\/clips\/[0-9a-f]+\.mp3/.test(r.url())) clipReq.push(Date.now()); });
+    await p.route('**/audio/manifest.json', async (route) => { await new Promise((r) => setTimeout(r, 7000)); manifestDone = Date.now(); await route.continue(); });
+    await p.goto(`${base}/#/learn/a1-s1-l1`);
+    await p.getByRole('button', { name: /Missiyani boshlash/ }).click();
+    const sp = p.locator('main button[aria-label^="Eshitish:"]').first();
+    await sp.waitFor({ timeout: 4000 }); // manifest hali kelmagan (7 s), tugma allaqachon bor
+    assert.equal(manifestDone, 0, 'manifest hali kelmagan edi');
+    await sp.click();
+    for (let i = 0; i < 30 && !clipReq.length; i++) await p.waitForTimeout(100);
+    assert.ok(clipReq.length >= 1, 'birinchi bosishda audio fayl so‘raldi');
+    assert.equal(manifestDone, 0, 'audio manifestni KUTMASDAN boshlandi');
+    await p.context().close();
+  });
   await step('F4. Kun pass (aksiya): tariflarda ko‘rinadi → 9 900 so‘m to‘lov → bo‘limlar ochiladi, ovoz daqiqasi 6 bilan cheklanadi; ikkinchi pass sotilmaydi', async () => {
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Pass Buyer' }) })).json.token);
     const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Pass Buyer' }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A1', xp: 0 }) });
