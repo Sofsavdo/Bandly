@@ -57,6 +57,8 @@ const get = (k: string): string | null => { try { return localStorage.getItem(k)
 const set = (k: string, v: string): void => { try { localStorage.setItem(k, v); } catch { /* xotira yo'q */ } };
 
 let deferred: PromptEvent | null = null;
+let installedNow = false; // «O'rnatildi» kartochkasi faqat shu ochilishda o'rnatilganda ko'rinadi (eski belgi o'chirilgan ilovani «o'rnatilgan» ko'rsatmasin)
+export const justInstalledNow = (): boolean => installedNow;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((f) => f());
 
@@ -69,8 +71,9 @@ export const hasInstallPrompt = (): boolean => !!deferred;
 /** Brauzer hodisalarini React'dan oldin ushlaydi va kirishlarni sanaydi (kuniga bir marta). */
 export function initInstall(): void {
   if (typeof window === 'undefined') return;
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as PromptEvent; notify(); });
-  window.addEventListener('appinstalled', () => { deferred = null; set(K.done, '1'); track('install_done'); notify(); });
+  // Brauzer o'rnatish taklifini faqat ilova o'rnatilMAGAN bo'lsa beradi: eski «o'rnatildi» belgisi (ilova o'chirilgan) bekor qilinadi
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as PromptEvent; installedNow = false; try { localStorage.removeItem(K.done); } catch { /* xotira yo'q */ } notify(); });
+  window.addEventListener('appinstalled', () => { deferred = null; installedNow = true; set(K.done, '1'); track('install_done'); notify(); });
   try {
     const today = new Date().toDateString();
     if (get(K.day) !== today) { set(K.day, today); set(K.visits, String((Number(get(K.visits)) || 0) + 1)); }
@@ -87,7 +90,7 @@ export async function promptInstall(): Promise<boolean> {
     await ev.prompt();
     const { outcome } = await ev.userChoice;
     deferred = null; notify();
-    if (outcome === 'accepted') { set(K.done, '1'); return true; }
+    if (outcome === 'accepted') { installedNow = true; set(K.done, '1'); return true; }
   } catch { /* oyna ochilmadi */ }
   return false;
 }

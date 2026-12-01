@@ -2,7 +2,7 @@ import { Check, CheckCircle2, Copy, Download, EllipsisVertical, ExternalLink, Ma
 import { useEffect, useState } from 'react';
 import { getAccount } from '../lib/account';
 import { inTelegram } from '../lib/telegram';
-import { installMode, isInstalledMarked, promptInstall, useInstallEnv, type InstallMode } from '../lib/install';
+import { installMode, justInstalledNow, promptInstall, useInstallEnv, type InstallMode } from '../lib/install';
 import { track } from '../lib/track';
 import { L } from '../i18n';
 
@@ -55,9 +55,9 @@ export default function Install() {
   useEffect(() => { track(env.inApp ? 'install_view_inapp' : env.platform === 'ios' ? 'install_view_ios' : env.platform === 'android' ? 'install_view_android' : 'install_view_desktop'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState(false);
   const [declined, setDeclined] = useState(false);
-  const [guide, setGuide] = useState(false); // «o'rnatilgan» belgisi eskirgan bo'lishi mumkin (ilova o'chirilgan): ko'rsatmani qayta ochish
+  const [guide, setGuide] = useState(false);
   const install = async () => { setBusy(true); const ok = await promptInstall(); setBusy(false); if (!ok) setDeclined(true); else setGuide(false); };
-  const justInstalled = mode !== 'installed' && !guide && isInstalledMarked();
+  const justInstalled = mode !== 'installed' && !guide && justInstalledNow();
 
   return (
     <div className="install">
@@ -66,12 +66,6 @@ export default function Install() {
         <h1 style={{ margin: '6px 0 4px' }}>{L('Sellzen ilovasi')}</h1>
         <p className="muted" style={{ margin: 0 }}>{L('Telefoningizning bosh ekraniga o‘rnating: bot ham, brauzer ham qidirmaysiz — bir bosishda ochiladi.')}</p>
       </section>
-
-      <ul className="install-benefits">
-        <li><Maximize size={18} aria-hidden="true" /><span>{L('To‘liq ekran, brauzer satrisiz')}</span></li>
-        <li><Zap size={18} aria-hidden="true" /><span>{L('Tezroq ochiladi, ikonka bosh ekranda')}</span></li>
-        <li><RefreshCw size={18} aria-hidden="true" /><span>{L('Yangilanishlar o‘zi keladi — qayta o‘rnatish shart emas')}</span></li>
-      </ul>
 
       {justInstalled && (
         <section className="card install-card ok" data-testid="install-done">
@@ -150,6 +144,12 @@ export default function Install() {
       )}
 
       <p className="muted install-foot">{L('Ilova Sellzen saytining o‘zi: hisobingiz, progress va obunangiz o‘sha-o‘sha qoladi.')}</p>
+
+      <ul className="install-benefits">
+        <li><Maximize size={18} aria-hidden="true" /><span>{L('To‘liq ekran, brauzer satrisiz')}</span></li>
+        <li><Zap size={18} aria-hidden="true" /><span>{L('Tezroq ochiladi, ikonka bosh ekranda')}</span></li>
+        <li><RefreshCw size={18} aria-hidden="true" /><span>{L('Yangilanishlar o‘zi keladi — qayta o‘rnatish shart emas')}</span></li>
+      </ul>
     </div>
   );
 }
