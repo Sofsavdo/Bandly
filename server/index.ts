@@ -321,7 +321,7 @@ const httpServer = createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/telegram/webhook') {
       if (!bot?.publicUrl || String(req.headers['x-telegram-bot-api-secret-token'] ?? '') !== webhookSecret(bot.token)) {
         // diagnostika: 10 daqiqada bir marta, sir qiymatlarsiz (sarlavha bormi / bot sozlanganmi)
-        if (Date.now() - lastWebhookDeny > 600_000) { lastWebhookDeny = Date.now(); console.warn(`[bot] webhook denied: header=${req.headers['x-telegram-bot-api-secret-token'] ? 'wrong' : 'none'} bot=${bot?.publicUrl ? 'set' : 'none'} manba=${/^(149\.154\.(1[6-9][0-9]|17[0-5])\.|91\.108\.)/.test(ip) ? 'telegram-IP' : 'boshqa-IP'}`); }
+        if (Date.now() - lastWebhookDeny > 600_000) { lastWebhookDeny = Date.now(); console.warn(`[bot] webhook denied: header=${req.headers['x-telegram-bot-api-secret-token'] ? 'wrong' : 'none'} bot=${bot?.publicUrl ? 'set' : 'none'} src=${/^(149\.154\.(1[6-9][0-9]|17[0-5])\.|91\.108\.)/.test(ip) ? 'telegram-ip' : 'other-ip'}`); }
         return send(res, 403, { error: 'Taqiqlangan' });
       }
       const upd = await readJson(req, 65_536);
