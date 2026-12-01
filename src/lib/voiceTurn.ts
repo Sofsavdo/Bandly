@@ -160,7 +160,7 @@ export async function watchBargeIn(onSpeech: () => void): Promise<() => void> {
 export class SttError extends Error { constructor(public status: number, message: string) { super(message); } }
 
 /** Yozilgan ovozni serverga yuboradi va tanilgan matnni qaytaradi. */
-export async function transcribeTurn(r: Recording, expect: 'en' | 'any' = 'any'): Promise<{ text: string; lang: string | null; score: number | null; weak: string[] }> {
+export async function transcribeTurn(r: Recording, expect: 'en' | 'ko' | 'any' = 'any'): Promise<{ text: string; lang: string | null; score: number | null; weak: string[] }> {
   const a = getAccount();
   if (!a || !r.blob) return { text: '', lang: null, score: null, weak: [] };
   const res = await fetch('/api/ai/stt', { method: 'POST', headers: { 'content-type': r.mime.split(';')[0]!, 'x-token': a.token, 'x-expect': expect }, body: r.blob, signal: AbortSignal.timeout(35_000) })

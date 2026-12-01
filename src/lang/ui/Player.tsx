@@ -1,13 +1,17 @@
-import { ArrowRight, Check, Snail, Volume2, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Check, Mic, Snail, Square, Volume2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { confetti, sfx } from '../../lib/fx';
 import { dayKey } from '../../lib/game';
+import { getAccount } from '../../lib/account';
 import { addXp } from '../../lib/store';
+import { SttError, parkMic, recordTurn, recorderSupported, transcribeTurn } from '../../lib/voiceTurn';
+import { SpeechError } from '../../lib/speech';
 import { track } from '../../lib/track';
 import { L } from '../../i18n';
-import { playAudio, preloadAudio } from '../audio';
+import { playAudio, preloadAudio, stopAudio } from '../audio';
 import { composeJamo } from '../hangul';
 import { buildSession, grade, PASS_PCT, shuffle, type Answer } from '../session';
+import { compareKo, type SpeakResult } from '../speakCheck';
 import { applyResults, loadProgress, saveProgress } from '../store';
 import type { Card, Exercise, LangCourse, LangLesson } from '../types';
 import { JamoKeyboard } from './Keyboard';
@@ -92,6 +96,67 @@ function TypeView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'type' }>; onD
   );
 }
 
+/** Gapirish: eshiting → takrorlab ayting → server koreyscha taniydi → bo'g'in va jamo darajasida solishtiriladi. Bir necha urinish bepul; eng yaxshisi hisobga olinadi. */
+function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'speak' }>; onDone: (ok: boolean, correct: string, silent?: boolean) => void; onSkip: () => void }) {
+  const [phase, setPhase] = useState<'idle' | 'rec' | 'proc' | 'res'>('idle');
+  const [lvl, setLvl] = useState(0);
+  const [res, setRes] = useState<SpeakResult | null>(null);
+  const [best, setBest] = useState<SpeakResult | null>(null);
+  const [err, setErr] = useState('');
+  const [tries, setTries] = useState(0);
+  const endRef = useRef<(() => void) | null>(null);
+  const sig = useRef({ cancelled: false });
+  useEffect(() => { void playAudio(LANG, ex.say); return () => { sig.current.cancelled = true; endRef.current?.(); parkMic(); }; }, [ex]);
+
+  const start = async () => {
+    stopAudio(); setErr(''); setPhase('rec'); setLvl(0); sig.current = { cancelled: false };
+    try {
+      const rec = await recordTurn({ silenceMs: 1300, maxMs: 12_000, noSpeechMs: 6000, endRef, signal: sig.current, onLevel: setLvl });
+      if (!rec.blob) { setErr(rec.heard === false ? L('Mikrofondan ovoz kelmadi. Telefonni og‘izga yaqinroq tuting, mikrofon ruxsatini tekshiring va yana bosing.') : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
+      setPhase('proc');
+      const t = await transcribeTurn(rec, 'ko');
+      if (!t.text.trim()) { setErr(L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
+      const r = compareKo(ex.tx, t.text);
+      setRes(r); setBest((b) => (!b || r.pct > b.pct ? r : b)); setTries((n) => n + 1); setPhase('res'); track('lang_speak_ko');
+    } catch (e) {
+      setErr(e instanceof SttError ? e.message : e instanceof SpeechError ? (e.code === 'denied' ? L('Mikrofonga ruxsat berilmagan. Brauzer sozlamalarida ruxsat bering.') : e.code === 'nomic' ? L('Mikrofon topilmadi.') : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')) : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.'));
+      setPhase('idle');
+    }
+  };
+
+  return (
+    <div className="ex ex-speak">
+      <div className="ex-q">{L('Eshiting va takrorlab ayting')}</div>
+      <div className="big-tx" lang="ko">{ex.tx}</div>
+      <div className="read-line">{ex.read}</div>
+      <div className="uz-line">{ex.uz}</div>
+      <Speak text={ex.say} />
+      {phase === 'rec' ? (
+        <div className="mic-live" role="status">
+          <span className="mic-meter" aria-hidden="true" style={{ '--lvl': lvl } as CSSProperties}><i /></span>
+          <span className="muted">{L('Tinglayapman…')}</span>
+          <button type="button" className="btn primary lg" onClick={() => endRef.current?.()}><Square size={16} aria-hidden="true" /> {L('Tugatdim')}</button>
+        </div>
+      ) : phase === 'proc' ? <p className="muted" role="status">{L('Tekshirilmoqda…')}</p>
+        : <button type="button" className={`btn lg${phase === 'res' ? '' : ' primary'}`} onClick={() => void start()}><Mic size={18} aria-hidden="true" /> {phase === 'res' ? L('Qayta aytish') : L('Aytish')}</button>}
+      {err && <p className="bad" role="alert">{err}</p>}
+      {res && phase === 'res' && (
+        <div className={`sp-res ${res.ok ? 'ok' : 'bad'}`} role="status">
+          <b>{res.ok ? L('Aniq aytdingiz!') : L('Yana bir urinib ko‘ring')} · {L('Mos kelish: {0}%', [res.pct])}</b>
+          <div className="sp-diff" lang="ko" aria-label={L('Bo‘g‘inlar bo‘yicha')}>{res.diff.map((d, k) => <span key={k} className={d.state}>{d.t}</span>)}</div>
+          <small className="muted">{L('Siz aytdingiz')}: <span lang="ko">{res.heard}</span></small>
+          {res.tips.map((t) => <p key={t} className="sp-tip">{t}</p>)}
+        </div>
+      )}
+      <div className="sp-actions">
+        {best && phase === 'res' && <button type="button" className="btn primary lg" onClick={() => onDone(best.ok, '', true)}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>}
+        {phase !== 'rec' && phase !== 'proc' && !best && tries === 0 && <button type="button" className="link-btn" onClick={onSkip}>{L('O‘tkazib yuborish')}</button>}
+        {phase !== 'rec' && phase !== 'proc' && !!err && !best && <button type="button" className="link-btn" onClick={onSkip}>{L('O‘tkazib yuborish')}</button>}
+      </div>
+    </div>
+  );
+}
+
 function MatchView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'match' }>; onDone: (ok: boolean, answer: string) => void }) {
   const left = useMemo(() => ex.pairs.map((p) => ({ id: p.id, t: p.a })), [ex]);
   const right = useMemo(() => shuffle(ex.pairs.map((p) => ({ id: p.id, t: p.b })), Math.random), [ex]);
@@ -123,7 +188,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
   course: LangCourse; lesson: LangLesson; build?: () => Exercise[]; passPct?: number;
   onExit: () => void; onFinished: (r: { pct: number; passed: boolean; xp: number }) => void;
 }) {
-  const [queue, setQueue] = useState<Exercise[]>(() => build ? build() : buildSession({ course, lesson, progress: loadProgress(LANG), now: Date.now(), rnd: Math.random }));
+  const [queue, setQueue] = useState<Exercise[]>(() => build ? build() : buildSession({ course, lesson, progress: loadProgress(LANG), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() }));
   const [i, setI] = useState(0);
   const [fb, setFb] = useState<{ ok: boolean; correct: string; card?: Card } | null>(null);
   const results = useRef<{ id: string; ok: boolean }[]>([]);
@@ -136,16 +201,17 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
   const ex = queue[i];
   const total = queue.length;
 
-  const answered = (ok: boolean, correct: string) => {
+  const answered = (ok: boolean, correct: string, silent = false) => {
     if (!ex) return;
     if (!firstTry.current.has(i) && !retried.current.has(i)) {
       firstTry.current.add(i);
       scored.current.total++; if (ok) scored.current.ok++;
       const ids = ex.kind === 'pick' || ex.kind === 'type' ? [ex.cardId] : ex.kind === 'match' ? ex.pairs.map((p) => p.id) : [];
       for (const id of ids) results.current.push({ id, ok });
-      if (!ok) { const again = queue.length; retried.current.add(again); setQueue((q) => [...q, ex]); } // xato: oxirida yana bir marta
+      if (!ok && ex.kind !== 'speak') { const again = queue.length; retried.current.add(again); setQueue((q) => [...q, ex]); } // xato: oxirida yana bir marta
     }
     sfx(ok ? 'ok' : 'bad');
+    if (silent) { next(); return; } // gapirish: o'z natija paneli bor
     const card = ex.kind === 'pick' || ex.kind === 'type' ? cardOf(course, ex.cardId) : undefined;
     setFb({ ok, correct, card });
   };
@@ -181,6 +247,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
         {ex.kind === 'pick' && <PickView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'build' && <BuildView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'type' && <TypeView key={i} ex={ex} onDone={answered} />}
+        {ex.kind === 'speak' && <SpeakView key={i} ex={ex} onDone={answered} onSkip={next} />}
         {ex.kind === 'match' && <MatchView key={i} ex={ex} onDone={answered} />}
       </div>
       {fb && (
