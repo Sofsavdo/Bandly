@@ -2,7 +2,7 @@
 // takrorlash (SRS) bilan aralashtiradi va javoblarni deterministik tekshiradi. Sof funksiyalar: tasodifiylik tashqaridan beriladi (testlanadi).
 import { isDue } from '../lib/srs';
 import { decompose, normalizeKo, readSyllable } from './hangul';
-import type { Card, Exercise, LangCourse, LangLesson, LangProgress, PickMode, Skill, TalkTurn } from './types';
+import type { Card, Exercise, LangCourse, LangLesson, LangModule, LangProgress, PickMode, Skill, TalkTurn } from './types';
 
 export type Rnd = () => number;
 /** Test uchun barqaror tasodifiy son generatori. */
@@ -232,4 +232,41 @@ export function buildReview({ course, progress, now, rnd, n = 14, speak = false 
   if (matchable.length >= 3) out.push({ kind: 'match', pairs: matchable.map((c) => ({ id: c.id, a: c.tx, b: c.kind === 'letter' ? c.read : c.uz, say: c.say ?? c.tx })) });
   if (speak) for (const c of shuffle(picked.filter((x) => (x.kind === 'word' || x.kind === 'phrase') && [...x.tx.replace(/\s/g, '')].length >= 2), rnd).slice(0, 1)) out.push({ kind: 'speak', cardId: c.id, tx: c.tx, read: c.read, uz: c.uz, say: c.say ?? c.tx });
   return out;
+}
+
+// ---------------- Daraja testi (joylashtirish) va shaxsiy reja ----------------
+export const PLACE_HANGUL_PCT = 85;   // Hangul tekshiruvidan o'tish
+export const PLACE_MODULE_PCT = 75;   // keyingi modullar: 4 savoldan 3 tasi
+
+/** Modul bo'yicha qisqa diagnostik savollar (4 ta): modul kartalaridan, har xil turda. Javob ko'rsatilmaydi (jim test). */
+export function placementItems(course: LangCourse, mod: LangModule, rnd: Rnd, n = 4): Exercise[] {
+  const idx = course.modules.findIndex((m) => m.id === mod.id);
+  const pool = course.modules.slice(0, idx + 1).flatMap((m) => m.lessons).flatMap((l) => l.cards);
+  const own = mod.lessons.flatMap((l) => l.cards).filter((c) => c.kind !== 'letter');
+  const out: Exercise[] = [];
+  const kinds: PickMode[] = ['see', 'hear', 'back', 'read'];
+  for (const [k, c] of shuffle(own, rnd).entries()) {
+    if (out.length >= n) break;
+    const modes = MODES[c.kind].filter((m) => kinds.includes(m));
+    const e = makePick(c, modes[k % modes.length]!, pool, rnd);
+    if (e) out.push(e);
+  }
+  return out;
+}
+
+/** Test natijasidan: o'tilgan modullar → "o'tilgan" deb belgilanadigan darslar va boshlanadigan dars. */
+export function placementOutcome(course: LangCourse, passedModules: string[]): { doneIds: string[]; start: LangLesson | null } {
+  const passed = new Set(passedModules);
+  const doneIds = course.modules.filter((m) => passed.has(m.id)).flatMap((m) => m.lessons.map((l) => l.id));
+  const start = course.modules.flatMap((m) => m.lessons).find((l) => !doneIds.includes(l.id)) ?? null;
+  return { doneIds, start };
+}
+
+export const MINUTES_OPTIONS = [10, 15, 20, 30] as const;
+export interface PlanSummary { remaining: number; perDay: number; days: number }
+/** Kursning qolgan qismini tugatish: bir dars ≈ 8 daqiqa + takrorlash ≈ 2 daqiqa → har 10 daqiqada bitta dars. */
+export function planSummary(course: LangCourse, progress: LangProgress, minutes: number): PlanSummary {
+  const remaining = course.modules.flatMap((m) => m.lessons).filter((l) => !isDone(progress, l.id)).length;
+  const perDay = Math.max(1, Math.floor(minutes / 10));
+  return { remaining, perDay, days: Math.ceil(remaining / perDay) };
 }

@@ -126,3 +126,40 @@ import { addSkills, applyResults as apply2, skillPct } from './store';
   assert.equal(skillPct(pr.skills, 'read'), 80);
 }
 console.log('session.test (takrorlash, missiya, yozish, ko‘nikma): OK');
+
+// Daraja testi va reja
+import { MINUTES_OPTIONS, placementItems, placementOutcome, planSummary } from './session';
+import { addDaily, localDay, savePlan, todayMinutes } from './store';
+{
+  const h = ko.modules[0]!, u1 = ko.modules[1]!;
+  const items = placementItems(ko, u1, seeded(9), 4);
+  assert.equal(items.length, 4); assert.ok(items.every((e) => e.kind === 'pick'), 'jim test: faqat tanlash');
+  const items2 = placementItems(ko, u1, seeded(10), 4);
+  assert.notEqual(JSON.stringify(items), JSON.stringify(items2), 'har safar boshqa savollar');
+  // natija: Hangul o'tdi, 1-unit o'tmadi → 1-unit boshidan
+  let o = placementOutcome(ko, [h.id]);
+  assert.equal(o.doneIds.length, h.lessons.length); assert.equal(o.start!.id, 'ko.u1l1');
+  o = placementOutcome(ko, []); assert.equal(o.doneIds.length, 0); assert.equal(o.start!.id, 'ko.h1');
+  o = placementOutcome(ko, ko.modules.map((m) => m.id)); assert.equal(o.start, null, 'hammasi o‘tgan');
+  // reja: har 10 daqiqada 1 dars
+  const pr0 = emptyProgress();
+  const total = lessons.length;
+  assert.deepEqual(planSummary(ko, pr0, 10), { remaining: total, perDay: 1, days: total });
+  assert.equal(planSummary(ko, pr0, 30).perDay, 3); assert.equal(planSummary(ko, pr0, 30).days, Math.ceil(total / 3));
+  assert.deepEqual([...MINUTES_OPTIONS], [10, 15, 20, 30]);
+  // kunlik hisob: bir kunda yig'iladi, ertasi kuni nolga tushadi
+  const t0 = new Date(2026, 11, 1, 10).getTime();
+  let d = addDaily(undefined, 300, t0); d = addDaily(d, 240, t0 + 3600_000);
+  assert.deepEqual(d, { day: localDay(t0), secs: 540, sessions: 2 });
+  assert.equal(todayMinutes({ srs: {}, done: {}, daily: d }, t0 + 7200_000), 9);
+  assert.equal(todayMinutes({ srs: {}, done: {}, daily: d }, t0 + 30 * 3600_000), 0, 'ertasi kuni 0');
+  // savePlan o'tilgan darslarni belgilaydi (localStorage yo'q muhitda sinab bo'lmaydi — sof qismi): markDone orqali
+  const placed = markDone(emptyProgress(), o.doneIds, 80, 1); assert.ok(isDone(placed, 'ko.h1'));
+  void savePlan;
+  // qurilmalar: reja — oxirgisi; kunlik — ko'prog'i
+  const A = JSON.stringify({ ko: { srs: {}, done: {}, plan: { goal: 'work', minutes: 10, at: 5, startLesson: null, tested: true }, daily: { day: '2026-12-01', secs: 100, sessions: 1 } } });
+  const B = JSON.stringify({ ko: { srs: {}, done: {}, plan: { goal: 'fun', minutes: 20, at: 9, startLesson: null, tested: false }, daily: { day: '2026-12-01', secs: 400, sessions: 3 } } });
+  const mm = JSON.parse(mergeSnapshot({ 'bandly.course.v1': A }, { 'bandly.course.v1': B })['bandly.course.v1']!).ko;
+  assert.equal(mm.plan.goal, 'fun'); assert.equal(mm.daily.secs, 400);
+}
+console.log('session.test (daraja testi, reja): OK');

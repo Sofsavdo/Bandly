@@ -2,9 +2,12 @@ import { ArrowRight, Check, CheckCircle2, Lock, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { COURSES, lessonById, lessonsOf } from '../content/course';
 import { buildReview, dueCards, hangulCheck, isDone, isUnlocked, nextLesson, PASS_PCT, REVIEW_MIN, weakCards } from '../lang/session';
-import { loadProgress, markDone, saveProgress, skillPct } from '../lang/store';
+import { loadProgress, markDone, saveProgress, savePlan, skillPct, todayMinutes } from '../lang/store';
+import { dayKey, displayStreak } from '../lib/game';
+import { getProfile } from '../lib/store';
 import { getAccount } from '../lib/account';
 import { recorderSupported } from '../lib/voiceTurn';
+import { Placement } from '../lang/ui/Placement';
 import { Player } from '../lang/ui/Player';
 import type { LangCourse, LangLesson, Skill } from '../lang/types';
 import { track } from '../lib/track';
@@ -25,6 +28,7 @@ function Screens({ hash }: { hash: string }) {
   const lang = m?.[1]; const lessonId = m?.[2];
   if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={KO} />;
   if (lang === 'ko' && lessonId === 'review') return <ReviewScreen course={KO} />;
+  if (lang === 'ko' && lessonId === 'placement') return <Placement course={KO} onDone={go} />;
   if (lang === 'ko' && lessonId) { const l = lessonById(KO, lessonId); if (l) return <LessonScreen key={l.id} course={KO} lesson={l} />; }
   if (lang === 'ko') return <CourseMap course={KO} />;
   return <Hub />;
@@ -71,6 +75,7 @@ function CourseMap({ course }: { course: LangCourse }) {
         {next && <button type="button" className="btn primary lg" onClick={() => go('#/til/ko/' + next.id)}>{isDone(p, next.id) ? L('Takrorlash') : L('Bugungi dars')}: {next.titleUz} <ArrowRight size={18} aria-hidden="true" /></button>}
         {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go('#/til/ko/check')}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
       </section>
+      <PlanCard course={course} />
       <ReviewCard course={course} />
       <SkillsCard course={course} />
       {course.modules.map((mod) => (
@@ -224,5 +229,34 @@ function ReviewScreen({ course }: { course: LangCourse }) {
       <p className="muted">{`+${res?.xp ?? 0}`} {'XP'}</p>
       <button type="button" className="btn primary lg" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button>
     </div>
+  );
+}
+
+/** Shaxsiy reja yo'q bo'lsa — daraja testiga taklif; bor bo'lsa — bugungi maqsad (daqiqa) va seriya. */
+function PlanCard({ course }: { course: LangCourse }) {
+  const p = useMemo(() => loadProgress(course.id), [course]);
+  const plan = p.plan;
+  if (!plan) {
+    return (
+      <section className="card plan-card" aria-labelledby="pl-t">
+        <h3 id="pl-t">{L('Shaxsiy reja tuzing')}</h3>
+        <p className="muted">{L('3–4 daqiqalik test sizni to‘g‘ri joydan boshlaydi, kunlik vaqt va maqsadingizga mos reja tuziladi. Noldan boshlasangiz — testsiz.')}</p>
+        <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn primary" onClick={() => go('#/til/ko/placement')}>{L('Reja tuzish')} <ArrowRight size={16} aria-hidden="true" /></button>
+          <button type="button" className="btn" onClick={() => { savePlan(course.id, { goal: 'daily', minutes: 15, at: Date.now(), startLesson: null, tested: false }, null, Date.now()); window.location.reload(); }}>{L('Boshidan boshlayman')}</button>
+        </div>
+      </section>
+    );
+  }
+  const min = todayMinutes(p, Date.now());
+  const pct = Math.min(100, Math.round((100 * min) / plan.minutes));
+  const streak = displayStreak(getProfile(), dayKey());
+  return (
+    <section className="card plan-card" aria-labelledby="pl-t">
+      <h3 id="pl-t">{min >= plan.minutes ? L('Bugungi maqsad bajarildi!') : L('Bugungi maqsad')}</h3>
+      <div className="pbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Bugungi maqsad')}><i style={{ width: `${pct}%` }} /></div>
+      <p className="muted">{min >= plan.minutes ? L('Zo‘r! Yana mashq qilsangiz — yaxshi, qilmasangiz ham seriyangiz saqlanadi.') : L('Bugun: {0} / {1} daqiqa', [min, plan.minutes])}{streak > 0 ? ` · ${L('Seriya: {0} kun', [streak])}` : ''}</p>
+      <button type="button" className="link-btn" onClick={() => go('#/til/ko/placement')}>{L('Rejani o‘zgartirish yoki testni qayta topshirish')}</button>
+    </section>
   );
 }

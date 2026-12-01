@@ -43,7 +43,7 @@ function LearnView({ card, onNext }: { card: Card; onNext: () => void }) {
   );
 }
 
-function PickView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'pick' }>; onDone: (ok: boolean, answer: string) => void }) {
+function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' }>; onDone: (ok: boolean, answer: string) => void; quiet?: boolean }) {
   const [chosen, setChosen] = useState<number | null>(null);
   useEffect(() => { setChosen(null); if (ex.mode === 'hear' && ex.say) void playAudio(LANG, ex.say); }, [ex]);
   const hearToTx = ex.options.some((o) => /[ᄀ-ᇿ㄰-㆏가-힣]/.test(o));
@@ -55,7 +55,7 @@ function PickView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'pick' }>; onD
         : <div className={ex.mode === 'back' ? 'uz-big' : 'big-tx'} lang={ex.mode === 'back' ? undefined : 'ko'}>{ex.prompt}{ex.mode !== 'back' && ex.say && <Speak text={ex.say} />}</div>}
       <div className="opts" role="group" aria-label={L('Javob variantlari')}>
         {ex.options.map((o, i) => {
-          const state = chosen === null ? '' : i === ex.answer ? ' ok' : i === chosen ? ' bad' : '';
+          const state = chosen === null ? '' : quiet ? (i === chosen ? ' sel' : '') : i === ex.answer ? ' ok' : i === chosen ? ' bad' : '';
           return <button key={o} type="button" className={`opt${state}${hearToTx && ex.mode !== 'back' ? ' ko' : ''}${ex.mode === 'back' ? ' ko' : ''}`} disabled={chosen !== null} lang={ex.mode === 'back' || (ex.mode === 'hear' && hearToTx) ? 'ko' : undefined}
             onClick={() => { setChosen(i); onDone(i === ex.answer, ex.options[ex.answer]!); }}>{o}</button>;
         })}
@@ -248,8 +248,8 @@ function MatchView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'match' }>; o
 const cardOf = (course: LangCourse, id: string): Card | undefined => course.modules.flatMap((m) => m.lessons).flatMap((l) => l.cards).find((c) => c.id === id);
 
 /** Dars sessiyasi: mashqlar ketma-ketligi, har javobdan keyin qisqa fikr, xatolar oxirida bir marta qayta so'raladi (jazosiz). */
-export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFinished }: {
-  course: LangCourse; lesson: LangLesson; build?: () => Exercise[]; passPct?: number;
+export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = false, onExit, onFinished }: {
+  course: LangCourse; lesson: LangLesson; build?: () => Exercise[]; passPct?: number; /** jim test (daraja testi): javob ko'rsatilmaydi, qayta so'ralmaydi, XP/progress yozilmaydi */ quiet?: boolean;
   onExit: () => void; onFinished: (r: { pct: number; passed: boolean; xp: number }) => void;
 }) {
   const [queue, setQueue] = useState<Exercise[]>(() => build ? build() : buildSession({ course, lesson, progress: loadProgress(LANG), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() }));
@@ -259,9 +259,10 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
   const firstTry = useRef(new Set<number>());
   const retried = useRef(new Set<number>());
   const scored = useRef({ ok: 0, total: 0 });
+  const startedAt = useRef(Date.now());
   const skillTally = useRef<Partial<Record<Skill, { ok: number; n: number }>>>({});
   const [finished, setFinished] = useState<{ pct: number; passed: boolean; xp: number } | null>(null);
-  useEffect(() => { preloadAudio(LANG); track('lang_start_ko'); }, []);
+  useEffect(() => { preloadAudio(LANG); if (!quiet) track('lang_start_ko'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ex = queue[i];
   const total = queue.length;
@@ -274,8 +275,9 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
       const sk = skillOf(ex); if (sk) { const t = (skillTally.current[sk] ??= { ok: 0, n: 0 }); t.n++; if (ok) t.ok++; }
       const ids = ex.kind === 'pick' || ex.kind === 'type' ? [ex.cardId] : ex.kind === 'match' ? ex.pairs.map((p) => p.id) : [];
       for (const id of ids) results.current.push({ id, ok });
-      if (!ok && ex.kind !== 'speak' && ex.kind !== 'talk') { const again = queue.length; retried.current.add(again); setQueue((q) => [...q, ex]); } // xato: oxirida yana bir marta
+      if (!ok && !quiet && ex.kind !== 'speak' && ex.kind !== 'talk') { const again = queue.length; retried.current.add(again); setQueue((q) => [...q, ex]); } // xato: oxirida yana bir marta
     }
+    if (quiet) { next(); return; }
     sfx(ok ? 'ok' : 'bad');
     if (silent) { next(); return; } // gapirish: o'z natija paneli bor
     const card = ex.kind === 'pick' || ex.kind === 'type' ? cardOf(course, ex.cardId) : undefined;
@@ -288,7 +290,8 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
     // yakun
     const pct = scored.current.total ? Math.round((100 * scored.current.ok) / scored.current.total) : 100;
     const passed = pct >= passPct;
-    const prog = applyResults(loadProgress(LANG), lesson.id, results.current, pct, Date.now(), skillTally.current);
+    if (quiet) { const r0 = { pct, passed, xp: 0 }; setFinished(r0); onFinished(r0); return; }
+    const prog = applyResults(loadProgress(LANG), lesson.id, results.current, pct, Date.now(), skillTally.current, (Date.now() - startedAt.current) / 1000);
     saveProgress(LANG, prog);
     const xp = passed ? 15 + Math.round(pct / 10) : 5;
     addXp(xp, 'lesson', `${lesson.id}:${dayKey()}`);
@@ -310,7 +313,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
       </div>
       <div className="player-body">
         {ex.kind === 'learn' && <LearnView key={i} card={ex.card} onNext={next} />}
-        {ex.kind === 'pick' && <PickView key={i} ex={ex} onDone={answered} />}
+        {ex.kind === 'pick' && <PickView key={i} ex={ex} onDone={answered} quiet={quiet} />}
         {ex.kind === 'build' && <BuildView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'type' && <TypeView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'talk' && <TalkView key={i} ex={ex} onDone={answered} />}
