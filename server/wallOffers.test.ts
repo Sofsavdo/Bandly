@@ -21,8 +21,8 @@ assert.equal(dueOffers(db, NIGHT).length, 0, 'tunda yozilmaydi');
 const sent: Record<string, unknown>[] = [];
 assert.equal(await runWallOffers(db, async (m) => { sent.push(m); }, 'https://x/app', T), 1);
 const txt = String(sent[0]!.text);
-assert.match(txt, /Kun pass — 7 900 so‘m/);
-assert.match(txt, /Hafta pass — 24 900 so‘m/);
+assert.match(txt, /Kun pass — 9 900 so‘m/);
+assert.match(txt, /Hafta pass — 29 900 so‘m/);
 assert.equal(dueOffers(db, T + 600_000).length, 0, 'kuniga bir marta');
 assert.equal((sent[0]!.reply_markup as { inline_keyboard: { web_app: { url: string } }[][] }).inline_keyboard[0]![0]!.web_app.url, 'https://x/app');
 
