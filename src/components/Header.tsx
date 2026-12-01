@@ -1,5 +1,5 @@
 import { Logo } from './Logo';
-import { BarChart3, Crown, Megaphone, Smartphone, Users, Flame, LogIn, LogOut, Menu, Pencil, Phone, Star, Target, User, X } from 'lucide-react';
+import { BarChart3, Crown, Megaphone, Smartphone, Users, Flame, Languages, LogIn, LogOut, Menu, Pencil, Phone, Star, Target, User, X } from 'lucide-react';
 import { isStandalone } from '../lib/install';
 import { getAccount, onAccountChange } from '../lib/account';
 import { SignOutDialog } from './SignOutDialog';
@@ -83,6 +83,7 @@ export function Header({ hash }: { hash: string }) {
             <LangPicker />
             {SECTIONS.map((sc) => <a key={sc.id} href={sc.item.href} className={`dlink ${here === sc.id ? 'active' : ''}`}><sc.item.icon size={20} />{t(sc.item.label)}</a>)}
             {extra.map((x) => <a key={x.href} className={`dlink ${isActive(hash, x.href) ? 'active' : ''}`} href={x.href}><x.icon size={20} />{x.label}</a>)}
+            <a className={`dlink ${isActive(hash, '#/til') ? 'active' : ''}`} href="#/til"><Languages size={20} />{L('Chet tillari')}</a>
             {!isStandalone() && <a className={`dlink ${isActive(hash, '#/ilova') ? 'active' : ''}`} href="#/ilova"><Smartphone size={20} />{L('Ilovani o‘rnatish')}</a>}
             <div className="dacct">
               <span>{acc ? <>{L('Hisob:')} <b>{acc.nickname}</b></> : L('Hisobga kirmagansiz')}</span>

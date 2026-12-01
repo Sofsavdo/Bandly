@@ -2000,3 +2000,10 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .install-banner-txt { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
 .install-banner-txt small { color: var(--muted); font-size: 12px; }
 @media (prefers-color-scheme: dark) { .install-appicon { background: #1e2140; } .install-steps li > b { background: #f2f3fb; color: #14162b; } .install-card.ok h2 { color: #4fd1a1; } }
+
+/* Bosh sahifadagi til kursi kartochkasi */
+.lang-promo { display: flex; align-items: center; gap: 14px; padding: 14px 18px; text-decoration: none; color: var(--ink); }
+.lp-flag { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-700); font: 700 20px var(--display); flex: 0 0 auto; }
+.lp-txt { display: grid; gap: 2px; flex: 1; } .lp-txt small { color: var(--ink-2); }
+.lang-promo:hover { box-shadow: var(--shadow-2); }
+@media (prefers-color-scheme: dark) { .lp-flag { color: var(--lilac); } }

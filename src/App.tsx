@@ -63,6 +63,7 @@ const SatCourse = lazy(() => import('./pages/SatCourse'));
 const CefrCourse = lazy(() => import('./pages/CefrCourse'));
 const Certificates = lazy(() => import('./pages/Certificates'));
 const Install = lazy(() => import('./pages/Install'));
+const Course = lazy(() => import('./pages/Course'));
 const CertificateVerify = lazy(() => import('./pages/CertificateVerify'));
 const Loading = () => <div className="page-loading" role="status" aria-label={L('Yuklanmoqda…')}><div className="card skel" /><div className="card skel" /></div>; // sahifa joyini egallaydi — footer sakramaydi
 
@@ -162,13 +163,14 @@ function MainApp() {
   const bossUnit = hash.match(/^#\/boss\/([\w-]+)$/)?.[1];
   const duelCode = hash.match(/^#\/duel\/([A-Za-z0-9]{4,8})$/)?.[1];
   const tr = testRoute(hash);
+  const langPage = /^#\/til(\/|$)/.test(hash);
   // Yagona kirish qoidasi (setupGate.authRoute): mehmon ichki sahifada — login sahifasiga, kirgandan keyin — so'ralgan sahifaga
   const redirect = authRoute(hash, acc);
   useLayoutEffect(() => { if (redirect) window.location.replace(redirect); }, [redirect]);
   const wall = !acc ? redirect !== null || hash.startsWith('#/login') : hash.startsWith('#/login');
   // Sellzen (ovozli ustoz) sahifasi ekranga sig'adi: sayt pastki qismi yo'q, skrol yo'q (egasi, 2026-11-25)
   const fit = !wall && hash === '#/coach';
-  const page = /^#\/reset(\?|$)/.test(hash) ? <ResetPassword /> : wall ? <Login /> : tr ? tr : lessonId ? <LessonPage key={lessonId} id={lessonId} /> : bossUnit ? <Boss key={bossUnit} unitId={bossUnit} /> : shadowId ? <Gate track="exam"><ShadowHub id={shadowId} /></Gate> : duelCode ? <DuelRoom key={duelCode} code={duelCode.toUpperCase()} /> : (routes[hash] ?? routes[hash.split('?')[0]!] ?? routes['#/'])(); // so'rov qismi bilan ham (masalan, #/partners?elchi=kod)
+  const page = /^#\/reset(\?|$)/.test(hash) ? <ResetPassword /> : wall ? <Login /> : langPage ? <Suspense fallback={<Loading />}><Course hash={hash} /></Suspense> : tr ? tr : lessonId ? <LessonPage key={lessonId} id={lessonId} /> : bossUnit ? <Boss key={bossUnit} unitId={bossUnit} /> : shadowId ? <Gate track="exam"><ShadowHub id={shadowId} /></Gate> : duelCode ? <DuelRoom key={duelCode} code={duelCode.toUpperCase()} /> : (routes[hash] ?? routes[hash.split('?')[0]!] ?? routes['#/'])(); // so'rov qismi bilan ham (masalan, #/partners?elchi=kod)
   return (
     <>
       <Header hash={hash} />

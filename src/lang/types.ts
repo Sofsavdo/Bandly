@@ -1,0 +1,47 @@
+// Til kurslari (koreys, keyinroq nemis): ingliz tili kursidan mustaqil, lekin takrorlash, XP, audio va progress sinxronini qayta ishlatadi.
+export type LangId = 'ko';
+export type CardKind = 'letter' | 'syllable' | 'word' | 'phrase';
+
+/** O'rganiladigan birlik (so'z, ibora, harf). `read` — o'zbekcha o'qilishi (sxema src/lang/hangul.ts da), `uz` — ma'nosi. */
+export interface Card {
+  id: string;
+  tx: string;          // maqsad tilidagi yozuv (한국어)
+  read: string;        // o'zbekcha o'qilishi
+  uz: string;          // o'zbekcha ma'nosi
+  kind: CardKind;
+  say?: string;        // ovozlashtiriladigan matn (harf uchun: 가 kabi bo'g'in); bo'lmasa tx
+  note?: string;       // qisqa o'zbekcha izoh / yodlash yordami
+}
+/** Gap tuzish mashqi uchun: `parts` — bo'laklar (qo'shimchalar alohida), `tx` — to'liq gap. */
+export interface Sentence { id: string; tx: string; parts: string[]; read: string; uz: string; say?: string }
+export interface Block { title?: string; body: string[]; table?: { a: string; b: string; c?: string }[] }
+export interface DialogLine { who: 'A' | 'B'; tx: string; read: string; uz: string }
+
+export interface LangLesson {
+  id: string;
+  titleUz: string;
+  canDoUz: string;               // "Dars oxirida siz ... qila olasiz" (o'lchanadigan natija)
+  minutes: number;
+  blocks: Block[];               // qisqa tushuntirish (o'zbekcha, koreys bilan qiyoslab)
+  cards: Card[];
+  syllables?: string[];          // Hangul: o'qish mashqi uchun bo'g'inlar (audio bor)
+  sentences?: Sentence[];
+  dialog?: DialogLine[];
+  typing?: boolean;              // jamo klaviaturasi bilan yozish mashqi
+}
+export interface LangModule { id: string; titleUz: string; descUz: string; lessons: LangLesson[] }
+export interface LangCourse { id: LangId; titleUz: string; nativeName: string; status: 'beta'; modules: LangModule[]; voices: { a: string; b: string } }
+
+/** Mashqlar: hammasi deterministik tekshiriladi (AI kerak emas), takrorlanganda yangi variantlar hosil bo'ladi. */
+export type PickMode = 'hear' | 'see' | 'back' | 'read';
+export type Exercise =
+  | { kind: 'learn'; card: Card }
+  | { kind: 'pick'; mode: PickMode; cardId: string; prompt: string; say?: string; options: string[]; answer: number }
+  | { kind: 'build'; id: string; promptUz: string; tiles: string[]; answer: string; say?: string }
+  | { kind: 'type'; cardId: string; promptUz: string; answer: string; say?: string }
+  | { kind: 'match'; pairs: { id: string; a: string; b: string; say?: string }[] };
+
+export interface LangProgress {
+  srs: Record<string, { box: number; due: number; seen: number; correct: number; wrong: number }>;
+  done: Record<string, { n: number; best: number; at: number }>;   // dars id → urinishlar, eng yaxshi aniqlik (0–100), oxirgi sana
+}

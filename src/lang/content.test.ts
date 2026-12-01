@@ -1,0 +1,53 @@
+// Kurs kontenti yaxlitligi: id'lar noyob, maydonlar to'liq, gap bo'laklari to'g'ri, o'qilishi izchil, audio to'liq (fayllar mavjud).
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { COURSES, lessonsOf } from '../content/course';
+import { audioTexts } from './audioTexts';
+import { decompose, normalizeKo, readText } from './hangul';
+
+const ko = COURSES.ko;
+const lessons = lessonsOf(ko);
+const ids = new Set<string>();
+// o'qilish tovush o'zgarishi sababli ataylab farq qiladigan so'zlar (yozilishidan boshqacha o'qiladi)
+const READ_OVERRIDES = new Set(['한국어', '학교', '학생', '우즈베키스탄', '저는 학생입니다', '제 이름은 알리입니다']);
+
+for (const l of lessons) {
+  assert.ok(!ids.has(l.id), `dars id takrorlangan: ${l.id}`); ids.add(l.id);
+  assert.ok(l.titleUz && l.canDoUz && l.blocks.length > 0 && l.cards.length >= 5, `${l.id}: to'liq emas`);
+  assert.ok(l.minutes >= 4 && l.minutes <= 15, `${l.id}: davomiyligi`);
+  for (const c of l.cards) {
+    assert.ok(!ids.has(c.id), `karta id takrorlangan: ${c.id}`); ids.add(c.id);
+    assert.ok(c.tx && c.read && c.uz, `${c.id}: maydon bo'sh`);
+    assert.ok(!/[A-Z]/.test(c.read.replace(/^[A-Z]/, '')), `${c.id}: o'qilish kichik harf bilan`);
+    // so'z kartalari (oddiy so'zlar): o'qilishi harf qoidalari bilan mos (istisnolar ro'yxatda)
+    if (l.id.startsWith('ko.h') && c.kind === 'word' && !READ_OVERRIDES.has(c.tx)) assert.equal(c.read, readText(c.tx), `${c.id}: ${c.tx} o'qilishi`);
+    if (c.kind === 'word' || c.kind === 'phrase') for (const ch of c.tx.replace(/[\s?.,!]/g, '')) assert.ok(decompose(ch), `${c.id}: Hangul bo'lmagan belgi «${ch}»`);
+  }
+  for (const s of l.sentences ?? []) {
+    assert.ok(!ids.has(s.id), `gap id takrorlangan: ${s.id}`); ids.add(s.id);
+    assert.equal(normalizeKo(s.parts.join('')), normalizeKo(s.tx), `${s.id}: bo'laklar gapga teng`);
+    assert.ok(s.parts.length >= 2 && s.read && s.uz, `${s.id}: to'liq emas`);
+  }
+  for (const d of l.dialog ?? []) assert.ok(d.tx && d.read && d.uz, `${l.id}: suhbat qatori to'liq emas`);
+  for (const s of l.syllables ?? []) assert.ok(decompose(s), `${l.id}: bo'g'in ${s}`);
+}
+// Hangul harf kartalari: harflar takrorlanmaydi va hammasi o'rgatiladi (14 asosiy + 5 qattiq undosh va 10 unli + 11 murakkab)
+const letters = lessons.flatMap((l) => l.cards).filter((c) => c.kind === 'letter').map((c) => c.tx);
+assert.equal(new Set(letters).size, letters.length, 'harflar takrorlanmagan');
+for (const j of 'ㅏㅓㅗㅜㅡㅣㅇㄴㅁㄹㄱㄷㅂㅅㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅑㅕㅛㅠㅐㅔㅘㅝㅟㅢ') assert.ok(letters.includes(j), `harf o'rgatilmagan: ${j}`);
+
+// Audio: kursdagi har bir matn uchun fayl va manifest yozuvi bor
+const man = JSON.parse(readFileSync('public/audio/ko/manifest.json', 'utf8')) as { clips: string[] };
+const have = new Set(man.clips);
+const miss = audioTexts(ko).filter((x) => !have.has(x.key) || !existsSync(`public/audio/ko/${x.key}.mp3`));
+assert.deepEqual(miss.map((m) => m.text), [], `audio yo'q: npx tsx scripts/lang/audio.ts ko`);
+console.log(`content.test: OK (${lessons.length} dars, ${lessons.flatMap((l) => l.cards).length} karta, ${audioTexts(ko).length} audio)`);
+
+// Mashq dvigateli ovozlashtirishni faqat kursdagi matnlar bilan so'raydi (aks holda 404): har bir sessiyadagi barcha `say` ro'yxatda
+import { buildSession, seeded, emptyProgress } from './session';
+const keys = new Set(audioTexts(ko).map((x) => x.text));
+for (const l of lessons) for (let sd = 1; sd <= 6; sd++) for (const e of buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd) })) {
+  const says = e.kind === 'learn' ? [e.card.say ?? e.card.tx] : e.kind === 'pick' || e.kind === 'type' || e.kind === 'build' ? [e.say ?? ''] : e.kind === 'match' ? e.pairs.map((p) => p.say ?? p.a) : [];
+  for (const t of says) if (t) assert.ok(keys.has(t), `${l.id}: «${t}» uchun audio yo'q (${e.kind})`);
+}
+console.log('content.test (audio qamrovi): OK');

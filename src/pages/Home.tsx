@@ -1,4 +1,5 @@
 import { InstallBanner } from '../components/InstallBanner';
+import { LangCard } from '../components/LangCard';
 import { ArrowRight, BookOpenCheck, Check, Compass, Flame, Megaphone, Plus, Send } from 'lucide-react';
 import { UserAvatar } from '../components/UserAvatar';
 import { useEffect, useState } from 'react';
@@ -188,6 +189,7 @@ export default function Home({ preview = false }: { preview?: boolean }) {
       </section>
 
       <QuickLinks />
+      <LangCard />
       {lvl && <InsightsCard />}
       {!acc && <p className="notice">{L('Progress hozir faqat shu qurilmada.')} <a href="#/profile">{L('Hisob oching')}</a>  {L('— boshqa qurilmada ham ochiladi.')}</p>}
       {!lvl && <PlanCard />}
