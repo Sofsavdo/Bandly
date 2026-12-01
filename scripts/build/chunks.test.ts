@@ -14,6 +14,13 @@ for (const f of boot) {
   const bad = [...src.matchAll(/from\s*["']\.\/(app-[\w-]+\.js)["']|import\s*["']\.\/(app-[\w-]+\.js)["']/g)].map((m) => m[1] ?? m[2]);
   assert.deepEqual(bad, [], `${f} app bo‘lagini statik import qilmasligi kerak (circular → oq ekran)`);
 }
+// Kontent bo'lagi (dars/test matnlari) app'dan import qilmasligi kerak: app → content bir tomonlama, aks holda aylana bog'liqlik → oq ekran
+for (const f of files.filter((x) => /^content-.*\.js$/.test(x))) {
+  const src = readFileSync(`${dir}/${f}`, 'utf8');
+  const bad = [...src.matchAll(/from\s*["']\.\/(app-[\w-]+\.js)["']|import\s*["']\.\/(app-[\w-]+\.js)["']/g)].map((m) => m[1] ?? m[2]);
+  assert.deepEqual(bad, [], `${f} app bo'lagini statik import qilmasligi kerak (aylana bog'liqlik)`);
+}
+assert.ok(files.some((x) => /^content-.*\.js$/.test(x)), 'content bo‘lagi bor');
 // Lazy bo'laklar (xodimlar paneli, sertifikat): app ularni statik import qilsa — bo'lish befoyda (har doim yuklanadi)
 for (const f of files.filter((x) => /^app-.*\.js$/.test(x))) {
   const src = readFileSync(`${dir}/${f}`, 'utf8');
