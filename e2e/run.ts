@@ -475,7 +475,7 @@ try {
     const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Promo Buyer' }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A1', xp: 0 }) });
     await p.goto(`${base}/#/pricing`); await p.waitForTimeout(1200);
     await p.locator('#promo-code').fill('e2epromo');
-    await p.getByRole('button', { name: 'Faollashtirish' }).click();
+    await p.getByRole('button', { name: 'Faollashtirish', exact: true }).click();
     await p.getByText('Promo kod faollashdi: 30 kun General English.').waitFor({ timeout: 8000 });
     assert.equal((await api('/api/me', { token: tk })).json.plan, 'general', 'bo‘limlar ochildi');
     assert.equal((await api('/api/coach/minutes', { token: tk })).json.total, 0, 'Sellzen daqiqasi yo‘q');
