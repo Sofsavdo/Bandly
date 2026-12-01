@@ -8,7 +8,8 @@ import './design3.css'; // Design 3.0 qatlami: pastel ranglar, qora pill tugmala
 import { deepTranslate, getLang, initI18n } from './i18n';
 import { captureRef } from './lib/referral';
 import { installNetRetry } from './lib/netRetry';
-import { initInstall } from './lib/install';
+import { initInstall, redeemHandoffFromUrl } from './lib/install';
+redeemHandoffFromUrl(); // Telegram'dan o'tkazilgan o'quvchi: bir martalik kod → shu brauzerda ham kirgan bo'ladi
 initInstall(); // «O'rnatish» hodisalari React'dan oldin ushlanadi (beforeinstallprompt erta keladi)
 installNetRetry(); // deploy paytidagi qisqa uzilishda o'qish so'rovlari o'zi qayta uriniladi
 
@@ -38,7 +39,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     void navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister())).catch(() => undefined);
     void caches.keys().then((ks) => ks.forEach((k) => void caches.delete(k))).catch(() => undefined);
   } else if (location.protocol === 'https:' || q.get('sw') === '1') {
-    window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
+    // Manzilga qurilish xeshi qo'shiladi: Cloudflare .js fayllarni 4 soatgacha keshlaydi, yangi versiya shu sabab kechikmasin
+    const v = (import.meta.url.match(/-([\w-]{6,})\.js/) ?? [])[1] ?? '1';
+    window.addEventListener('load', () => { void navigator.serviceWorker.register(`/sw.js?v=${v}`).catch(() => undefined); });
   }
 }
 

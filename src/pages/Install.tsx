@@ -1,5 +1,6 @@
 import { Check, CheckCircle2, Copy, Download, EllipsisVertical, ExternalLink, Maximize, RefreshCw, Share, Smartphone, SquarePlus, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { getAccount } from '../lib/account';
 import { inTelegram } from '../lib/telegram';
 import { installMode, isInstalledMarked, promptInstall, useInstallEnv, type InstallMode } from '../lib/install';
 import { track } from '../lib/track';
@@ -8,7 +9,15 @@ import { L } from '../i18n';
 const HOME_URL = 'https://sellzen.uz/ilova';
 
 /** Havolani tashqi brauzerda ochadi: Telegram ichida — Telegram'ning o'z usuli, boshqa joyda — yangi oyna. */
-function openExternal(url: string): void {
+async function openExternal(url: string): Promise<void> {
+  // Kirgan o'quvchi uchun bir martalik kod qo'shiladi: tashqi brauzerda qayta kirish talab qilinmaydi
+  const tok = getAccount()?.token;
+  if (tok && url === HOME_URL) {
+    try {
+      const r = await fetch('/api/auth/handoff', { method: 'POST', headers: { 'x-token': tok } });
+      if (r.ok) { const { code } = await r.json() as { code: string }; url = `https://sellzen.uz/?h=${encodeURIComponent(code)}#/ilova`; }
+    } catch { /* oddiy havola — brauzerda qayta kiradi */ }
+  }
   const wa = window.Telegram?.WebApp;
   if (wa?.openLink) { try { wa.openLink(url); return; } catch { /* quyida oddiy usul */ } }
   window.open(url, '_blank', 'noopener');
@@ -85,7 +94,7 @@ export default function Install() {
           <h2>{L('Bu yerda o‘rnatib bo‘lmaydi')}</h2>
           <p>{L('Telegram yoki boshqa ilova ichidagi brauzerda «bosh ekranga qo‘shish» ishlamaydi. Havolani telefoningiz brauzerida (Chrome yoki Safari) oching:')}</p>
           <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="btn primary lg" onClick={() => openExternal(HOME_URL)}><ExternalLink size={18} />  {L('Brauzerda ochish')}</button>
+            <button type="button" className="btn primary lg" onClick={() => void openExternal(HOME_URL)}><ExternalLink size={18} />  {L('Brauzerda ochish')}</button>
             <CopyLink url={HOME_URL} />
           </div>
           <p className="muted" style={{ marginTop: 14 }}>{env.platform === 'ios' ? L('Tugma ishlamasa: pastdagi yoki yuqoridagi «⋯»/ulashish tugmasini bosib «Safari’da ochish» ni tanlang.') : L('Tugma ishlamasa: yuqori o‘ng burchakdagi «⋮» ni bosib «Chrome’da ochish» (yoki «Brauzerda ochish») ni tanlang.')}</p>
@@ -115,7 +124,7 @@ export default function Install() {
         <section className="card install-card warn">
           <h2>{L('iPhone’da Safari kerak')}</h2>
           <p>{L('Ilovani o‘rnatish uchun bu sahifani Safari brauzerida oching.')}</p>
-          <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}><button type="button" className="btn primary lg" onClick={() => openExternal(HOME_URL)}><ExternalLink size={18} />  {L('Safari’da ochish')}</button><CopyLink url={HOME_URL} /></div>
+          <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}><button type="button" className="btn primary lg" onClick={() => void openExternal(HOME_URL)}><ExternalLink size={18} />  {L('Safari’da ochish')}</button><CopyLink url={HOME_URL} /></div>
         </section>
       )}
 
