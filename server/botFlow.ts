@@ -85,7 +85,6 @@ export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: str
     return {
       chat_id: chatId,
       caption: [`👋 ${head}`, facts, profile.doneToday ? `✅ ${tr('Bugungi mashq bajarildi — zo‘r!')}` : `⏳ ${tr('Bugun hali mashq qilmadingiz — 5 daqiqa yetadi.')}`].filter(Boolean).join('\n'),
-      returning: true,
       reply_markup: { inline_keyboard: [
         [{ text: `📚 ${tr('Davom ettirish')}`, web_app: app('/learn') }, { text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }],
         [profile.level ? { text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') } : { text: `🎯 ${tr('Daraja testi')}`, web_app: app('/placement') }, install],
@@ -157,8 +156,8 @@ async function welcome(d: BotDeps, chatId: number, from: TgFrom, tr: Tr): Promis
   const prof = d.profile?.(from.id) ?? null;
   const msg = welcomeMsg(chatId, d.publicUrl, tr, from.first_name, d.getRef(from.id), d.channel ?? CHANNEL, d.stats, prof);
   const plain = () => d.api('sendMessage', { chat_id: msg.chat_id, text: msg.caption, reply_markup: msg.reply_markup, link_preview_options: { is_disabled: true } });
-  if (msg.returning) await plain(); // qaytgan o'quvchiga katta rasm har safar yuborilmaydi
-  else if (d.sendPhoto) {
+  if (d.sendPhoto) { // rasm hammaga (egasi talabi 2026-12-01): qaytganga ham, faqat matni shaxsiy
+   
     try { await d.sendPhoto(msg); } catch (e) { console.error('[bot] rasm yuborilmadi, matn yuboriladi:', (e as Error).message); await plain(); }
   } else await plain();
   // Raqam: birinchi qiymatdan (daraja testi) keyin, bir marta yumshoq so'raladi — birinchi qadamda emas
