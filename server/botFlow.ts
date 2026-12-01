@@ -84,10 +84,10 @@ export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: str
       '',
       `👇 ${tr('Boshlash uchun tugmani bosing.')}`,
     ].join('\n'),
+    // 2x2 teng katak: bir xil kenglik, qisqa matn (1+2+1 tartibda tugmalar har xil o'lchamda ko'rinardi)
     reply_markup: { inline_keyboard: [
-      [{ text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') }],
-      [{ text: `🎯 ${tr('Darajamni aniqlash')}`, web_app: app('/placement') }, { text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }],
-      [{ text: `📲 ${tr('Ilovani telefonga o‘rnatish')}`, url: installUrl(publicUrl, 'bot') }],
+      [{ text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') }, { text: `🎯 ${tr('Daraja testi')}`, web_app: app('/placement') }],
+      [{ text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }, { text: `📲 ${tr('O‘rnatish')}`, url: installUrl(publicUrl, 'bot') }],
     ] },
   };
 }

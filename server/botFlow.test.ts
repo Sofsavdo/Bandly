@@ -51,7 +51,7 @@ const msg = (text: string, extra: Record<string, unknown> = {}) => ({ message: {
   // 3 ta asosiy tugma + «Ilovani telefonga o‘rnatish» (egasi talabi 2026-12-01): ko‘pi bilan 4
   assert.ok(w.reply_markup.inline_keyboard.flat().length <= 4, 'welcome: ko‘pi bilan 4 tugma');
   assert.ok(w.reply_markup.inline_keyboard.flat().some((b: { url?: string }) => b.url === 'https://sellzen.uz/ilova?src=bot'), 'welcome: ilovani o‘rnatish havolasi bor');
-  assert.match(kb, /Ilovani ochish/); assert.match(kb, /Darajamni aniqlash/); assert.match(kb, /🎙 Sellzen"/); assert.doesNotMatch(kb, /Sellzen AI|AI ustoz/);
+  assert.match(kb, /Ilovani ochish/); assert.match(kb, /Daraja testi/); assert.deepEqual(w.reply_markup.inline_keyboard.map((r: unknown[]) => r.length), [2, 2], 'welcome: teng 2x2 katak'); assert.match(kb, /🎙 Sellzen"/); assert.doesNotMatch(kb, /Sellzen AI|AI ustoz/);
 }
 // 3) Hammasi bor: /start → darhol xush kelibsiz; /mock → ochish tugmasi; /help; guruh — javob yo'q
 {
