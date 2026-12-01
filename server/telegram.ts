@@ -88,6 +88,8 @@ export function botFromEnv(env: NodeJS.ProcessEnv = process.env): BotConfig | nu
 
 type Fetch = typeof fetch;
 /** JSON: yolg'iz surrogate (masalan, 32 belgiga qirqilgan emoji ism) Telegram'da «strings must be encoded in UTF-8» xatosini beradi — U+FFFD bilan almashtiriladi. */
+/** Yolg'iz surrogatlarni U+FFFD bilan almashtiradi (String.prototype.toWellFormed tipi TS kutubxonasida yo'q). */
+export const wellFormed = (s: string): string => s.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '\ufffd');
 export function safeJson(v: unknown): string {
   return JSON.stringify(v).replace(/\\ud[89ab][0-9a-f]{2}(?!\\ud[c-f][0-9a-f]{2})|(?<!\\ud[89ab][0-9a-f]{2})\\ud[c-f][0-9a-f]{2}/gi, '\\ufffd');
 }
@@ -158,7 +160,7 @@ export const BOT_COMMANDS = [
 /** Fayl bilan so'rov (multipart): masalan sendPhoto rasm faylini to'g'ridan-to'g'ri yuklaydi (URL orqali Telegram yuklab ololmasligi mumkin). */
 export async function tgUpload<T = unknown>(token: string, method: string, fields: Record<string, unknown>, file: { field: string; bytes: Uint8Array; name: string; type: string }, f: Fetch = fetch): Promise<T> {
   const fd = new FormData();
-  for (const [k, v] of Object.entries(fields)) if (v !== undefined) fd.append(k, typeof v === 'string' ? v.toWellFormed() : safeJson(v));
+  for (const [k, v] of Object.entries(fields)) if (v !== undefined) fd.append(k, typeof v === 'string' ? wellFormed(v) : safeJson(v));
   fd.append(file.field, new Blob([file.bytes], { type: file.type }), file.name);
   const r = await netRetry(() => f(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', body: fd }));
   const j = (await r.json().catch(() => ({}))) as { ok?: boolean; result?: T; description?: string };
