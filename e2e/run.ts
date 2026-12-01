@@ -228,6 +228,123 @@ try {
     assert.equal(manifestDone, 0, 'audio manifestni KUTMASDAN boshlandi');
     await p.context().close();
   });
+  // ---------------- Ilovani o'rnatish (PWA): havola, qurilmaga qarab ko'rsatma, tasma, service worker ----------------
+  const UA = {
+    android: 'Mozilla/5.0 (Linux; Android 13; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
+    tgAndroid: 'Mozilla/5.0 (Linux; Android 13; SM-A546E; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.0.0 Mobile Safari/537.36 Telegram-Android/10.9.1',
+    iosSafari: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
+    iosInApp: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 330.0',
+    desktop: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  };
+  /** Berilgan brauzer (UA) bilan sahifa; promptable — Android'dagi `beforeinstallprompt` hodisasini taqlid qiladi (tanlash: 'accepted'). */
+  const uaPage = async (ua: string, o: { mobile?: boolean; promptable?: boolean; seed?: Record<string, string> } = {}) => {
+    const ctx = await browser.newContext({ viewport: o.mobile === false ? { width: 1100, height: 800 } : { width: 390, height: 800 }, isMobile: o.mobile !== false, hasTouch: o.mobile !== false, userAgent: ua });
+    await ctx.addInitScript(([promptable, seed]) => {
+      for (const [k, v] of Object.entries(seed as Record<string, string>)) { try { if (!sessionStorage.getItem('seeded')) localStorage.setItem(k, v); } catch { /* */ } }
+      try { sessionStorage.setItem('seeded', '1'); } catch { /* */ }
+      const w = window as unknown as { __prompted: number };
+      w.__prompted = 0;
+      if (promptable) {
+        const orig = window.addEventListener.bind(window);
+        window.addEventListener = ((t: string, h: EventListenerOrEventListenerObject, opt?: boolean | AddEventListenerOptions) => {
+          orig(t, h, opt);
+          if (t === 'beforeinstallprompt') setTimeout(() => { const ev = new Event('beforeinstallprompt', { cancelable: true }) as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }; ev.prompt = async () => { w.__prompted++; }; ev.userChoice = Promise.resolve({ outcome: 'accepted' }); (h as EventListener)(ev); }, 50);
+        }) as typeof window.addEventListener;
+      }
+    }, [!!o.promptable, o.seed ?? {}] as const);
+    const p = await ctx.newPage(); p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
+    return { ctx, p };
+  };
+
+  await step('PWA-1. Qisqa havola /ilova: sahifaga yo‘naltiradi, faqat xavfsiz `src` belgisi saqlanadi', async () => {
+    const r1 = await fetch(`${base}/ilova?src=bot`, { redirect: 'manual' });
+    assert.equal(r1.status, 302); assert.equal(r1.headers.get('location'), '/?src=bot#/ilova');
+    const r2 = await fetch(`${base}/ilova?src=%3Cscript%3Ealert(1)%3C/script%3E`, { redirect: 'manual' });
+    assert.equal(r2.headers.get('location'), '/?src=scriptalert1script#/ilova', 'begona belgilar tozalanadi (sarlavhaga zararli matn tushmaydi)');
+    const r3 = await fetch(`${base}/ilova`, { redirect: 'manual' }); assert.equal(r3.headers.get('location'), '/#/ilova');
+    const h = await fetch(`${base}/ilova/`, { redirect: 'manual' }); assert.equal(h.status, 302, 'oxiridagi / bilan ham');
+    // manifest, service worker va offlayn sahifa beriladi; sw.js keshlanmaydi (yangilanish darhol ko'rinsin)
+    const sw = await fetch(`${base}/sw.js`); assert.equal(sw.status, 200); assert.match(sw.headers.get('cache-control') ?? '', /no-cache/); assert.match(sw.headers.get('content-type') ?? '', /javascript/);
+    assert.equal((await fetch(`${base}/offline.html`)).status, 200);
+    const mf = await fetch(`${base}/manifest.webmanifest`); assert.equal(mf.status, 200); assert.equal(((await mf.json()) as { display: string }).display, 'standalone');
+  });
+
+  await step('PWA-2. «Ilovani o‘rnatish» sahifasi: har qurilma uchun bitta aniq ko‘rsatma', async () => {
+    // Android Chrome: brauzer o'rnatishga tayyor → bitta tugma; bosilganda brauzerning o'rnatish oynasi (prompt) ochiladi
+    let c = await uaPage(UA.android, { promptable: true });
+    await c.p.goto(`${base}/#/ilova`);
+    await c.p.getByRole('button', { name: 'Ilovani o‘rnatish' }).waitFor({ timeout: 8000 });
+    assert.match(await c.p.locator('h1').first().innerText(), /Sellzen ilovasi/);
+    await c.p.getByRole('button', { name: 'Ilovani o‘rnatish' }).click();
+    await c.p.locator('[data-testid=install-done]').waitFor({ timeout: 5000 }); // rozi bo'ldi → «O'rnatildi» holati
+    assert.equal(await c.p.evaluate(() => (window as unknown as { __prompted: number }).__prompted), 1, 'brauzerning o‘rnatish oynasi chaqirildi');
+    await c.ctx.close();
+    // Android, brauzer hali tayyor emas → qo'lda 2 qadam
+    c = await uaPage(UA.android); await c.p.goto(`${base}/#/ilova`);
+    await c.p.getByText('Ilovani o‘rnatish — 2 qadam').waitFor({ timeout: 8000 }); assert.equal(await c.p.getByRole('button', { name: 'Ilovani o‘rnatish' }).count(), 0, 'tayyor bo‘lmasa tugma yo‘q'); await c.ctx.close();
+    // Telegram (Android WebView): o'rnatib bo'lmaydi → tashqi brauzerda ochish va havolani nusxalash
+    c = await uaPage(UA.tgAndroid); await c.p.goto(`${base}/#/ilova`);
+    await c.p.getByText('Bu yerda o‘rnatib bo‘lmaydi').waitFor({ timeout: 8000 });
+    assert.ok(await c.p.getByRole('button', { name: 'Brauzerda ochish' }).isVisible()); assert.ok(await c.p.getByRole('button', { name: 'Havolani nusxalash' }).isVisible());
+    assert.equal(await c.p.getByRole('button', { name: 'Ilovani o‘rnatish' }).count(), 0); await c.ctx.close();
+    // iPhone Safari: 3 qadam
+    c = await uaPage(UA.iosSafari); await c.p.goto(`${base}/#/ilova`);
+    await c.p.getByText('iPhone’da o‘rnatish — 3 qadam').waitFor({ timeout: 8000 });
+    const t = await c.p.locator('main').innerText(); assert.match(t, /Ulashish/); assert.match(t, /Bosh ekranga qo‘shish/); assert.match(t, /hisobingizga bir marta qayta kirasiz/, 'iPhone: alohida xotira haqida ogohlantirish'); await c.ctx.close();
+    // iPhone, boshqa ilova ichida (Instagram): avval Safari'da ochish
+    c = await uaPage(UA.iosInApp); await c.p.goto(`${base}/#/ilova`); await c.p.getByText('Bu yerda o‘rnatib bo‘lmaydi').waitFor({ timeout: 8000 }); await c.ctx.close();
+    // Kompyuter: telefonda ochish uchun QR kod
+    c = await uaPage(UA.desktop, { mobile: false }); await c.p.goto(`${base}/#/ilova`);
+    await c.p.getByText('Telefoningizda oching').waitFor({ timeout: 8000 });
+    await c.p.waitForFunction(() => { const i = document.querySelector('img.install-qr') as HTMLImageElement | null; return !!i && i.complete && i.naturalWidth > 0; }, null, { timeout: 8000 });
+    await c.ctx.close();
+  });
+
+  await step('PWA-3. Bosh sahifadagi «Ilovani o‘rnating» tasmasi: ikkinchi kirishdan, rad etilsa jim, kompyuterda yo‘q', async () => {
+    const nick = `Inst${Date.now() % 1e6}`;
+    const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);
+    const seed = { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: nick }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'B1', xp: 10 }) };
+    const today = await (async () => { const c0 = await uaPage(UA.android); const d = await c0.p.evaluate(() => new Date().toDateString()); await c0.ctx.close(); return d; })();
+    // birinchi kirish: tasma yo'q
+    let c = await uaPage(UA.android, { seed }); await c.p.goto(`${base}/#/`); await c.p.locator('.hello').waitFor({ timeout: 10000 });
+    assert.equal(await c.p.locator('.install-banner').count(), 0, 'birinchi kirishda bezovta qilmaymiz'); await c.ctx.close();
+    // ikkinchi kirish: tasma bor; ✕ → 7 kun jim (qayta yuklaganda ham)
+    c = await uaPage(UA.android, { seed: { ...seed, 'sz.install.visits': '2', 'sz.install.day': today } }); await c.p.goto(`${base}/#/`);
+    await c.p.locator('.install-banner').waitFor({ timeout: 10000 });
+    assert.match(await c.p.locator('.install-banner').innerText(), /telefoningizda ilova/);
+    await c.p.locator('.install-banner button[aria-label="Yopish"]').click();
+    assert.equal(await c.p.locator('.install-banner').count(), 0);
+    await c.p.reload(); await c.p.locator('.hello').waitFor({ timeout: 10000 }); assert.equal(await c.p.locator('.install-banner').count(), 0, 'rad etilgandan keyin jim');
+    await c.ctx.close();
+    // «O'rnatish» tugmasi → ko'rsatma sahifasi (brauzer hali tayyor emas)
+    c = await uaPage(UA.android, { seed: { ...seed, 'sz.install.visits': '3', 'sz.install.day': today } }); await c.p.goto(`${base}/#/`);
+    await c.p.locator('.install-banner').getByRole('button', { name: 'O‘rnatish' }).click(); await c.p.waitForURL(/#\/ilova/); await c.ctx.close();
+    // kompyuterda tasma yo'q
+    c = await uaPage(UA.desktop, { mobile: false, seed: { ...seed, 'sz.install.visits': '5', 'sz.install.day': today } }); await c.p.goto(`${base}/#/`); await c.p.locator('.hello').waitFor({ timeout: 10000 });
+    assert.equal(await c.p.locator('.install-banner').count(), 0, 'kompyuterda tasma yo‘q'); await c.ctx.close();
+  });
+
+  await step('PWA-4. Service worker: sahifa har doim tarmoqdan, xeshli fayllar keshlanadi, internet yo‘q bo‘lsa offlayn sahifa; API keshlanmaydi; ?nosw=1 o‘chiradi', async () => {
+    const c = await uaPage(UA.android);
+    await c.p.goto(`${base}/?sw=1#/ilova`);
+    await c.p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await c.p.reload(); await c.p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
+    await c.p.waitForTimeout(800);
+    const cached = await c.p.evaluate(async () => (await (await caches.open('sz-assets-v1')).keys()).length);
+    assert.ok(cached > 0, `xeshli fayllar keshlandi (${cached} ta)`);
+    const apiCached = await c.p.evaluate(async () => { for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (new URL(r.url).pathname.startsWith('/api/')) return true; return false; });
+    assert.equal(apiCached, false, 'API javoblari keshlanmaydi');
+    await c.ctx.setOffline(true);
+    await c.p.goto(`${base}/`).catch(() => undefined);
+    await c.p.getByText('Internet aloqasi yo‘q').waitFor({ timeout: 8000 });
+    assert.equal(await c.p.evaluate(() => fetch('/api/health').then(() => 'ok', () => 'xato')), 'xato', 'offlaynda API eskirgan javob bermaydi');
+    await c.ctx.setOffline(false);
+    // xavfsizlik klapani: ?nosw=1 service worker va keshni o'chiradi
+    await c.p.goto(`${base}/?nosw=1`); await c.p.waitForTimeout(1200);
+    assert.equal(await c.p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0, '?nosw=1 service worker’ni o‘chirdi');
+    await c.ctx.close();
+  });
+
   await step('F4. 1 kunga faollashtirish (qisqa muddatli ruxsat): tariflarda ko‘rinadi → 9 900 so‘m to‘lov → bo‘limlar ochiladi, ovoz daqiqasi 6 bilan cheklanadi; ikkinchi pass sotilmaydi', async () => {
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Pass Buyer' }) })).json.token);
     const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Pass Buyer' }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A1', xp: 0 }) });

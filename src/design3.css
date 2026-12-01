@@ -1977,3 +1977,26 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .pass-list li { display: flex; gap: 6px; align-items: flex-start; }
 .pass-list svg { flex: none; margin-top: 1px; color: var(--green, #1fae7a); }
 .pass-card { background: var(--surface, #fff); border: 1px solid var(--line, rgba(20, 22, 43, .1)); }
+
+/* ===== Ilovani o'rnatish (#/ilova) va bosh sahifadagi tasma ===== */
+.install { display: grid; gap: 14px; max-width: 640px; margin: 0 auto; }
+.install-hero { text-align: center; background: linear-gradient(135deg, var(--lilac-50, #ece8ff), var(--mint-50, #dcf6f0)); }
+.install-appicon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: #0B1F3A; color: #fff; box-shadow: var(--shadow-1, 0 8px 20px -10px rgba(20,22,43,.5)); }
+.install-benefits { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.install-benefits li { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 14px; background: var(--surface, #fff); border: 1px solid var(--line, rgba(20,22,43,.1)); font-weight: 600; }
+.install-benefits svg { flex: none; color: var(--brand-600, #5b43e0); }
+.install-card h2 { margin: 0 0 8px; font-size: 19px; display: flex; gap: 8px; align-items: center; }
+.install-card.ok { border: 1px solid var(--green, #1fae7a); }
+.install-card.ok h2 { color: #0b7a54; }
+.install-card.warn { border: 1px solid #e8b13a; }
+.install-steps { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 10px; }
+.install-steps li { display: flex; gap: 10px; align-items: center; line-height: 1.35; }
+.install-steps li > b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #14162b; color: #fff; font-size: 13px; }
+.install-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2, #f0f2f9); color: var(--brand-600, #5b43e0); }
+.install-qr { display: block; width: 180px; height: 180px; margin: 6px 0; border-radius: 12px; background: #fff; image-rendering: pixelated; }
+.install-foot { text-align: center; font-size: 13px; margin: 2px 0 8px; }
+.install-banner { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 12px; }
+.install-banner .blob { flex: none; }
+.install-banner-txt { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.install-banner-txt small { color: var(--muted); font-size: 12px; }
+@media (prefers-color-scheme: dark) { .install-appicon { background: #1e2140; } .install-steps li > b { background: #f2f3fb; color: #14162b; } .install-card.ok h2 { color: #4fd1a1; } }

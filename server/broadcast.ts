@@ -7,7 +7,7 @@ import { tzHour } from './reminders';
 // avval qabul qiluvchilar soni ko'rsatiladi va tasdiqlash so'raladi, har xabar oxirida /stop eslatmasi bor.
 export const AUDIENCES = ['all', 'free', 'inactive'] as const;
 export type Audience = (typeof AUDIENCES)[number];
-export const ROUTES = ['pricing', 'learn', 'coach', 'placement'] as const;
+export const ROUTES = ['pricing', 'learn', 'coach', 'placement', 'ilova'] as const;
 export const MIN_GAP_MS = 12 * 3_600_000;
 export const FROM_HOUR = 9;
 export const UNTIL_HOUR = 22;
@@ -55,7 +55,10 @@ export async function runBroadcast(db: DatabaseSync, input: BroadcastInput, admi
   let sent = 0, failed = 0;
   for (const r of to) {
     try {
-      await send({ chat_id: r.tgId, text: `${input.text}\n\n${tr(r.lang, 'Eslatmalarni o‘chirish: /stop')}`, reply_markup: { inline_keyboard: [[{ text: `▶️ ${tr(r.lang, input.route === 'pricing' ? 'Obuna turlari' : input.route === 'learn' ? 'Darsni boshlash' : input.route === 'coach' ? 'Gaplashish' : 'Daraja testi')}`, web_app: { url: appUrlOf(`/${input.route}`) } }]] }, disable_web_page_preview: true });
+      await send({ chat_id: r.tgId, text: `${input.text}\n\n${tr(r.lang, 'Eslatmalarni o‘chirish: /stop')}`, reply_markup: { inline_keyboard: [[input.route === 'ilova'
+        // O'rnatish sahifasi Mini App ichida emas, tashqi brauzerda ochiladi (Telegram ichida «bosh ekranga qo'shish» ishlamaydi)
+        ? { text: `📲 ${tr(r.lang, 'Ilovani o‘rnatish')}`, url: `${new URL(appUrlOf('/')).origin}/ilova?src=xabar` }
+        : { text: `▶️ ${tr(r.lang, input.route === 'pricing' ? 'Obuna turlari' : input.route === 'learn' ? 'Darsni boshlash' : input.route === 'coach' ? 'Gaplashish' : 'Daraja testi')}`, web_app: { url: appUrlOf(`/${input.route}`) } }]] }, disable_web_page_preview: true });
       sent++;
     } catch (e) { failed++; if (/403|blocked|deactivated|chat not found/i.test((e as Error).message)) db.prepare('UPDATE players SET remind = 0 WHERE id = ?').run(r.id); }
     db.prepare('UPDATE players SET last_bot_msg = ? WHERE id = ?').run(now, r.id);

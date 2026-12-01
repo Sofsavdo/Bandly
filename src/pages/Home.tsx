@@ -1,3 +1,4 @@
+import { InstallBanner } from '../components/InstallBanner';
 import { ArrowRight, BookOpenCheck, Check, Compass, Flame, Megaphone, Plus, Send } from 'lucide-react';
 import { UserAvatar } from '../components/UserAvatar';
 import { useEffect, useState } from 'react';
@@ -156,6 +157,8 @@ export default function Home({ preview = false }: { preview?: boolean }) {
           <small>{lvl ? L('Daraja {0}', [lvl]) : L('Daraja aniqlanmagan')} · {Math.round(lp.pct * 100)}{L('% keyingi bosqichgacha')}</small>
         </div>
       </div>
+
+      <InstallBanner />
 
       {!lvl && (
         <div className="banner">
