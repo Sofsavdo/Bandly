@@ -305,6 +305,51 @@ try {
     await c.ctx.close();
   });
 
+  await step('KO-1. Koreys kursi: mehmon xarita ochadi, dars o‘rgatish → mashqlar → natija; audio fayllari 404 emas; o‘tilgan dars keyingisini ochadi', async () => {
+    const c = await uaPage(UA.android);
+    const audio: string[] = []; const bad: string[] = [];
+    c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/ko/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
+    await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: 'Koreys tili' }).first().waitFor({ timeout: 10000 });
+    assert.ok(await c.p.getByRole('button', { name: /Xabar bering/ }).isVisible(), 'nemis tili kutish ro‘yxati');
+    await c.p.getByRole('button', { name: /Boshlash/ }).first().click(); await c.p.waitForURL(/#\/til\/ko$/);
+    // 2-dars qulf, 1-dars ochiq
+    await c.p.locator('.lesson-row').first().waitFor({ timeout: 10000 });
+    assert.ok(await c.p.locator('.lesson-row.locked').count() >= 1, 'keyingi darslar qulf');
+    await c.p.locator('.lesson-row:not(.locked)').first().click(); await c.p.waitForURL(/#\/til\/ko\/ko\.h1$/);
+    await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    // pleyer: har qadamda ko'rinadigan elementga qarab javob beramiz (to'g'riligi ahamiyatsiz — oqim tugashi tekshiriladi)
+    let guard = 0;
+    while (guard++ < 140) {
+      if (await c.p.locator('.lang-done').count()) break;
+      if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+      if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
+      if (await c.p.locator('.match').count()) {
+        for (let k = 0; k < 8 && !(await c.p.locator('.fb').count()); k++) {
+          const l = c.p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click();
+          const rs = c.p.locator('.match-col').nth(1).locator('.opt:not(.ok)'); const n = await rs.count();
+          for (let j = 0; j < n; j++) { await rs.nth(j).click(); if (await c.p.locator('.match-col').first().locator('.opt.sel').count() === 0) break; }
+        }
+        continue;
+      }
+      if (await c.p.locator('.tiles').count()) { const ts = c.p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+      if (await c.p.locator('.jamo').count()) { await c.p.locator('.jamo-key').first().click(); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
+      await c.p.waitForTimeout(100);
+    }
+    await c.p.locator('.lang-done').waitFor({ timeout: 5000 });
+    assert.ok(audio.length > 0, 'audio fayllari so‘ralgan'); assert.deepEqual(bad, [], 'audio fayllari topilgan');
+    // progress saqlangan (urinish yozilgan)
+    const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { done: Record<string, { n: number }> } };
+    assert.equal(saved.ko?.done['ko.h1']?.n, 1); await c.ctx.close();
+    // o'tilgan dars (seed) keyingisini ochadi, Hangul tekshiruvi sahifasi ishlaydi
+    const seed = { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done: { 'ko.h1': { n: 1, best: 90, at: 1 } } } }) };
+    const d = await uaPage(UA.android, { seed }); await d.p.goto(`${base}/#/til/ko`);
+    await d.p.locator('.lesson-row.done').first().waitFor({ timeout: 8000 });
+    assert.equal(await d.p.locator('.lesson-row:not(.locked)').count(), 2, '1-dars o‘tilgan, 2-dars ochiq');
+    await d.p.getByRole('button', { name: /Qisqa tekshiruvdan/ }).click(); await d.p.waitForURL(/#\/til\/ko\/check$/);
+    await d.p.locator('.opts .opt').first().waitFor({ timeout: 8000 }); await d.ctx.close();
+  });
+
   await step('PWA-5. Brauzerga o‘tkazish: Telegram’dan kirgan o‘quvchi tashqi brauzerda qayta kirmasdan ochiladi (kod bir martalik)', async () => {
     const nick = `Hand${Date.now() % 1e6}`;
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);

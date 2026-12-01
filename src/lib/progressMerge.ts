@@ -68,6 +68,16 @@ const MERGERS: Record<string, (a: unknown, b: unknown) => unknown> = {
     const errs = [...(Array.isArray(b.errors) ? b.errors : []), ...(Array.isArray(a.errors) ? a.errors : [])].slice(-30);
     return { ...b, ...a, mastery: byKey<Obj>(isObj(a.mastery) ? a.mastery : {}, isObj(b.mastery) ? b.mastery : {}, mastery), errors: errs };
   },
+  // Til kurslari (koreys...): har bir til alohida; SRS kartalari "ko'proq ko'rilgani", o'tilgan darslar — urinishlar va eng yaxshi aniqlik maksimumi
+  'bandly.course.v1': (a, b) => {
+    if (!isObj(a) || !isObj(b)) return a ?? b;
+    const out: Obj = {};
+    for (const lang of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const x = isObj(a[lang]) ? a[lang] as Obj : {}, y = isObj(b[lang]) ? b[lang] as Obj : {};
+      out[lang] = { srs: byKey<Obj>(isObj(x.srs) ? x.srs : {}, isObj(y.srs) ? y.srs : {}, card), done: byKey<Obj>(isObj(x.done) ? x.done : {}, isObj(y.done) ? y.done : {}, (p, q) => ({ ...q, ...p, n: Math.max(num(p.n), num(q.n)), best: Math.max(num(p.best), num(q.best)), at: Math.max(num(p.at), num(q.at)) })) };
+    }
+    return out;
+  },
   'bandly.free.v1': (a, b) => {
     if (!isObj(a) || !isObj(b)) return a ?? b;
     return { ...b, ...a, unlocked: { ...(isObj(b.unlocked) ? b.unlocked : {}), ...(isObj(a.unlocked) ? a.unlocked : {}) }, firstDay: [a.firstDay, b.firstDay].filter(Boolean).sort()[0] ?? null };

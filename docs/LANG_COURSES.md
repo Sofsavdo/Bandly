@@ -1,0 +1,38 @@
+# Til kurslari (koreys, keyin nemis): arxitektura va sifat jarayoni
+
+Maqsad: ingliz tilidan tashqari tillarni **noldan, to'rt ko'nikma bilan** (tinglash, o'qish, gapirish, yozish) o'rgatish. Imtihon — nazorat nuqtasi, dastur emas.
+Reja va asos: bozor/metodika tahlili (2026-12-01 sessiya). Bu hujjat — kodda nima bor va qanday kengaytiriladi.
+
+## Tuzilma
+| Qatlam | Joy | Mazmuni |
+|---|---|---|
+| Dvigatel (sof mantiq, testlangan) | `src/lang/` | `hangul.ts` (bo'g'in yig'ish, jamo→bo'g'in avtomati, o'zbekcha o'qilishi), `session.ts` (har safar yangi mashqlar, SRS aralashmasi, tekshirish, ochilish), `store.ts` (progress), `audio.ts` (oldindan yaratilgan fayllar) |
+| Kontent | `src/content/course/<til>/` | dars ma'lumotlari (o'zbekcha tushuntirish, kartalar, gaplar, suhbatlar). Interfeys tarjimasi kataloguga kirmaydi (faqat o'zbek o'quvchi uchun) |
+| UI | `src/pages/Course.tsx`, `src/lang/ui/` | hub, xarita, dars, pleyer, jamo klaviaturasi. Alohida `lang` bo'lagi (lazy) |
+| Audio | `public/audio/<til>/<kalit>.mp3` + `manifest.json` | `scripts/lang/audio.ts` yaratadi. **Brauzer ovozi hech qachon ishlatilmaydi** |
+| Progress | `localStorage['bandly.course.v1']` | `{ ko: { srs, done } }`, hisobga avtomatik sinxronlanadi (`progressMerge.ts` da birlashtirish) |
+
+## Mashq mantiqi
+- Darsdagi **kartalar** (harf, so'z, ibora) + `syllables` + `sentences` ma'lumot. Mashqlar ulardan **har safar generatsiya qilinadi** (qat'iy savol banki yo'q — yodlab bo'lmaydi).
+- Tartib: o'rgatish (3 tadan: ko'rsatish → darhol eslash) → aralash mashq (har kartaga 2 xil tur) + oldingi darslardan muddati kelgan takrorlash → juftlash → ishlab chiqarish (gap tuzish, jamo bilan yozish).
+- Xato jazosiz: oxirida bir marta qayta so'raladi. Keyingi dars uchun kamida 60% (Hangul tekshiruvi: 85%).
+- Hangul'ni bilganlar uchun `#/til/ko/check`: o'tsa 8 ta Hangul darsi o'tilgan hisoblanadi.
+
+## Yangi til qo'shish (nemis uchun yo'l)
+1. `src/lang/types.ts` da `LangId` ga qo'shish; `src/content/course/de/*.ts` (darslar, A1 dan); `COURSES` da ro'yxatga olish.
+2. Tilga xos mantiq alohida fayl (nemis: artikl/jins ranglari, umlaut tugmalari) — `hangul.ts` kabi sof va testlangan.
+3. `scripts/lang/audio.ts` dagi `ISO` jadvaliga til kodlari va ovozlar (`course.voices`). `--verify` bilan tekshirish.
+4. Pleyerdagi `LANG` konstantasi va yo'l (`#/til/de`) umumlashtiriladi (hozir koreys uchun).
+
+## Sifat jarayoni (kontent to'g'riligi)
+AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmaydi. Shuning uchun:
+1. **Avtomatik:** `content.test.ts` (id'lar, bo'laklar, o'qilishi, audio qamrovi), `audio.ts --verify` (ovoz → Scribe → matn: so'z/iboralar bo'yicha 6/90 farq topilgan, qayta yaratildi; **yakka bo'g'in klipi STT bilan tekshirilmaydi** — noaniq).
+2. **Rasmiy asos:** darslar CEFR "can-do", Goethe so'z ro'yxatlari, TOPIK/Sejong dasturiga mos tuziladi.
+3. **Tanlab ona tili tekshiruvi (tavsiya):** har yangi darsning 15–20% ini ona tilida so'zlashuvchi tekshirsin (o'qituvchi emas, korrektor). Hozircha hamma darslar **Beta** deb belgilangan.
+4. **Foydalanuvchi shikoyati** tugmasi (keyingi PR) va admin ko'rib chiqishi.
+
+## Navbatdagi ishlar
+- Gapirish: shadowing + talaffuz baholash (server STT `x-expect` ni `ko`/`de` ga kengaytirish, Gemini audio baholash).
+- Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).
+- Daraja testi (noldan boshlovchi yoki bilgan): hozir faqat Hangul tekshiruvi.
+- 1-unit davomi (A1: 8–10 unit), tayyorlik balli, nemis tili.
