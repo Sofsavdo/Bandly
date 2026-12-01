@@ -34,7 +34,7 @@ import { addBand, bandStats, deleteBand, listBands, summary as bandSummary } fro
 import { freeLimitsFromEnv, freeStatus, unlockLesson, wallStats } from './freeQuota';
 import { listStudioTests, publicStudioTests, publishedStudioTests, saveStudioTest, setStudioTestStatus } from './studioTests';
 import { attachLive, liveConfigFromEnv, recordLive } from './live';
-import { TTS_DAILY_LIMIT, TtsError, VOICE_DAILY_ANSWERS, cleanText, estimateCostUsd, isCached, isEmotion, synthesize, ttsConfigFromEnv } from './tts';
+import { EXAMINER_VOICE, EXAM_VOICE_DAILY, TTS_DAILY_LIMIT, TtsError, VOICE_DAILY_ANSWERS, cleanText, estimateCostUsd, isCached, isEmotion, synthesize, ttsConfigFromEnv } from './tts';
 import { backupStatus, startAutoBackup } from './autoBackup';
 import { AttemptLimiter, hashPassword, loginGoogle, normPhone, passwordProblem, phoneRecord, registerPhone, sessionFor, verifyPassword } from './credentials';
 import { GoogleAuthError, verifyGoogleIdToken } from './google';
@@ -71,7 +71,7 @@ import { adminCreators, adminSetProfile, createCampaign, creatorsCsv, listCampai
 import { attachAttribution, clientFingerprint, creditMode, createLink, creatorFunnel, linksOf, noteCreatorDevice, purgeCreatorData, recordClick, recordClickEvent, scanClickBursts, setLinkActive, isClickId } from './creatorLinks';
 import { archiveGroup, createGroup, groupReport, joinGroup, joinedGroups, leaveGroup, myGroups, removeMember } from './groups';
 import { coverage, dictFor, isTarget, langReady, lastRejected, listTranslations, setTranslation, translateMissing, trServer } from './i18n';
-import { complete, AiError, aiOffReason, coachConfig, configFromEnv, evaluateSpeaking, evaluateWriting, followUp, followUpPersona, lessonFeedback, nativeOf } from './ai';
+import { complete, AiError, SPEAKING_AUDIO_BODY_MAX, aiOffReason, coachConfig, configFromEnv, evaluateSpeaking, parseSpeakingAudio, evaluateWriting, followUp, followUpPersona, lessonFeedback, nativeOf } from './ai';
 
 const PORT = Number(process.env.PORT ?? 3101);
 const ai = configFromEnv();
@@ -786,7 +786,7 @@ const httpServer = createServer(async (req, res) => {
       console.log(`[stt] ${secs.toFixed(1)}s til=${r.lang ?? '?'}${r.forced ? ' (inglizcha qayta tanildi)' : ''} ishonch=${r.score === null || r.score === undefined ? '?' : r.score.toFixed(2)} belgi=${r.text.length}`); // matnning o'zi yozilmaydi
       addCall(db, p.id, secs);
       recordAiCost(db, { playerId: p.id, feature: 'stt', provider: 'elevenlabs', model: stt.model, units: Math.round(secs), unitKind: 'seconds', costUsd: (secs / 3600) * stt.pricePerHour, estimated: true });
-      return send(res, 200, { text: r.text, lang: r.lang });
+      return send(res, 200, { text: r.text, lang: r.lang, score: r.score ?? null, weak: r.weak ?? [] });
     }
     if (req.method === 'POST' && url.pathname === '/api/ai/coach') {
       if (ai.provider === 'none') throw new AiError(503, 'Sellzen hali ulanmagan');
@@ -810,8 +810,11 @@ const httpServer = createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url.pathname.startsWith('/api/ai/')) {
       if (ai.provider === 'none') throw new AiError(503, 'AI yoqilmagan');
-      const b = await readJson(req, 16_384);
-      const token = String(b.token ?? '');
+      // Speaking baholash ovoz bilan kelsa (base64) katta: tokenni AVVAL sarlavhadan tekshirib, keyin o'qiymiz (begonaga 9 MB o'qitilmaydi)
+      const bigBody = url.pathname === '/api/ai/speaking' && !!req.headers['x-token'];
+      if (bigBody) byToken(db, String(req.headers['x-token']));
+      const b = await readJson(req, bigBody ? SPEAKING_AUDIO_BODY_MAX : 16_384);
+      const token = String(b.token ?? req.headers['x-token'] ?? '');
       const now = Date.now();
       if (url.pathname === '/api/ai/followup') {
         const player = byToken(db, token);
@@ -852,7 +855,8 @@ const httpServer = createServer(async (req, res) => {
         try { useGlobalAi(db, COACH_GLOBAL_DAILY(), now); } catch (e) { refundAssessment(db, q.playerId, kind, now); throw e; }
         try {
           const nat = nativeOf(req.headers['x-lang']);
-          const r = await withAiCtx({ playerId: q.playerId, feature: `${kind}_eval` }, () => (kind === 'speaking' ? evaluateSpeaking(ai, turns, undefined, nat) : evaluateWriting(ai, Number(b.task) === 1 ? 1 : 2, String(b.prompt ?? '').slice(0, 2000), text, undefined, nat)));
+          const audio = kind === 'speaking' ? parseSpeakingAudio(b.audio, turns.length) : [];
+          const r = await withAiCtx({ playerId: q.playerId, feature: `${kind}_eval` }, () => (kind === 'speaking' ? evaluateSpeaking(ai, turns, undefined, nat, audio) : evaluateWriting(ai, Number(b.task) === 1 ? 1 : 2, String(b.prompt ?? '').slice(0, 2000), text, undefined, nat)));
           // Server natijasi (to'liq imtihon va sertifikat uchun): band AI baholashdan, mijozdan emas
           const att = /^[\w:.-]{6,60}$/.test(String(b.attemptId ?? '')) ? String(b.attemptId) : randomUUID();
           const rec = recordResult(db, q.playerId, { module: 'ai', kind, testId: `ai-${kind}`, title: kind === 'writing' ? 'Writing' : 'Speaking', attemptKey: `ai:${kind}:${att}`, band: r.overall }, now);
@@ -871,7 +875,10 @@ const httpServer = createServer(async (req, res) => {
       const opts = { rate: Number(b.rate) || 1, pitch: Number(b.pitch) || 0, emotion: isEmotion(b.emotion) ? b.emotion : undefined };
       const now = Date.now();
       // ElevenLabs: limit faqat yangi (xarajatli) javobga — kuniga VOICE_DAILY_ANSWERS ta + platforma kunlik belgilar chegarasi (OD-25).
-      const paid = tts.provider === 'elevenlabs' && !isCached(tts, text, opts);
+      // Speaking imtihonchisi (AI savollari): tayyor klipdagi bilan BIR XIL inglizcha ovoz (Alice); brauzer ovozi ishlatilmaydi
+      const isExam = b.feature === 'exam' && tts.provider === 'elevenlabs';
+      const ttsX = isExam ? { ...tts, voice: EXAMINER_VOICE } : tts;
+      const paid = tts.provider === 'elevenlabs' && !isCached(ttsX, text, opts);
       const reserve = text.length + 16;
       // Sellzen suhbati: obunachi oylik daqiqalari tugaguncha va xodimlar (admin, metodist — sinov uchun) kunlik chegarasiz;
       // obunasiz o'quvchining suhbat ovozi — alohida kunlik chegara (COACH_FREE_DAILY_ANSWERS), boshqa ovozli javoblar bilan aralashmaydi
@@ -879,19 +886,19 @@ const httpServer = createServer(async (req, res) => {
       const contPart = Number.isInteger(b.part) && Number(b.part) >= 1 && Number(b.part) <= 8;
       const staffRole = roleOf(db, player.id);
       const coachCall = isCoach && paid && (staffRole === 'admin' || staffRole === 'methodologist' || voiceLeft(db, player.id, entitlements(db, token, now).plan, now) > 0);
-      const bucket = tts.provider === 'elevenlabs' ? (isCoach ? 'coachvoice' : 'voice') : 'tts';
+      const bucket = tts.provider === 'elevenlabs' ? (isCoach ? 'coachvoice' : isExam ? 'examvoice' : 'voice') : 'tts';
       if (tts.provider !== 'elevenlabs') useAi(db, token, now, TTS_DAILY_LIMIT, 'tts');
       else if (paid && coachCall) useGlobalVoiceChars(db, tts.globalDailyChars ?? 0, reserve, now);
       else if (paid && isCoach && contPart) useGlobalVoiceChars(db, tts.globalDailyChars ?? 0, reserve, now); // javobning davomi — bitta javob bir marta sanaladi
-      else if (paid) { useAi(db, token, now, isCoach ? COACH_FREE_DAILY_ANSWERS() : VOICE_DAILY_ANSWERS, bucket); try { useGlobalVoiceChars(db, tts.globalDailyChars ?? 0, reserve, now); } catch (e) { refundAi(db, player.id, bucket, now); throw e; } }
+      else if (paid) { useAi(db, token, now, isCoach ? COACH_FREE_DAILY_ANSWERS() : isExam ? EXAM_VOICE_DAILY : VOICE_DAILY_ANSWERS, bucket); try { useGlobalVoiceChars(db, tts.globalDailyChars ?? 0, reserve, now); } catch (e) { refundAi(db, player.id, bucket, now); throw e; } }
       let out: Awaited<ReturnType<typeof synthesize>>;
-      try { out = await synthesize(tts, text, opts); } catch (e) {
+      try { out = await synthesize(ttsX, text, opts); } catch (e) {
         if (paid) { if (!coachCall && !(isCoach && contPart)) refundAi(db, player.id, bucket, now); refundGlobalVoiceChars(db, reserve, now); }
         throw e;
       }
       const { audio, cached, chars } = out;
       if (b.feature === 'coach') addCall(db, player.id, ttsSeconds(chars || text.length), now);
-      if (!cached) recordAiCost(db, { playerId: player.id, feature: b.feature === 'coach' ? 'tts_coach' : 'tts_feedback', provider: tts.provider, model: tts.model ?? tts.voice, units: chars, unitKind: 'chars', costUsd: estimateCostUsd(tts, chars) }, now);
+      if (!cached) recordAiCost(db, { playerId: player.id, feature: b.feature === 'coach' ? 'tts_coach' : isExam ? 'tts_exam' : 'tts_feedback', provider: tts.provider, model: tts.model ?? tts.voice, units: chars, unitKind: 'chars', costUsd: estimateCostUsd(tts, chars) }, now);
       res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': audio.length, 'cache-control': 'private, max-age=86400', 'x-cache': cached ? 'hit' : 'miss' });
       return void res.end(audio);
     }

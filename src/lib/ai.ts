@@ -10,6 +10,8 @@ export interface Evaluation {
   corrections: { said: string; better: string; why?: string; criterion?: 'task' | 'coherence' | 'lexical' | 'grammar' | 'fluency' }[];
   /** Bandni eng ko'p tushirayotgan mezon va +0.5 uchun aniq qadam */
   focus?: string;
+  /** Talaffuz: AI ovozni eshitib topgan aniq so'z xatolari */
+  pron?: { word: string; heard?: string; target?: string; tip: string }[];
 }
 
 let statusP: Promise<boolean> | null = null;
@@ -39,7 +41,29 @@ async function post<T>(path: string, body: Record<string, unknown>, timeoutMs: n
 export async function aiFollowup(question: string, answer: string, level = 0): Promise<{ question: string | null; reaction: Reaction | null }> {
   try { return await post<{ question: string | null; reaction: Reaction | null }>('/api/ai/followup', { question, answer, level }, 7000); } catch { return { question: null, reaction: null }; }
 }
-export const aiEvaluateSpeaking = (turns: { q: string; text: string }[]): Promise<Evaluation> => post('/api/ai/speaking', { turns }, 30_000);
+/** Speaking baho. audio berilsa (javoblarning ovozi) — AI ovozni eshitib Pronunciation'ni ham baholaydi; ovoz serverda saqlanmaydi. */
+export async function aiEvaluateSpeaking(turns: { q: string; text: string }[], audio?: { turn: number; mime: string; data: string }[]): Promise<Evaluation> {
+  if (!audio?.length) return post('/api/ai/speaking', { turns }, 30_000);
+  const a = getAccount();
+  if (!a) throw new Error(L('AI uchun avval hisobingizga kiring'));
+  const res = await fetch('/api/ai/speaking', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': a.token }, body: JSON.stringify({ turns, audio }), signal: AbortSignal.timeout(60_000) })
+    .catch(() => { throw new Error(L('AI javob bermadi')); });
+  const j = (await res.json().catch(() => ({}))) as Evaluation & { error?: string };
+  if (!res.ok) throw new Error(j.error ?? L('Xato {0}', [res.status]));
+  return j;
+}
+
+/** Ovoz bo'laklarini base64 ga o'giradi: har biri ≤ ~1,4 MB, jami ≤ ~5,5 MB (kattalari tashlanadi — baho matn bo'yicha ham ishlaydi). */
+export async function packAudio(clips: { turn: number; blob: Blob; mime: string }[]): Promise<{ turn: number; mime: string; data: string }[]> {
+  const out: { turn: number; mime: string; data: string }[] = []; let total = 0;
+  for (const c of clips) {
+    if (c.blob.size < 500 || c.blob.size > 1_400_000 || total + c.blob.size > 5_500_000) continue;
+    const data = await new Promise<string>((resolve) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(',')[1] ?? ''); r.onerror = () => resolve(''); r.readAsDataURL(c.blob); });
+    if (!data) continue;
+    total += c.blob.size; out.push({ turn: c.turn, mime: c.mime.split(';')[0]!, data });
+  }
+  return out;
+}
 export const aiEvaluateWriting = (task: 1 | 2, prompt: string, text: string): Promise<Evaluation> => post('/api/ai/writing', { task, prompt, text }, 30_000);
 
 export interface LessonFeedback { feedback: string; better: string; level: string | null; left: number }

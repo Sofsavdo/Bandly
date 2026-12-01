@@ -35,7 +35,20 @@ export function recordStt(db: DatabaseSync, playerId: number, seconds: number, n
 }
 
 /** score — so'zlarning o'rtacha logprob'i (≤ 0; 0 ga yaqin — ishonchli). Scribe so'z ro'yxatida bermasa — null. */
-export interface SttResult { text: string; lang: string | null; seconds: number; score?: number | null }
+export interface SttResult { text: string; lang: string | null; seconds: number; score?: number | null; /** Scribe ishonchi past so'zlar (talaffuz/tushunarlilik mashqi uchun, ≤ 6 ta) */ weak?: string[] }
+
+/** Scribe so'z ishonchi (logprob) shu chegaradan past bo'lsa — so'z noaniq aytilgan (tushunarlilik signali, IELTS talaffuz bahosi emas). */
+export const WEAK_LOGPROB = -1.2;
+export function weakWords(words: { text?: string; type?: string; logprob?: number }[], max = 6): string[] {
+  const out: string[] = [];
+  for (const w of words) {
+    if (w.type !== 'word' || typeof w.logprob !== 'number' || w.logprob >= WEAK_LOGPROB) continue;
+    const t = String(w.text ?? '').toLowerCase().replace(/[^a-z']/g, '');
+    if (t.length >= 3 && !out.includes(t)) out.push(t);
+    if (out.length >= max) break;
+  }
+  return out;
+}
 
 /** Ovozni ElevenLabs'ga yuboradi. Til avtomatik aniqlanadi (o'quvchi inglizcha va ona tilini aralashtiradi). */
 /** Interfeys tili → Scribe til kodi (ISO 639-3). */
@@ -89,9 +102,9 @@ export async function transcribe(cfg: SttConfig, audio: Buffer, mime: string, la
   form.append('file', new Blob([new Uint8Array(audio)], { type }), `turn.${type.split('/')[1]}`);
   const r = await (cfg.fetchImpl ?? fetch)(`${cfg.baseUrl ?? 'https://api.elevenlabs.io'}/v1/speech-to-text`, { method: 'POST', headers: { 'xi-api-key': cfg.key }, body: form, signal: signal ? AbortSignal.any([AbortSignal.timeout(30_000), signal]) : AbortSignal.timeout(30_000) });
   if (!r.ok) throw new ApiError([401, 402, 429].includes(r.status) ? 503 : 502, [401, 402, 429].includes(r.status) ? 'Ovozli tanish bugun vaqtincha band. Yozib yuboring.' : `Nutqni tanib bo‘lmadi (${r.status})`);
-  const j = await r.json() as { text?: string; language_code?: string; words?: { end?: number; type?: string; logprob?: number }[] };
+  const j = await r.json() as { text?: string; language_code?: string; words?: { text?: string; end?: number; type?: string; logprob?: number }[] };
   const words = (j.words ?? []).filter((w) => w.type !== 'spacing');
   const seconds = words.length ? Math.max(...words.map((w) => w.end ?? 0)) : 0;
   const lps = words.filter((w) => w.type === 'word' && typeof w.logprob === 'number').map((w) => w.logprob!);
-  return { text: (j.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 2000), lang: j.language_code ?? null, seconds, score: lps.length ? lps.reduce((x, y) => x + y, 0) / lps.length : null };
+  return { text: (j.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 2000), lang: j.language_code ?? null, seconds, score: lps.length ? lps.reduce((x, y) => x + y, 0) / lps.length : null, weak: weakWords(words) };
 }
