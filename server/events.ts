@@ -14,7 +14,7 @@ export const EVENT_NAMES = [
   'login_widget_missing', // kirish oynasi: Telegram vidjeti chiqmadi (anonim hisoblagich)
   // Mehmon mock voronkasi: boshladi → topshirdi → ro'yxatdan o'tish tugmasini bosdi → hisobga kirgach natijasi ochildi (anonim, hisobga bog'lanmaydi)
   'mock_guest_start', 'mock_guest_submit', 'mock_guest_signup_click', 'mock_guest_unlocked',
-  'install_view_android', 'install_view_ios', 'install_view_desktop', 'install_view_inapp', 'install_click', 'install_done', 'install_banner_click', 'install_banner_dismiss', 'install_copy_link', 'lang_view_ko', 'lang_start_ko', 'lang_done_ko', 'lang_speak_ko', 'lang_waitlist_de', 'install_handoff_ok', 'install_handoff_fail', 'app_launch', // ilovani o'rnatish voronkasi (anonim): ko'rdi (platforma bo'yicha) → bosdi → o'rnatdi → ilovadan ochdi
+  'install_view_android', 'install_view_ios', 'install_view_desktop', 'install_view_inapp', 'install_click', 'install_done', 'install_banner_click', 'install_banner_dismiss', 'install_copy_link', 'lang_view_ko', 'lang_start_ko', 'lang_done_ko', 'lang_speak_ko', 'lang_plan_ko', 'lang_waitlist_de', 'install_handoff_ok', 'install_handoff_fail', 'app_launch', // ilovani o'rnatish voronkasi (anonim): ko'rdi (platforma bo'yicha) → bosdi → o'rnatdi → ilovadan ochdi
   'mic_silent', // dars ichidagi gapirish: mikrofon umuman ovoz olmadi (anonim hisoblagich — qurilma muammosini kuzatish uchun)
 ] as const;
 export type EventName = (typeof EVENT_NAMES)[number];

@@ -75,7 +75,10 @@ const MERGERS: Record<string, (a: unknown, b: unknown) => unknown> = {
     for (const lang of new Set([...Object.keys(a), ...Object.keys(b)])) {
       const x = isObj(a[lang]) ? a[lang] as Obj : {}, y = isObj(b[lang]) ? b[lang] as Obj : {};
       const sk = isObj(x.skills) && isObj(y.skills) ? byKey<Obj>(x.skills, y.skills, (p, q) => (num((p as Obj).n) >= num((q as Obj).n) ? p : q)) : (x.skills ?? y.skills);
-      out[lang] = { ...(sk ? { skills: sk } : {}), srs: byKey<Obj>(isObj(x.srs) ? x.srs : {}, isObj(y.srs) ? y.srs : {}, card), done: byKey<Obj>(isObj(x.done) ? x.done : {}, isObj(y.done) ? y.done : {}, (p, q) => ({ ...q, ...p, n: Math.max(num(p.n), num(q.n)), best: Math.max(num(p.best), num(q.best)), at: Math.max(num(p.at), num(q.at)) })) };
+      // reja: oxirgi tuzilgani; bugungi mashg'ulot: bir kunda ko'proq yozilgani
+      const plan = isObj(x.plan) && isObj(y.plan) ? (num(x.plan.at) >= num(y.plan.at) ? x.plan : y.plan) : (x.plan ?? y.plan);
+      const daily = isObj(x.daily) && isObj(y.daily) ? (String(x.daily.day) !== String(y.daily.day) ? (String(x.daily.day) > String(y.daily.day) ? x.daily : y.daily) : (num(x.daily.secs) >= num(y.daily.secs) ? x.daily : y.daily)) : (x.daily ?? y.daily);
+      out[lang] = { ...(sk ? { skills: sk } : {}), ...(plan ? { plan } : {}), ...(daily ? { daily } : {}), srs: byKey<Obj>(isObj(x.srs) ? x.srs : {}, isObj(y.srs) ? y.srs : {}, card), done: byKey<Obj>(isObj(x.done) ? x.done : {}, isObj(y.done) ? y.done : {}, (p, q) => ({ ...q, ...p, n: Math.max(num(p.n), num(q.n)), best: Math.max(num(p.best), num(q.best)), at: Math.max(num(p.at), num(q.at)) })) };
     }
     return out;
   },

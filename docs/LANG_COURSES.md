@@ -37,6 +37,12 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 - **Yo'naltirilgan yozish:** `lesson.writing` (jamo klaviaturasi + bo'sh joy tugmasi), aniq tekshiruv, qabul qilinadigan variantlar ro'yxati.
 - **Ko'nikmalar profili:** tinglash, o'qish, yozish, gapirish bo'yicha so'nggi aniqlik (`LangProgress.skills`, eski natijalar 20% ga kamayadi); eng zaifi xaritada aytiladi.
 
+## Daraja testi va reja (2-bosqich yakunlandi)
+- `#/til/ko/placement`: Hangul bilasizmi? → noldan: testsiz; bilganlar: jim test (Hangul 85%, keyingi modullar 4 savoldan 3 tasi, birinchi o'tolmagan joyda to'xtaydi) → maqsad (ish, o'qish, kundalik, qiziqish) → kunlik vaqt (10/15/20/30) → reja.
+- Test **jim**: javob ko'rsatilmaydi, qayta so'ralmaydi, XP va SRS yozilmaydi (Player `quiet`). O'tgan modullar darslari "o'tilgan" belgilanadi.
+- Reja (`LangProgress.plan`): har 10 daqiqada 1 dars (≈8 daq dars + ≈2 daq takrorlash); tugash muddati taxmin. Xaritada "Bugungi maqsad" (kunlik daqiqa, seriya); qurilmalar o'rtasida birlashadi.
+- Yangi modullar qo'shilganda test ularni avtomatik qamrab oladi (modullar ketma-ketligi bo'yicha).
+
 ## Navbatdagi ishlar
 - Gapirish (1-bosqich TAYYOR): `speak` mashqi — eshiting, takrorlang; server koreyscha taniydi (`x-expect: ko`), `speakCheck.ts` bo'g'in va jamo darajasida solishtiradi, aniq maslahat beradi (nafasli/tarang undosh, lab shakli, patchim). Bu "tanish mosligi": tizim sizni tushundimi — akustik baho emas. Keyingi bosqich: Gemini audio baholash (talaffuzni eshitib), nemis uchun `x-expect: de`.
 - Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).

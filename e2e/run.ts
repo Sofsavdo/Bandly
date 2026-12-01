@@ -403,6 +403,42 @@ try {
     await c.ctx.close();
   });
 
+  await step('KO-3. Koreys kursi: daraja testi va shaxsiy reja — noldan boshlovchi testsiz; bilganlar uchun jim test (javob ko‘rsatilmaydi, XP/progress yozilmaydi); bugungi maqsad', async () => {
+    // 1) yangi o'quvchi: reja yo'q → taklif; "noldan" → maqsad → vaqt → natija → xaritada bugungi maqsad
+    let c = await uaPage(UA.android);
+    await c.p.goto(`${base}/#/til/ko`); await c.p.getByRole('heading', { name: 'Shaxsiy reja tuzing' }).waitFor({ timeout: 10000 });
+    await c.p.getByRole('button', { name: /^Reja tuzish/ }).click(); await c.p.waitForURL(/#\/til\/ko\/placement$/);
+    await c.p.getByRole('button', { name: 'Yo‘q, noldan boshlayman' }).click();
+    await c.p.getByRole('button', { name: 'Koreyada ishlash (EPS-TOPIK)' }).click();
+    await c.p.getByRole('button', { name: '20 daqiqa' }).click();
+    await c.p.getByRole('heading', { name: 'Shaxsiy rejangiz tayyor' }).waitFor({ timeout: 5000 });
+    const txt = await c.p.locator('.lang-done').innerText();
+    assert.match(txt, /Kuniga 20 daqiqa/); assert.match(txt, /2 dars\/kun/); assert.match(txt, /Mavjud \d+ ta darsni taxminan \d+ kunda/); assert.match(txt, /eshitib tushunish/);
+    await c.p.getByRole('button', { name: /^Boshlash/ }).click(); await c.p.waitForURL(/#\/til\/ko$/);
+    await c.p.getByRole('heading', { name: 'Bugungi maqsad' }).waitFor({ timeout: 5000 });
+    assert.match(await c.p.locator('.plan-card').innerText(), /Bugun: 0 \/ 20 daqiqa/);
+    const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { plan?: { goal: string; minutes: number; tested: boolean }; done: Record<string, unknown> } };
+    assert.equal(saved.ko?.plan?.goal, 'work'); assert.equal(saved.ko?.plan?.minutes, 20); assert.equal(saved.ko?.plan?.tested, false); assert.deepEqual(Object.keys(saved.ko?.done ?? {}), [], 'noldan: hech narsa o‘tilgan emas');
+    await c.ctx.close();
+    // 2) bilgan o'quvchi: jim test — javob ko'rsatilmaydi (.fb yo'q, to'g'ri/noto'g'ri belgilanmaydi), XP/progress yozilmaydi; o'tolmasa ham reja tuziladi
+    c = await uaPage(UA.android);
+    await c.p.goto(`${base}/#/til/ko/placement`);
+    await c.p.getByRole('button', { name: 'Ha, o‘qiy olaman' }).click();
+    await c.p.locator('.player').waitFor({ timeout: 8000 });
+    let shown = 0, revealed = 0, guard = 0;
+    while (guard++ < 40 && !(await c.p.getByRole('heading', { name: 'Koreys tilini nima uchun o‘rganasiz?' }).count())) {
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { shown++; await o.first().click(); await c.p.waitForTimeout(40); }
+      if (await c.p.locator('.fb').count()) revealed++;
+      if (await c.p.locator('.opt.ok, .opt.bad').count()) revealed++;
+    }
+    assert.ok(shown >= 8, `test savollari ko‘rsatildi (${shown})`); assert.equal(revealed, 0, 'jim test: javoblar ko‘rsatilmaydi');
+    await c.p.getByRole('button', { name: 'Kundalik muloqot va sayohat' }).click(); await c.p.getByRole('button', { name: '10 daqiqa' }).click();
+    await c.p.getByRole('heading', { name: 'Shaxsiy rejangiz tayyor' }).waitFor({ timeout: 5000 });
+    const st = await c.p.evaluate(() => ({ course: JSON.parse(localStorage.getItem('bandly.course.v1') ?? '{}'), xpq: localStorage.getItem('bandly.xpq.v1') }));
+    assert.equal(st.course.ko?.plan?.tested, true); assert.ok(!st.course.ko?.done?.['ko.placement'], 'test progressga yozilmagan'); assert.ok(!st.xpq || st.xpq === '[]', 'test XP bermaydi');
+    await c.ctx.close();
+  });
+
   await step('PWA-5. Brauzerga o‘tkazish: Telegram’dan kirgan o‘quvchi tashqi brauzerda qayta kirmasdan ochiladi (kod bir martalik)', async () => {
     const nick = `Hand${Date.now() % 1e6}`;
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);

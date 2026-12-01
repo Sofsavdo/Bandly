@@ -127,3 +127,12 @@
 .skill-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .skill-list li { display: grid; grid-template-columns: 92px 1fr 44px; gap: 10px; align-items: center; }
 .skill-list b { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Daraja testi va reja */
+.lang-q { max-width: 560px; margin: 24px auto; display: grid; gap: 14px; }
+.lang-q h2 { margin: 0; }
+.q-opts { display: grid; gap: 10px; }
+.q-opts .opt { justify-content: flex-start; text-align: left; font-size: 17px; }
+.plan-card h3 { margin: 0 0 8px; } .plan-card p { margin: 8px 0; }
+.plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; max-width: 46ch; }
+.plan-list li { padding: 10px 14px; border-radius: var(--r-sm); background: var(--surface-2); }

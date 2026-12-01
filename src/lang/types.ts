@@ -53,8 +53,15 @@ export interface TalkTurn { who: 'A' | 'B'; tx: string; read: string; uz: string
 export type Skill = 'listen' | 'read' | 'write' | 'speak';
 export type SkillStats = Record<Skill, { ok: number; n: number }>;
 
+export type Goal = 'work' | 'study' | 'daily' | 'fun';
+/** Shaxsiy reja: maqsad, kunlik vaqt, daraja testi natijasi (qaysi darsdan boshlangan). */
+export interface LangPlan { goal: Goal; minutes: number; at: number; startLesson: string | null; tested: boolean }
+export interface DailyLog { day: string; secs: number; sessions: number }
+
 export interface LangProgress {
   srs: Record<string, { box: number; due: number; seen: number; correct: number; wrong: number }>;
+  plan?: LangPlan;
+  daily?: DailyLog;                                                 // bugungi mashg'ulot: soniya va sessiyalar
   skills?: SkillStats;                                              // ko'nikmalar bo'yicha so'nggi aniqlik (tinglash, o'qish, yozish, gapirish)
   done: Record<string, { n: number; best: number; at: number }>;   // dars id → urinishlar, eng yaxshi aniqlik (0–100), oxirgi sana
 }
