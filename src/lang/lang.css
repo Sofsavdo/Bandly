@@ -110,3 +110,20 @@
 .sp-diff .ok { color: var(--ink); } .sp-diff .near { color: var(--orange); } .sp-diff .miss { color: var(--red); text-decoration: underline wavy; }
 .sp-tip { margin: 0; max-width: 40ch; text-align: left; font-size: 15px; }
 .sp-actions { display: grid; gap: 8px; justify-items: center; }
+
+/* Missiya (suhbat) */
+.ex-talk { max-width: 600px; }
+.chat { width: 100%; display: grid; gap: 10px; text-align: left; max-height: 46vh; overflow-y: auto; padding: 4px; }
+.bubble { display: grid; gap: 2px; max-width: 86%; padding: 10px 14px; border-radius: 18px; position: relative; }
+.bubble.them { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; justify-self: start; }
+.bubble.me { background: var(--brand-50); border-bottom-right-radius: 6px; justify-self: end; }
+.bubble .b-ko { font: 700 22px var(--display); }
+.speak-btn.mini { width: 32px; height: 32px; position: absolute; right: -6px; bottom: -10px; }
+.opts.one { grid-template-columns: 1fr; }
+
+.review-card { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.review-card h3 { margin: 0 0 4px; } .review-card p { margin: 0; max-width: 46ch; }
+.skills-card h3 { margin: 0 0 10px; }
+.skill-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.skill-list li { display: grid; grid-template-columns: 92px 1fr 44px; gap: 10px; align-items: center; }
+.skill-list b { text-align: right; font-variant-numeric: tabular-nums; }

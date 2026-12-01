@@ -10,10 +10,10 @@ import { track } from '../../lib/track';
 import { L } from '../../i18n';
 import { playAudio, preloadAudio, stopAudio } from '../audio';
 import { composeJamo } from '../hangul';
-import { buildSession, grade, PASS_PCT, shuffle, type Answer } from '../session';
+import { buildSession, grade, PASS_PCT, shuffle, skillOf, type Answer } from '../session';
 import { compareKo, type SpeakResult } from '../speakCheck';
 import { applyResults, loadProgress, saveProgress } from '../store';
-import type { Card, Exercise, LangCourse, LangLesson } from '../types';
+import type { Card, Exercise, LangCourse, LangLesson, Skill } from '../types';
 import { JamoKeyboard } from './Keyboard';
 
 const LANG = 'ko' as const;
@@ -157,6 +157,70 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
   );
 }
 
+/** Missiya: haqiqiy vaziyatni rol bo'yicha o'ynash. Sherik gapi eshitiladi (o'qilishi va ma'nosi ostida), o'quvchi navbatida to'g'ri javobni tanlaydi. */
+function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onDone: (ok: boolean, correct: string, silent?: boolean) => void }) {
+  const [step, setStep] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [bad, setBad] = useState<number[]>([]); // shu navbatda noto'g'ri tanlanganlar: o'chiq qoladi
+  const endRef = useRef<HTMLDivElement>(null);
+  const turn = ex.turns[step];
+  useEffect(() => { if (turn && turn.who === 'A') { void playAudio(LANG, turn.say); } }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [step, bad]);
+  const finished = step >= ex.turns.length;
+  const choose = (i: number) => {
+    if (!turn || turn.answer === undefined) return;
+    if (i === turn.answer) { setBad([]); void playAudio(LANG, turn.say); sfx('ok'); setStep(step + 1); } else { setBad((b) => (b.includes(i) ? b : [...b, i])); setMistakes((m) => m + 1); sfx('bad'); }
+  };
+  return (
+    <div className="ex ex-talk">
+      <div className="ex-q">{L('Missiya')}: {ex.introUz}</div>
+      <p className="muted">{L('Siz — pastdagi (o‘ng) qatnashchisiz. To‘g‘ri javobni tanlang.')}</p>
+      <div className="chat" aria-live="polite">
+        {ex.turns.slice(0, Math.min(step + 1, ex.turns.length)).map((t, k) => {
+          const shown = t.who === 'A' || k < step;
+          if (!shown) return null;
+          return (
+            <div key={k} className={`bubble ${t.who === 'A' ? 'them' : 'me'}`}>
+              <span lang="ko" className="b-ko">{t.tx}</span><small>{t.read}</small><small className="muted">{t.uz}</small>
+              {t.who === 'A' && <button type="button" className="speak-btn mini" onClick={() => void playAudio(LANG, t.say)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>}
+            </div>
+          );
+        })}
+        <div ref={endRef} />
+      </div>
+      {!finished && turn?.who === 'B' && turn.options && (
+        <div className="opts one" role="group" aria-label={L('Javob variantlari')}>
+          {turn.options.map((o, i) => <button key={o} type="button" className={`opt ko${bad.includes(i) ? ' bad' : ''}`} lang="ko" disabled={bad.includes(i)} onClick={() => choose(i)}>{o}</button>)}
+        </div>
+      )}
+      {!finished && turn?.who === 'A' && <button type="button" className="btn primary lg ex-next" onClick={() => setStep(step + 1)}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>}
+      {finished && (
+        <div className={`sp-res ${mistakes <= 1 ? 'ok' : 'bad'}`} role="status">
+          <b>{mistakes === 0 ? L('Xatosiz suhbat!') : mistakes <= 1 ? L('Yaxshi suhbat!') : L('Suhbatni yana mashq qiling')}</b>
+          <button type="button" className="btn primary lg" onClick={() => onDone(mistakes <= 1, '', true)}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Yo'naltirilgan yozish: o'quvchi gapni koreyscha yozadi (ekrandagi jamo klaviaturasi), aniq tekshiriladi. */
+function WriteView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'write' }>; onDone: (ok: boolean, correct: string) => void }) {
+  const [raw, setRaw] = useState('');
+  const [locked, setLocked] = useState(false);
+  useEffect(() => { setRaw(''); setLocked(false); }, [ex]);
+  const check = () => { setLocked(true); const text = composeJamo(raw); onDone(grade(ex, { text }), ex.accept[0]!); };
+  return (
+    <div className="ex">
+      <div className="ex-q">{L('Koreyscha yozing')}</div>
+      <div className="uz-big">{ex.promptUz}</div>
+      {ex.hintUz && <p className="muted" lang="ko">{L('Maslahat')}: {ex.hintUz}</p>}
+      <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} space />
+      <button type="button" className="btn primary lg ex-next" disabled={locked || !raw} onClick={check}>{L('Tekshirish')}</button>
+    </div>
+  );
+}
+
 function MatchView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'match' }>; onDone: (ok: boolean, answer: string) => void }) {
   const left = useMemo(() => ex.pairs.map((p) => ({ id: p.id, t: p.a })), [ex]);
   const right = useMemo(() => shuffle(ex.pairs.map((p) => ({ id: p.id, t: p.b })), Math.random), [ex]);
@@ -195,6 +259,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
   const firstTry = useRef(new Set<number>());
   const retried = useRef(new Set<number>());
   const scored = useRef({ ok: 0, total: 0 });
+  const skillTally = useRef<Partial<Record<Skill, { ok: number; n: number }>>>({});
   const [finished, setFinished] = useState<{ pct: number; passed: boolean; xp: number } | null>(null);
   useEffect(() => { preloadAudio(LANG); track('lang_start_ko'); }, []);
 
@@ -206,9 +271,10 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
     if (!firstTry.current.has(i) && !retried.current.has(i)) {
       firstTry.current.add(i);
       scored.current.total++; if (ok) scored.current.ok++;
+      const sk = skillOf(ex); if (sk) { const t = (skillTally.current[sk] ??= { ok: 0, n: 0 }); t.n++; if (ok) t.ok++; }
       const ids = ex.kind === 'pick' || ex.kind === 'type' ? [ex.cardId] : ex.kind === 'match' ? ex.pairs.map((p) => p.id) : [];
       for (const id of ids) results.current.push({ id, ok });
-      if (!ok && ex.kind !== 'speak') { const again = queue.length; retried.current.add(again); setQueue((q) => [...q, ex]); } // xato: oxirida yana bir marta
+      if (!ok && ex.kind !== 'speak' && ex.kind !== 'talk') { const again = queue.length; retried.current.add(again); setQueue((q) => [...q, ex]); } // xato: oxirida yana bir marta
     }
     sfx(ok ? 'ok' : 'bad');
     if (silent) { next(); return; } // gapirish: o'z natija paneli bor
@@ -222,7 +288,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
     // yakun
     const pct = scored.current.total ? Math.round((100 * scored.current.ok) / scored.current.total) : 100;
     const passed = pct >= passPct;
-    const prog = applyResults(loadProgress(LANG), lesson.id, results.current, pct, Date.now());
+    const prog = applyResults(loadProgress(LANG), lesson.id, results.current, pct, Date.now(), skillTally.current);
     saveProgress(LANG, prog);
     const xp = passed ? 15 + Math.round(pct / 10) : 5;
     addXp(xp, 'lesson', `${lesson.id}:${dayKey()}`);
@@ -247,6 +313,8 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, onExit, onFi
         {ex.kind === 'pick' && <PickView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'build' && <BuildView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'type' && <TypeView key={i} ex={ex} onDone={answered} />}
+        {ex.kind === 'talk' && <TalkView key={i} ex={ex} onDone={answered} />}
+        {ex.kind === 'write' && <WriteView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'speak' && <SpeakView key={i} ex={ex} onDone={answered} onSkip={next} />}
         {ex.kind === 'match' && <MatchView key={i} ex={ex} onDone={answered} />}
       </div>

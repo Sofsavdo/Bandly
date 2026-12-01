@@ -1,10 +1,12 @@
 import { ArrowRight, Check, CheckCircle2, Lock, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { COURSES, lessonById, lessonsOf } from '../content/course';
-import { hangulCheck, isDone, isUnlocked, nextLesson, PASS_PCT } from '../lang/session';
-import { loadProgress, markDone, saveProgress } from '../lang/store';
+import { buildReview, dueCards, hangulCheck, isDone, isUnlocked, nextLesson, PASS_PCT, REVIEW_MIN, weakCards } from '../lang/session';
+import { loadProgress, markDone, saveProgress, skillPct } from '../lang/store';
+import { getAccount } from '../lib/account';
+import { recorderSupported } from '../lib/voiceTurn';
 import { Player } from '../lang/ui/Player';
-import type { LangCourse, LangLesson } from '../lang/types';
+import type { LangCourse, LangLesson, Skill } from '../lang/types';
 import { track } from '../lib/track';
 import { L } from '../i18n';
 import '../lang/lang.css';
@@ -22,6 +24,7 @@ function Screens({ hash }: { hash: string }) {
   const m = hash.match(/^#\/til(?:\/([a-z]{2}))?(?:\/([\w.-]+))?$/);
   const lang = m?.[1]; const lessonId = m?.[2];
   if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={KO} />;
+  if (lang === 'ko' && lessonId === 'review') return <ReviewScreen course={KO} />;
   if (lang === 'ko' && lessonId) { const l = lessonById(KO, lessonId); if (l) return <LessonScreen key={l.id} course={KO} lesson={l} />; }
   if (lang === 'ko') return <CourseMap course={KO} />;
   return <Hub />;
@@ -68,6 +71,8 @@ function CourseMap({ course }: { course: LangCourse }) {
         {next && <button type="button" className="btn primary lg" onClick={() => go('#/til/ko/' + next.id)}>{isDone(p, next.id) ? L('Takrorlash') : L('Bugungi dars')}: {next.titleUz} <ArrowRight size={18} aria-hidden="true" /></button>}
         {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go('#/til/ko/check')}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
       </section>
+      <ReviewCard course={course} />
+      <SkillsCard course={course} />
       {course.modules.map((mod) => (
         <section key={mod.id} className="card lang-module" aria-labelledby={`m-${mod.id}`}>
           <h3 id={`m-${mod.id}`}>{mod.titleUz}</h3>
@@ -160,3 +165,64 @@ function HangulCheck({ course }: { course: LangCourse }) {
     }} />;
 }
 
+
+const SKILL_LABEL: Record<Skill, () => string> = { listen: () => L('Tinglash'), read: () => L('O‘qish'), write: () => L('Yozish'), speak: () => L('Gapirish') };
+
+/** Takrorlash kartochkasi: eslab qolishning asosi — muddati kelgan so'zlar har kuni qisqa takrorlanadi. */
+function ReviewCard({ course }: { course: LangCourse }) {
+  const p = useMemo(() => loadProgress(course.id), [course]);
+  const now = Date.now();
+  const due = dueCards(course, p, now).length, weak = weakCards(course, p, now).length;
+  const seen = Object.keys(p.srs).length;
+  if (!seen) return null;
+  const ready = due + Math.min(weak, 4) >= REVIEW_MIN;
+  return (
+    <section className="card review-card" aria-labelledby="rv-t">
+      <div className="rv-main">
+        <h3 id="rv-t">{L('Takrorlash')}</h3>
+        <p className="muted">{ready ? L('{0} ta so‘z takrorlashni kutyapti — 3–5 daqiqa. Shu bilan ular uzoq xotirada qoladi.', [due + Math.min(weak, 4)]) : L('Hozircha takrorlash kerak emas. Yangi dars qiling — keyin yana chiqadi.')}</p>
+      </div>
+      <button type="button" className={`btn${ready ? ' primary' : ''}`} disabled={!ready} onClick={() => go('#/til/ko/review')}>{L('Takrorlash')} <ArrowRight size={16} aria-hidden="true" /></button>
+    </section>
+  );
+}
+
+/** Ko'nikmalar profili: har bir ko'nikma bo'yicha so'nggi aniqlik. Kuchsizi qaysi ekani darrov ko'rinadi. */
+function SkillsCard({ course }: { course: LangCourse }) {
+  const p = useMemo(() => loadProgress(course.id), [course]);
+  const ks: Skill[] = ['listen', 'read', 'write', 'speak'];
+  if (!ks.some((k) => skillPct(p.skills, k) !== null)) return null;
+  const known = ks.map((k) => ({ k, v: skillPct(p.skills, k) })).filter((x): x is { k: Skill; v: number } => x.v !== null);
+  const weakest = known.sort((a, b) => a.v - b.v)[0];
+  return (
+    <section className="card skills-card" aria-labelledby="sk-t">
+      <h3 id="sk-t">{L('Ko‘nikmalaringiz')}</h3>
+      <ul className="skill-list">
+        {ks.map((k) => { const v = skillPct(p.skills, k); return (
+          <li key={k}><span>{SKILL_LABEL[k]()}</span><div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={v ?? 0} aria-label={SKILL_LABEL[k]()}><i style={{ width: `${v ?? 0}%` }} /></div><b>{v === null ? '—' : `${v}%`}</b></li>
+        ); })}
+      </ul>
+      {weakest && weakest.v < 80 && <p className="muted">{L('Eng ko‘p mashq kerak: {0}.', [SKILL_LABEL[weakest.k]()])}</p>}
+    </section>
+  );
+}
+
+/** Takrorlash sessiyasi: dars emas — barcha o'tilgan kartalardan muddati kelganlar. */
+function ReviewScreen({ course }: { course: LangCourse }) {
+  const [stage, setStage] = useState<'play' | 'done'>('play');
+  const [res, setRes] = useState<{ pct: number; passed: boolean; xp: number } | null>(null);
+  const lesson: LangLesson = useMemo(() => ({ id: `${course.id}.review`, titleUz: L('Takrorlash'), canDoUz: '', minutes: 5, blocks: [], cards: [] }), [course]);
+  const build = () => buildReview({ course, progress: loadProgress(course.id), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() });
+  const probe = useMemo(() => build().length, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!probe) return <div className="card lang-done"><h2>{L('Hozircha takrorlash kerak emas')}</h2><button type="button" className="btn primary" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
+  if (stage === 'play') return <Player course={course} lesson={lesson} build={build} passPct={0} onExit={() => go('#/til/ko')} onFinished={(r) => { setRes(r); setStage('done'); }} />;
+  return (
+    <div className="card lang-done">
+      <div className={`done-ring ${(res?.pct ?? 0) >= 70 ? 'ok' : 'bad'}`}>{res?.pct}%</div>
+      <h2>{L('Takrorlash tugadi!')}</h2>
+      <p className="muted">{(res?.pct ?? 0) >= 70 ? L('Zo‘r! So‘zlar xotirangizda mustahkamlandi.') : L('Qiyin so‘zlar yaqin kunlarda yana chiqadi — shunda esda qoladi.')}</p>
+      <p className="muted">{`+${res?.xp ?? 0}`} {'XP'}</p>
+      <button type="button" className="btn primary lg" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button>
+    </div>
+  );
+}
