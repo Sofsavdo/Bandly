@@ -61,10 +61,10 @@ export default function Writing() {
     <div>
       <div className="card page-head with-illo t-butter">
         <h2>{L('Writing')}</h2><Illo kind="pencil" size={124} />
-        <div className="tabs" role="tablist">
-          <button className={`btn ${tab === 'practice' ? 'primary' : ''}`} onClick={() => setTab('practice')}><PenLine size={15} />  {L('Mashq')}</button>
-          <button className={`btn ${tab === 'types' ? 'primary' : ''}`} onClick={() => setTab('types')}><Layers size={15} />  {L('Insho turlari va xatolar')}</button>
-          <button className={`btn ${tab === 'topics' ? 'primary' : ''}`} onClick={() => setTab('topics')}><BookOpenCheck size={15} />  {L('10 mavzu: namuna va so‘zlar')}</button>
+        <div className="tabs" role="tablist" aria-label={L('Writing bo‘limlari')}>
+          <button role="tab" aria-selected={tab === 'practice'} className={`btn ${tab === 'practice' ? 'primary' : ''}`} onClick={() => setTab('practice')}><PenLine size={15} />  {L('Mashq')}</button>
+          <button role="tab" aria-selected={tab === 'types'} className={`btn ${tab === 'types' ? 'primary' : ''}`} onClick={() => setTab('types')}><Layers size={15} />  {L('Insho turlari va xatolar')}</button>
+          <button role="tab" aria-selected={tab === 'topics'} className={`btn ${tab === 'topics' ? 'primary' : ''}`} onClick={() => setTab('topics')}><BookOpenCheck size={15} />  {L('10 mavzu: namuna va so‘zlar')}</button>
         </div>
       </div>
 
@@ -138,7 +138,7 @@ export default function Writing() {
         <>
           <div className="card">
             <div className="row">
-              <select value={id} onChange={(e) => choose(e.target.value)}>
+              <select aria-label={L('Topshiriq tanlash')} value={id} onChange={(e) => choose(e.target.value)}>
                 <optgroup label={L('Task 1')}>{writingPrompts.filter((w) => w.task === 1).map((w) => <option key={w.id} value={w.id}>{w.title}</option>)}</optgroup>
                 <optgroup label={L('Task 2')}>{writingPrompts.filter((w) => w.task === 2).map((w) => <option key={w.id} value={w.id}>{w.title}</option>)}</optgroup>
               </select>

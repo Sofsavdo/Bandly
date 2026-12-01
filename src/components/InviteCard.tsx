@@ -33,7 +33,7 @@ export function InviteCard() {
       {!!r.inviteDays && !!r.inviteTarget && (
         <div className="invite-goal">
           <p><b>{L('{0} ta do‘st taklif qiling — {1} kun General English bepul (Sellzen ovozli suhbatsiz).', [r.inviteTarget, r.inviteDays])}</b></p>
-          <div className="invite-bar" role="progressbar" aria-valuemin={0} aria-valuemax={r.inviteTarget} aria-valuenow={(r.qualified ?? 0) % r.inviteTarget}><i style={{ width: `${(((r.qualified ?? 0) % r.inviteTarget) / r.inviteTarget) * 100}%` }} /></div>
+          <div className="invite-bar" role="progressbar" aria-valuemin={0} aria-valuemax={r.inviteTarget} aria-valuenow={(r.qualified ?? 0) % r.inviteTarget} aria-label={L('Taklif qilingan do‘stlar')}><i style={{ width: `${(((r.qualified ?? 0) % r.inviteTarget) / r.inviteTarget) * 100}%` }} /></div>
           <small className="muted">{L('Hisobga olingan do‘stlar: {0} / {1}', [(r.qualified ?? 0) % r.inviteTarget, r.inviteTarget])}</small>
         </div>
       )}

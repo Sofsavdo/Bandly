@@ -1951,3 +1951,21 @@ main.container.fit .idle-call { margin-block: 0; }
 
 .pay-why { display: grid; gap: 6px; margin: 10px 0; }
 .pay-why .btn { text-align: left; }
+
+/* ===== A11y auditi 2026-12-01: WCAG AA kontrast va havolalar (axe: color-contrast, link-in-text-block) ===== */
+.lvl-tag.B1, .lvl-tag.B2 { color: #8a6200; }
+.hw-n { opacity: 1; color: #8a8fa8; }
+.hw-kind { color: #5b43e0; }
+.mission-say b { color: #5b43e0; }
+.ladder-steps i.done { color: #0b7a54; }
+.ladder-steps i.now { background: #6a4fe8; }
+/* Matn ichidagi havola rangga tayanmasin: tagiga chizilgan */
+main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main .muted a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
+@media (prefers-color-scheme: dark) {
+  .lvl-tag.B1, .lvl-tag.B2 { color: #e8b13a; }
+  .hw-n { color: #8588ad; }
+  .hw-kind, .mission-say b, .countdown small { color: #b3a7ff; }
+  .ladder-steps i.done { color: #4fd1a1; }
+}
+/* Sarlavhadagi logotip bosiladigan maydoni kamida 44 px (telefonda barmoq uchun) */
+.app-header a.logo { display: inline-flex; align-items: center; min-height: 44px; }

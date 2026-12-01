@@ -66,7 +66,7 @@ export default function FullExam() {
       <div className="stage">
         <div className="stage-center">
           <span className="eyebrow"><ClipboardCheck size={15} />  {L('Imtihon simulyatsiyasi')}</span>
-          <h1 className="say">{L('IELTS tartibida bir o‘tirishda')}</h1>
+          <h2 className="say">{L('IELTS tartibida bir o‘tirishda')}</h2>
           <p className="lead" style={{ maxWidth: 620 }}><b>{L('Listening → Reading → Writing → Speaking')}</b>{L('. Taymer bilan, oxirida umumiy band.')}</p>
           <ul className="rules">
             <li>{L('Telefonni o‘chiring, naushnik taqing va to‘xtamasdan bajaring.')}</li>

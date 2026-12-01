@@ -28,9 +28,9 @@ export default function Homework() {
         </div>
         <div className="bar" style={{ margin: '10px 0' }}><i style={{ width: `${(done.length / 4) * 100}%` }} /></div>
         {!p.level && <p className="evidence"><a href="#/placement">{L('Darajangizni aniqlang')}</a>{L(': vazifalar sizga moslab beriladi.')}</p>}
-        <div className="price-tabs" role="tablist">
-          <button className={tab === 'todo' ? 'on' : ''} onClick={() => setTab('todo')}>{L('Bajarilmagan ·')} {todo.length}</button>
-          <button className={tab === 'done' ? 'on' : ''} onClick={() => setTab('done')}>{L('Bajarilgan ·')} {done.length}</button>
+        <div className="price-tabs" role="tablist" aria-label={L('Vazifalar')}>
+          <button role="tab" aria-selected={tab === 'todo'} className={tab === 'todo' ? 'on' : ''} onClick={() => setTab('todo')}>{L('Bajarilmagan ·')} {todo.length}</button>
+          <button role="tab" aria-selected={tab === 'done'} className={tab === 'done' ? 'on' : ''} onClick={() => setTab('done')}>{L('Bajarilgan ·')} {done.length}</button>
         </div>
       </div>
       {list.length === 0 && <div className="card center">{tab === 'todo' ? L('Bugungi vazifalar tugadi. Ertaga yangilari paydo bo‘ladi!') : L('Hali bajarilgan vazifa yo‘q.')}</div>}
