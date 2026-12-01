@@ -28,7 +28,7 @@ function usePlayer() {
   const stop = () => { sig.current.cancelled = true; stopClip(); setActive(null); };
   useEffect(() => () => { sig.current.cancelled = true; stopClip(); }, []);
   const line = async (text: string, rate = 1) => {
-    if (!(await playClip(text, sig.current, rate))) await say(text, sig.current, 'en-GB', { pitch: 1, rate: 0.9 * rate, volume: 1 });
+    if (!(await playClip(text, sig.current, rate))) await say(text, sig.current);
   };
   const all = async (texts: string[], rate: number, pause = 450) => {
     stop(); sig.current = { cancelled: false };

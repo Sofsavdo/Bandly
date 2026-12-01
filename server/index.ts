@@ -784,7 +784,9 @@ const httpServer = createServer(async (req, res) => {
       const secs = r.seconds || audio.length / 4000; // so'z vaqti bo'lmasa — hajmdan taxmin
       recordStt(db, p.id, secs);
       console.log(`[stt] ${secs.toFixed(1)}s til=${r.lang ?? '?'}${r.forced ? ' (inglizcha qayta tanildi)' : ''} ishonch=${r.score === null || r.score === undefined ? '?' : r.score.toFixed(2)} belgi=${r.text.length}`); // matnning o'zi yozilmaydi
-      addCall(db, p.id, secs);
+      // Tarifdagi «ovozli suhbat daqiqalari» — Sellzen ustoz bilan suhbat uchun. Inglizcha mashqlar (x-expect: en: dars «Gapir», Shadow, Speaking imtihoni, Challenge)
+      // bu daqiqalardan AYIRILMAYDI: ular uchun alohida kunlik tanish limiti (STT_DAILY_MINUTES) bor.
+      if (req.headers['x-expect'] !== 'en') addCall(db, p.id, secs);
       recordAiCost(db, { playerId: p.id, feature: 'stt', provider: 'elevenlabs', model: stt.model, units: Math.round(secs), unitKind: 'seconds', costUsd: (secs / 3600) * stt.pricePerHour, estimated: true });
       return send(res, 200, { text: r.text, lang: r.lang, score: r.score ?? null, weak: r.weak ?? [] });
     }
