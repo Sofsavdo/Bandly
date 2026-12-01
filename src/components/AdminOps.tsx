@@ -78,14 +78,19 @@ export function PaymentsPanel() {
   const [msg, setMsg] = useState('');
   useEffect(() => { void call<{ payments: Payment[] }>('/api/staff/payments').then((j) => setList(j.payments)).catch((e: Error) => setMsg(e.message)); }, []);
   const paid = (list ?? []).filter((p) => p.status === 'success');
+  /** Pul haqiqatan tushganini ko'rgach (bank ilovasi / karta xabari) obunani qo'lda yoqish. */
+  const approve = async (id: string): Promise<void> => {
+    if (!window.confirm(L('Pul tushganiga ishonchingiz komilmi? Obuna darhol yoqiladi.'))) return;
+    try { await call(`/api/admin/payments/${id}/approve`, { method: 'POST' }); setList((await call<{ payments: Payment[] }>('/api/staff/payments')).payments); setMsg(''); } catch (e) { setMsg((e as Error).message); }
+  };
   return (
     <section className="card">
       <h3 style={{ marginTop: 0 }}>{L('To‘lovlar (so‘nggi 100)')}</h3>
       {msg && <p className="notice">{msg}</p>}
       {list && <p className="muted">{L('To‘langan: {0} ta · {1} so‘m', [paid.length, fmtSum(paid.reduce((s, p) => s + (p.hamyon_amount ?? p.amount), 0))])}</p>}
       {list && (list.length === 0 ? <p className="muted">{L('Hali to‘lov yo‘q.')}</p> : (
-        <div className="table-scroll"><table className="data"><thead><tr><th>{L('Sana')}</th><th>{L('Laqab')}</th><th>{L('Tarif')}</th><th>{L('Summa')}</th><th>{L('Holat')}</th></tr></thead>
-          <tbody>{list.map((p) => <tr key={p.id}><td><small>{fmtDate(p.created_at)}</small></td><td>{p.nickname}</td><td>{TRACK_UZ[p.track] ?? p.track} · {p.days} {L('kun')}</td><td>{fmtSum(p.hamyon_amount ?? p.amount)}</td><td><span className={`badge${p.status === 'success' ? ' on' : ''}`}>{STATUS_UZ[p.status] ?? p.status}</span>{p.error && <><br /><small className="muted">{p.error}</small></>}</td></tr>)}</tbody></table></div>
+        <div className="table-scroll"><table className="data"><thead><tr><th>{L('Sana')}</th><th>{L('Laqab')}</th><th>{L('Tarif')}</th><th>{L('Summa')}</th><th>{L('Holat')}</th><th /></tr></thead>
+          <tbody>{list.map((p) => <tr key={p.id}><td><small>{fmtDate(p.created_at)}</small></td><td>{p.nickname}</td><td>{TRACK_UZ[p.track] ?? p.track} · {p.days} {L('kun')}</td><td>{fmtSum(p.hamyon_amount ?? p.amount)}</td><td><span className={`badge${p.status === 'success' ? ' on' : ''}`}>{STATUS_UZ[p.status] ?? p.status}</span>{p.error && <><br /><small className="muted">{p.error}</small></>}</td><td>{['pending', 'prepared', 'cancelled', 'expired'].includes(p.status) && <button className="btn sm" onClick={() => void approve(p.id)}>{L('Qo‘lda tasdiqlash')}</button>}</td></tr>)}</tbody></table></div>
       ))}
     </section>
   );

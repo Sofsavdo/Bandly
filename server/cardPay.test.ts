@@ -3,7 +3,7 @@ import { createDb, join, byToken } from './db';
 import { createPayment, entitlements, reconcile, statusFor } from './payments';
 import {
   OWN_PREFIX, acquireLease, cardPayConfigFromEnv, ensureCardPayTables, handleNotice, matchNotice, ownCardApi, parseCardNotice, parseUzs,
-  pruneNotices, recentNotices, recordNotice, releaseLease, routedApi, shadowReport, type CardPayConfig, type RawNotice,
+  pruneNotices, recentNotices, recordNotice, reprocessNotices, releaseLease, routedApi, shadowReport, type CardPayConfig, type RawNotice,
 } from './cardPay';
 import { startCardWatch, type NoticeFeed } from './cardWatch';
 import type { HamyonApi } from './hamyon';
@@ -95,6 +95,22 @@ const notice = (over: Partial<RawNotice> = {}): RawNotice => ({ source: 'CardXab
   const until = entitlements(db, token, T0 + 5 * MIN).subs.grammar!;
   assert.ok(until - (T0 + 3 * MIN) < 31 * 86_400_000 && until - (T0 + 3 * MIN) > 29 * 86_400_000, 'obuna 30 kun, bir marta');
   assert.equal((db.prepare('SELECT COUNT(*) AS n FROM payments WHERE status = \'success\' AND player_id = ?').get(pid) as { n: number }).n, 1);
+}
+
+// ---- Eski (noto'g'ri tahlil qilingan) xabarlarni qayta tekshirish ----
+{
+  const { db, token } = mk();
+  const api = ownCardApi(db, cfg(), () => T0);
+  const p = await createPayment(db, api, token, 'general', 30, T0, {});
+  // eski tahlil: summa topilmagan deb yozilgan haqiqiy xabar
+  const raw = '🟢 Perevod na kartu\n➕ 69 000.00 UZS\n💳 ***7709\n🕓 01.01.26 10:02\n💵 70 001.00 UZS';
+  db.prepare("INSERT INTO card_notices (source, msg_id, at, received_at, text, direction, amount, outcome) VALUES ('CardXabarBot', 77, ?, ?, ?, NULL, NULL, 'no-amount')").run(T0 + 2 * MIN, T0 + 2 * MIN, raw);
+  assert.equal(entitlements(db, token, T0).plan, null);
+  assert.deepEqual(reprocessNotices(db, cfg(), T0 + 5 * MIN), { checked: 1, matched: 1 });
+  assert.equal(entitlements(db, token, T0 + 5 * MIN).plan, 'general', 'qayta tekshirish obunani beradi');
+  assert.deepEqual(reprocessNotices(db, cfg(), T0 + 6 * MIN), { checked: 0, matched: 0 }, 'ikkinchi marta hech narsa qilmaydi');
+  assert.deepEqual(reprocessNotices(db, cfg('off'), T0 + 6 * MIN), { checked: 0, matched: 0 });
+  void p;
 }
 
 // ---- Kech to'lov: oyna tugagan, lekin grace ichida — yetkaziladi; grace dan keyin — yo'q ----
@@ -253,4 +269,12 @@ const notice = (over: Partial<RawNotice> = {}): RawNotice => ({ source: 'CardXab
   await w.stop();
 }
 
+// ---- Haqiqiy CardXabar xabarlari (admin skrinshotidan, 2026-12-01) ----
+const IN = '🟢 Perevod na kartu\n➕ 69 001.00 UZS\n💳 ***7709\n📍 BEEPUL P2P, UZ\n🕓 01.12.26 01:20\n💵 70 001.00 UZS';
+assert.deepEqual(parseCardNotice(IN), { amount: 69001, direction: 'in' }, 'kirim: operatsiya summasi + qatordagi balans (belgisiz)');
+const OUT = '🔴 Platezh\n➖ 70 001.00 UZS\n💳 ***7709\n📍 TENGE-24 WS P2P U2MI 2, UZ\n🕓 01.12.26 01:22\n💵 0.00 UZS';
+assert.deepEqual(parseCardNotice(OUT), { amount: 70001, direction: 'out' }, 'chiqim: nol balans e‘tiborsiz');
+assert.equal(parseCardNotice('💳 Umumiy balans:\n💰 1 000.00 so‘m\n💳 Karta: 561468******7709\n🏦 Bank: Tenge Bank').direction, 'unknown', 'balans xabari — kirim emas');
+assert.deepEqual(parseCardNotice('🎉 To‘ldirish\n➕ 5.000,00 UZS\n📍 AO PAYNET S KOSHELKA\n💳 HUMOCARD *2618\n🕓 20:05 25.11.2026\n💰 1.394.545,04 UZS'), { amount: 5000, direction: 'in' }, 'HUMO: belgisiz balans (tiyinli) e‘tiborsiz');
+assert.equal(parseCardNotice('➕ 5 000.50 UZS').amount, null, 'kirim summasi tiyinli — avtomatik emas');
 console.log('cardPay.test: OK');
