@@ -90,8 +90,8 @@ const NUM = String.raw`\d{1,3}(?:[ .,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})
 const CUR_RE = /(?:uzs|so['‘’ʻʼ`]?m|сум|сўм|sum)(?![\p{L}\p{N}])/u;
 const CUR = CUR_RE.source;
 const BALANCE = /(balans|баланс|остаток|qoldiq|balance|доступно|mavjud)[^\n]{0,24}$/iu;
-const CREDIT = /(➕|(?<![\d)])\+\s?\d|пополнен|поступил|поступлен|зачислен|входящ|перевод\s+на\s+карт|получен|kirim|tushum|tushdi|to['‘’ʻʼ`]?ldirish|to['‘’ʻʼ`]?ldirildi|o['‘’ʻʼ`]?tkazma\s+qabul|qabul\s+qilindi|received|credit)/iu;
-const DEBIT = /(➖|списан|покупк|оплат|chiqim|xarid|to['‘’ʻʼ`]?lov|снят|yechib|debit|purchase|withdraw)/iu;
+const CREDIT = /(➕|perevod\s+na\s+kart|popolnen|postuplen|(?<![\d)])\+\s?\d|пополнен|поступил|поступлен|зачислен|входящ|перевод\s+на\s+карт|получен|kirim|tushum|tushdi|to['‘’ʻʼ`]?ldirish|to['‘’ʻʼ`]?ldirildi|o['‘’ʻʼ`]?tkazma\s+qabul|qabul\s+qilindi|received|credit)/iu;
+const DEBIT = /(➖|platezh|platyozh|spisan|pokupk|списан|покупк|оплат|chiqim|xarid|to['‘’ʻʼ`]?lov|снят|yechib|debit|purchase|withdraw)/iu;
 
 /** "79 001.00", "79,001.00", "79.001,00", "79001" → 79001. Tiyinli (kasrli) yoki tushunarsiz summa → null (bizning to'lovlar butun so'mda). */
 export function parseUzs(raw: string): number | null {
@@ -122,9 +122,14 @@ export function parseCardNotice(text: string): ParsedNotice {
       if (isBalanceHit(t, idx)) continue; // "Balans: 1 234 567 UZS" — operatsiya summasi emas
       if (/^0+(?:[.,]0+)?$/.test(m[1]!.replace(/\s/g, ''))) continue; // "Komissiya: 0 UZS" — nol summa e'tiborsiz
       const n = parseUzs(m[1]!);
-      if (n === null) return { amount: null, direction: 'unknown' }; // kasrli/noaniq summa: avtomatik emas
       const ls = t.lastIndexOf('\n', idx) + 1, le = t.indexOf('\n', idx);
-      hits.push({ n, credit: CREDIT.test(t.slice(ls, le < 0 ? t.length : le)) });
+      const credit = CREDIT.test(t.slice(ls, le < 0 ? t.length : le));
+      if (n === null) {
+        // kasrli/noaniq summa kirim qatorida bo'lsa — avtomatik emas; boshqa qatorda (belgisiz balans) — e'tiborsiz
+        if (credit) return { amount: null, direction: 'unknown' };
+        continue;
+      }
+      hits.push({ n, credit });
     }
   }
   // Valyuta yozuvi yo'q xabar: "+69 000" kabi ishorali summa (kirim belgisi bilan)
@@ -189,6 +194,21 @@ export function handleNotice(db: DatabaseSync, cfg: CardPayConfig, n: RawNotice,
   if (cfg.mode === 'capture') return { id, outcome: null };
   const outcome = matchNotice(db, id, cfg.mode === 'live' ? { apply: true, scope: 'own', graceMs: cfg.graceMs } : { apply: false, scope: 'any', graceMs: cfg.graceMs }, now);
   return { id, outcome };
+}
+
+/** Tahlil tuzatilgach: oxirgi soatlarda «summa topilmadi / kirim emas» deb qolgan xabarlarni qayta o'qib, to'lovga bog'laydi (deploydan keyin bir marta). */
+export function reprocessNotices(db: DatabaseSync, cfg: CardPayConfig, now = Date.now(), sinceMs = 24 * 3_600_000): { checked: number; matched: number } {
+  if (cfg.mode !== 'live' && cfg.mode !== 'shadow') return { checked: 0, matched: 0 };
+  const rows = db.prepare("SELECT id, text FROM card_notices WHERE received_at >= ? AND outcome IN ('no-amount', 'not-credit') ORDER BY at").all(now - sinceMs) as { id: number; text: string }[];
+  let matched = 0;
+  for (const r of rows) {
+    const p = parseCardNotice(r.text);
+    if (p.amount === null || p.direction !== 'in') continue;
+    db.prepare('UPDATE card_notices SET direction = ?, amount = ?, outcome = NULL WHERE id = ?').run(p.direction, p.amount, r.id);
+    const o = matchNotice(db, r.id, cfg.mode === 'live' ? { apply: true, scope: 'own', graceMs: cfg.graceMs } : { apply: false, scope: 'any', graceMs: cfg.graceMs }, now);
+    if (o === 'delivered' || o === 'would-deliver') matched++;
+  }
+  return { checked: rows.length, matched };
 }
 
 /** Xabarlar ro'yxati (admin) va shadow hisoboti: Hamyon yetkazgan to'lovlardan nechtasini o'z modulimiz ham topgan bo'lardi. */

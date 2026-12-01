@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { serveStatic } from './static';
 import { dirname } from 'node:path';
 import { hamyonApi, hamyonConfigFromEnv, verifySign } from './hamyon';
-import { ensureCardPayTables, loadCardPayConfig, ownCardApi, poolOf, pruneNotices, recentNotices, routedApi, shadowReport } from './cardPay';
+import { ensureCardPayTables, loadCardPayConfig, ownCardApi, poolOf, pruneNotices, recentNotices, reprocessNotices, routedApi, shadowReport } from './cardPay';
 import { activeCards } from './cardPool';
 import { addCard, editCard, overview as cardPayOverview, removeCard, setConfig as setCardPayConfig } from './cardPayAdmin';
 import { startCardWatch, type TgCreds } from './cardWatch';
@@ -1086,6 +1086,8 @@ if (bot?.publicUrl && process.env.TG_REMINDERS !== '0') setInterval(() => { runL
 if (bot?.publicUrl && process.env.TG_REMINDERS !== '0') setInterval(() => { runReminders(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), appUrl(bot.publicUrl!, '/learn'), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t)).then((n) => { if (n) console.log('Eslatma yuborildi: %s ta', n); }).catch((e) => console.warn('eslatma xato', (e as Error).message)); }, 10 * 60_000);
 // Bepul limitga urilgan o'quvchiga qisqa taklif (Kun/Hafta pass + promo kod): kuniga 1 marta, 9:00–22:00 Toshkent. O'chirish: TG_WALL_OFFERS=0
 if (bot?.publicUrl && process.env.TG_WALL_OFFERS !== '0') setInterval(() => { runWallOffers(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), appUrl(bot.publicUrl!, '/pricing'), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t)).then((n) => { if (n) console.log('wall offers sent: %s', n); }).catch((e) => console.warn('wall offer failed', (e as Error).message)); }, 5 * 60_000);
+// Karta xabarlari tahlili tuzatilgach: oxirgi 24 soatdagi «summa topilmadi» xabarlarni qayta o'qiydi (bir marta, ishga tushgach)
+setTimeout(() => { try { const r = reprocessNotices(db, getCardCfg(), Date.now()); if (r.checked) console.log('[cardpay] qayta tekshirildi: %j', r); } catch (e) { console.warn('[cardpay.reprocess]', (e as Error).message); } }, 45_000).unref();
 // Aloqa xabarlari (Telegram): har bir ulangan o'quvchiga kamida 2–3 kunda bitta (18:00–21:00 Toshkent). O'chirish: TG_NUDGES=0
 if (bot?.publicUrl && process.env.TG_NUDGES !== '0') setInterval(() => { runNudges(db, (b) => tgApi(bot.token, 'sendMessage', b).then(() => undefined), (route) => appUrl(bot.publicUrl!, route), Date.now(), (lang, t) => trServer(db, lang ?? undefined, t), process.env.TG_REMINDERS !== '0').then((n) => { if (n) console.log('nudges sent: %s', n); }).catch((e) => console.warn('nudge failed', (e as Error).message)); }, 10 * 60_000);
 setInterval(() => { void runMemoryJobs(db, summarizeMemory); }, 60_000).unref(); // xotira navbati: qayta urinishlar
