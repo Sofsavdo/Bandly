@@ -15,7 +15,10 @@ const ctor = (): RecCtor | undefined => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 };
 
-export const sttSupported = (): boolean => !!ctor();
+/** Brauzer nutq tanishi mavjudmi — FAQAT jonli (oraliq) matn kerak bo'lgan Challenge o'yini uchun. Boshqa hamma ovozli mashqlar serverda tanadi. */
+export const browserSttSupported = (): boolean => !!ctor();
+/** Ovozli javob mumkinmi: server tanishi (ElevenLabs Scribe) tayyor yoki holati kutilmoqda. Brauzer tanishi ishlatilmaydi (egasi qarori 2026-12-01). */
+export const sttSupported = (): boolean => serverSttReady() || sttStatusPending();
 export const ttsSupported = (): boolean => 'speechSynthesis' in window;
 
 export interface Signal { cancelled: boolean }
@@ -106,11 +109,13 @@ const isMobile = (): boolean => /Android|iPhone|iPad|Mobile/i.test(navigator.use
  *  Telefonlarda (Android Chrome) `continuous` ishonchsiz: natijalar takrorlanadi va oraliq natijalar "yakuniy" deb
  *  belgilanadi. Shuning uchun u yerda har bir iborani alohida seans qilib, o'zimiz yig'amiz. */
 export function listenTurn(o: TurnOptions & { live?: boolean }): Promise<TurnResult> {
-  // Aniq tanish va bitta mikrofon ruxsati: server tanishi bor bo'lsa — u (jonli matn kerak bo'lgan o'yinlardan tashqari)
-  if (!o.live && serverSttReady()) return serverTurn(o);
-  // Sahifa endi ochilgan va server holati hali kelmagan: brauzer tanishiga (Telegramda yo'q) tushib qolmaslik uchun kutamiz
-  if (!o.live && sttStatusPending()) return waitSttStatus().then(() => (serverSttReady() ? serverTurn(o) : browserTurn(o)));
-  return browserTurn(o);
+  // Jonli (oraliq) matn kerak bo'lgan yagona o'yin (Challenge) brauzer tanishida qoladi; qolgan hammasi — faqat server (Scribe)
+  if (o.live) return browserTurn(o);
+  if (serverSttReady()) return serverTurn(o);
+  const unavailable = () => Promise.reject<TurnResult>(new SpeechError('unsupported', L('Ovozli tanish hozir mavjud emas — yozib javob bering.')));
+  // Sahifa endi ochilgan va server holati hali kelmagan: kutamiz (ko'pi bilan 3 s); tayyor bo'lmasa — yozma rejim, brauzer tanishiga tushilmaydi
+  if (sttStatusPending()) return waitSttStatus().then(() => (serverSttReady() ? serverTurn(o) : unavailable()));
+  return unavailable();
 }
 
 function browserTurn(o: TurnOptions & { live?: boolean }): Promise<TurnResult> {

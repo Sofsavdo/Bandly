@@ -57,7 +57,7 @@ export function LessonSpeak({ sentences, onDone }: { sentences: string[]; onDone
   };
 
   if (!stt) {
-    return <p className="muted">{L('Brauzer nutqni tanimaydi — Chrome yoki Edge’da oching.')}</p>;
+    return <p className="muted">{L('Ovozli tanish hozir mavjud emas — bu bosqich o‘tkazib yuboriladi.')}</p>;
   }
   return (
     <div>

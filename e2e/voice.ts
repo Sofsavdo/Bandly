@@ -157,7 +157,7 @@ async function openLessonSpeak(f: string, token: string, lessonId: string) {
   const lesson = lessonById(lessonId)!.lesson;
   const items = [...lesson.practice, ...lesson.check];
   await p.goto(`${base}/#/learn/${lessonId}`);
-  const speakShown = async () => /Eshiting, so‘ng mikrofonni bosib ayting|Brauzer nutqni tanimaydi/.test((await p.locator('main').innerText()).replace(/\s+/g, ' '));
+  const speakShown = async () => /Eshiting, so‘ng mikrofonni bosib ayting|Ovozli tanish hozir mavjud emas/.test((await p.locator('main').innerText()).replace(/\s+/g, ' '));
   for (let i = 0; i < 200 && !(await speakShown()); i++) {
     const body = (await p.locator('main').innerText()).replace(/\s+/g, ' ');
     if (/Juftini top/.test(body)) for (const v of lesson.vocab ?? []) { await p.locator('main button:not([disabled])', { hasText: new RegExp(`^${v.en}$`) }).first().click({ timeout: 800 }).catch(() => undefined); await p.locator('main button:not([disabled])', { hasText: v.uz }).first().click({ timeout: 800 }).catch(() => undefined); }

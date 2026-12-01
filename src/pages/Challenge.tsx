@@ -1,7 +1,7 @@
 import { Mic, RotateCcw, Share2, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BRICKS_PER_FLOOR, LEVELS, LINKER_BONUS, ROUND_MS, START_GRACE_MS, bricksOf, checkFall, floorsOf, levelOf, pickTopic, reaction, result, score, wobble, type ChallengeLevel, type RoundResult } from '../lib/silenceGame';
-import { listenTurn, say, SpeechError, stopSpeaking, sttSupported } from '../lib/speech';
+import { browserSttSupported, listenTurn, say, SpeechError, stopSpeaking } from '../lib/speech';
 import { findIssues } from '../lib/grammarCheck';
 import { addMistake } from '../lib/mistakes';
 import { renderCard, shareCard } from '../lib/shareCard';
@@ -49,7 +49,7 @@ export default function Challenge() {
   const linkersSeen = useRef(0);
   const endRef = useRef<(() => void) | null>(null);
   const sig = useRef({ cancelled: false });
-  const stt = typeof window !== 'undefined' && sttSupported();
+  const stt = typeof window !== 'undefined' && browserSttSupported();
   const lv = levelOf(level);
   const lim = lv.silenceMs;
   const b = bricksOf(live);
