@@ -175,11 +175,15 @@ assert.equal(monthStart(T0), Date.UTC(2026, 0, 1) - 5 * 3_600_000, 'oy boshi —
   assert.equal(o.cards[0]!.usedDay, 69_000); assert.equal(o.cards[0]!.full, false, '69 000 < 90 000');
   editCard(db, a.id, { dailyLimit: 70_000 }, null, T0);
   assert.equal(overview(db, { configured: true, apiReady: true, source: 'admin', canStore: true }, T0 + 3 * MIN, {}).cards[0]!.full, true, '69 000 ≥ 63 000 (zaxira 10%)');
+  assert.equal(overview(db, { configured: true, apiReady: true, source: 'admin', canStore: true }, T0 + 3 * MIN, {}).ready, false, 'limit to‘lgan — yangi to‘lov uchun karta yo‘q');
+  editCard(db, a.id, { dailyLimit: 300_000 }, null, T0);
+  assert.equal(overview(db, { configured: true, apiReady: true, source: 'admin', canStore: true }, T0 + 3 * MIN, {}).ready, true, 'limit oshirilgach karta sig‘adi');
   assert.equal(o.config.mode, 'off');
   removeCard(db, a.id, null, T0);
   assert.equal(overview(db, { configured: true, apiReady: true, source: 'admin', canStore: true }, T0, {}).cards.length, 0);
+  assert.equal(overview(db, { configured: true, apiReady: true, source: 'admin', canStore: true }, T0, {}).ready, false, 'karta yo‘q');
   const audits = (db.prepare("SELECT action FROM admin_audit ORDER BY id").all() as { action: string }[]).map((r) => r.action);
-  assert.deepEqual(audits, ['pay.card.add', 'pay.card.edit', 'pay.card.remove'], 'har o‘zgarish audit jurnaliga yoziladi');
+  assert.deepEqual(audits, ['pay.card.add', 'pay.card.edit', 'pay.card.edit', 'pay.card.remove'], 'har o‘zgarish audit jurnaliga yoziladi');
   // karta raqami jurnalga to'liq yozilmaydi
   const det = (db.prepare("SELECT detail FROM admin_audit WHERE action = 'pay.card.add'").get() as { detail: string }).detail;
   assert.ok(!det.includes(C1) && det.includes('9012'));

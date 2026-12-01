@@ -1,8 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { ApiError } from './db';
 import { audit } from './certificates';
-import { cardUsage, deleteCard, fmtCardNumber, listCards, saveCard, type PayCard } from './cardPool';
-import { loadCardPayConfig, recentNotices, shadowReport, type CardPayConfig } from './cardPay';
+import { cardUsage, deleteCard, fmtCardNumber, listCards, pickCard, saveCard, type PayCard } from './cardPool';
+import { loadCardPayConfig, poolOf, recentNotices, shadowReport, type CardPayConfig } from './cardPay';
 import { watchState } from './cardWatch';
 
 // Admin paneldagi "O'z karta-to'lov" bo'limi uchun: sozlama, kartalar (limit va yuklama), Telegram holati, xabarlar, shadow hisoboti.
@@ -20,6 +20,7 @@ export function overview(db: DatabaseSync, creds: TgInfo, now = Date.now(), env:
   return {
     config: { mode: cfg.mode, strategy: cfg.strategy, reservePct: cfg.reservePct, windowMin: Math.round(cfg.windowMs / 60_000), sources: cfg.sources, legacyCard: !cards.length && /\d{16}/.test(cfg.card.replace(/\D/g, '')) ? fmtCardNumber(cfg.card.replace(/\D/g, '')) : '' },
     telegram: { configured: creds.configured, apiReady: creds.apiReady, source: creds.source, canStore: creds.canStore, state: watchState.state, since: watchState.since, error: watchState.error, lastNoticeAt: watchState.lastNoticeAt },
+    ready: pickCard(db, 69_000, poolOf(cfg), now) !== null, // yangi to'lov uchun sig'adigan karta bormi (yo'q bo'lsa to'lov Hamyonga o'tadi)
     cards,
     notices: recentNotices(db, 30),
     shadow: shadowReport(db, now - 7 * 86_400_000),

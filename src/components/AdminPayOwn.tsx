@@ -8,6 +8,7 @@ import { L } from '../i18n';
 interface Card { id: string; number: string; numberFmt: string; label: string; enabled: boolean; dailyLimit: number; monthlyLimit: number; priority: number; usedDay: number; usedMonth: number; reserved: number; full: boolean }
 interface Notice { id: number; source: string; at: number; direction: string | null; amount: number | null; outcome: string | null; text: string }
 interface Overview {
+  ready: boolean;
   config: { mode: string; strategy: string; reservePct: number; windowMin: number; sources: string[]; legacyCard: string };
   telegram: { configured: boolean; apiReady: boolean; source: 'env' | 'admin' | null; canStore: boolean; state: string; since: number; error: string; lastNoticeAt: number };
   cards: Card[]; notices: Notice[];
@@ -122,6 +123,7 @@ export function OwnPayPanel() {
       <h3 style={{ marginTop: 0 }}>{L('O‘z karta-to‘lov (Hamyon’siz)')}</h3>
       <p className="muted" style={{ marginTop: 0 }}>{L('Mijoz summani kartaga o‘tkazadi; Telegram’dagi karta-xabari botidan pul kelganini o‘qib, obuna avtomatik ochiladi. Karta limiti to‘lsa, boshqa karta ko‘rsatiladi.')}</p>
       {msg && <p className={msg.ok ? 'muted' : 'notice'} role="status">{msg.text}</p>}
+      {ov.config.mode === 'live' && !ov.ready && <p className="notice" role="alert">{L('Diqqat: bo‘sh limitli karta yo‘q — yangi to‘lovlar Hamyon orqali ochiladi va karta xabari ularni faollashtirmaydi. Karta qo‘shing yoki limitni oshiring.')}</p>}
       <p style={{ margin: '6px 0' }}><b>{'Telegram'}</b>{': '}{tgText}{tg.error && ` — ${tg.error}`} · <span className="muted">{L('Oxirgi xabar:')} {tg.lastNoticeAt ? time(tg.lastNoticeAt) : L('hali yo‘q')}</span></p>
       <TgConnect tg={tg} onChange={reload} onMsg={setMsg} />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end', margin: '10px 0' }}>
