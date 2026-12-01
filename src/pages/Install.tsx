@@ -1,7 +1,7 @@
 import { Check, CheckCircle2, Copy, Download, EllipsisVertical, ExternalLink, Maximize, RefreshCw, Share, Smartphone, SquarePlus, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { inTelegram } from '../lib/telegram';
-import { installMode, promptInstall, useInstallEnv, type InstallMode } from '../lib/install';
+import { installMode, isInstalledMarked, promptInstall, useInstallEnv, type InstallMode } from '../lib/install';
 import { track } from '../lib/track';
 import { L } from '../i18n';
 
@@ -46,7 +46,9 @@ export default function Install() {
   useEffect(() => { track(env.inApp ? 'install_view_inapp' : env.platform === 'ios' ? 'install_view_ios' : env.platform === 'android' ? 'install_view_android' : 'install_view_desktop'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState(false);
   const [declined, setDeclined] = useState(false);
-  const install = async () => { setBusy(true); const ok = await promptInstall(); setBusy(false); if (!ok) setDeclined(true); };
+  const [guide, setGuide] = useState(false); // «o'rnatilgan» belgisi eskirgan bo'lishi mumkin (ilova o'chirilgan): ko'rsatmani qayta ochish
+  const install = async () => { setBusy(true); const ok = await promptInstall(); setBusy(false); if (!ok) setDeclined(true); else setGuide(false); };
+  const justInstalled = mode !== 'installed' && !guide && isInstalledMarked();
 
   return (
     <div className="install">
@@ -62,7 +64,15 @@ export default function Install() {
         <li><RefreshCw size={18} aria-hidden="true" /><span>{L('Yangilanishlar o‘zi keladi — qayta o‘rnatish shart emas')}</span></li>
       </ul>
 
-      {mode === 'installed' && (
+      {justInstalled && (
+        <section className="card install-card ok" data-testid="install-done">
+          <h2><CheckCircle2 size={22} aria-hidden="true" /> {L('Ilova o‘rnatildi')}</h2>
+          <p>{L('Bosh ekranda Sellzen ikonkasini toping va shu yerdan oching.')}</p>
+          <button type="button" className="btn" onClick={() => setGuide(true)}>{L('Ko‘rsatmani qayta ko‘rsatish')}</button>
+        </section>
+      )}
+
+      {!justInstalled && mode === 'installed' && (
         <section className="card install-card ok">
           <h2><CheckCircle2 size={22} aria-hidden="true" /> {L('Ilova o‘rnatilgan')}</h2>
           <p>{L('Siz hozir Sellzen ilovasidan foydalanyapsiz. Yangilanishlar o‘zi keladi.')}</p>
@@ -70,7 +80,7 @@ export default function Install() {
         </section>
       )}
 
-      {mode === 'in-app' && (
+      {!justInstalled && mode === 'in-app' && (
         <section className="card install-card warn">
           <h2>{L('Bu yerda o‘rnatib bo‘lmaydi')}</h2>
           <p>{L('Telegram yoki boshqa ilova ichidagi brauzerda «bosh ekranga qo‘shish» ishlamaydi. Havolani telefoningiz brauzerida (Chrome yoki Safari) oching:')}</p>
@@ -82,7 +92,7 @@ export default function Install() {
         </section>
       )}
 
-      {(mode === 'prompt' || mode === 'desktop-prompt') && (
+      {!justInstalled && (mode === 'prompt' || mode === 'desktop-prompt') && (
         <section className="card install-card">
           <h2>{L('Bir bosishda o‘rnating')}</h2>
           <button type="button" className="btn primary lg" disabled={busy} onClick={() => void install()}><Download size={18} />  {L('Ilovani o‘rnatish')}</button>
@@ -90,7 +100,7 @@ export default function Install() {
         </section>
       )}
 
-      {mode === 'android-manual' && (
+      {!justInstalled && mode === 'android-manual' && (
         <section className="card install-card">
           <h2>{L('Ilovani o‘rnatish — 2 qadam')}</h2>
           <Steps items={[
@@ -101,7 +111,7 @@ export default function Install() {
         </section>
       )}
 
-      {mode === 'ios-other' && (
+      {!justInstalled && mode === 'ios-other' && (
         <section className="card install-card warn">
           <h2>{L('iPhone’da Safari kerak')}</h2>
           <p>{L('Ilovani o‘rnatish uchun bu sahifani Safari brauzerida oching.')}</p>
@@ -109,7 +119,7 @@ export default function Install() {
         </section>
       )}
 
-      {(mode === 'ios-safari' || mode === 'ios-other') && (
+      {!justInstalled && (mode === 'ios-safari' || mode === 'ios-other') && (
         <section className="card install-card">
           <h2>{L('iPhone’da o‘rnatish — 3 qadam')}</h2>
           <Steps items={[
@@ -121,7 +131,7 @@ export default function Install() {
         </section>
       )}
 
-      {mode === 'desktop-qr' && (
+      {!justInstalled && mode === 'desktop-qr' && (
         <section className="card install-card">
           <h2>{L('Telefoningizda oching')}</h2>
           <p>{L('Telefon kamerasi bilan QR kodni skanerlang, so‘ng ko‘rsatma bo‘yicha o‘rnating.')}</p>
