@@ -228,14 +228,14 @@ try {
     assert.equal(manifestDone, 0, 'audio manifestni KUTMASDAN boshlandi');
     await p.context().close();
   });
-  await step('F4. Kun pass (aksiya): tariflarda ko‘rinadi → 9 900 so‘m to‘lov → bo‘limlar ochiladi, ovoz daqiqasi 6 bilan cheklanadi; ikkinchi pass sotilmaydi', async () => {
+  await step('F4. 1 kunga faollashtirish (qisqa muddatli ruxsat): tariflarda ko‘rinadi → 9 900 so‘m to‘lov → bo‘limlar ochiladi, ovoz daqiqasi 6 bilan cheklanadi; ikkinchi pass sotilmaydi', async () => {
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Pass Buyer' }) })).json.token);
     const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Pass Buyer' }), 'bandly.onboard.v1': JSON.stringify({ goal: 'ielts', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A1', xp: 0 }) });
     const before = hp.size;
     await p.goto(`${base}/#/pricing`); await p.waitForTimeout(1200);
     assert.ok(await p.locator('.plans-pill').first().isVisible(), '«Obuna» tugmasi sarlavhada doim ko‘rinadi');
     await p.locator('main .pass-offer').waitFor({ timeout: 8000 });
-    assert.match(await p.locator('main .pass-offer').innerText(), /Kun pass[\s\S]*9\s900[\s\S]*Hafta pass[\s\S]*29\s900/, 'ikkala pass narxi bilan ko‘rinadi');
+    assert.match(await p.locator('main .pass-offer').innerText(), /1 kun[\s\S]*9\s900[\s\S]*7 kun[\s\S]*29\s900/, 'ikkala pass narxi bilan ko‘rinadi');
     await p.locator('main .pass-card button').first().click();
     for (let i = 0; i < 40 && hp.size === before; i++) await p.waitForTimeout(150);
     assert.equal(hp.size, before + 1, 'pass to‘lovi yaratildi');

@@ -1969,3 +1969,11 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 }
 /* Sarlavhadagi logotip bosiladigan maydoni kamida 44 px (telefonda barmoq uchun) */
 .app-header a.logo { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Qisqa muddatga ochish (1 / 7 kun): nima berilishi aniq ro'yxatda */
+.pass-sub { margin: -4px 0 10px; font-size: 13px; }
+.pass-card > b { font-size: 18px; }
+.pass-list { list-style: none; margin: 2px 0 6px; padding: 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.35; }
+.pass-list li { display: flex; gap: 6px; align-items: flex-start; }
+.pass-list svg { flex: none; margin-top: 1px; color: var(--green, #1fae7a); }
+.pass-card { background: var(--surface, #fff); border: 1px solid var(--line, rgba(20, 22, 43, .1)); }

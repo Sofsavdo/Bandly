@@ -1,4 +1,4 @@
-# Kun pass / Hafta pass (aksiya)
+# 1 kunga / 7 kunga faollashtirish (ichki nomi: Kun pass / Hafta pass; aksiya)
 
 Qisqa muddatli ruxsat: maktab o'quvchilari va sinab ko'rmoqchi bo'lganlar uchun. Oylik tarifdan alohida **aksiya** sifatida
 ko'rsatiladi (Tariflar sahifasining tepasida va Sellzen ovozli suhbat limiti tugaganda).

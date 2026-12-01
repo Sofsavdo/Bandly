@@ -49,10 +49,10 @@ export const SETTINGS: SettingDef[] = [
   { key: 'PLAN_PRICE_ALL', group: 'prices', label: 'All Access narxi, oyiga', def: 129_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_PREMIUM', group: 'prices', label: 'Premium narxi, oyiga', def: 499_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   // Aksiya: Kun pass / Hafta pass (narx 0 — o'chiq). Ovoz daqiqasi cheklangan, shu bilan xarajat nazorat qilinadi.
-  { key: 'PASS_DAY_PRICE', group: 'prices', label: 'Kun pass narxi', hint: '0 — o‘chiq', def: 9_900, min: 0, max: 1_000_000, unit: 'uzs' },
-  { key: 'PASS_DAY_VOICE_MIN', group: 'prices', label: 'Kun pass: ovozli suhbat', def: 6, min: 0, max: 600, unit: 'min' },
-  { key: 'PASS_WEEK_PRICE', group: 'prices', label: 'Hafta pass narxi', hint: '0 — o‘chiq', def: 29_900, min: 0, max: 5_000_000, unit: 'uzs' },
-  { key: 'PASS_WEEK_VOICE_MIN', group: 'prices', label: 'Hafta pass: ovozli suhbat', def: 20, min: 0, max: 3000, unit: 'min' },
+  { key: 'PASS_DAY_PRICE', group: 'prices', label: '1 kunlik ruxsat narxi', hint: '0 — o‘chiq', def: 9_900, min: 0, max: 1_000_000, unit: 'uzs' },
+  { key: 'PASS_DAY_VOICE_MIN', group: 'prices', label: '1 kunlik ruxsat: ovozli suhbat', def: 6, min: 0, max: 600, unit: 'min' },
+  { key: 'PASS_WEEK_PRICE', group: 'prices', label: '7 kunlik ruxsat narxi', hint: '0 — o‘chiq', def: 29_900, min: 0, max: 5_000_000, unit: 'uzs' },
+  { key: 'PASS_WEEK_VOICE_MIN', group: 'prices', label: '7 kunlik ruxsat: ovozli suhbat', def: 20, min: 0, max: 3000, unit: 'min' },
   // Xarajat himoyasi
   { key: 'AI_GLOBAL_DAILY_CALLS', group: 'safety', label: 'Platforma bo‘yicha kuniga AI so‘rovlari', hint: '0 — AI o‘chiq', def: 0, min: 0, max: 1_000_000 },
   { key: 'AI_DAILY_LIMIT', group: 'safety', label: 'Bitta o‘quvchiga kuniga AI so‘rovlari (jami)', def: 120, min: 0, max: 10_000 },

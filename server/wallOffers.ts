@@ -28,10 +28,10 @@ const fmt = (n: number): string => n.toLocaleString('ru-RU').replace(/ | /g, 
 
 export function offerMessage(d: DueOffer, appUrl: string, db: DatabaseSync, now: number, tr: (s: string) => string = (s) => s): Record<string, unknown> {
   const passes = promoOpen(db, now) ? activePasses() : [];
-  const lines = passes.map((p) => `• ${p.kind === 'day' ? tr('Kun pass') : tr('Hafta pass')} — ${fmt(p.price)} ${tr('so‘m')}`);
+  const lines = passes.map((p) => `• ${p.kind === 'day' ? tr('1 kunga faollashtirish') : tr('7 kunga faollashtirish')} — ${fmt(p.price)} ${tr('so‘m')}`);
   return {
     chat_id: d.tgId,
-    text: `🔒 ${tr('Bugungi bepul darslar tugadi. Davom etish mumkin:')}\n${lines.join('\n')}${lines.length ? '\n' : ''}\n${tr('Promo kodingiz bormi? Tariflar sahifasida kiriting.')}\n\n${tr('Eslatmalarni o‘chirish: /stop')}`,
+    text: `🔒 ${tr('Bugungi bepul darslar tugadi. Obunasiz ham davom etish mumkin:')}\n${lines.join('\n')}${lines.length ? '\n' : ''}\n${tr('Promo kodingiz bormi? Tariflar sahifasida kiriting.')}\n\n${tr('Eslatmalarni o‘chirish: /stop')}`,
     reply_markup: { inline_keyboard: [[{ text: `▶️ ${tr('Obuna turlari')}`, web_app: { url: appUrl } }]] },
   };
 }

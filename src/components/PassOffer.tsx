@@ -1,4 +1,4 @@
-import { Zap } from 'lucide-react';
+import { Check, Zap } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { L } from '../i18n';
 import { fmtSum, hasPaidPlan, payConfig, startPurchase, type PayConfig } from '../lib/pay';
@@ -35,16 +35,22 @@ export function PassOffer({ compact = false }: { compact?: boolean }) {
   const items = (['day', 'week'] as Kind[]).filter((k) => passes[k]?.price > 0);
   if (!items.length) return null;
   return (
-    <section className={`pass-offer ${compact ? 'compact' : ''}`} aria-label={L('Aksiya')}>
-      {!compact && <h3><Zap size={18} aria-hidden="true" /> {L('Aksiya')}</h3>}
+    <section className={`pass-offer ${compact ? 'compact' : ''}`} aria-label={L('Qisqa muddatga ochish')}>
+      {!compact && <h3><Zap size={18} aria-hidden="true" /> {L('Obunasiz — qisqa muddatga ochish')}</h3>}
+      {!compact && <p className="muted pass-sub">{L('Oylik obuna shart emas: kerakli muddatga bir marta to‘laysiz, o‘zi yangilanmaydi.')}</p>}
       {promo.endsIn !== null && <p className="pass-timer" role="timer">{L('Aksiya tugashiga: {0}', [fmtLeft(promo.endsIn)])}</p>}
       <div className="pass-grid">
         {items.map((k) => (
           <div className="pass-card" key={k}>
-            <b>{k === 'day' ? L('Kun pass') : L('Hafta pass')}</b>
+            <b>{k === 'day' ? L('1 kun') : L('7 kun')}</b>
             <div className="price">{fmtSum(passes[k].price)} {L('so‘m')}</div>
-            {!compact && <p className="muted">{L('Darslar va mock cheklovsiz, Sellzen bilan {0} daqiqa ovozli suhbat', [passes[k].voiceMin])}</p>}
-            <button className={`btn ${k === 'day' ? 'primary' : ''}`} onClick={() => startPurchase(TRACK[k], k === 'day' ? 1 : 7)}>{L('Sotib olish')}</button>
+            {!compact && (
+              <ul className="pass-list">
+                <li><Check size={15} aria-hidden="true" />{L('Darslar, grammar va mock testlar — cheklovsiz')}</li>
+                <li><Check size={15} aria-hidden="true" />{L('Sellzen bilan {0} daqiqa ovozli suhbat', [passes[k].voiceMin])}</li>
+              </ul>
+            )}
+            <button className={`btn ${k === 'day' ? 'primary' : ''}`} onClick={() => startPurchase(TRACK[k], k === 'day' ? 1 : 7)}>{k === 'day' ? L('1 kunga faollashtirish') : L('7 kunga faollashtirish')}</button>
           </div>
         ))}
       </div>

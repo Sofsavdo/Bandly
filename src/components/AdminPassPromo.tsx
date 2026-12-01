@@ -1,4 +1,4 @@
-// Admin → Limitlar: Kun/Hafta pass aksiyasi sanasi (bo'sh = doim yoqiq). Tugash vaqti mijozda orqaga sanovchi taymer bo'ladi.
+// Admin → Limitlar: «1 kunga / 7 kunga faollashtirish» (Kun/Hafta pass) aksiyasi sanasi (bo'sh = doim yoqiq). Tugash vaqti mijozda orqaga sanovchi taymer bo'ladi.
 import { useEffect, useState } from 'react';
 import { getAccount } from '../lib/account';
 import { L } from '../i18n';
