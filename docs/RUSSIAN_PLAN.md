@@ -16,7 +16,7 @@ Lekin kurs dasturi shunday tuzilganki, A1–A2 ni tugatgan o'quvchiga rus tili b
 
 ## Bosqichlar
 1. **TAYYOR (shu PR):** dvigatel (`LangId 'ru'`, normalizatsiya, kirill klaviatura, rus G2P, nutq tanish), «Kirill alifbosi» moduli (5 dars) + 1-unit (tanishuv) + 2-unit (bu kim/nima, jins, raqamlar) — 11 dars. Hub'da hali «Tez kunda» (`RU_LIVE = false`), kurs `#/til/ru` orqali ichki ko'rikda ochiladi.
-2. **A1 (≈ 10 unit):** oila; ovqat va do'kon (narx, «сколько стоит»); vaqt va kun tartibi (hozirgi zamon fe'llari); shahar va yo'l (транспорт, «как пройти»); uy-joy; ish va kasb; salomatlik (врач, аптека); telefon va xabar; o'tgan zamon. Kelishiklar asta-sekin: predlog (в/на + -е) → tushum → qaratqich.
+2. **A1 (≈ 10 unit), jarayonda:** TAYYOR — 3-unit oila (у меня есть, yosh), 4-unit ovqat va xarid (tushum kelishigi -у, kafe, narx), 5-unit kun tartibi (fe'l qoliplari 1- va 2-tur, soat), 6-unit shahar va yo'l (joylar, yo'nalish, transport). Qolgan: oila; ovqat va do'kon (narx, «сколько стоит»); vaqt va kun tartibi (hozirgi zamon fe'llari); shahar va yo'l (транспорт, «как пройти»); uy-joy; ish va kasb; salomatlik (врач, аптека); telefon va xabar; o'tgan zamon. Kelishiklar asta-sekin: predlog (в/на + -е) → tushum → qaratqich.
 3. **A2:** fe'l turlari (совершенный/несовершенный), harakat fe'llari, qiyoslash, rasmiy murojaat (idora, bank, shifokor), uzunroq suhbatlar va matnlar; unit nazorat testlari va «tayyorlik» foizi.
 4. **Ochish sharti:** A1 ning birinchi yarmi (≈ 5 unit) tayyor va audio tekshirilgan bo'lsa — `RU_LIVE = true`, hub'da «Beta».
 
