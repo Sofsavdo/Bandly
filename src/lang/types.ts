@@ -7,7 +7,7 @@ export interface Card {
   id: string;
   tx: string;          // maqsad tilidagi yozuv (한국어)
   read: string;        // o'zbekcha o'qilishi
-  pic?: string;        // rasm (emoji): konkret otlar uchun
+  pic?: string;        // rasm nomi (public/pics/ko/<nom>.svg): konkret otlar uchun
   uz: string;          // o'zbekcha ma'nosi
   kind: CardKind;
   say?: string;        // ovozlashtiriladigan matn (harf uchun: 가 kabi bo'g'in); bo'lmasa tx

@@ -192,9 +192,11 @@
 .trace-actions { display: flex; gap: 10px; }
 
 /* Rasmli so'zlar */
-.pic-big { font-size: 84px; line-height: 1.1; margin: 4px 0; }
+.pic-big { margin: 4px 0; display: grid; place-items: center; }
+.pic-img { display: block; width: 120px; height: 120px; border-radius: 50%; }
 .opts.pic-opts { grid-template-columns: 1fr 1fr; }
-.opt.pic { font-size: 54px; line-height: 1; padding: 14px 8px; }
+.opt.pic { display: grid; place-items: center; padding: 10px 8px; }
+.opt.pic .pic-img { width: 92px; height: 92px; }
 
 /* Ovoz holati, dars qismlari, bosib eshitiladigan so'zlar */
 .audio-status { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 80; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px -12px rgba(20,22,43,.4); font-size: 13.5px; color: var(--ink-2); max-width: calc(100vw - 24px); }

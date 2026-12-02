@@ -105,3 +105,22 @@ import { unknownWords } from './vocabAudit';
   assert.deepEqual(bad, [], `tanishtirilmagan so‘zlar (karta qo‘shing yoki gapni o‘zgartiring): ${bad.join(' ')}`);
 }
 console.log('content.test (lug‘at qamrovi): OK');
+
+// Rasmlar: har bir so'zning o'z rasm fayli bor (haqiqiy SVG, kichik), rasmlar noyob, emoji qolmagan
+{
+  const { PICS } = await import('../content/course/ko/pics');
+  const slugs = Object.values(PICS);
+  assert.equal(new Set(slugs).size, slugs.length, 'har bir so‘zning rasmi noyob bo‘lishi kerak (variantlar aralashib ketmasin)');
+  const { readdirSync, statSync } = await import('node:fs');
+  const files = new Set(readdirSync('public/pics/ko').filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)));
+  for (const [w, slug] of Object.entries(PICS)) {
+    assert.ok(/^[a-z]+$/.test(slug), `${w}: rasm nomi noto‘g‘ri «${slug}»`);
+    assert.ok(files.has(slug), `${w}: public/pics/ko/${slug}.svg yo‘q (npx tsx scripts/lang/pics/gen.ts)`);
+    const txt = readFileSync(`public/pics/ko/${slug}.svg`, 'utf8');
+    assert.ok(txt.startsWith('<svg') && txt.includes('viewBox="0 0 96 96"') && txt.trimEnd().endsWith('</svg>'), `${slug}: SVG shakli`);
+    assert.ok(statSync(`public/pics/ko/${slug}.svg`).size < 9000, `${slug}: fayl juda katta`);
+    assert.ok(!/\p{Extended_Pictographic}/u.test(slug), 'emoji emas');
+  }
+  for (const f of files) assert.ok(slugs.includes(f), `public/pics/ko/${f}.svg hech bir so‘zga ulanmagan (keraksiz fayl)`);
+}
+console.log('content.test (rasmlar): OK');

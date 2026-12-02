@@ -10,6 +10,7 @@ import { track } from '../../lib/track';
 import { L } from '../../i18n';
 import { playAudio, prefetchAudio, preloadAudio, stopAudio, unlockAudio } from '../audio';
 import { breakdown, composeJamo, jamoOf } from '../hangul';
+import { picUrl } from '../../content/course/ko/pics';
 import { audioOf, buildSession, crossedMilestones, grade, lessonsDone, PASS_PCT, shuffle, skillOf, type Answer } from '../session';
 import { compareKo, type SpeakResult } from '../speakCheck';
 import { applyResults, loadProgress, saveProgress } from '../store';
@@ -19,6 +20,11 @@ import { JamoKeyboard } from './Keyboard';
 import { TraceView } from './TraceView';
 
 const LANG = 'ko' as const;
+
+/** So'z rasmi (vektor, kichik fayl): ekranda ko'rinadi, ekran o'qigichga rasm nomi aytiladi. */
+function PicImg({ slug }: { slug: string }) {
+  return <img className="pic-img" src={picUrl(slug)} alt={slug} width={120} height={120} decoding="async" draggable={false} />;
+}
 
 function Speak({ text, label }: { text: string; label?: string }) {
   return (
@@ -37,7 +43,7 @@ function LearnView({ card, onNext, decode }: { card: Card; onNext: () => void; d
   return (
     <div className="ex ex-learn">
       <div className="ex-tag">{L('Yangi')}</div>
-      {card.pic && <div className="pic-big" aria-hidden="true">{card.pic}</div>}
+      {card.pic && <div className="pic-big"><PicImg slug={card.pic} /></div>}
       <div className="big-tx" lang="ko">{card.tx}</div>
       {jamo.length > 1 && <div className="compose" lang="ko" aria-label={L('Bo‘g‘in harflardan yig‘iladi')}>{jamo.join(' + ')} = {card.tx}</div>}
       {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang="ko">{p.syl}</b> = {p.read}</span>)}</div>}
@@ -70,7 +76,7 @@ function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' 
         {ex.options.map((o, i) => {
           const state = chosen === null ? '' : quiet ? (i === chosen ? ' sel' : '') : i === ex.answer ? ' ok' : i === chosen ? ' bad' : '';
           return <button key={o} type="button" className={`opt${state}${pic ? ' pic' : ''}${hearToTx && ex.mode !== 'back' && !pic ? ' ko' : ''}${ex.mode === 'back' ? ' ko' : ''}`} disabled={chosen !== null} lang={ex.mode === 'back' || (ex.mode === 'hear' && hearToTx) ? 'ko' : undefined}
-            onClick={() => { setChosen(i); onDone(i === ex.answer, ex.options[ex.answer]!); }}>{o}</button>;
+            onClick={() => { setChosen(i); onDone(i === ex.answer, pic ? '' : ex.options[ex.answer]!); }}>{pic ? <PicImg slug={o} /> : o}</button>;
         })}
       </div>
       {comp && chosen !== null && !quiet && ex.translation && <div className="ex-trans muted" role="note">{L('Tarjimasi')}: {ex.translation}</div>}
@@ -284,7 +290,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
   const startedAt = useRef(Date.now());
   const skillTally = useRef<Partial<Record<Skill, { ok: number; n: number }>>>({});
   const [finished, setFinished] = useState<FinishResult | null>(null);
-  useEffect(() => { unlockAudio(); preloadAudio(LANG); prefetchAudio(LANG, queue.flatMap(audioOf)); if (!quiet && part?.n !== 2) track('lang_start_ko'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { unlockAudio(); preloadAudio(LANG); prefetchAudio(LANG, queue.flatMap(audioOf)); for (const s of new Set(queue.flatMap((e) => (e.kind === 'learn' && e.card.pic ? [e.card.pic] : e.kind === 'pick' && e.mode === 'pic' ? e.options : [])))) { const im = new Image(); im.src = picUrl(s); } if (!quiet && part?.n !== 2) track('lang_start_ko'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ex = queue[i];
   const total = queue.length;
