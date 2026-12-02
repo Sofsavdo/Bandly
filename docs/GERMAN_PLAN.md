@@ -25,3 +25,9 @@ Mashq generatori (`session.ts`), SRS, 2 qismli dars, ovoz qatlami, imtihon/mock 
 - Hamma darslar «Beta»; nemis tilini biladigan korrektor kontentning 15–20% ni ko'rib chiqishi kerak.
 - Gapirish mashqi: nutq tanish (ElevenLabs Scribe, `de`) mosligini tekshiradi, talaffuz sifatini emas.
 - Audio: ElevenLabs TTS (nemis ovozlari), `scripts/lang/audio.ts de`. Kredit: yangi kalitli hisobda ≈27 mingga yaqin.
+
+## Holat (2026-12)
+- A1 to'liq: tovushlar, 1–17-unit, o'qish moduli R1 (≈ 60 dars).
+- A2 to'liq: 19–30-unit (Perfekt, Akkusativ/Dativ, ajraladigan fe'llar, weil/dass/wenn, qiyoslash, buyruq va o'zlik fe'llari, reja, hamshiralik, ariza, idoralar) + o'qish moduli R2.
+- Qolgan: B1 (xat, intervyu, hamshiralik leksikasi), Goethe formatidagi mock'lar, ona tili egasi tomonidan tekshiruv.
+- Qoida: har darsdagi gap/suhbat/yozuv faqat oldin o'rgatilgan so'zlardan (de.test.ts tekshiradi).
