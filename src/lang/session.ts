@@ -19,7 +19,7 @@ export const sylId = (tx: string): string => `${SYL_PREFIX}${tx}`;
 const sylCard = (tx: string): Card => ({ id: sylId(tx), tx, read: readSyllable(tx), uz: readSyllable(tx), kind: 'syllable' });
 
 /** Karta turiga qarab: mashq javob variantlari nimadan iborat. */
-function answerOf(mode: PickMode, c: Card): string {
+export function answerOf(mode: PickMode, c: Card): string {
   if (mode === 'back') return c.tx;
   if (mode === 'hear') return c.kind === 'letter' || c.kind === 'syllable' ? c.tx : c.uz;
   if (mode === 'see') return c.kind === 'letter' || c.kind === 'syllable' ? c.read : c.uz;
@@ -27,11 +27,15 @@ function answerOf(mode: PickMode, c: Card): string {
 }
 const promptOf = (mode: PickMode, c: Card): string => (mode === 'hear' ? '' : mode === 'back' ? c.uz : c.tx);
 
+/** Javob turi: harf/bo'g'in (yozuv belgisi yoki o'qilishi) va so'z/ibora (o'zbekcha ma'no yoki koreyscha so'z) — ularni variantlarda aralashtirib bo'lmaydi. */
+const isSymbol = (c: Card): boolean => c.kind === 'letter' || c.kind === 'syllable';
+
 function distractors(card: Card, mode: PickMode, pool: Card[], rnd: Rnd, n: number): string[] {
   const correct = answerOf(mode, card);
   const seen = new Set<string>([correct]);
-  const sameKind = shuffle(pool.filter((p) => p.id !== card.id && p.kind === card.kind), rnd);
-  const rest = shuffle(pool.filter((p) => p.id !== card.id && p.kind !== card.kind), rnd);
+  const same = pool.filter((p) => isSymbol(p) === isSymbol(card));
+  const sameKind = shuffle(same.filter((p) => p.id !== card.id && p.kind === card.kind), rnd);
+  const rest = shuffle(same.filter((p) => p.id !== card.id && p.kind !== card.kind), rnd);
   // Bo'g'in o'qishda eng foydali chalg'ituvchi: bir xil undosh yoki bir xil unlili bo'g'inlar
   const near = card.kind === 'syllable' ? shuffle(pool.filter((p) => { const a = decompose(card.tx), b = decompose(p.tx); return p.id !== card.id && !!a && !!b && (a.cho === b.cho || a.jung === b.jung); }), rnd) : [];
   const out: string[] = [];
@@ -70,24 +74,34 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   const own = lesson.cards;
   const unseen = own.filter((c) => !srs[c.id]);
 
-  // 1) O'rgatish: yangi kartalar 3 tadan: ko'rsatish → darhol eslash
+  // 1) O'rgatish: ENG MUHIM QOIDA — hech narsa tanishtirilmasdan savol bo'lmaydi. Yangi kartalarning HAMMASI 3 tadan «ko'rsatish → darhol eslash» bilan o'tadi;
+  //    savol variantlari faqat o'quvchi shu paytgacha ko'rgan kartalardan. Tartib: harflar → bo'g'inlar (o'qishni mashq qilish) → so'z va iboralar.
   const teach: Exercise[] = [];
-  // Variantlar faqat o'quvchi shu paytgacha ko'rgan kartalardan (oldingi darslar + hozirgacha o'rgatilganlar): hali tanishtirilmagan harf javob variantida chiqmaydi
-  const earlierCards = new Set(allLessons.slice(0, Math.max(0, idx)).flatMap((l) => l.cards).map((c) => c.id));
-  const taught: Card[] = [];
-  for (let i = 0; i < Math.min(unseen.length, 6); i += 3) {
-    const g = unseen.slice(i, i + 3);
-    for (const c of g) teach.push({ kind: 'learn', card: c });
-    taught.push(...g);
-    const seenPool = pool.filter((c) => earlierCards.has(c.id) || taught.some((t) => t.id === c.id));
-    for (const c of shuffle(g, rnd)) { const p = makePick(c, c.kind === 'letter' ? 'hear' : 'see', seenPool, rnd); if (p) teach.push(p); }
-  }
+  const earlierCards = new Set(earlier.flatMap((l) => l.cards).map((c) => c.id));
+  const shown: Card[] = [];
+  const hangulLesson = lesson.id.startsWith('ko.h');
+  const introduce = (cards: Card[]): void => {
+    for (let i = 0; i < cards.length; i += 3) {
+      const g = cards.slice(i, i + 3);
+      for (const c of g) teach.push({ kind: 'learn', card: c });
+      shown.push(...g);
+      const seenPool = [...pool.filter((c) => earlierCards.has(c.id)), ...shown];
+      for (const c of shuffle(g, rnd)) {
+        const p = makePick(c, c.kind === 'letter' || c.kind === 'syllable' ? 'hear' : 'see', seenPool, rnd);
+        if (p) teach.push(hangulLesson && p.kind === 'pick' && p.mode === 'see' ? { ...p, hint: c.read } : p);
+      }
+    }
+  };
+  const syllableCards = (lesson.syllables ?? []).slice(0, 4).filter((t) => !srs[sylId(t)]).map(sylCard);
+  introduce(unseen.filter((c) => c.kind === 'letter'));
+  introduce(syllableCards);
+  introduce(unseen.filter((c) => c.kind !== 'letter'));
 
   // 2) Aralash mashq: har kartaga 2 xil turdagi savol
   const mid: Exercise[] = [];
   for (const c of own) {
-    const modes = shuffle(MODES[c.kind], rnd).slice(0, 2);
-    for (const m of modes) { const p = makePick(c, m, pool, rnd); if (p) mid.push(p); }
+    const modes = shuffle(MODES[c.kind], rnd).slice(0, unseen.includes(c) ? 1 : 2); // bu sessiyada yangi o'rgatilgan kartaga o'rgatish savoli birinchi eslash edi: aralash mashqda 1 ta savol yetadi
+    for (const m of modes) { const p = makePick(c, m, pool, rnd); if (p) mid.push(hangulLesson && m === 'see' && p.kind === 'pick' && c.kind !== 'letter' ? { ...p, hint: c.read } : p); }
   }
   // Hangul bo'g'inlari: o'qish (asosiy ko'nikma) va eshitib tanish
   const syls = shuffle(lesson.syllables ?? [], rnd);
@@ -137,7 +151,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
 
   // Hajm: o'rgatish va ishlab chiqarish saqlanadi, o'rtadagi aralash mashq qisqartiriladi
   // Takrorlash mashqlari qisqartirishda tushib qolmaydi: o'rtadagi aralash mashqlar orasiga teng taqsimlab qo'yiladi
-  const room = Math.max(4, max - teach.length - tail.length - reviews.length);
+  const room = Math.max(6, max - teach.length - tail.length - reviews.length);
   const core = mixed.slice(0, room);
   const step = Math.max(1, Math.floor(core.length / (reviews.length + 1)));
   reviews.forEach((r, k) => core.splice(Math.min(core.length, (k + 1) * step + k), 0, r));

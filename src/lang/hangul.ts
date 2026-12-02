@@ -38,6 +38,13 @@ export function readSyllable(ch: string): string {
 /** So'z/ibora o'qilishi: bo'g'inlar birlashtiriladi; bo'sh joy saqlanadi. */
 export function readText(s: string): string { return [...s].map((c) => (c === ' ' ? ' ' : readSyllable(c))).join(''); }
 
+/** So'zni bo'g'inlarga ajratib, har birining o'qilishini beradi (o'qishni o'rganayotganlar uchun: 아이 → 아 = a, 이 = i). */
+export function breakdown(tx: string): { syl: string; read: string }[] {
+  return [...tx].filter((c) => isSyllable(c)).map((c) => ({ syl: c, read: readSyllable(c) }));
+}
+/** Bo'g'inning harflari: 나 → ㄴ + ㅏ (yig'ilishini ko'rsatish uchun). */
+export function jamoOf(syl: string): string[] { const d = decompose(syl); return d ? [d.cho, d.jung, d.jong].filter(Boolean) : []; }
+
 // ---------------- Jamo klaviaturasi (IME avtomati) ----------------
 const V2: Record<string, string> = { 'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ' };
 const C2: Record<string, string> = { 'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ' };
