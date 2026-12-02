@@ -73,8 +73,8 @@ let scenario = '';
 const talkChecked = new WeakSet<object>();
 async function checkTalkLayout(p: import('playwright').Page): Promise<void> {
   if (talkChecked.has(p)) return; talkChecked.add(p);
-  const m = await p.evaluate(() => { const ch = document.querySelector('.ex-talk .chat') as HTMLElement; const pb = document.querySelector('.player-body') as HTMLElement; return { inner: ch.scrollHeight - ch.clientHeight, padBottom: parseFloat(getComputedStyle(pb).paddingBottom) }; });
-  assert.ok(m.inner <= 1, `suhbat (chat) ichki skrolsiz, balandligi cheklanmagan (ichki ${m.inner}px)`);
+  const m = await p.evaluate(() => { const ch = document.querySelector('.ex-talk .chat') as HTMLElement; const pb = document.querySelector('.player-body') as HTMLElement; const cs = getComputedStyle(ch); return { capped: cs.maxHeight !== 'none' || cs.overflowY === 'auto' || cs.overflowY === 'scroll', padBottom: parseFloat(getComputedStyle(pb).paddingBottom) }; });
+  assert.ok(!m.capped, 'suhbat (chat) balandligi cheklanmagan va ichki skrolsiz');
   assert.ok(m.padBottom < 120, `javob paneli yo‘q paytda pastki bo‘sh joy katta emas (${m.padBottom}px)`);
   if (process.env.E2E_TALK_SHOT) await p.screenshot({ path: process.env.E2E_TALK_SHOT });
 }
