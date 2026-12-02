@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { COURSES, lessonsOf } from '../content/course';
 import { mergeSnapshot } from '../lib/progressMerge';
 import { decompose, readSyllable } from './hangul';
-import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded } from './session';
+import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness } from './session';
 import { applyResults, markDone } from './store';
 import type { Exercise } from './types';
 
@@ -163,3 +163,34 @@ import { addDaily, localDay, savePlan, todayMinutes } from './store';
   assert.equal(mm.plan.goal, 'fun'); assert.equal(mm.daily.secs, 400);
 }
 console.log('session.test (daraja testi, reja): OK');
+
+// Unit nazorati va tayyorlik
+{
+  const u3 = ko.modules.find((m) => m.id === 'ko.u3')!;
+  assert.ok(!hasExam(ko, ko.modules[0]!), 'Hangul uchun alohida tekshiruv bor'); assert.ok(hasExam(ko, u3));
+  const ex = examItems(ko, u3, seeded(3));
+  assert.ok(ex.length >= 12, `nazorat savollari: ${ex.length}`);
+  assert.ok(ex.some((e) => e.kind === 'build') && ex.some((e) => e.kind === 'write') && ex.some((e) => e.kind === 'pick'));
+  // har dars kamida bitta karta bilan qatnashadi
+  const own = new Map(u3.lessons.map((l) => [l.id, new Set(l.cards.map((c) => c.id))]));
+  for (const l of u3.lessons) assert.ok(ex.some((e) => e.kind === 'pick' && own.get(l.id)!.has(e.cardId)), `${l.id}: nazoratda yo‘q`);
+  assert.notEqual(JSON.stringify(ex), JSON.stringify(examItems(ko, u3, seeded(4))), 'har safar boshqacha');
+  // ochilish: hamma darslar o'tilgach
+  let pr = emptyProgress(); assert.ok(!examOpen(pr, u3));
+  pr = markDone(pr, u3.lessons.map((l) => l.id), 80, 1); assert.ok(examOpen(pr, u3));
+  assert.ok(!examDone(pr, u3.id)); pr = markDone(pr, [examId(u3.id)], 65, 2); assert.ok(!examDone(pr, u3.id), '70% dan past');
+  pr = markDone(pr, [examId(u3.id)], 75, 3); assert.ok(examDone(pr, u3.id));
+  // tayyorlik
+  const r0 = readiness(ko, emptyProgress());
+  assert.equal(r0.pct, 0); assert.ok(!r0.ready); assert.equal(r0.lessons.total, ko.modules.length === 9 ? 32 : r0.lessons.total);
+  assert.ok(r0.exams.total >= 8, 'unit nazoratlari hisoblangan');
+  const all = ko.modules.filter((m) => (m.level ?? 'A1') === 'A1');
+  let full = markDone(emptyProgress(), all.flatMap((m) => m.lessons.map((l) => l.id)), 90, 1);
+  assert.ok(!readiness(ko, full).ready, 'nazoratsiz tayyor emas'); assert.equal(readiness(ko, full).pct, 60);
+  full = markDone(full, all.filter((m) => hasExam(ko, m)).map((m) => examId(m.id)), 90, 2);
+  assert.ok(readiness(ko, full).ready === false, 'ko‘nikma ma’lumoti yo‘q — hali tayyor deb bo‘lmaydi'); assert.equal(readiness(ko, full).pct, 100);
+  full = { ...full, skills: { listen: { ok: 9, n: 10 }, read: { ok: 9, n: 10 }, write: { ok: 8, n: 10 }, speak: { ok: 7, n: 10 } } };
+  assert.ok(readiness(ko, full).ready); assert.equal(readiness(ko, full).skillsAvg, 83);
+  assert.ok(!readiness(ko, { ...full, skills: { ...full.skills!, write: { ok: 1, n: 10 }, read: { ok: 1, n: 10 } } }).ready, 'ko‘nikma past — tayyor emas');
+}
+console.log('session.test (nazorat, tayyorlik): OK');

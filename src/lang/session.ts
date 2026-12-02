@@ -2,7 +2,7 @@
 // takrorlash (SRS) bilan aralashtiradi va javoblarni deterministik tekshiradi. Sof funksiyalar: tasodifiylik tashqaridan beriladi (testlanadi).
 import { isDue } from '../lib/srs';
 import { decompose, normalizeKo, readSyllable } from './hangul';
-import type { Card, Exercise, LangCourse, LangLesson, LangModule, LangProgress, PickMode, Skill, TalkTurn } from './types';
+import type { Card, CefrLevel, Exercise, LangCourse, LangLesson, LangModule, LangProgress, PickMode, Skill, TalkTurn } from './types';
 
 export type Rnd = () => number;
 /** Test uchun barqaror tasodifiy son generatori. */
@@ -269,4 +269,59 @@ export function planSummary(course: LangCourse, progress: LangProgress, minutes:
   const remaining = course.modules.flatMap((m) => m.lessons).filter((l) => !isDone(progress, l.id)).length;
   const perDay = Math.max(1, Math.floor(minutes / 10));
   return { remaining, perDay, days: Math.ceil(remaining / perDay) };
+}
+
+// ---------------- Unit nazorati va tayyorlik ----------------
+export const EXAM_PASS_PCT = 70;
+export const examId = (moduleId: string): string => `exam.${moduleId}`;
+/** Nazorat faqat Hangul bo'lmagan (gap va suhbatli) modullarda. */
+export const hasExam = (course: LangCourse, mod: LangModule): boolean => course.modules[0]?.id !== mod.id && mod.lessons.some((l) => (l.sentences?.length ?? 0) > 0);
+export const examDone = (p: LangProgress, moduleId: string): boolean => (p.done[examId(moduleId)]?.best ?? -1) >= EXAM_PASS_PCT;
+export const examOpen = (p: LangProgress, mod: LangModule): boolean => mod.lessons.every((l) => isDone(p, l.id));
+
+/** Unit nazorati: har darsdan teng ulushda kartalar (eshitish, o'qish, tarjima), gap tuzish va yozish. Jim: javob ko'rsatilmaydi. */
+export function examItems(course: LangCourse, mod: LangModule, rnd: Rnd, picks = 10): Exercise[] {
+  const idx = course.modules.findIndex((m) => m.id === mod.id);
+  const pool = course.modules.slice(0, idx + 1).flatMap((m) => m.lessons).flatMap((l) => l.cards);
+  const kinds: PickMode[] = ['see', 'hear', 'back', 'read'];
+  // darslar bo'yicha navbat bilan: hech bir dars tashlab ketilmaydi
+  const queues = mod.lessons.map((l) => shuffle(l.cards.filter((c) => c.kind !== 'letter'), rnd));
+  const chosen: Card[] = [];
+  for (let r = 0; chosen.length < picks && queues.some((q) => q.length > r); r++) for (const q of queues) { if (q[r] && chosen.length < picks) chosen.push(q[r]!); }
+  const out: Exercise[] = [];
+  for (const [k, c] of chosen.entries()) {
+    const modes = MODES[c.kind].filter((m) => kinds.includes(m));
+    const e = makePick(c, modes[k % modes.length]!, pool, rnd);
+    if (e) out.push(e);
+  }
+  const tail: Exercise[] = [];
+  for (const l of shuffle(mod.lessons.filter((x) => (x.sentences?.length ?? 0) > 0), rnd).slice(0, 3)) {
+    const s = shuffle(l.sentences!, rnd)[0]!;
+    const extra = shuffle(pool.filter((c) => c.kind === 'word' && !s.parts.includes(c.tx)), rnd).slice(0, 1).map((c) => c.tx);
+    tail.push({ kind: 'build', id: s.id, promptUz: s.uz, tiles: shuffle([...s.parts, ...extra], rnd), answer: s.tx, say: s.say ?? s.tx });
+  }
+  for (const l of shuffle(mod.lessons.filter((x) => (x.writing?.length ?? 0) > 0), rnd).slice(0, 2)) {
+    const w = shuffle(l.writing!, rnd)[0]!;
+    tail.push({ kind: 'write', id: w.id, promptUz: w.promptUz, ...(w.hintUz ? { hintUz: w.hintUz } : {}), accept: w.accept });
+  }
+  return [...shuffle(out, rnd), ...tail];
+}
+
+export interface Readiness { level: CefrLevel; lessons: { done: number; total: number }; exams: { passed: number; total: number }; skillsAvg: number | null; pct: number; ready: boolean; todo: string[] }
+/** Daraja tayyorligi: darslar (60%) + unit nazoratlari (40%); «tayyor» — hammasi o'tilgan va ko'nikmalar o'rtacha ≥ 65%. */
+export function readiness(course: LangCourse, p: LangProgress, level: CefrLevel = 'A1'): Readiness {
+  const mods = course.modules.filter((m) => (m.level ?? 'A1') === level);
+  const lessons = mods.flatMap((m) => m.lessons);
+  const exMods = mods.filter((m) => hasExam(course, m));
+  const done = lessons.filter((l) => isDone(p, l.id)).length;
+  const passed = exMods.filter((m) => examDone(p, m.id)).length;
+  const vals = (['listen', 'read', 'write', 'speak'] as const).map((k) => (p.skills && p.skills[k].n >= 3 ? (100 * p.skills[k].ok) / p.skills[k].n : null)).filter((v): v is number => v !== null);
+  const skillsAvg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+  const pct = Math.round(100 * (0.6 * (lessons.length ? done / lessons.length : 0) + 0.4 * (exMods.length ? passed / exMods.length : 1)));
+  const todo: string[] = [];
+  if (done < lessons.length) todo.push('lessons');
+  if (passed < exMods.length) todo.push('exams');
+  if (skillsAvg !== null && skillsAvg < 65) todo.push('skills');
+  const ready = done === lessons.length && passed === exMods.length && (skillsAvg ?? 0) >= 65;
+  return { level, lessons: { done, total: lessons.length }, exams: { passed, total: exMods.length }, skillsAvg, pct, ready, todo };
 }

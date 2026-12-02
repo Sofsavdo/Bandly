@@ -1,7 +1,7 @@
 import { ArrowRight, Check, CheckCircle2, Lock, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { COURSES, lessonById, lessonsOf } from '../content/course';
-import { buildReview, dueCards, hangulCheck, isDone, isUnlocked, nextLesson, PASS_PCT, REVIEW_MIN, weakCards } from '../lang/session';
+import { buildReview, dueCards, examDone, EXAM_PASS_PCT, examId, examItems, examOpen, hangulCheck, hasExam, isDone, isUnlocked, nextLesson, PASS_PCT, readiness, REVIEW_MIN, weakCards } from '../lang/session';
 import { loadProgress, markDone, saveProgress, savePlan, skillPct, todayMinutes } from '../lang/store';
 import { dayKey, displayStreak } from '../lib/game';
 import { getProfile } from '../lib/store';
@@ -9,7 +9,7 @@ import { getAccount } from '../lib/account';
 import { recorderSupported } from '../lib/voiceTurn';
 import { Placement } from '../lang/ui/Placement';
 import { Player } from '../lang/ui/Player';
-import type { LangCourse, LangLesson, Skill } from '../lang/types';
+import type { LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
 import { track } from '../lib/track';
 import { L } from '../i18n';
 import '../lang/lang.css';
@@ -29,6 +29,7 @@ function Screens({ hash }: { hash: string }) {
   if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={KO} />;
   if (lang === 'ko' && lessonId === 'review') return <ReviewScreen course={KO} />;
   if (lang === 'ko' && lessonId === 'placement') return <Placement course={KO} onDone={go} />;
+  if (lang === 'ko' && lessonId?.startsWith('exam-')) { const mod = KO.modules.find((x) => x.id === lessonId.slice(5)); if (mod && hasExam(KO, mod)) return <ExamScreen course={KO} mod={mod} />; }
   if (lang === 'ko' && lessonId) { const l = lessonById(KO, lessonId); if (l) return <LessonScreen key={l.id} course={KO} lesson={l} />; }
   if (lang === 'ko') return <CourseMap course={KO} />;
   return <Hub />;
@@ -76,6 +77,7 @@ function CourseMap({ course }: { course: LangCourse }) {
         {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go('#/til/ko/check')}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
       </section>
       <PlanCard course={course} />
+      <ReadinessCard course={course} />
       <ReviewCard course={course} />
       <SkillsCard course={course} />
       {course.modules.map((mod) => (
@@ -96,6 +98,7 @@ function CourseMap({ course }: { course: LangCourse }) {
               );
             })}
           </ol>
+          {hasExam(course, mod) && <ExamRow course={course} mod={mod} />}
         </section>
       ))}
     </div>
@@ -257,6 +260,57 @@ function PlanCard({ course }: { course: LangCourse }) {
       <div className="pbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Bugungi maqsad')}><i style={{ width: `${pct}%` }} /></div>
       <p className="muted">{min >= plan.minutes ? L('Zo‘r! Yana mashq qilsangiz — yaxshi, qilmasangiz ham seriyangiz saqlanadi.') : L('Bugun: {0} / {1} daqiqa', [min, plan.minutes])}{streak > 0 ? ` · ${L('Seriya: {0} kun', [streak])}` : ''}</p>
       <button type="button" className="link-btn" onClick={() => go('#/til/ko/placement')}>{L('Rejani o‘zgartirish yoki testni qayta topshirish')}</button>
+    </section>
+  );
+}
+
+/** Unit nazorati qatori: hamma darslar o'tilgach ochiladi; 70% dan o'tadi. */
+function ExamRow({ course, mod }: { course: LangCourse; mod: LangModule }) {
+  const p = useMemo(() => loadProgress(course.id), [course]);
+  const open = examOpen(p, mod); const done = examDone(p, mod.id); const best = p.done[examId(mod.id)]?.best;
+  return (
+    <button type="button" className={`lesson-row exam-row${done ? ' done' : ''}${open ? '' : ' locked'}`} disabled={!open} onClick={() => go('#/til/ko/exam-' + mod.id)}>
+      <span className="lr-ico" aria-hidden="true">{done ? <CheckCircle2 size={22} /> : open ? <Sparkles size={20} /> : <Lock size={18} />}</span>
+      <span className="lr-main"><b>{L('Unit nazorati')}</b><small>{open ? L('Unitdagi hamma darslardan aralash test. O‘tish: 70%.') : L('Avval shu unitning hamma darslarini o‘ting.')}</small></span>
+      <span className="lr-meta">{done ? `${best}%` : open ? L('5 daq') : ''}</span>
+    </button>
+  );
+}
+
+/** Unit nazorati (jim test): javob ko'rsatilmaydi; natija xotirada saqlanadi, o'tmasa — qaysi darslarni takrorlash maslahati. */
+function ExamScreen({ course, mod }: { course: LangCourse; mod: LangModule }) {
+  const [res, setRes] = useState<{ pct: number; passed: boolean } | null>(null);
+  const lesson: LangLesson = useMemo(() => ({ id: examId(mod.id), titleUz: L('Unit nazorati'), canDoUz: '', minutes: 5, blocks: [], cards: [] }), [mod]);
+  if (!examOpen(loadProgress(course.id), mod)) return <div className="card lang-done"><h2>{L('Nazorat hali yopiq')}</h2><p className="muted">{L('Avval shu unitning hamma darslarini o‘ting.')}</p><button type="button" className="btn primary" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
+  if (res) {
+    return (
+      <div className="card lang-done">
+        <div className={`done-ring ${res.passed ? 'ok' : 'bad'}`}>{res.pct}%</div>
+        <h2>{res.passed ? L('Unit nazoratidan o‘tdingiz!') : L('Hali tayyor emas')}</h2>
+        <p className="muted">{res.passed ? L('Bu unit mustahkam. Keyingisiga o‘ting.') : L('O‘tish uchun 70% kerak. Unit darslarini yana bir bor mashq qiling va qayta urinib ko‘ring.')}</p>
+        <button type="button" className="btn primary lg" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')} <ArrowRight size={18} aria-hidden="true" /></button>
+        {!res.passed && <button type="button" className="btn" onClick={() => setRes(null)}>{L('Qayta urinish')}</button>}
+      </div>
+    );
+  }
+  return <Player course={course} lesson={lesson} quiet passPct={EXAM_PASS_PCT} build={() => examItems(course, mod, Math.random)} onExit={() => go('#/til/ko')}
+    onFinished={(r) => { if (r.pct >= EXAM_PASS_PCT) saveProgress(course.id, markDone(loadProgress(course.id), [examId(mod.id)], r.pct, Date.now())); track('lang_exam_ko'); setRes({ pct: r.pct, passed: r.pct >= EXAM_PASS_PCT }); }} />;
+}
+
+/** Daraja tayyorligi (A1): darslar + unit nazoratlari + ko'nikmalar. Halol: bu o'z-o'zini baholash, rasmiy imtihon emas. */
+function ReadinessCard({ course }: { course: LangCourse }) {
+  const r = useMemo(() => readiness(course, loadProgress(course.id)), [course]);
+  if (r.lessons.done === 0) return null;
+  return (
+    <section className="card lang-ready" aria-labelledby="rd-h">
+      <h3 id="rd-h">{r.ready ? L('A1 darajasiga tayyorsiz!') : L('A1 daraja tayyorligi')} <span className="muted">· {r.pct}%</span></h3>
+      <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={r.pct} aria-label={L('A1 daraja tayyorligi')}><i style={{ width: `${r.pct}%` }} /></div>
+      <ul className="ready-list">
+        <li className={r.lessons.done === r.lessons.total ? 'ok' : ''}>{L('Darslar')}: {r.lessons.done}/{r.lessons.total}</li>
+        <li className={r.exams.passed === r.exams.total ? 'ok' : ''}>{L('Unit nazoratlari')}: {r.exams.passed}/{r.exams.total}</li>
+        <li className={r.skillsAvg !== null && r.skillsAvg >= 65 ? 'ok' : ''}>{L('Ko‘nikmalar o‘rtachasi')}: {r.skillsAvg === null ? '—' : `${r.skillsAvg}%`} <span className="muted">({L('kerak: 65%')})</span></li>
+      </ul>
+      <p className="muted">{r.ready ? L('Siz kundalik oddiy vaziyatlarda o‘zingizni tushuntira olasiz. Keyingi bosqich — A2. Eslatma: bu o‘z-o‘zini baholash, rasmiy imtihon emas.') : L('A1 — boshlang‘ich daraja: tanishuv, sanash, do‘kon, yo‘l va ish joyidagi eng zarur gaplar. Rasmiy imtihon (EPS-TOPIK) uchun keyingi bosqichlar ham kerak bo‘ladi.')}</p>
     </section>
   );
 }
