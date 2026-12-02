@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { ApiError, createDb, join } from './db';
-import { assessLimit, assessmentUsage, planOf, refundAssessment, useAssessment } from './entitle';
+import { assessLimit, assessmentUsage, hasLangAccess, planOf, refundAssessment, useAssessment } from './entitle';
 import { extend } from './payments';
 
 const T0 = Date.UTC(2026, 10, 17);
 const db = createDb();
+const lang = join(db, 'Lang1', T0);
 const free = join(db, 'Free1', T0), gen = join(db, 'Gen1', T0), ex = join(db, 'Exam1', T0), all = join(db, 'All1', T0);
 const id = (nick: string) => (db.prepare('SELECT id FROM players WHERE nickname = ?').get(nick) as { id: number }).id;
 extend(db, id('Gen1'), 'grammar', 30, T0);
@@ -33,4 +34,10 @@ assert.equal(useAssessment(db, ex.token, 'writing', T0).used, 10, 'provayder xat
 assert.equal(useAssessment(db, ex.token, 'speaking', T0).used, 1, 'writing va speaking alohida hisoblanadi');
 assert.equal(useAssessment(db, ex.token, 'writing', Date.UTC(2026, 11, 2)).used, 1, 'yangi oy');
 assert.deepEqual(assessmentUsage(db, id('All1'), T0), { writing: { used: 0, limit: 20, period: 'month' }, speaking: { used: 0, limit: 20, period: 'month' } });
+// «Tillar» huquqi: o'z obunasi yoki exam+grammar (All Access/Premium); faqat bittasi — yo'q
+void lang;
+extend(db, id('Lang1'), 'lang', 30, T0);
+assert.equal(planOf(db, id('Lang1'), T0), null, 'faqat «Tillar» AI baho tarifi emas');
+assert.deepEqual([hasLangAccess(db, id('Free1'), T0), hasLangAccess(db, id('Gen1'), T0), hasLangAccess(db, id('Exam1'), T0), hasLangAccess(db, id('All1'), T0), hasLangAccess(db, id('Lang1'), T0)], [false, false, false, true, true]);
+assert.equal(hasLangAccess(db, id('Lang1'), T0 + 31 * 86_400_000), false, 'muddati tugagan');
 console.log('entitle.test: OK');

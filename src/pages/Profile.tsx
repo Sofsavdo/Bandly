@@ -11,7 +11,8 @@ import { eraseAccount, getAccount, onAccountChange } from '../lib/account';
 import { JoinForm } from '../components/JoinForm';
 import { SignOutDialog } from '../components/SignOutDialog';
 import { fmtDate } from '../lib/pay';
-import { SALE_PLANS, TRACK_NAME } from '../config';
+import { hasTrack } from '../lib/entitlement';
+import { LANG_PLAN, SALE_PLANS, TRACK_NAME } from '../config';
 import { setSound, sfx, soundOn } from '../lib/fx';
 import { LEVEL_INFO } from '../lib/levels';
 import { ACHIEVEMENTS, levelProgress, dayKey, displayStreak, repairOpen } from '../lib/game';
@@ -57,6 +58,7 @@ export default function Profile() {
     const id = on('voice') && on('exam') && on('grammar') ? 'premium' : on('exam') && on('grammar') ? 'all' : on('exam') ? 'exam' : on('grammar') ? 'general' : null;
     const pl = SALE_PLANS.find((x) => x.id === id);
     if (pl) { const until = Math.min(...pl.tracks.filter((t) => t !== 'mocks').map((t) => u[t]!)); return <span><b className="ok">{pl.title}</b> · {L('{0} gacha', [fmtDate(until)])}</span>; }
+    if (hasTrack(p, 'lang', now)) return <span><b className="ok">{LANG_PLAN.title}</b> · {L('{0} gacha', [fmtDate(u.lang!)])}</span>;
     const demo = (['exam', 'grammar'] as const).filter((t) => p.plan[t]);
     return demo.length ? <span>{L('Demo:')} {demo.map((t) => TRACK_NAME[t]).join(', ')} <small className="muted">{L('(faqat shu qurilmada)')}</small></span> : <span>{L('Bepul tarif')}</span>;
   })();

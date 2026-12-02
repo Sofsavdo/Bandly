@@ -2,13 +2,13 @@ import { setPhoto, getAccount } from './account';
 import { track as trackEvent } from './track';
 import { applyServerPlans, getProfile } from './store';
 import type { TrackId } from './types';
-import { applyServerLimits, type PlanId } from '../config';
+import { applyServerLimits, type PayPlanId } from '../config';
 import { L } from '../i18n';
 
-export interface PayConfig { enabled: boolean; demo: boolean; promo?: { startsAt: number | null; endsAt: number | null; now: number }; limits?: import('../config').ServerLimits; periods: { days: number; label: string; note?: string | null; prices: Record<PlanId, number> }[] }
+export interface PayConfig { enabled: boolean; demo: boolean; promo?: { startsAt: number | null; endsAt: number | null; now: number }; limits?: import('../config').ServerLimits; periods: { days: number; label: string; note?: string | null; prices: Record<PayPlanId, number> }[] }
 export interface PayView { id: string; status: 'pending' | 'prepared' | 'success' | 'cancelled' | 'failed' | 'expired'; track: string; days: number; amount: number; pay_amount: number | null; card: string | null; expire_at: number; expires_in: number }
 
-export type PayTrack = PlanId | 'pass_day' | 'pass_week';
+export type PayTrack = PayPlanId | 'pass_day' | 'pass_week';
 export const PAY_EVENT = 'sellzen:pay';
 const OPEN_KEY = 'bandly.pay.open';
 
@@ -66,7 +66,7 @@ export const fmtDate = (ms: number): string => new Date(ms).toLocaleDateString('
 export async function initPay(): Promise<void> {
   const c = await payConfig();
   if (c.enabled && !c.demo) {
-    if (!getAccount()) applyServerPlans({ exam: null, grammar: null, mocks: null, voice: null });
+    if (!getAccount()) applyServerPlans({ exam: null, grammar: null, mocks: null, voice: null, lang: null });
     else await refreshEntitlements();
   } else if (getAccount()) await refreshEntitlements();
   setInterval(() => void refreshEntitlements(), 5 * 60_000);

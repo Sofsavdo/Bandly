@@ -12,7 +12,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return j as T;
 }
 const ROLE_UZ: Record<string, string> = { admin: 'admin', methodologist: L('metodist'), creator: L('hamkor (bloger)'), teacher: L('o‘qituvchi'), sales: L('operator (sotuv)') };
-const TRACK_UZ: Record<string, string> = { exam: L('Imtihon'), grammar: 'General English', mocks: L('Mock'), general: 'General English', all: 'All Access', premium: 'Premium', voice: L('Ovozli ustoz') };
+const TRACK_UZ: Record<string, string> = { exam: L('Imtihon'), grammar: 'General English', mocks: L('Mock'), general: 'General English', all: 'All Access', premium: 'Premium', voice: L('Ovozli ustoz'), lang: L('Tillar') };
 const STATUS_UZ: Record<string, string> = { success: L('to‘langan'), pending: L('kutilmoqda'), prepared: L('kutilmoqda'), cancel: L('bekor'), cancelled: L('bekor'), expired: L('muddati o‘tgan'), error: L('xato') };
 /** All Access = barcha yo'llar bir xil muddatgacha: bitta qator bo'lib ko'rinadi. */
 function groupSubs(subs: { track: string; until: number }[]): { track: string; until: number }[] {
@@ -52,7 +52,7 @@ export function UsersPanel() {
       </form>
       <div className="row" style={{ marginTop: 10 }}>
         <span className="muted" style={{ fontSize: 13 }}>{L('Qo‘lda obuna:')}</span>
-        <select value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={L('Tarif')}>{['all', 'premium', 'general', 'exam'].map((t) => <option key={t} value={t}>{TRACK_UZ[t]}</option>)}</select>
+        <select value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={L('Tarif')}>{['all', 'premium', 'general', 'exam', 'lang'].map((t) => <option key={t} value={t}>{TRACK_UZ[t]}</option>)}</select>
         <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label={L('Muddat')}>{[7, 30, 90, 365].map((d) => <option key={d} value={d}>{L('{0} kun', [d])}</option>)}</select>
         <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={L('Sabab (majburiy)')} aria-label={L('Sabab')} style={{ ...inputStyle, flex: '1 1 160px' }} />
       </div>

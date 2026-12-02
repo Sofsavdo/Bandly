@@ -21,6 +21,10 @@ assert.deepEqual(tracksOf('all'), ['exam', 'grammar', 'mocks']);
 assert.deepEqual(tracksOf('general'), ['grammar', 'mocks']);
 assert.deepEqual(tracksOf('grammar'), ['grammar'], 'eski to‘lov yozuvi');
 assert.deepEqual(tracksOf('hack'), []);
+// «Tillar» tarifi: alohida 'lang' yo‘li, oylik 79 000, admin narxi almashtiradi, grant ham ishlaydi
+assert.deepEqual(tracksOf('lang'), ['lang']);
+assert.deepEqual([30, 90, 365].map((d) => priceFor('lang', d, {})), [79_000, 213_000, 790_000]);
+assert.equal(priceFor('lang', 30, { PLAN_PRICE_LANG: '49000' }), 49_000);
 
 // ---- Imzo ----
 assert.equal(hamyonSign(cfg, 'p1', '79000'), hamyonSign(cfg, 'p1', 79000));

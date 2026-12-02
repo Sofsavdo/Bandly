@@ -1,6 +1,6 @@
 // Admin → Analitika → O'sish: Analytics 2.0 kohorta hisobotlari (server/userEvents.ts cohortReport).
 // Barcha foizlar noyob o'quvchilar bo'yicha; hodisalar yig'indisi bo'lingan joy yo'q. Shaxsiy ma'lumot ko'rsatilmaydi.
-import { SALE_PLANS } from '../config';
+import { LANG_PLAN, SALE_PLANS } from '../config';
 import { L } from '../i18n';
 
 export interface Cohort2 {
@@ -63,7 +63,7 @@ export function CohortPanel({ c }: { c: Cohort2 }) {
         <h4>{L('Tariflar bo‘yicha daromad')}</h4>
         <div className="table-scroll"><table className="data wrap">
           <thead><tr><th>{L('Tarif')}</th><th>{L('To‘lovlar')}</th><th>{L('Daromad')}</th></tr></thead>
-          <tbody>{c.period.byPlan.map((p) => <tr key={p.plan}><td>{SALE_PLANS.find((x) => x.id === p.plan)?.title ?? p.plan}</td><td>{num(p.payments)}</td><td>{num(p.revenue)} {L('so‘m')}</td></tr>)}</tbody>
+          <tbody>{c.period.byPlan.map((p) => <tr key={p.plan}><td>{SALE_PLANS.find((x) => x.id === p.plan)?.title ?? (p.plan === 'lang' ? LANG_PLAN.title : p.plan)}</td><td>{num(p.payments)}</td><td>{num(p.revenue)} {L('so‘m')}</td></tr>)}</tbody>
         </table></div>
       </>}
       {!!c.period.payAttempts?.length && <>

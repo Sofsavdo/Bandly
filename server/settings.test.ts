@@ -122,4 +122,12 @@ assert.ok(audit.n >= 3);
   assert.equal(settingValue('PLAN_ALL_VOICE_MINUTES', e5), 100, 'migratsiya ikkinchi marta ishlamaydi: adminning yangi qiymati saqlanadi');
   const pl = publicLimits(e5).plans; assert.equal(pl.premium.voiceDaily, 15); assert.equal(pl.premium.voiceMin, 450);
 }
+// «Tillar» tarifi: standart — to'lov o'chiq (0), admin 1 (ogohlantirish) / 2 (qulf) qiladi; narx sozlanadi
+{
+  const ml = createDb(); const el: NodeJS.ProcessEnv = {}; ensureSettings(ml, el);
+  assert.equal(publicLimits(el).lang.paywall, 0, 'standart: A2+ hamma uchun ochiq');
+  assert.equal(settingValue('PLAN_PRICE_LANG', el), 79_000);
+  updateSettings(ml, { LANG_PAYWALL: 2, PLAN_PRICE_LANG: 59_000 }, null, Date.now(), el);
+  assert.equal(publicLimits(el).lang.paywall, 2); assert.equal(settingValue('PLAN_PRICE_LANG', el), 59_000);
+}
 console.log('settings.test: OK');

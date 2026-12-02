@@ -150,15 +150,15 @@ export function consumeGame(): boolean {
 /** Hisobdan chiqilganda: serverdan kelgan obunalar bu qurilmada qolmaydi. */
 export function clearServerPlans(): void {
   if (!Object.values(state.planUntil).some(Boolean)) return;
-  commit({ ...state, plan: { exam: false, grammar: false, mocks: false, voice: false }, planUntil: { exam: null, grammar: null, mocks: null, voice: null } });
+  commit({ ...state, plan: { exam: false, grammar: false, mocks: false, voice: false, lang: false }, planUntil: { exam: null, grammar: null, mocks: null, voice: null, lang: null } });
 }
 
 /** To'lov ulangan rejimda obuna holati faqat serverdan keladi. */
 export function applyServerPlans(subs: Record<TrackId, number | null>): void {
   const now = Date.now();
   const on = (t: TrackId) => !!subs[t] && subs[t]! > now;
-  const plan = { exam: on('exam'), grammar: on('grammar'), mocks: on('mocks'), voice: on('voice') };
-  commit({ ...state, plan, planUntil: { exam: subs.exam, grammar: subs.grammar, mocks: subs.mocks, voice: subs.voice ?? null } });
+  const plan = { exam: on('exam'), grammar: on('grammar'), mocks: on('mocks'), voice: on('voice'), lang: on('lang') };
+  commit({ ...state, plan, planUntil: { exam: subs.exam, grammar: subs.grammar, mocks: subs.mocks, voice: subs.voice ?? null, lang: subs.lang ?? null } });
 }
 export function setPlan(track: TrackId, on: boolean): void {
   commit({ ...state, plan: { ...state.plan, [track]: on } });
