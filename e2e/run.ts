@@ -310,7 +310,10 @@ try {
     const audio: string[] = []; const bad: string[] = [];
     c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/ko/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: 'Koreys tili' }).first().waitFor({ timeout: 10000 });
-    assert.ok(await c.p.getByRole('button', { name: /Xabar bering/ }).isVisible(), 'nemis tili kutish ro‘yxati');
+    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 4, 'nemis, rus, turk, arab: kutish ro‘yxati');
+    await c.p.getByRole('button', { name: /Xabar bering/ }).nth(1).click(); // rus
+    await c.p.getByRole('button', { name: /Qayd etildi/ }).waitFor({ timeout: 3000 });
+    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 3, 'bosilgani qayd etildi');
     await c.p.getByRole('button', { name: /Boshlash/ }).first().click(); await c.p.waitForURL(/#\/til\/ko$/);
     // 2-dars qulf, 1-dars ochiq
     await c.p.locator('.lesson-row').first().waitFor({ timeout: 10000 });
