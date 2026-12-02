@@ -530,8 +530,10 @@ try {
     while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
       if (await c.p.locator('.ex-pass').count()) {
         seenPass = true; assert.ok(await c.p.locator('.ex-ques').count(), 'savol ko‘rsatilgan');
-        await c.p.locator('.opts .opt:not(:disabled)').first().click();
-        trans = trans || (await c.p.locator('.ex-trans').count()) > 0; continue;
+        trans = trans || (await c.p.locator('.ex-trans').count()) > 0;
+        if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+        const en = c.p.locator('.opts .opt:not(:disabled)'); if (await en.count()) { await en.first().click(); await c.p.waitForTimeout(80); trans = trans || (await c.p.locator('.ex-trans').count()) > 0; continue; }
+        await c.p.waitForTimeout(60); continue;
       }
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
