@@ -31,3 +31,4 @@ Mashq generatori (`session.ts`), SRS, 2 qismli dars, ovoz qatlami, imtihon/mock 
 - A2 to'liq: 19–30-unit (Perfekt, Akkusativ/Dativ, ajraladigan fe'llar, weil/dass/wenn, qiyoslash, buyruq va o'zlik fe'llari, reja, hamshiralik, ariza, idoralar) + o'qish moduli R2.
 - Qolgan: B1 (xat, intervyu, hamshiralik leksikasi), Goethe formatidagi mock'lar, ona tili egasi tomonidan tekshiruv.
 - Qoida: har darsdagi gap/suhbat/yozuv faqat oldin o'rgatilgan so'zlardan (de.test.ts tekshiradi).
+- Kasblar: A2 asosiy kursi umumiy ish joyiga moslangan (qurilish, ombor, zavod, oshxona, ofis). Ixtiyoriy kasb modullari (`optional: true`, bir-biridan mustaqil, asosiy kurs tugagach ochiladi): hamshiralik (k1), qurilish va ustaxona (k2), haydovchi va ombor (k3), oshxona/restoran/mehmonxona (k4). Keyingi kasblar: zavod va ishlab chiqarish, savdo, tozalash, bog‘bonchilik/dehqonchilik.
