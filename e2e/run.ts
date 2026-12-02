@@ -69,6 +69,16 @@ const api = async (path: string, init: RequestInit & { token?: string } = {}) =>
 const browser = await chromium.launch();
 const problems: string[] = [];
 let scenario = '';
+/** Suhbat (chat) ekrani: chat ichki skrolsiz (balandligi cheklanmagan), javob paneli yo'q paytda pastki bo'sh joy katta emas. Har sahifa uchun bir marta. */
+const talkChecked = new WeakSet<object>();
+async function checkTalkLayout(p: import('playwright').Page): Promise<void> {
+  if (talkChecked.has(p)) return; talkChecked.add(p);
+  const m = await p.evaluate(() => { const ch = document.querySelector('.ex-talk .chat') as HTMLElement; const pb = document.querySelector('.player-body') as HTMLElement; return { inner: ch.scrollHeight - ch.clientHeight, padBottom: parseFloat(getComputedStyle(pb).paddingBottom) }; });
+  assert.ok(m.inner <= 1, `suhbat (chat) ichki skrolsiz, balandligi cheklanmagan (ichki ${m.inner}px)`);
+  assert.ok(m.padBottom < 120, `javob paneli yo‘q paytda pastki bo‘sh joy katta emas (${m.padBottom}px)`);
+  if (process.env.E2E_TALK_SHOT) await p.screenshot({ path: process.env.E2E_TALK_SHOT });
+}
+
 async function page(init?: (ls: Record<string, string>) => void, seed: Record<string, string> = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
   if (init) await ctx.addInitScript(([s]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, [seed]);
@@ -932,6 +942,7 @@ try {
         continue;
       }
       if (await c.p.locator('.ex-talk').count()) {
+        await checkTalkLayout(c.p);
         const o = c.p.locator('.ex-talk .opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); await c.p.waitForTimeout(60); continue; }
         const b = c.p.locator('.ex-talk .btn'); if (await b.count()) { await b.first().click(); continue; }
       }
@@ -983,6 +994,7 @@ try {
         continue;
       }
       if (await c.p.locator('.ex-talk').count()) {
+        await checkTalkLayout(c.p);
         const o = c.p.locator('.ex-talk .opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); await c.p.waitForTimeout(60); continue; }
         const b = c.p.locator('.ex-talk .btn'); if (await b.count()) { await b.first().click(); continue; }
       }
