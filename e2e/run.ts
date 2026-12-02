@@ -342,6 +342,7 @@ try {
     while (guard++ < 140) {
       if (await c.p.locator('.lang-done').count()) break;
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+      if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
       if (await c.p.locator('.ex-trace').count()) { // qo'lda yozish: kanvasda chizamiz, tekshiramiz
         traced++; if ((await c.p.locator('.ex-trace .ex-q').innerText()).includes('xotiradan')) memory++;
@@ -395,6 +396,7 @@ try {
       let guard = 0;
       while (guard++ < 160 && !(await until())) {
         if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+        if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
         if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
         if (await c.p.locator('.ex-talk').count()) {
           const o = c.p.locator('.ex-talk .opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); await c.p.waitForTimeout(60); continue; }
@@ -480,6 +482,7 @@ try {
     let guard = 0;
     while (guard++ < 120 && !(await c.p.locator('.lang-done').count())) {
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+      if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       assert.equal(await c.p.locator('.ex-learn').count(), 0, 'nazoratda o‘rgatish yo‘q');
       if (await c.p.locator('.jamo').count()) { for (const k of [0, 5, 9]) await c.p.locator('.jamo-key').nth(k).click(); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
       if (await c.p.locator('.tiles').count()) { const ts = c.p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
@@ -560,10 +563,12 @@ try {
         seenPass = true; assert.ok(await c.p.locator('.ex-ques').count(), 'savol ko‘rsatilgan');
         trans = trans || (await c.p.locator('.ex-trans').count()) > 0;
         if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+        if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
         const en = c.p.locator('.opts .opt:not(:disabled)'); if (await en.count()) { await en.first().click(); await c.p.waitForTimeout(80); trans = trans || (await c.p.locator('.ex-trans').count()) > 0; continue; }
         await c.p.waitForTimeout(60); continue;
       }
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+      if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
       if (await c.p.locator('.match').count()) {
         for (let k = 0; k < 8 && !(await c.p.locator('.fb').count()); k++) {

@@ -92,7 +92,7 @@
 .fb .btn { min-width: 220px; margin-top: 8px; }
 .fb-card { line-height: 1.5; }
 
-.lang-done { text-align: center; display: grid; gap: 12px; justify-items: center; max-width: 560px; margin: 24px auto; }
+.lang-done, .lang-between { text-align: center; display: grid; gap: 12px; justify-items: center; max-width: 560px; margin: 24px auto; }
 .done-ring { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; font: 800 30px var(--display); border: 8px solid var(--line); }
 .done-ring.ok { border-color: var(--green); color: var(--green); } .done-ring.bad { border-color: var(--orange); color: var(--orange); }
 
@@ -195,3 +195,13 @@
 .pic-big { font-size: 84px; line-height: 1.1; margin: 4px 0; }
 .opts.pic-opts { grid-template-columns: 1fr 1fr; }
 .opt.pic { font-size: 54px; line-height: 1; padding: 14px 8px; }
+
+/* Ovoz holati, dars qismlari, bosib eshitiladigan so'zlar */
+.audio-status { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 80; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px -12px rgba(20,22,43,.4); font-size: 13.5px; color: var(--ink-2); max-width: calc(100vw - 24px); }
+.audio-status.bad { border-color: var(--bad, #d9534f); flex-wrap: wrap; justify-content: center; border-radius: 16px; }
+.part-tag { font-size: 12.5px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); border-radius: 999px; padding: 3px 9px; }
+.ann-say { all: unset; cursor: pointer; border-bottom: 1.5px dotted var(--brand); }
+.ann-say:hover, .ann-say:focus-visible { background: var(--brand-50); }
+.d-ko .speak-btn.ref-play { margin-left: 8px; vertical-align: middle; }
+.fb-card .speak-btn.ref-play { margin-left: 6px; vertical-align: middle; }
+.lang-part .small { font-size: 13px; }

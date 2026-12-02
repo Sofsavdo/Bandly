@@ -16625,5 +16625,15 @@
  "≈ 1.5 daqiqa/savol o‘rtacha.": "≈ 1,5 минуты на вопрос в среднем.",
  "✅ {0}: post yuborildi. Uni kanalda qadab qo‘ying (Pin).": "✅ {0}: пост отправлен. Закрепите его в канале (Pin).",
  "❌ {0}: post yuborilmadi — bot kanalda admin va «Xabar yozish» huquqi borligini tekshiring. ({1})": "❌ {0}: пост не отправлен — проверьте, что бот админ канала с правом «Публикация сообщений». ({1})",
- "📲 Ilovani o‘rnatish": "📲 Установить приложение"
+ "📲 Ilovani o‘rnatish": "📲 Установить приложение",
+ "1-qism tugadi!": "Часть 1 пройдена!",
+ "2-qism": "Часть 2",
+ "Brauzer ovozni to‘sdi.": "Браузер заблокировал звук.",
+ "Keyinroq": "Позже",
+ "Keyinroq qaytsangiz, dars boshidan, lekin allaqachon o‘rganganlaringiz qisqaroq o‘tadi.": "Если вернётесь позже, урок начнётся сначала, но уже выученное пройдёт короче.",
+ "Ovoz yuklanmadi (internet sekin bo‘lishi mumkin).": "Звук не загрузился (возможно, медленный интернет).",
+ "Ovoz yuklanmoqda…": "Звук загружается…",
+ "Ovozni yoqish": "Включить звук",
+ "Yaxshi ish. Dam oling yoki davom eting: 2-qism ham taxminan 4 daqiqa.": "Отличная работа. Отдохните или продолжайте: часть 2 тоже около 4 минут.",
+ "davom eting": "продолжайте"
 }

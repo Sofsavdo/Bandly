@@ -648,6 +648,7 @@ try {
       let guard = 0;
       while (guard++ < 160 && !(await p.locator('.ex-speak').count())) {
         if (await p.locator('.fb').count()) { await p.locator('.fb .btn').click(); continue; }
+        if (await p.locator('.lang-between').count()) { await p.locator('.lang-between .btn.primary').click(); continue; }
         if (await p.locator('.ex-learn').count()) { await p.locator('.ex-next').click(); continue; }
         if (await p.locator('.ex-trace').count()) { // qo'lda yozish: kanvasda chizib tekshiramiz
           const box = (await p.locator('.trace-canvas').boundingBox())!;
@@ -684,6 +685,7 @@ try {
       for (let g = 0; g < 80 && !(await p.locator('.lang-done').count()); g++) {
         if (await p.locator('.ex-speak').count()) { await p.getByRole('button', { name: /O‘tkazib yuborish/ }).first().click(); continue; }
         if (await p.locator('.fb').count()) { await p.locator('.fb .btn').click(); continue; }
+        if (await p.locator('.lang-between').count()) { await p.locator('.lang-between .btn.primary').click(); continue; }
         if (await p.locator('.ex-learn').count()) { await p.locator('.ex-next').click(); continue; }
         if (await p.locator('.ex-trace').count()) { const box = (await p.locator('.trace-canvas').boundingBox())!; await p.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.2); await p.mouse.down(); await p.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.8, { steps: 8 }); await p.mouse.up(); await p.getByRole('button', { name: 'Tekshirish' }).click(); await p.locator('.fb').waitFor({ timeout: 4000 }); continue; }
         if (await p.locator('.tiles').count()) { const ts = p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }

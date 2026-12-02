@@ -43,6 +43,11 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 - Reja (`LangProgress.plan`): har 10 daqiqada 1 dars (≈8 daq dars + ≈2 daq takrorlash); tugash muddati taxmin. Xaritada "Bugungi maqsad" (kunlik daqiqa, seriya); qurilmalar o'rtasida birlashadi.
 - Yangi modullar qo'shilganda test ularni avtomatik qamrab oladi (modullar ketma-ketligi bo'yicha).
 
+## Dars qismlari va ovoz ishonchliligi
+- **Dars 2 qismga bo'linadi** (har biri ≈ 4–5 daqiqa): `buildSession` bir marta quriladi, `splitSession` uni o'rtaga eng yaqin joyda kesadi (yangi karta bilan uning savoli orasida emas). 1-qism natijalari (SRS, XP) darhol saqlanadi, lekin dars «o'tilgan» bo'lmaydi: u `<dars>.p1` kaliti bilan yoziladi (xaritada «1/2 · davom eting»). Darsni 2-qism yopadi: foiz ikkala qism bo'yicha umumiy; bosqich (milestone) va `lang_done_ko` faqat shunda hisoblanadi.
+- **Ovoz** (`src/lang/audio.ts`): bitta umumiy `<audio>` elementi, birinchi bosishda (`unlockAudio`) «ochiladi» — iOS/Safari bosishsiz chalishga shundan keyin ruxsat beradi. Sessiya fayllari oldindan yuklanadi (`prefetchAudio`, blob xotirada), holat (`loading/failed/blocked`) `AudioStatus` orqali ko'rinadi va «Ovozni yoqish» tugmasi bor. `audio.test.ts` sekin internet, uzilish, HTML-200, to'silish holatlarini tekshiradi; `content.test.ts` har bir sessiyadagi har bir `say` fayli borligini (`audioOf`) tekshiradi.
+- Suhbat namunasi qatorlari va dars tushuntirishidagi ovozi bor so'zlar bosib eshitiladi; javobdan keyingi karta yonida ham tinglash tugmasi bor.
+
 ## Navbatdagi ishlar
 - Gapirish (1-bosqich TAYYOR): `speak` mashqi — eshiting, takrorlang; server koreyscha taniydi (`x-expect: ko`), `speakCheck.ts` bo'g'in va jamo darajasida solishtiradi, aniq maslahat beradi (nafasli/tarang undosh, lab shakli, patchim). Bu "tanish mosligi": tizim sizni tushundimi — akustik baho emas. Keyingi bosqich: Gemini audio baholash (talaffuzni eshitib), nemis uchun `x-expect: de`.
 - Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).

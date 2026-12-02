@@ -16625,5 +16625,15 @@
  "≈ 1.5 daqiqa/savol o‘rtacha.": "≈ 1.5 minutes per question on average.",
  "✅ {0}: post yuborildi. Uni kanalda qadab qo‘ying (Pin).": "✅ {0}: the post was sent. Pin it in the channel.",
  "❌ {0}: post yuborilmadi — bot kanalda admin va «Xabar yozish» huquqi borligini tekshiring. ({1})": "❌ {0}: the post was not sent — check that the bot is an admin of the channel with the “Post messages” right. ({1})",
- "📲 Ilovani o‘rnatish": "📲 Install the app"
+ "📲 Ilovani o‘rnatish": "📲 Install the app",
+ "1-qism tugadi!": "Part 1 done!",
+ "2-qism": "Part 2",
+ "Brauzer ovozni to‘sdi.": "The browser blocked the sound.",
+ "Keyinroq": "Later",
+ "Keyinroq qaytsangiz, dars boshidan, lekin allaqachon o‘rganganlaringiz qisqaroq o‘tadi.": "If you come back later, the lesson starts over, but what you already learned will go faster.",
+ "Ovoz yuklanmadi (internet sekin bo‘lishi mumkin).": "The audio did not load (the internet may be slow).",
+ "Ovoz yuklanmoqda…": "Loading audio…",
+ "Ovozni yoqish": "Turn sound on",
+ "Yaxshi ish. Dam oling yoki davom eting: 2-qism ham taxminan 4 daqiqa.": "Nice work. Rest or keep going: part 2 is also about 4 minutes.",
+ "davom eting": "continue"
 }
