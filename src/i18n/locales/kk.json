@@ -16634,7 +16634,6 @@
  "Ovozni yoqish": "Дыбысты қосу",
  "Yaxshi ish. Dam oling yoki davom eting: 2-qism ham taxminan 4 daqiqa.": "Жарайсың. Дем алыңыз немесе жалғастырыңыз: 2-бөлім де шамамен 4 минут.",
  "davom eting": "жалғастырыңыз",
- "A1 dan boshlab: ish va Ausbildung uchun nemis tili. Tayyorlanmoqda: tayyor bo‘lganda birinchi bo‘lib xabar olishni xohlaysizmi?": "A1-ден бастап: жұмыс пен Ausbildung үшін неміс тілі. Дайындалуда: дайын болғанда бірінші болып хабар алғыңыз келе ме?",
  "Arab tili": "Араб тілі",
  "Harflar va o‘qish, ish va safar uchun kundalik iboralar. Tez kunda.": "Әріптер мен оқу, жұмыс пен сапарға арналған күнделікті сөйлемдер. Жақында.",
  "Kundalik gaplashuv, o‘qish va sertifikat imtihoniga tayyorgarlik. Tez kunda.": "Күнделікті сөйлесу, оқу және сертификат емтиханына дайындық. Жақында.",
@@ -16644,7 +16643,6 @@
  "Kutish: turk": "Күту: түрік",
  "Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.": "Ресейге бару және мигрант емтиханына дайындық: тіл, тарих, заң. Жақында.",
  "Rus tili": "Орыс тілі",
- "Tayyorlanmoqda": "Дайындалуда",
  "Tez kunda": "Жақында",
  "Turk tili": "Түрік тілі",
  "Gapni nemischa tuzing": "Сөйлемді немісше құраңыз",
@@ -16652,5 +16650,9 @@
  "Maxsus harflar": "Арнайы әріптер",
  "Nemischa qaysi?": "Немісше қайсы?",
  "Nemischa so‘zlar yonida o‘qilishini ko‘rsatish": "Неміс сөздерінің жанында оқылуын көрсету",
- "Nemischa yozing": "Немісше жазыңыз"
+ "Nemischa yozing": "Немісше жазыңыз",
+ "A1: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik: {0} ta dars. Ish va Ausbildung uchun poydevor.": "A1: дыбыстар мен оқу, танысу, сандар, отбасы, тамақ, уақыт, үй, жол, жұмыс және денсаулық: {0} сабақ. Жұмыс пен Ausbildung үшін негіз.",
+ "Nemis: dars boshladi": "Неміс: сабақ бастады",
+ "Nemis: dars tugatdi": "Неміс: сабақты аяқтады",
+ "Nemis: kursni ochdi": "Неміс: курсты ашты"
 }

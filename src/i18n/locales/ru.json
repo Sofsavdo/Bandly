@@ -16634,7 +16634,6 @@
  "Ovozni yoqish": "Включить звук",
  "Yaxshi ish. Dam oling yoki davom eting: 2-qism ham taxminan 4 daqiqa.": "Отличная работа. Отдохните или продолжайте: часть 2 тоже около 4 минут.",
  "davom eting": "продолжайте",
- "A1 dan boshlab: ish va Ausbildung uchun nemis tili. Tayyorlanmoqda: tayyor bo‘lganda birinchi bo‘lib xabar olishni xohlaysizmi?": "С A1: немецкий для работы и Ausbildung. В разработке: хотите узнать первым, когда будет готов?",
  "Arab tili": "Арабский язык",
  "Harflar va o‘qish, ish va safar uchun kundalik iboralar. Tez kunda.": "Буквы и чтение, повседневные фразы для работы и поездок. Скоро.",
  "Kundalik gaplashuv, o‘qish va sertifikat imtihoniga tayyorgarlik. Tez kunda.": "Повседневная речь, чтение и подготовка к сертификационному экзамену. Скоро.",
@@ -16644,7 +16643,6 @@
  "Kutish: turk": "Ожидают: турецкий",
  "Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.": "Подготовка к поездке в Россию и экзамену для мигрантов: язык, история, законы. Скоро.",
  "Rus tili": "Русский язык",
- "Tayyorlanmoqda": "В разработке",
  "Tez kunda": "Скоро",
  "Turk tili": "Турецкий язык",
  "Gapni nemischa tuzing": "Составьте предложение по-немецки",
@@ -16652,5 +16650,9 @@
  "Maxsus harflar": "Особые буквы",
  "Nemischa qaysi?": "Как это по-немецки?",
  "Nemischa so‘zlar yonida o‘qilishini ko‘rsatish": "Показывать чтение рядом с немецкими словами",
- "Nemischa yozing": "Напишите по-немецки"
+ "Nemischa yozing": "Напишите по-немецки",
+ "A1: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik: {0} ta dars. Ish va Ausbildung uchun poydevor.": "A1: звуки и чтение, знакомство, числа, семья, еда, время, дом, дорога, работа и здоровье: {0} уроков. Основа для работы и Ausbildung.",
+ "Nemis: dars boshladi": "Немецкий: начали урок",
+ "Nemis: dars tugatdi": "Немецкий: закончили урок",
+ "Nemis: kursni ochdi": "Немецкий: открыли курс"
 }

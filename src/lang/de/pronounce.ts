@@ -33,7 +33,6 @@ function word(w: string): string {
       case 'y': out += 'ü'; break;
       case 'ä': out += 'e'; break;
       case 'h': out += isV(p) ? '' : 'h'; break; // unlidan keyingi h — jim (cho'zish belgisi)
-      case 'r': out += i === s.length - 1 && isV(p) && p !== 'e' ? 'a' : 'r'; break; // so'z oxiridagi unli+r ≈ a
       default: out += c;
     }
   }

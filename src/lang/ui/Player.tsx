@@ -145,7 +145,7 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
       const t = await transcribeTurn(rec, 'ko');
       if (!t.text.trim()) { setErr(L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
       const r = compareKo(ex.tx, t.text);
-      setRes(r); setBest((b) => (!b || r.pct > b.pct ? r : b)); setTries((n) => n + 1); setPhase('res'); track('lang_speak_ko');
+      setRes(r); setBest((b) => (!b || r.pct > b.pct ? r : b)); setTries((n) => n + 1); setPhase('res'); track(LANG === 'ko' ? 'lang_speak_ko' : 'lang_speak_de');
     } catch (e) {
       setErr(e instanceof SttError ? e.message : e instanceof SpeechError ? (e.code === 'denied' ? L('Mikrofonga ruxsat berilmagan. Brauzer sozlamalarida ruxsat bering.') : e.code === 'nomic' ? L('Mikrofon topilmadi.') : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')) : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.'));
       setPhase('idle');
@@ -302,7 +302,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
   const startedAt = useRef(Date.now());
   const skillTally = useRef<Partial<Record<Skill, { ok: number; n: number }>>>({});
   const [finished, setFinished] = useState<FinishResult | null>(null);
-  useEffect(() => { unlockAudio(); preloadAudio(LANG); prefetchAudio(LANG, queue.flatMap(audioOf)); for (const s of new Set(queue.flatMap((e) => (e.kind === 'learn' && e.card.pic ? [e.card.pic] : e.kind === 'pick' && e.mode === 'pic' ? e.options : [])))) { const im = new Image(); im.src = picUrl(s); } if (!quiet && part?.n !== 2) track('lang_start_ko'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { unlockAudio(); preloadAudio(LANG); prefetchAudio(LANG, queue.flatMap(audioOf)); for (const s of new Set(queue.flatMap((e) => (e.kind === 'learn' && e.card.pic ? [e.card.pic] : e.kind === 'pick' && e.mode === 'pic' ? e.options : [])))) { const im = new Image(); im.src = picUrl(s); } if (!quiet && part?.n !== 2) track(LANG === 'ko' ? 'lang_start_ko' : 'lang_start_de'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ex = queue[i];
   const total = queue.length;
@@ -338,11 +338,11 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
     const first = part?.n === 1; // 1-qism: faqat takrorlash natijalari va vaqt; dars o'tilmaydi
     const prog = applyResults(prev, first ? partKey(lesson.id) : lesson.id, results.current, first ? partPct : pct, Date.now(), skillTally.current, (Date.now() - startedAt.current) / 1000);
     saveProgress(LANG, prog);
-    if (!first) for (const m of crossedMilestones(lessonsDone(course, prev), lessonsDone(course, prog))) track(`lang_ms_${m}` as 'lang_ms_3');
+    if (!first && course.id === 'ko') for (const m of crossedMilestones(lessonsDone(course, prev), lessonsDone(course, prog))) track(`lang_ms_${m}` as 'lang_ms_3');
     const xp = first ? 5 + Math.round(partPct / 20) : passed ? 15 + Math.round(pct / 10) : 5;
     addXp(xp, 'lesson', `${first ? partKey(lesson.id) : lesson.id}:${dayKey()}`);
     if (passed && !first) { confetti(60); sfx('level'); }
-    if (!first) track('lang_done_ko');
+    if (!first) track(course.id === 'ko' ? 'lang_done_ko' : 'lang_done_de');
     const r = { pct: first ? partPct : pct, passed: first ? true : passed, xp, ok, total: nTot };
     setFinished(r); onFinished(r);
   };
