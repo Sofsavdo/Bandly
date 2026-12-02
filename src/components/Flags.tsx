@@ -13,7 +13,7 @@ function Tri({ broken, tx, ty, rot }: { broken: [boolean, boolean, boolean]; tx:
 
 export function Flag({ code, className }: { code: FlagCode; className?: string }) {
   return (
-    <svg className={`flag${className ? ` ${className}` : ''}`} viewBox="0 0 36 24" aria-hidden="true" focusable="false">
+    <svg className={`cflag${className ? ` ${className}` : ''}`} viewBox="0 0 36 24" aria-hidden="true" focusable="false">
       {code === 'de' && <><rect width="36" height="8" fill="#111" /><rect y="8" width="36" height="8" fill="#dd0000" /><rect y="16" width="36" height="8" fill="#ffce00" /></>}
       {code === 'ru' && <><rect width="36" height="8" fill="#fff" /><rect y="8" width="36" height="8" fill="#0039a6" /><rect y="16" width="36" height="8" fill="#d52b1e" /></>}
       {code === 'ko' && (
