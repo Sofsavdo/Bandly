@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT22: LangModule = {
-  id: 'ko.u22', titleUz: '22-unit: Shart, maqsad, tartib', descUz: '“Agar…”, “…uchun kelganman”, “…dan oldin / keyin” — fikrni bog‘lash.',
+  id: 'ko.u22', titleUz: '27-unit: Shart, maqsad, tartib', descUz: '“Agar…”, “…uchun kelganman”, “…dan oldin / keyin” — fikrni bog‘lash.',
   lessons: [
     mk({
       id: 'ko.u22l1', titleUz: 'Agar: -(으)면', canDoUz: '“Agar yomg‘ir yog‘sa bormayman” kabi shartli gaplarni tuza olasiz', minutes: 9,

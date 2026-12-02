@@ -494,7 +494,7 @@ try {
     const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
     await c.p.goto(`${base}/#/til/ko`);
     await c.p.getByRole('heading', { name: /A1 daraja tayyorligi/ }).waitFor({ timeout: 10000 });
-    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 25, '25 ta unit nazorati qatori (8 ta A1 + 12 ta A2 + 5 ta B1)');
+    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 37, '37 ta unit nazorati qatori (14 ta A1 + 23 ta A2: har bir unit uchun bittadan)');
     assert.equal(await c.p.locator('.exam-row:not(.locked)').count(), 2, '1- va 2-unit nazorati ochiq, qolganlari yopiq');
     await rows.first().click(); await c.p.waitForURL(/#\/til\/ko\/exam-ko\.u1$/);
     await c.p.locator('.player').waitFor({ timeout: 8000 });
@@ -571,7 +571,7 @@ try {
   });
 
   await step('KO-7. Koreys kursi: matnni tushunish (belgi/e’lon): matn + savol + javobdan keyin tarjima; audio 404 emas', async () => {
-    const ids = ['ko.h1', 'ko.h2', 'ko.h3', 'ko.h4', 'ko.h5', 'ko.h6', 'ko.h7', 'ko.h8']; for (let u = 1; u <= 25; u++) for (let k = 1; k <= 3; k++) ids.push(`ko.u${u}l${k}`);
+    const ids = ['ko.h1', 'ko.h2', 'ko.h3', 'ko.h4', 'ko.h5', 'ko.h6', 'ko.h7', 'ko.h8']; for (let u = 1; u <= 36; u++) for (let k = 1; k <= 3; k++) ids.push(`ko.u${u}l${k}`); for (let k = 1; k <= 3; k++) ids.push(`ko.r0l${k}`);
     const done: Record<string, { n: number; best: number; at: number }> = {}; for (const id of ids) done[id] = { n: 1, best: 90, at: 1 };
     const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
     const bad: string[] = []; c.p.on('response', (r) => { if (r.url().includes('/audio/ko/') && r.status() >= 400) bad.push(r.url()); });

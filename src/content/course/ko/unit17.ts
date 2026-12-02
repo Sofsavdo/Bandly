@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT17: LangModule = {
-  id: 'ko.u17', titleUz: '17-unit: Shaharda yurish', descUz: 'Metro va transfer, taksi, ko‘chadan o‘tish va yo‘l so‘rash.',
+  id: 'ko.u17', titleUz: '22-unit: Shaharda yurish', descUz: 'Metro va transfer, taksi, ko‘chadan o‘tish va yo‘l so‘rash.',
   lessons: [
     mk({
       id: 'ko.u17l1', titleUz: 'Metro va transfer', canDoUz: 'Metroda liniya, chiqish va transferni so‘rab-tushuna olasiz', minutes: 10,

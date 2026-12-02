@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT23: LangModule = {
-  id: 'ko.u23', titleUz: '23-unit: Qachon, yoki, lekin', descUz: '“…-ganda”, “…yoki…”, “…-di-yu, lekin…” — gapni tabiiy bog‘lash.',
+  id: 'ko.u23', titleUz: '28-unit: Qachon, yoki, lekin', descUz: '“…-ganda”, “…yoki…”, “…-di-yu, lekin…” — gapni tabiiy bog‘lash.',
   lessons: [
     mk({
       id: 'ko.u23l1', titleUz: '-(으)ㄹ 때: “…-ganda”', canDoUz: '“Kasal bo‘lganda kasalxonaga boraman” kabi vaqtni bildira olasiz', minutes: 9,

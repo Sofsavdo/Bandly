@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT24: LangModule = {
-  id: 'ko.u24', titleUz: '24-unit: Ish joyi: sohalar, vaqt, hurmat', descUz: 'Ish sohasi so‘zlari, ish vaqti va to‘lov, boshliq bilan hurmat shaklida gaplashish.',
+  id: 'ko.u24', titleUz: '29-unit: Ish joyi: sohalar, vaqt, hurmat', descUz: 'Ish sohasi so‘zlari, ish vaqti va to‘lov, boshliq bilan hurmat shaklida gaplashish.',
   lessons: [
     mk({
       id: 'ko.u24l1', titleUz: 'Ish sohalari va asboblar', canDoUz: 'Qaysi sohada ishlashingizni va asosiy asboblarni nomlay olasiz', minutes: 10,

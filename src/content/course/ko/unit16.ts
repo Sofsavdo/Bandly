@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT16: LangModule = {
-  id: 'ko.u16', titleUz: '16-unit: Kiyim va xarid', descUz: 'Kiyim fe’llari, narx kelishish, to‘lov usuli.',
+  id: 'ko.u16', titleUz: '21-unit: Kiyim va xarid', descUz: 'Kiyim fe’llari, narx kelishish, to‘lov usuli.',
   lessons: [
     mk({
       id: 'ko.u16l1', titleUz: 'Kiyim: “kiymoq” fe’llari', canDoUz: 'Kiyim nomlari va “kiyaman” fe’lining to‘g‘ri shaklini ayta olasiz', minutes: 9,

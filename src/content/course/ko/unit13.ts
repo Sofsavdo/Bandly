@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT13: LangModule = {
-  id: 'ko.u13', titleUz: '13-unit: Xavfsizlik va uskunalar', descUz: 'Ogohlantirish belgilari, uskunani yoqish-o‘chirish, ish ko‘rsatmalari.',
+  id: 'ko.u13', titleUz: '18-unit: Xavfsizlik va uskunalar', descUz: 'Ogohlantirish belgilari, uskunani yoqish-o‘chirish, ish ko‘rsatmalari.',
   lessons: [
     mk({
       id: 'ko.u13l1', titleUz: 'Xavfsizlik belgilari', canDoUz: 'Ogohlantirish belgilari va favqulodda holatdagi gaplarni tushunib, yordam so‘ray olasiz', minutes: 9,
