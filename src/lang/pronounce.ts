@@ -31,6 +31,7 @@ function applyPair(a: Syl, b: Syl): void {
       if (comp[1] === 'ㅎ') { b.cho = comp[0]; a.jong = ''; return; } // 많이 → 마니
       a.jong = comp[0]; b.cho = MOVED[comp[1]] ?? comp[1]; return;       // 읽어 → 일거, 없어 → 업써
     }
+    if (b.jung === 'ㅣ' && (a.jong === 'ㄷ' || a.jong === 'ㅌ')) { b.cho = a.jong === 'ㄷ' ? 'ㅈ' : 'ㅊ'; a.jong = ''; return; } // 구개음화: 같이 → 가치, 굳이 → 구지
     b.cho = a.jong; a.jong = ''; return;                                 // 먹어 → 머거
   }
   // 2) ㅎ qoidalari
