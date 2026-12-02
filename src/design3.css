@@ -2015,6 +2015,7 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .ls-tile { display: grid; gap: 8px; justify-items: center; align-content: center; padding: 14px 6px 12px; border-radius: 16px; background: var(--surface-2, rgba(120,120,160,.08)); text-decoration: none; color: var(--ink); min-height: 92px; text-align: center; }
 .ls-tile b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
 .ls-tile:hover { box-shadow: var(--shadow-2); }
+.w-hero .lang-strip { margin: 18px 0 4px; }
 .cflag { width: 48px; height: 32px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(20,22,43,.14); flex: 0 0 auto; display: block; }
 
 @media (prefers-color-scheme: dark) { .lp-flag, .ls-head a { color: var(--lilac); } }

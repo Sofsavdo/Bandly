@@ -71,6 +71,7 @@ export default function Home({ preview = false }: { preview?: boolean }) {
               ? <><a className="btn primary lg" href="#/placement">{L('Darajamni aniqlash')} <ArrowRight size={18} /></a><a className="btn lg" href="#/start">{L('Mening rejam')}</a></>
               : <><a className="btn primary lg" href="#/start">{L('Shaxsiy reja tuzish')} <ArrowRight size={18} /></a><a className="btn lg" href="#/placement">{L('Darajamni aniqlash')}</a></>}
           </div>
+          <LangCard />
           <div className="w-proof">
             <div><b>{ALL_LESSONS.length}</b><span>{L('dars')}</span></div>
             <div><b>{tests}</b><span>{L('bepul test')}</span></div>
@@ -96,8 +97,6 @@ export default function Home({ preview = false }: { preview?: boolean }) {
         <a className="course c-pink" href="#/coach"><h3>{L('Sellzen')}</h3><p>{L('Ovozli suhbat')}</p><span className="go"><ArrowRight size={17} /></span><Illo kind="chat" /></a>
         <a className="course c-lilac wide" href="#/mocks"><h3>{L('Mock Arena')}</h3><p>{tests}  {L('ta test, taymer va izohlar')}</p><span className="go"><ArrowRight size={17} /></span><span className="tag">{L('Bepul')}</span><Illo kind="clock" /></a>
       </div>
-
-      <LangCard />
 
       {!acc && (
         <>
@@ -161,6 +160,8 @@ export default function Home({ preview = false }: { preview?: boolean }) {
         </div>
       </div>
 
+      <LangCard />
+
       <InstallBanner />
 
       {!lvl && (
@@ -191,7 +192,6 @@ export default function Home({ preview = false }: { preview?: boolean }) {
       </section>
 
       <QuickLinks />
-      <LangCard />
       {lvl && <InsightsCard />}
       {!acc && <p className="notice">{L('Progress hozir faqat shu qurilmada.')} <a href="#/profile">{L('Hisob oching')}</a>  {L('— boshqa qurilmada ham ochiladi.')}</p>}
       {!lvl && <PlanCard />}
