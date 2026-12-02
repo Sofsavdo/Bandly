@@ -153,7 +153,7 @@
 .ref-item { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-2); }
 .ref-item.done { background: var(--green-50); }
 .ref-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; }
-.speak-btn.mini { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; }
+.speak-btn.ref-play { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; position: static; }
 .ref-filter { display: grid; gap: 8px; margin: 10px 0; }
 .ref-search { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-size: 16px; }
 .ref-check { display: flex; align-items: center; gap: 8px; }

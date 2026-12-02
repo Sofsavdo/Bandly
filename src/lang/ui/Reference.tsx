@@ -13,7 +13,7 @@ type Tab = 'grammar' | 'words';
 const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1'];
 
 const Play = ({ text }: { text: string }) => (
-  <button type="button" className="speak-btn mini" onClick={() => void playAudio(LANG, text)} aria-label={L('Tinglash')}><Volume2 size={18} aria-hidden="true" /></button>
+  <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, text)} aria-label={L('Tinglash')}><Volume2 size={18} aria-hidden="true" /></button>
 );
 
 /** Ma'lumotnoma: grammatika qoliplari (misol + audio + darsga havola) va lug'at (qidiruv, o'tilgan so'zlar). */

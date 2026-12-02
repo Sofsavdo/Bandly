@@ -498,7 +498,7 @@ try {
     assert.ok((await c.p.locator('.ref-item').count()) >= 50, 'kamida 50 grammatika qolipi');
     assert.match(await c.p.locator('.lang-ref').innerText(), /-\(으\)면 안 돼요|Taqiq: -\(으\)면 안 돼요/);
     const audio: string[] = []; c.p.on('request', (r) => { if (r.url().includes('/audio/ko/')) audio.push(r.url()); });
-    await c.p.locator('.ref-item .speak-btn').first().click(); await c.p.waitForTimeout(600);
+    await c.p.locator('.ref-item .ref-play').first().click(); await c.p.waitForTimeout(600);
     assert.ok(audio.some((u) => u.endsWith('.mp3')), 'misol audiosi so‘ralgan');
     // 2) lug'at: qidiruv va filtr
     await c.p.getByRole('tab', { name: /^Lug‘at/ }).click(); await c.p.locator('.ref-word').first().waitFor({ timeout: 5000 });
