@@ -17,6 +17,7 @@ import { applyResults, loadProgress, saveProgress } from '../store';
 import type { Card, Exercise, LangCourse, LangLesson, Skill } from '../types';
 import { AudioStatus } from './AudioStatus';
 import { LangCtx, useLang } from './langCtx';
+import { ArtText } from './ArtText';
 import { LatinInput } from './LatinInput';
 import { JamoKeyboard } from './Keyboard';
 import { TraceView } from './TraceView';
@@ -47,7 +48,7 @@ function LearnView({ card, onNext, decode }: { card: Card; onNext: () => void; d
     <div className="ex ex-learn">
       <div className="ex-tag">{L('Yangi')}</div>
       {card.pic && <div className="pic-big"><PicImg slug={card.pic} /></div>}
-      <div className="big-tx" lang={LANG}>{card.tx}</div>
+      <div className="big-tx" lang={LANG}><ArtText text={card.tx} /></div>
       {jamo.length > 1 && <div className="compose" lang={LANG} aria-label={L('Bo‘g‘in harflardan yig‘iladi')}>{jamo.join(' + ')} = {card.tx}</div>}
       {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang={LANG}>{p.syl}</b> = {p.read}</span>)}</div>}
       <div className="read-line">{card.read}</div>
@@ -80,7 +81,7 @@ function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' 
         {ex.options.map((o, i) => {
           const state = chosen === null ? '' : quiet ? (i === chosen ? ' sel' : '') : i === ex.answer ? ' ok' : i === chosen ? ' bad' : '';
           return <button key={o} type="button" className={`opt${state}${pic ? ' pic' : ''}${hearToTx && ex.mode !== 'back' && !pic ? ' ko' : ''}${ex.mode === 'back' ? ' ko' : ''}`} disabled={chosen !== null} lang={ex.mode === 'back' || (ex.mode === 'hear' && hearToTx) ? 'ko' : undefined}
-            onClick={() => { setChosen(i); onDone(i === ex.answer, pic ? '' : ex.options[ex.answer]!); }}>{pic ? <PicImg slug={o} /> : o}</button>;
+            onClick={() => { setChosen(i); onDone(i === ex.answer, pic ? '' : ex.options[ex.answer]!); }}>{pic ? <PicImg slug={o} /> : (hearToTx || ex.mode === 'back') ? <ArtText text={o} /> : o}</button>;
         })}
       </div>
       {comp && chosen !== null && !quiet && ex.translation && <div className="ex-trans muted" role="note">{L('Tarjimasi')}: {ex.translation}</div>}
@@ -374,7 +375,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
         <div className={`fb ${fb.ok ? 'ok' : 'bad'}`} role="status">
           <div className="fb-head">{fb.ok ? <><Check size={20} aria-hidden="true" /> {L('To‘g‘ri!')}</> : <><X size={20} aria-hidden="true" /> {L('Aniq javob')}</>}</div>
           {!fb.ok && fb.correct && <div className="fb-ans" lang={LANG}>{fb.correct}</div>}
-          {fb.card && <div className="fb-card"><span lang={LANG} className="fb-ko">{fb.card.tx}</span> <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, fb.card!.say ?? fb.card!.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
+          {fb.card && <div className="fb-card"><span lang={LANG} className="fb-ko"><ArtText text={fb.card.tx} /></span> <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, fb.card!.say ?? fb.card!.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
           <button type="button" className="btn primary lg" autoFocus onClick={next}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
         </div>
       )}

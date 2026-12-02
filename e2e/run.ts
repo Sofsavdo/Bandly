@@ -944,6 +944,13 @@ try {
     assert.ok(audio.length >= 5, `nemis audio fayllari yuklandi (${audio.length})`); assert.deepEqual(bad, [], 'nemis audio 404 emas');
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { de?: { done: Record<string, unknown> } };
     assert.ok(saved.de?.done['de.s1'], 'dars o‘tilgan deb saqlandi (2-qismdan keyin)');
+    // 3-unit: artikl ranglari (der/die/das) o‘rgatish ekranida ko‘rinadi
+    const seed3: Record<string, { n: number; best: number; at: number }> = {}; for (const id of ['de.s1', 'de.s2', 'de.s3', 'de.u1l1', 'de.u1l2', 'de.u1l3', 'de.u2l1', 'de.u2l2', 'de.u2l3']) seed3[id] = { n: 1, best: 90, at: 1 };
+    const c2 = await uaPage(UA.android, { seed: { 'bandly.de.preview': '1', 'bandly.course.v1': JSON.stringify({ de: { srs: {}, done: seed3 } }) } });
+    await c2.p.goto(`${base}/#/til/de/de.u3l1`); await c2.p.getByRole('button', { name: /^Boshlash/ }).first().click();
+    await c2.p.locator('.ex-learn .big-tx .art').first().waitFor({ timeout: 8000 });
+    assert.match(await c2.p.locator('.ex-learn .big-tx .art').first().getAttribute('class') ?? '', /art-(der|die|das)/, 'artikl jins rangi sinfi');
+    await c2.ctx.close();
     await c.ctx.close();
   });
 

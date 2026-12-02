@@ -214,3 +214,9 @@
 .latin-field:focus { outline: none; border-color: var(--brand); }
 .latin-keys { display: flex; gap: 8px; justify-content: center; }
 .latin-keys .jamo-key { min-width: 52px; }
+
+/* Nemis artikllari: jins rangi (der — ko'k, die — qizil, das — yashil) */
+.art { font-weight: 700; }
+.art-der { color: #2f6fe0; }
+.art-die { color: #d6455d; }
+.art-das { color: #2e9e5b; }

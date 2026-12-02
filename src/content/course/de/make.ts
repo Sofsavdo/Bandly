@@ -6,13 +6,14 @@ import type { CardT, DlgT, LessonIn, PassT, SentT, WriteT } from '../ko/make';
 /** G2P qamramagan so'zlar uchun qo'lda tuzatish (bitta manba; content.test shuni tekshiradi). Kalit — kichik harfli so'z/ibora. */
 export const READ_FIX: Record<string, string> = {
   entschuldigung: 'entshuldigung', familie: 'familiye', 'auf wiedersehen': 'auf vidazeen', wiedersehen: 'vidazeen',
-  frühstück: 'früshtük', tschüss: 'chüs', woher: 'voher', verstehe: 'fershtee', verstehen: 'fershteen', telefonnummer: 'telefonnuma',
+  frühstück: 'früshtük', tschüss: 'chüs', woher: 'voher', verstehe: 'fershtee', verstehen: 'fershteen', telefonnummer: 'telefonnuma', der: 'der', er: 'er', cent: 'sent',
 };
 /** Ibora ichida so'zma-so'z tuzatish */
 const fixWords = (tx: string): string => tx.toLowerCase().replace(/[a-zäöüß]+/g, (w) => READ_FIX[w] ?? pronounceDe(w));
 export const rd = (tx: string): string => READ_FIX[tx.toLowerCase()] ?? fixWords(tx);
 
-export const kindOf = (tx: string): CardKind => (/\s|[?.!]/.test(tx) ? 'phrase' : 'word');
+/** «der Bruder» — artikl + ot: bu so'z (ibora emas): savollarda so'z kabi o'rganiladi. */
+export const kindOf = (tx: string): CardKind => (/^(der|die|das) \S+$/.test(tx) ? 'word' : /\s|[?.!]/.test(tx) ? 'phrase' : 'word');
 
 export type { CardT, DlgT, LessonIn, PassT, SentT, WriteT };
 export function mk(o: LessonIn): LangLesson {
