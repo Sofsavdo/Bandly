@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT25: LangModule = {
-  id: 'ru.u25', titleUz: '26-unit: Sifatlar: новый дом, новая машина', descUz: 'Sifat otga moslashadi: jins va ko‘plik, «в новом доме» (qayerda?), «новую машину» (nimani?).', level: 'A2',
+  id: 'ru.u25', titleUz: '33-unit: Sifatlar: новый дом, новая машина', descUz: 'Sifat otga moslashadi: jins va ko‘plik, «в новом доме» (qayerda?), «новую машину» (nimani?).', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u25l1', titleUz: 'Новый, новая, новое, новые', canDoUz: 'sifatni ot jinsiga moslab ayta olasiz: новый дом, новая машина, новое окно, новые друзья',

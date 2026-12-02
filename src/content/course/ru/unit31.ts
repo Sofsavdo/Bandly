@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT31: LangModule = {
-  id: 'ru.u31', titleUz: '32-unit: Tartib sonlar va sanalar', descUz: 'Birinchi, ikkinchi, uchinchi…; oylar va sana: «Какое сегодня число?», «Я родился пятого апреля».', level: 'A2',
+  id: 'ru.u31', titleUz: '39-unit: Tartib sonlar va sanalar', descUz: 'Birinchi, ikkinchi, uchinchi…; oylar va sana: «Какое сегодня число?», «Я родился пятого апреля».', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u31l1', titleUz: 'Первый, второй, третий…', canDoUz: 'tartib sonlarni ayta olasiz (первый, второй … десятый) va «qaysi qavat?» deb so‘ray olasiz',

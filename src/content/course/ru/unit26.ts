@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT26: LangModule = {
-  id: 'ru.u26', titleUz: '27-unit: Murakkab gap: что, потому что, если, чтобы', descUz: 'Gaplarni bog‘lash: «bilaman, ki…», «chunki…», «agar…», «…uchun» (чтобы).', level: 'A2',
+  id: 'ru.u26', titleUz: '34-unit: Murakkab gap: что, потому что, если, чтобы', descUz: 'Gaplarni bog‘lash: «bilaman, ki…», «chunki…», «agar…», «…uchun» (чтобы).', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u26l1', titleUz: 'Я думаю, что… Потому что… Поэтому…', canDoUz: 'fikringizni (Я ду́маю, что…) va sababni (потому́ что… / поэ́тому…) ayta olasiz',

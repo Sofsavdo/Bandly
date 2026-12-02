@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT29: LangModule = {
-  id: 'ru.u29', titleUz: '30-unit: Ish qidirish, suhbat va ish joyi', descUz: 'Vakansiya, rezyume, ish suhbati, shartnoma va ish joyidagi asosiy gaplar.', level: 'A2',
+  id: 'ru.u29', titleUz: '37-unit: Ish qidirish, suhbat va ish joyi', descUz: 'Vakansiya, rezyume, ish suhbati, shartnoma va ish joyidagi asosiy gaplar.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u29l1', titleUz: 'Вакансия, резюме, график', canDoUz: 'ish e’lonini o‘qiy olasiz va ish so‘rab murojaat qila olasiz: Я ищу́ рабо́ту, у меня́ есть о́пыт',

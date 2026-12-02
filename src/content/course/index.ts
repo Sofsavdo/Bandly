@@ -93,6 +93,13 @@ import { UNIT31 as RU_U31 } from './ru/unit31';
 import { UNIT32 as RU_U32 } from './ru/unit32';
 import { READ2 as RU_R2 } from './ru/reading2';
 import { UNIT34 as RU_U34 } from './ru/unit34';
+import { UNIT37 as RU_U37 } from './ru/unit37';
+import { UNIT38 as RU_U38 } from './ru/unit38';
+import { UNIT39 as RU_U39 } from './ru/unit39';
+import { UNIT40 as RU_U40 } from './ru/unit40';
+import { UNIT41 as RU_U41 } from './ru/unit41';
+import { UNIT42 as RU_U42 } from './ru/unit42';
+import { UNIT43 as RU_U43 } from './ru/unit43';
 import { READ1 as RU_R1 } from './ru/reading1';
 import { UNIT35 as RU_U35 } from './ru/unit35';
 import { UNIT36 as RU_U36 } from './ru/unit36';
@@ -126,7 +133,7 @@ export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '�
 /** Nemis tili (Beta, tayyorlanmoqda): voices — ona tilida so'zlashuvchi ovozlar (Ela, Jonas Berger). */
 export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'Deutsch', status: 'beta', modules: [...[SOUNDS, DE_U1, DE_U2, DE_U3, DE_U4, DE_U5, DE_U6, DE_U7, DE_U8, DE_U9, DE_U10, DE_U11, DE_U12, DE_U13, DE_U14, DE_U15, DE_U16, DE_U17, DE_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[DE_U19, DE_U20, DE_U21, DE_U22, DE_U23, DE_U24, DE_U25, DE_U26, DE_U27, DE_U28, DE_U29, DE_U30, DE_U31, DE_U32, DE_U33, DE_U34, DE_U35, DE_U36, DE_U37, DE_R2, KASB_BAU, KASB_FAHRER, KASB_GASTRO, KASB_PFLEGE].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'SJJe86Va82zRzg6zi2dX', b: 'K8bIZwDsGMHreGKTIVHN' } };
 /** Rus tili (ichki ko'rik): erkin gapirish va tushunish; voices — ona tilida so'zlashuvchi ovozlar (Marina, Oleg). */
-export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'beta', modules: [...[RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10, RU_U21, RU_U22, RU_U23, RU_U24, RU_U34, RU_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[RU_U11, RU_U12, RU_U13, RU_U14, RU_U15, RU_U16, RU_U17, RU_U18, RU_U19, RU_U20, RU_U25, RU_U26, RU_U27, RU_U28, RU_U29, RU_U30, RU_U31, RU_U32, RU_U35, RU_U36, RU_R2].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
+export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'beta', modules: [...[RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10, RU_U21, RU_U22, RU_U23, RU_U24, RU_U34, RU_U37, RU_U38, RU_U39, RU_U40, RU_U41, RU_U42, RU_U43, RU_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[RU_U11, RU_U12, RU_U13, RU_U14, RU_U15, RU_U16, RU_U17, RU_U18, RU_U19, RU_U20, RU_U25, RU_U26, RU_U27, RU_U28, RU_U29, RU_U30, RU_U31, RU_U32, RU_U35, RU_U36, RU_R2].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
 export const COURSES: Record<LangId, LangCourse> = { ko: KO, de: DE, ru: RU };
 export const lessonsOf = (c: LangCourse): LangLesson[] => c.modules.flatMap((m) => m.lessons);
 export const lessonById = (c: LangCourse, id: string): LangLesson | undefined => lessonsOf(c).find((l) => l.id === id);

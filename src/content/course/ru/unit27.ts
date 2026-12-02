@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT27: LangModule = {
-  id: 'ru.u27', titleUz: '28-unit: Qanchalik tez-tez? Qachon? Vaqt ifodalari', descUz: 'всегда, иногда, никогда; «bir hafta oldin», «bir haftadan keyin»; uchrashuv kelishish: «Во сколько?».', level: 'A2',
+  id: 'ru.u27', titleUz: '35-unit: Qanchalik tez-tez? Qachon? Vaqt ifodalari', descUz: 'всегда, иногда, никогда; «bir hafta oldin», «bir haftadan keyin»; uchrashuv kelishish: «Во сколько?».', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u27l1', titleUz: 'Всегда́, обы́чно, иногда́, никогда́', canDoUz: 'ish qanchalik tez-tez bo‘lishini ayta olasiz: всегда́, ча́сто, иногда́, ре́дко, никогда́ не',

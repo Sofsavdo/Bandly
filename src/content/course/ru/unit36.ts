@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT36: LangModule = {
-  id: 'ru.u36', titleUz: '35-unit: Sayohat: chegara, aeroport, bagaj', descUz: 'Pasport nazorati, viza, aeroportda ro‘yxatdan o‘tish, reys va yo‘qolgan bagaj bilan bog‘liq asosiy gaplar.', level: 'A2',
+  id: 'ru.u36', titleUz: '42-unit: Sayohat: chegara, aeroport, bagaj', descUz: 'Pasport nazorati, viza, aeroportda ro‘yxatdan o‘tish, reys va yo‘qolgan bagaj bilan bog‘liq asosiy gaplar.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u36l1', titleUz: 'Chegarada: pasport va viza', canDoUz: 'chegara nazoratida savollarga javob bera olasiz: Ваш па́спорт, пожа́луйста. Кака́я цель прие́зда?',

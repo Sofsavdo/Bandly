@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT28: LangModule = {
-  id: 'ru.u28', titleUz: '29-unit: Qaytma fe’llar: -ся (просыпаться, встречаться)', descUz: 'Fe’l oxiridagi -ся / -сь: kundalik odatlar, uchrashuv, «где находится?», «как называется?».', level: 'A2',
+  id: 'ru.u28', titleUz: '36-unit: Qaytma fe’llar: -ся (просыпаться, встречаться)', descUz: 'Fe’l oxiridagi -ся / -сь: kundalik odatlar, uchrashuv, «где находится?», «как называется?».', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u28l1', titleUz: 'Просыпаться, умываться, одеваться', canDoUz: 'ertalabki odatlaringizni ayta olasiz (Я просыпа́юсь в семь) va -ся fe’lini to‘g‘ri tuslay olasiz',
