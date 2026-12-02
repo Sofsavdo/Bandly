@@ -43,8 +43,30 @@ function Screens({ hash }: { hash: string }) {
 
 const pctOf = (c: LangCourse): number => { const p = loadProgress(c.id); const ls = lessonsOf(c); return Math.round((100 * ls.filter((l) => isDone(p, l.id)).length) / ls.length); };
 
+/** Tez kunda chiqadigan tillar. Tartib: nemis (hozir tayyorlanmoqda), so'ng rus, arab, turk. «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
+const SOON = [
+  { code: 'de', flag: 'DE', lang: 'de', title: () => L('Nemis tili'), desc: () => L('A1 dan boshlab: ish va Ausbildung uchun nemis tili. Tayyorlanmoqda: tayyor bo‘lganda birinchi bo‘lib xabar olishni xohlaysizmi?'), chip: () => L('Tayyorlanmoqda') },
+  { code: 'ru', flag: 'РУ', lang: 'ru', title: () => L('Rus tili'), desc: () => L('Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.'), chip: () => L('Tez kunda') },
+  { code: 'tr', flag: 'TR', lang: 'tr', title: () => L('Turk tili'), desc: () => L('Kundalik gaplashuv, o‘qish va sertifikat imtihoniga tayyorgarlik. Tez kunda.'), chip: () => L('Tez kunda') },
+  { code: 'ar', flag: 'ع', lang: 'ar', title: () => L('Arab tili'), desc: () => L('Harflar va o‘qish, ish va safar uchun kundalik iboralar. Tez kunda.'), chip: () => L('Tez kunda') },
+] as const;
+
+function SoonCard({ code, flag, lang, title, desc, chip }: (typeof SOON)[number]) {
+  const key = `bandly.langwait.${code}`;
+  const [waited, setWaited] = useState(() => { try { return localStorage.getItem(key) === '1'; } catch { return false; } });
+  return (
+    <section className="card lang-card soon" aria-labelledby={`${code}-t`}>
+      <div className="lang-flag" lang={lang} aria-hidden="true">{flag}</div>
+      <div className="lang-main">
+        <h3 id={`${code}-t`}>{title()} <span className="chip">{chip()}</span></h3>
+        <p className="muted">{desc()}</p>
+      </div>
+      <button type="button" className="btn" disabled={waited} onClick={() => { track(`lang_waitlist_${code}`); try { localStorage.setItem(key, '1'); } catch { /* xotira yopiq */ } setWaited(true); }}>{waited ? <><Check size={16} aria-hidden="true" /> {L('Qayd etildi')}</> : L('Xabar bering')}</button>
+    </section>
+  );
+}
+
 function Hub() {
-  const [waited, setWaited] = useState(() => { try { return localStorage.getItem('bandly.langwait.de') === '1'; } catch { return false; } });
   const pct = pctOf(KO);
   return (
     <div className="lang-hub">
@@ -58,14 +80,7 @@ function Hub() {
         </div>
         <button type="button" className="btn primary" onClick={() => { track('lang_view_ko'); go('#/til/ko'); }}>{pct ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
       </section>
-      <section className="card lang-card soon" aria-labelledby="de-t">
-        <div className="lang-flag" lang="de" aria-hidden="true">{'DE'}</div>
-        <div className="lang-main">
-          <h3 id="de-t">{L('Nemis tili')} <span className="chip">{L('Tez orada')}</span></h3>
-          <p className="muted">{L('A1 dan boshlab. Tayyor bo‘lganda birinchi bo‘lib xabar olishni xohlaysizmi?')}</p>
-        </div>
-        <button type="button" className="btn" disabled={waited} onClick={() => { track('lang_waitlist_de'); try { localStorage.setItem('bandly.langwait.de', '1'); } catch { /* */ } setWaited(true); }}>{waited ? <><Check size={16} aria-hidden="true" /> {L('Qayd etildi')}</> : L('Xabar bering')}</button>
-      </section>
+      {SOON.map((t) => <SoonCard key={t.code} {...t} />)}
     </div>
   );
 }

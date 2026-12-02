@@ -52,6 +52,11 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 - So'z rasmlari emoji emas: `public/pics/ko/<nom>.svg` (82 ta, yagona uslub: yumshoq rangli doira + tekis vektor). Manba kodi `scripts/lang/pics/*.ts` (`npx tsx scripts/lang/pics/gen.ts` qayta yaratadi; `shot.ts` ko'rik varag'ini PNG qiladi, `appshot.ts` haqiqiy ilovada tekshiradi). So'z→rasm xaritasi `src/content/course/ko/pics.ts`; `content.test.ts` har bir so'zning noyob, mavjud va kichik SVG'i borligini tekshiradi.
 - Rasmlarni qo'lda chizilgan vektor qilish sababi: rasm generatsiyasi kredit talab qiladi, tashqi rasm banklariga tarmoq yopiq. Kelajakda professional illyustratsiya yoki fotolarga almashtirish uchun faqat `public/pics/ko/` fayllari va `PICS` xaritasini almashtirish yetarli.
 
+## Tillar yo'l xaritasi (qaror: 2026-12-02)
+- **Hozir:** koreys (A1–A2, Beta). **Boshlandi:** nemis tili (ish va Ausbildung yo'nalishi, A1 dan B1 gacha). Nemis tugagach platformada 3 til bo'ladi (ingliz, koreys, nemis).
+- **Rus, turk, arab:** ilovada «Tez kunda» kartochkalari bor; «Xabar bering» bosishlari anonim hisoblanadi (`lang_waitlist_ru/tr/ar`, Admin → O'sish). Talab shu bilan o'lchanadi.
+- **Qoida:** keyingi til foydalanuvchilar soni **10–15 mingga** yetganda qo'shiladi (2026-12 da ≈1 200). Tilni tanlash — shu paytdagi kutish ro'yxati va migratsiya oqimiga qarab. Bozor tahlili (2026-12-02): nemis — eng qimmat o'quvchi (hamshira/Ausbildung B1–B2), rus — eng katta oqim (migrant imtihoni; davlatning bepul `Test.xorijda.uz` platformasi raqobatchi), turk — kichikroq (asosan sertifikat), arab — ma'lumot kam, texnik murakkab (o'ngdan chapga, lahja).
+
 ## Navbatdagi ishlar
 - Gapirish (1-bosqich TAYYOR): `speak` mashqi — eshiting, takrorlang; server koreyscha taniydi (`x-expect: ko`), `speakCheck.ts` bo'g'in va jamo darajasida solishtiradi, aniq maslahat beradi (nafasli/tarang undosh, lab shakli, patchim). Bu "tanish mosligi": tizim sizni tushundimi — akustik baho emas. Keyingi bosqich: Gemini audio baholash (talaffuzni eshitib), nemis uchun `x-expect: de`.
 - Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).

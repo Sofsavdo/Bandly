@@ -190,6 +190,7 @@ export default function Admin() {
                 [L('Kursni ochdi'), 'lang_view_ko'], [L('Dars boshladi'), 'lang_start_ko'], [L('Dars tugatdi'), 'lang_done_ko'],
                 [L('3 ta dars o‘tdi'), 'lang_ms_3'], [L('8 ta dars o‘tdi'), 'lang_ms_8'], [L('16 ta dars o‘tdi'), 'lang_ms_16'], [L('32 ta dars o‘tdi'), 'lang_ms_32'], [L('60 ta dars o‘tdi'), 'lang_ms_60'],
                 [L('Daraja testi/reja'), 'lang_plan_ko'], [L('Unit nazorati'), 'lang_exam_ko'], [L('EPS mashq testi'), 'lang_mock_ko'], [L('Gapirish mashqi'), 'lang_speak_ko'],
+                [L('Kutish: nemis'), 'lang_waitlist_de'], [L('Kutish: rus'), 'lang_waitlist_ru'], [L('Kutish: turk'), 'lang_waitlist_tr'], [L('Kutish: arab'), 'lang_waitlist_ar'],
               ] as const).map(([label, k]) => <tr key={k}><td>{label}</td><td style={{ textAlign: 'right' }}>{num(ev(k).unique)}</td><td style={{ textAlign: 'right' }}>{num(ev(k).total)}</td></tr>)}</tbody>
             </table></div>
           </section>
