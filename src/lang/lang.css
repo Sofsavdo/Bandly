@@ -207,3 +207,10 @@
 .d-ko .speak-btn.ref-play { margin-left: 8px; vertical-align: middle; }
 .fb-card .speak-btn.ref-play { margin-left: 6px; vertical-align: middle; }
 .lang-part .small { font-size: 13px; }
+
+/* Lotin yozuvi kiritish (nemis) */
+.latin-in { display: grid; gap: 10px; width: 100%; max-width: 520px; }
+.latin-field { height: 52px; padding: 0 16px; font-size: 20px; border-radius: var(--r-sm); border: 2px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
+.latin-field:focus { outline: none; border-color: var(--brand); }
+.latin-keys { display: flex; gap: 8px; justify-content: center; }
+.latin-keys .jamo-key { min-width: 52px; }

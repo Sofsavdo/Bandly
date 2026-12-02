@@ -16,10 +16,11 @@ import { compareKo, type SpeakResult } from '../speakCheck';
 import { applyResults, loadProgress, saveProgress } from '../store';
 import type { Card, Exercise, LangCourse, LangLesson, Skill } from '../types';
 import { AudioStatus } from './AudioStatus';
+import { LangCtx, useLang } from './langCtx';
+import { LatinInput } from './LatinInput';
 import { JamoKeyboard } from './Keyboard';
 import { TraceView } from './TraceView';
 
-const LANG = 'ko' as const;
 
 /** So'z rasmi (vektor, kichik fayl): ekranda ko'rinadi, ekran o'qigichga rasm nomi aytiladi. */
 function PicImg({ slug }: { slug: string }) {
@@ -27,6 +28,7 @@ function PicImg({ slug }: { slug: string }) {
 }
 
 function Speak({ text, label }: { text: string; label?: string }) {
+  const LANG = useLang();
   return (
     <span className="speak-row">
       <button type="button" className="speak-btn" onClick={() => void playAudio(LANG, text)} aria-label={label ?? L('Tinglash')}><Volume2 size={22} aria-hidden="true" /></button>
@@ -36,17 +38,18 @@ function Speak({ text, label }: { text: string; label?: string }) {
 }
 
 function LearnView({ card, onNext, decode }: { card: Card; onNext: () => void; decode?: boolean }) {
+  const LANG = useLang();
   const say = card.say ?? card.tx;
   useEffect(() => { void playAudio(LANG, say); }, [say]);
-  const parts = decode && (card.kind === 'word' || card.kind === 'phrase') ? breakdown(card.tx) : [];
-  const jamo = card.kind === 'syllable' ? jamoOf(card.tx) : [];
+  const parts = LANG === 'ko' && decode && (card.kind === 'word' || card.kind === 'phrase') ? breakdown(card.tx) : [];
+  const jamo = LANG === 'ko' && card.kind === 'syllable' ? jamoOf(card.tx) : [];
   return (
     <div className="ex ex-learn">
       <div className="ex-tag">{L('Yangi')}</div>
       {card.pic && <div className="pic-big"><PicImg slug={card.pic} /></div>}
-      <div className="big-tx" lang="ko">{card.tx}</div>
-      {jamo.length > 1 && <div className="compose" lang="ko" aria-label={L('Bo‘g‘in harflardan yig‘iladi')}>{jamo.join(' + ')} = {card.tx}</div>}
-      {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang="ko">{p.syl}</b> = {p.read}</span>)}</div>}
+      <div className="big-tx" lang={LANG}>{card.tx}</div>
+      {jamo.length > 1 && <div className="compose" lang={LANG} aria-label={L('Bo‘g‘in harflardan yig‘iladi')}>{jamo.join(' + ')} = {card.tx}</div>}
+      {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang={LANG}>{p.syl}</b> = {p.read}</span>)}</div>}
       <div className="read-line">{card.read}</div>
       {!((card.kind === 'letter' || card.kind === 'syllable') && card.uz.startsWith(card.read)) && <div className="uz-line">{card.uz}</div>}
       {card.note && <p className="note-line">{card.note}</p>}
@@ -57,18 +60,19 @@ function LearnView({ card, onNext, decode }: { card: Card; onNext: () => void; d
 }
 
 function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' }>; onDone: (ok: boolean, answer: string) => void; quiet?: boolean }) {
+  const LANG = useLang();
   const [chosen, setChosen] = useState<number | null>(null);
   const comp = ex.mode === 'comp';
   const audioOnly = ex.mode === 'hear' || !!ex.listenOnly;
   useEffect(() => { setChosen(null); if (audioOnly && ex.say) void playAudio(LANG, ex.say); }, [ex]); // eslint-disable-line react-hooks/exhaustive-deps
   const hearToTx = ex.options.some((o) => /[ᄀ-ᇿ㄰-㆏가-힣]/.test(o));
   const pic = ex.mode === 'pic';
-  const q = pic ? L('Qaysi rasm?') : comp ? (ex.listenOnly ? L('Eshiting va savolga javob bering') : L('Matnni o‘qing va savolga javob bering')) : ex.mode === 'hear' ? L('Nimani eshitdingiz?') : ex.mode === 'back' ? L('Koreyscha qaysi?') : ex.mode === 'read' ? L('Qanday o‘qiladi?') : L('Bu nima?');
+  const q = pic ? L('Qaysi rasm?') : comp ? (ex.listenOnly ? L('Eshiting va savolga javob bering') : L('Matnni o‘qing va savolga javob bering')) : ex.mode === 'hear' ? L('Nimani eshitdingiz?') : ex.mode === 'back' ? (LANG === 'ko' ? L('Koreyscha qaysi?') : L('Nemischa qaysi?')) : ex.mode === 'read' ? L('Qanday o‘qiladi?') : L('Bu nima?');
   return (
     <div className="ex">
       <div className="ex-q">{q}</div>
       {audioOnly ? <div className="ex-hear"><Speak text={ex.say ?? ''} /></div>
-        : comp ? <div className="ex-pass" lang="ko">{ex.prompt}{ex.say && <Speak text={ex.say} />}</div>
+        : comp ? <div className="ex-pass" lang={LANG}>{ex.prompt}{ex.say && <Speak text={ex.say} />}</div>
         : <div className={ex.mode === 'back' ? 'uz-big' : 'big-tx'} lang={ex.mode === 'back' ? undefined : 'ko'}>{ex.prompt}{ex.mode !== 'back' && ex.say && <Speak text={ex.say} />}</div>}
       {ex.hint && (ex.mode === 'see' || pic) && <div className="read-line hint-line">{ex.hint}</div>}
       {comp && ex.question && <div className="ex-ques">{ex.question}</div>}
@@ -85,6 +89,7 @@ function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' 
 }
 
 function BuildView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'build' }>; onDone: (ok: boolean, answer: string) => void }) {
+  const LANG = useLang();
   const [used, setUsed] = useState<number[]>([]);
   const [locked, setLocked] = useState(false);
   useEffect(() => { setUsed([]); setLocked(false); }, [ex]);
@@ -92,25 +97,26 @@ function BuildView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'build' }>; o
   const check = () => { setLocked(true); onDone(grade(ex, { tiles: picked }), ex.answer); };
   return (
     <div className="ex">
-      <div className="ex-q">{L('Gapni koreyscha tuzing')}</div>
+      <div className="ex-q">{(LANG === 'ko' ? L('Gapni koreyscha tuzing') : L('Gapni nemischa tuzing'))}</div>
       <div className="uz-big">{ex.promptUz}</div>
-      <div className="build-line" lang="ko" aria-live="polite">{picked.length ? picked.map((t, k) => <button key={k} type="button" className="tile on" disabled={locked} onClick={() => setUsed(used.filter((_, j) => j !== k))}>{t}</button>) : <span className="jamo-ph">{L('So‘zlarni tanlang')}</span>}</div>
-      <div className="tiles" lang="ko">{ex.tiles.map((t, i) => <button key={i} type="button" className="tile" disabled={locked || used.includes(i)} onClick={() => setUsed([...used, i])}>{t}</button>)}</div>
+      <div className="build-line" lang={LANG} aria-live="polite">{picked.length ? picked.map((t, k) => <button key={k} type="button" className="tile on" disabled={locked} onClick={() => setUsed(used.filter((_, j) => j !== k))}>{t}</button>) : <span className="jamo-ph">{L('So‘zlarni tanlang')}</span>}</div>
+      <div className="tiles" lang={LANG}>{ex.tiles.map((t, i) => <button key={i} type="button" className="tile" disabled={locked || used.includes(i)} onClick={() => setUsed([...used, i])}>{t}</button>)}</div>
       <button type="button" className="btn primary lg ex-next" disabled={locked || picked.length === 0} onClick={check}>{L('Tekshirish')}</button>
     </div>
   );
 }
 
 function TypeView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'type' }>; onDone: (ok: boolean, answer: string) => void }) {
+  const LANG = useLang();
   const [raw, setRaw] = useState('');
   const [locked, setLocked] = useState(false);
   useEffect(() => { setRaw(''); setLocked(false); }, [ex]);
-  const check = () => { setLocked(true); onDone(grade(ex, { text: composeJamo(raw) }), ex.answer); };
+  const check = () => { setLocked(true); onDone(grade(ex, { text: LANG === 'ko' ? composeJamo(raw) : raw }), ex.answer); };
   return (
     <div className="ex">
-      <div className="ex-q">{L('Koreyscha yozing')}</div>
+      <div className="ex-q">{LANG === 'ko' ? L('Koreyscha yozing') : L('Nemischa yozing')}</div>
       <div className="uz-big">{ex.promptUz}{ex.say && <Speak text={ex.say} />}</div>
-      <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} />
+      {LANG === 'ko' ? <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} /> : <LatinInput value={raw} onChange={setRaw} disabled={locked} lang={LANG} onEnter={check} />}
       <button type="button" className="btn primary lg ex-next" disabled={locked || !raw} onClick={check}>{L('Tekshirish')}</button>
     </div>
   );
@@ -118,6 +124,7 @@ function TypeView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'type' }>; onD
 
 /** Gapirish: eshiting → takrorlab ayting → server koreyscha taniydi → bo'g'in va jamo darajasida solishtiriladi. Bir necha urinish bepul; eng yaxshisi hisobga olinadi. */
 function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'speak' }>; onDone: (ok: boolean, correct: string, silent?: boolean) => void; onSkip: () => void }) {
+  const LANG = useLang();
   const [phase, setPhase] = useState<'idle' | 'rec' | 'proc' | 'res'>('idle');
   const [lvl, setLvl] = useState(0);
   const [res, setRes] = useState<SpeakResult | null>(null);
@@ -147,7 +154,7 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
   return (
     <div className="ex ex-speak">
       <div className="ex-q">{L('Eshiting va takrorlab ayting')}</div>
-      <div className="big-tx" lang="ko">{ex.tx}</div>
+      <div className="big-tx" lang={LANG}>{ex.tx}</div>
       <div className="read-line">{ex.read}</div>
       <div className="uz-line">{ex.uz}</div>
       <Speak text={ex.say} />
@@ -163,8 +170,8 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
       {res && phase === 'res' && (
         <div className={`sp-res ${res.ok ? 'ok' : 'bad'}`} role="status">
           <b>{res.ok ? L('Aniq aytdingiz!') : L('Yana bir urinib ko‘ring')} · {L('Mos kelish: {0}%', [res.pct])}</b>
-          <div className="sp-diff" lang="ko" aria-label={L('Bo‘g‘inlar bo‘yicha')}>{res.diff.map((d, k) => <span key={k} className={d.state}>{d.t}</span>)}</div>
-          <small className="muted">{L('Siz aytdingiz')}: <span lang="ko">{res.heard}</span></small>
+          <div className="sp-diff" lang={LANG} aria-label={L('Bo‘g‘inlar bo‘yicha')}>{res.diff.map((d, k) => <span key={k} className={d.state}>{d.t}</span>)}</div>
+          <small className="muted">{L('Siz aytdingiz')}: <span lang={LANG}>{res.heard}</span></small>
           {res.tips.map((t) => <p key={t} className="sp-tip">{t}</p>)}
         </div>
       )}
@@ -179,6 +186,7 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
 
 /** Missiya: haqiqiy vaziyatni rol bo'yicha o'ynash. Sherik gapi eshitiladi (o'qilishi va ma'nosi ostida), o'quvchi navbatida to'g'ri javobni tanlaydi. */
 function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onDone: (ok: boolean, correct: string, silent?: boolean) => void }) {
+  const LANG = useLang();
   const [step, setStep] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [bad, setBad] = useState<number[]>([]); // shu navbatda noto'g'ri tanlanganlar: o'chiq qoladi
@@ -201,7 +209,7 @@ function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onD
           if (!shown) return null;
           return (
             <div key={k} className={`bubble ${t.who === 'A' ? 'them' : 'me'}`}>
-              <span lang="ko" className="b-ko">{t.tx}</span><small>{t.read}</small><small className="muted">{t.uz}</small>
+              <span lang={LANG} className="b-ko">{t.tx}</span><small>{t.read}</small><small className="muted">{t.uz}</small>
               {t.who === 'A' && <button type="button" className="speak-btn mini" onClick={() => void playAudio(LANG, t.say)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>}
             </div>
           );
@@ -210,7 +218,7 @@ function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onD
       </div>
       {!finished && turn?.who === 'B' && turn.options && (
         <div className="opts one" role="group" aria-label={L('Javob variantlari')}>
-          {turn.options.map((o, i) => <button key={o} type="button" className={`opt ko${bad.includes(i) ? ' bad' : ''}`} lang="ko" disabled={bad.includes(i)} onClick={() => choose(i)}>{o}</button>)}
+          {turn.options.map((o, i) => <button key={o} type="button" className={`opt ko${bad.includes(i) ? ' bad' : ''}`} lang={LANG} disabled={bad.includes(i)} onClick={() => choose(i)}>{o}</button>)}
         </div>
       )}
       {!finished && turn?.who === 'A' && <button type="button" className="btn primary lg ex-next" onClick={() => setStep(step + 1)}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>}
@@ -226,22 +234,24 @@ function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onD
 
 /** Yo'naltirilgan yozish: o'quvchi gapni koreyscha yozadi (ekrandagi jamo klaviaturasi), aniq tekshiriladi. */
 function WriteView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'write' }>; onDone: (ok: boolean, correct: string) => void }) {
+  const LANG = useLang();
   const [raw, setRaw] = useState('');
   const [locked, setLocked] = useState(false);
   useEffect(() => { setRaw(''); setLocked(false); }, [ex]);
-  const check = () => { setLocked(true); const text = composeJamo(raw); onDone(grade(ex, { text }), ex.accept[0]!); };
+  const check = () => { setLocked(true); const text = LANG === 'ko' ? composeJamo(raw) : raw; onDone(grade(ex, { text }), ex.accept[0]!); };
   return (
     <div className="ex">
-      <div className="ex-q">{L('Koreyscha yozing')}</div>
+      <div className="ex-q">{LANG === 'ko' ? L('Koreyscha yozing') : L('Nemischa yozing')}</div>
       <div className="uz-big">{ex.promptUz}</div>
-      {ex.hintUz && <p className="muted" lang="ko">{L('Maslahat')}: {ex.hintUz}</p>}
-      <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} space />
+      {ex.hintUz && <p className="muted" lang={LANG}>{L('Maslahat')}: {ex.hintUz}</p>}
+      {LANG === 'ko' ? <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} space /> : <LatinInput value={raw} onChange={setRaw} disabled={locked} lang={LANG} onEnter={check} />}
       <button type="button" className="btn primary lg ex-next" disabled={locked || !raw} onClick={check}>{L('Tekshirish')}</button>
     </div>
   );
 }
 
 function MatchView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'match' }>; onDone: (ok: boolean, answer: string) => void }) {
+  const LANG = useLang();
   const left = useMemo(() => ex.pairs.map((p) => ({ id: p.id, t: p.a })), [ex]);
   const right = useMemo(() => shuffle(ex.pairs.map((p) => ({ id: p.id, t: p.b })), Math.random), [ex]);
   const [sel, setSel] = useState<string | null>(null);
@@ -258,7 +268,7 @@ function MatchView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'match' }>; o
     <div className="ex">
       <div className="ex-q">{L('Juftini toping')}</div>
       <div className="match">
-        <div className="match-col" lang="ko">{left.map((l) => <button key={l.id} type="button" className={`opt ko${sel === l.id ? ' sel' : ''}${done.includes(l.id) ? ' ok' : ''}`} disabled={done.includes(l.id)} onClick={() => { setSel(l.id); { const pr = ex.pairs.find((p) => p.id === l.id)!; void playAudio(LANG, pr.say ?? pr.a); }; }}>{l.t}</button>)}</div>
+        <div className="match-col" lang={LANG}>{left.map((l) => <button key={l.id} type="button" className={`opt ko${sel === l.id ? ' sel' : ''}${done.includes(l.id) ? ' ok' : ''}`} disabled={done.includes(l.id)} onClick={() => { setSel(l.id); { const pr = ex.pairs.find((p) => p.id === l.id)!; void playAudio(LANG, pr.say ?? pr.a); }; }}>{l.t}</button>)}</div>
         <div className="match-col">{right.map((r) => <button key={r.id} type="button" className={`opt${done.includes(r.id) ? ' ok' : ''}${flash === r.id ? ' bad' : ''}`} disabled={done.includes(r.id)} onClick={() => tapRight(r.id)}>{r.t}</button>)}</div>
       </div>
     </div>
@@ -269,7 +279,7 @@ const cardOf = (course: LangCourse, id: string): Card | undefined => course.modu
 
 /** Dars sessiyasi: mashqlar ketma-ketligi, har javobdan keyin qisqa fikr, xatolar oxirida bir marta qayta so'raladi (jazosiz). */
 /** Standart dars sessiyasi (hisob bor va mikrofon bo'lsa — gapirish mashqlari ham). */
-export const defaultSession = (course: LangCourse, lesson: LangLesson): Exercise[] => buildSession({ course, lesson, progress: loadProgress(LANG), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() });
+export const defaultSession = (course: LangCourse, lesson: LangLesson): Exercise[] => buildSession({ course, lesson, progress: loadProgress(course.id), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() });
 
 export interface FinishResult { pct: number; passed: boolean; xp: number; ok: number; total: number }
 /** Dars qismi: 1-qism darsni «o'tilgan» qilmaydi (alohida kalit), 2-qism ikkala qismning umumiy foizi bilan darsni yopadi. */
@@ -280,6 +290,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
   course: LangCourse; lesson: LangLesson; build?: () => Exercise[]; passPct?: number; /** jim test (daraja testi): javob ko'rsatilmaydi, qayta so'ralmaydi, XP/progress yozilmaydi */ quiet?: boolean; part?: PartInfo;
   onExit: () => void; onFinished: (r: FinishResult) => void;
 }) {
+  const LANG = course.id;
   const [queue, setQueue] = useState<Exercise[]>(() => build ? build() : defaultSession(course, lesson));
   const [i, setI] = useState(0);
   const [fb, setFb] = useState<{ ok: boolean; correct: string; card?: Card } | null>(null);
@@ -340,6 +351,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
   const pctBar = Math.round((i / total) * 100);
 
   return (
+    <LangCtx.Provider value={LANG}>
     <div className="player">
       <AudioStatus />
       <div className="player-top">
@@ -361,12 +373,13 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
       {fb && (
         <div className={`fb ${fb.ok ? 'ok' : 'bad'}`} role="status">
           <div className="fb-head">{fb.ok ? <><Check size={20} aria-hidden="true" /> {L('To‘g‘ri!')}</> : <><X size={20} aria-hidden="true" /> {L('Aniq javob')}</>}</div>
-          {!fb.ok && fb.correct && <div className="fb-ans" lang="ko">{fb.correct}</div>}
-          {fb.card && <div className="fb-card"><span lang="ko" className="fb-ko">{fb.card.tx}</span> <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, fb.card!.say ?? fb.card!.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
+          {!fb.ok && fb.correct && <div className="fb-ans" lang={LANG}>{fb.correct}</div>}
+          {fb.card && <div className="fb-card"><span lang={LANG} className="fb-ko">{fb.card.tx}</span> <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, fb.card!.say ?? fb.card!.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
           <button type="button" className="btn primary lg" autoFocus onClick={next}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
         </div>
       )}
     </div>
+    </LangCtx.Provider>
   );
 }
 

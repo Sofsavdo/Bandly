@@ -14,7 +14,7 @@ const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i 
 const DRY = process.argv.includes('--dry'), VERIFY = process.argv.includes('--verify');
 const RESERVE = Number(arg('reserve') ?? 5000);
 const KEY = process.env.ELEVENLABS_API_KEY || 'proxy-injected';
-const ISO: Record<LangId, { tts: string; stt: string }> = { ko: { tts: 'ko', stt: 'kor' } };
+const ISO: Record<LangId, { tts: string; stt: string }> = { ko: { tts: 'ko', stt: 'kor' }, de: { tts: 'de', stt: 'deu' } };
 const DIR = join(new URL('../../', import.meta.url).pathname, 'public/audio', lang);
 mkdirSync(DIR, { recursive: true });
 const manPath = join(DIR, 'manifest.json');
