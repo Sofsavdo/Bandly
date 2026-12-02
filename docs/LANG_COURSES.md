@@ -48,6 +48,10 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 - **Ovoz** (`src/lang/audio.ts`): bitta umumiy `<audio>` elementi, birinchi bosishda (`unlockAudio`) «ochiladi» — iOS/Safari bosishsiz chalishga shundan keyin ruxsat beradi. Sessiya fayllari oldindan yuklanadi (`prefetchAudio`, blob xotirada), holat (`loading/failed/blocked`) `AudioStatus` orqali ko'rinadi va «Ovozni yoqish» tugmasi bor. `audio.test.ts` sekin internet, uzilish, HTML-200, to'silish holatlarini tekshiradi; `content.test.ts` har bir sessiyadagi har bir `say` fayli borligini (`audioOf`) tekshiradi.
 - Suhbat namunasi qatorlari va dars tushuntirishidagi ovozi bor so'zlar bosib eshitiladi; javobdan keyingi karta yonida ham tinglash tugmasi bor.
 
+## Rasmlar
+- So'z rasmlari emoji emas: `public/pics/ko/<nom>.svg` (82 ta, yagona uslub: yumshoq rangli doira + tekis vektor). Manba kodi `scripts/lang/pics/*.ts` (`npx tsx scripts/lang/pics/gen.ts` qayta yaratadi; `shot.ts` ko'rik varag'ini PNG qiladi, `appshot.ts` haqiqiy ilovada tekshiradi). So'z→rasm xaritasi `src/content/course/ko/pics.ts`; `content.test.ts` har bir so'zning noyob, mavjud va kichik SVG'i borligini tekshiradi.
+- Rasmlarni qo'lda chizilgan vektor qilish sababi: rasm generatsiyasi kredit talab qiladi, tashqi rasm banklariga tarmoq yopiq. Kelajakda professional illyustratsiya yoki fotolarga almashtirish uchun faqat `public/pics/ko/` fayllari va `PICS` xaritasini almashtirish yetarli.
+
 ## Navbatdagi ishlar
 - Gapirish (1-bosqich TAYYOR): `speak` mashqi — eshiting, takrorlang; server koreyscha taniydi (`x-expect: ko`), `speakCheck.ts` bo'g'in va jamo darajasida solishtiradi, aniq maslahat beradi (nafasli/tarang undosh, lab shakli, patchim). Bu "tanish mosligi": tizim sizni tushundimi — akustik baho emas. Keyingi bosqich: Gemini audio baholash (talaffuzni eshitib), nemis uchun `x-expect: de`.
 - Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).

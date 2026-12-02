@@ -1,0 +1,31 @@
+import { BG, C, circle, ellipse, icon, line, path, rect, stroke, poly, shadow, type Icon } from './kit';
+
+export const BODY: Icon[] = [
+  icon('nose', BG.peach, ellipse(48, 48, 30, 34, C.skin), circle(34, 40, 3.4, C.ink), circle(62, 40, 3.4, C.ink), path('M48 40 Q40 56 40 60 Q40 66 48 66 Q56 66 56 60 Q56 56 48 40 Z', C.dskin), circle(43, 62, 1.8, C.dbrown), circle(53, 62, 1.8, C.dbrown), stroke('M38 74 Q48 80 58 74', C.ink, 2.4)),
+  icon('mouth', BG.rose, path('M16 50 Q32 34 48 42 Q64 34 80 50 Q64 74 48 74 Q32 74 16 50 Z', C.red), path('M16 50 Q48 58 80 50 Q64 74 48 74 Q32 74 16 50 Z', C.dred), path('M24 52 Q48 60 72 52 Q62 62 48 62 Q34 62 24 52 Z', C.white), stroke('M16 50 Q48 54 80 50', C.dred, 2)),
+  icon('ear', BG.peach, path('M36 24 Q62 14 68 40 Q72 58 58 66 Q54 80 42 78 Q34 76 38 66 Q28 56 30 44 Q30 32 36 24 Z', C.skin), stroke('M44 34 Q58 30 60 44 Q61 54 52 58', C.dskin, 4), stroke('M46 48 Q50 44 54 48', C.dskin, 3)),
+  icon('hand', BG.sun,
+    rect(30, 46, 38, 30, C.skin, 14), rect(30, 20, 8, 36, C.skin, 4), rect(40, 14, 8, 42, C.skin, 4), rect(50, 16, 8, 40, C.skin, 4), rect(60, 24, 8, 34, C.skin, 4),
+    path('M30 56 Q16 50 14 40 Q14 34 20 36 Q28 40 34 50 Z', C.skin), stroke('M38 62 Q48 68 58 62', C.dskin, 3)),
+  icon('foot', BG.mint,
+    path('M44 36 Q60 34 62 50 Q64 62 60 72 Q56 86 42 86 Q30 86 28 74 Q26 62 32 52 Q36 38 44 36 Z', C.skin),
+    path('M50 82 Q60 84 62 76', 'none', { stroke: C.dskin, 'stroke-width': 3, 'stroke-linecap': 'round' }),
+    circle(64, 30, 6.5, C.skin), circle(52, 22, 5, C.skin), circle(42, 22, 4.6, C.skin), circle(33, 27, 4.2, C.skin), circle(26, 35, 3.6, C.skin)),
+];
+
+export const FOOD: Icon[] = [
+  icon('cucumber', BG.mint, path('M14 66 Q10 52 22 44 L58 14 Q74 6 82 20 Q88 34 74 44 L38 74 Q20 84 14 66 Z', C.green), path('M20 62 Q18 54 26 48 L60 22', 'none', { stroke: C.lgreen, 'stroke-width': 4, 'stroke-linecap': 'round' }), circle(52, 46, 2, C.dgreen), circle(40, 58, 2, C.dgreen), circle(64, 34, 2, C.dgreen), circle(30, 68, 2, C.dgreen), circle(70, 20, 2, C.dgreen)),
+  icon('tomato', BG.rose, circle(48, 54, 28, C.red), ellipse(40, 44, 8, 5, 'rgba(255,255,255,.35)', { transform: 'rotate(-30 40 44)' }), path('M48 28 L40 20 L46 26 L48 16 L50 26 L56 20 L48 28 L60 30 L48 34 L36 30 Z', C.dgreen), shadow(48, 84, 22)),
+  icon('meat', BG.rose, path('M16 56 Q10 36 30 26 Q54 12 72 28 Q88 44 76 64 Q64 82 40 78 Q20 74 16 56 Z', C.dred), path('M22 54 Q18 38 34 31 Q54 20 68 32 Q80 44 70 60 Q60 74 42 71 Q26 68 22 54 Z', C.red), ellipse(52, 48, 11, 9, C.pink), path('M40 36 Q50 32 58 38', 'none', { stroke: C.pink, 'stroke-width': 3, 'stroke-linecap': 'round' })),
+  icon('coffee', BG.peach, path('M20 40 H66 V62 Q66 80 43 80 Q20 80 20 62 Z', C.white), path('M66 46 H72 Q82 46 82 56 Q82 66 72 66 H65', 'none', { stroke: C.white, 'stroke-width': 6 }), rect(20, 40, 46, 8, C.brown, 4), ellipse(43, 44, 21, 5, C.dbrown), stroke('M34 28 Q30 22 36 16 M46 28 Q42 22 48 16 M58 28 Q54 22 60 16', C.gray, 3), ellipse(43, 84, 34, 4, C.lgray)),
+  icon('milk', BG.sky, path('M28 36 L40 18 H62 L72 36 V80 H28 Z', C.white), path('M40 18 H62 L72 36 H28 Z', C.lblue), rect(28, 50, 44, 20, C.blue, 0), circle(50, 60, 7, C.white), path('M44 60 Q50 52 56 60 Q50 68 44 60 Z', C.blue), line(28, 36, 72, 36, C.dblue, 2)),
+  icon('apple', BG.rose, path('M48 30 Q30 18 20 38 Q12 60 30 78 Q40 86 48 80 Q56 86 66 78 Q84 60 76 38 Q66 18 48 30 Z', C.red), ellipse(36, 46, 5, 9, 'rgba(255,255,255,.3)', { transform: 'rotate(15 36 46)' }), path('M48 30 Q46 20 54 12', 'none', { stroke: C.dbrown, 'stroke-width': 4, 'stroke-linecap': 'round' }), path('M52 22 Q64 10 76 18 Q66 30 52 22 Z', C.green)),
+  icon('cookie', BG.sun, circle(48, 48, 32, C.sand), circle(48, 48, 32, 'none', { stroke: C.dyellow, 'stroke-width': 3 }), circle(38, 38, 4.5, C.dbrown), circle(58, 36, 4, C.dbrown), circle(60, 54, 4.6, C.dbrown), circle(40, 58, 4, C.dbrown), circle(50, 48, 3.4, C.dbrown), circle(30, 52, 2.4, C.dbrown), circle(66, 44, 2.4, C.dbrown)),
+  icon('rice', BG.sun, path('M16 44 Q48 14 80 44 Z', C.white), circle(38, 34, 2.4, C.lgray), circle(52, 28, 2.4, C.lgray), circle(62, 38, 2.4, C.lgray), circle(46, 38, 2.4, C.lgray), path('M12 44 H84 Q84 78 48 80 Q12 78 12 44 Z', C.blue), path('M12 44 H84 Q84 50 82 54 H14 Q12 50 12 44 Z', C.dblue), rect(34, 80, 28, 5, C.dblue, 2.5), circle(30, 66, 3, 'rgba(255,255,255,.5)'), circle(48, 70, 3, 'rgba(255,255,255,.5)'), circle(66, 66, 3, 'rgba(255,255,255,.5)')),
+  icon('bread', BG.peach, path('M14 50 Q10 26 34 22 Q48 18 62 22 Q86 26 82 50 Q82 70 74 76 H22 Q14 70 14 50 Z', C.orange), path('M20 74 H76 Q80 70 80 62 H16 Q16 70 20 74 Z', C.dorange), stroke('M34 30 L40 46 M48 28 L52 46 M62 30 L64 46', C.dorange, 4), ellipse(34, 40, 6, 3, 'rgba(255,255,255,.4)')),
+  icon('fruit', BG.lilac, path('M12 54 H84 L76 80 H20 Z', C.brown), stroke('M14 60 H82 M16 68 H80', C.dbrown, 2), circle(34, 42, 15, C.red), circle(56, 38, 15, C.orange), circle(70, 50, 11, C.yellow), circle(46, 52, 12, C.purple), path('M34 28 q4 -8 10 -10', 'none', { stroke: C.dgreen, 'stroke-width': 3, 'stroke-linecap': 'round' }), path('M42 20 q8 -6 16 0 q-6 8 -16 0 Z', C.green)),
+  icon('kimchi', BG.rose, path('M16 40 H80 L74 74 Q72 82 62 82 H34 Q24 82 22 74 Z', C.dgray), rect(12, 34, 72, 10, C.gray, 5), path('M22 38 Q30 18 44 24 Q52 12 64 22 Q78 20 74 38 Z', C.red), path('M30 36 Q36 26 44 30 M52 30 Q60 24 66 34', 'none', { stroke: C.dred, 'stroke-width': 3, 'stroke-linecap': 'round' }), circle(42, 28, 2.4, C.white), circle(60, 30, 2.4, C.white), circle(52, 36, 2.4, C.lgreen)),
+  icon('water', BG.sea, path('M48 12 Q28 40 28 56 Q28 76 48 78 Q68 76 68 56 Q68 40 48 12 Z', C.blue), path('M38 54 Q38 66 46 70', 'none', { stroke: 'rgba(255,255,255,.6)', 'stroke-width': 4, 'stroke-linecap': 'round' }), shadow(48, 86, 20)),
+  icon('restaurant', BG.peach, rect(16, 44, 64, 38, C.cream, 4), path('M12 44 L20 22 H76 L84 44 Z', C.red), path('M12 44 q9.3 10 18.7 0 q9.3 10 18.7 0 q9.3 10 18.7 0 q9.3 10 18.7 0 Z', C.white), rect(38, 56, 20, 26, C.brown, 3), circle(54, 70, 1.8, C.yellow), rect(20, 54, 14, 12, C.lblue, 2), rect(62, 54, 14, 12, C.lblue, 2), circle(48, 32, 5, C.white), path('M44 32 h8', 'none', { stroke: C.red, 'stroke-width': 2 })),
+];
+void line; void poly; void stroke;
