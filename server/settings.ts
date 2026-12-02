@@ -49,7 +49,12 @@ export const SETTINGS: SettingDef[] = [
   { key: 'PLAN_PRICE_ALL', group: 'prices', label: 'All Access narxi, oyiga', def: 129_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_PREMIUM', group: 'prices', label: 'Premium narxi, oyiga', def: 499_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_LANG', group: 'prices', label: 'Tillar narxi (A2+ va kasb modullari), oyiga', hint: 'All Access va Premium ichida ham bor', def: 79_000, min: 1000, max: 10_000_000, unit: 'uzs' },
-  { key: 'LANG_PAYWALL', group: 'prices', label: 'Tillar: A2+ pullikmi', hint: '0 — hammasi bepul (Beta); 1 — oldindan e’lon (hali bepul); 2 — A2+ va kasb modullari pullik. A1 doim bepul; Beta davrida o‘tilgan darslar ochiq qoladi', def: 0, min: 0, max: 2 },
+  { key: 'LANG_PAYWALL', group: 'prices', label: 'Tillar: qulf yoqilganmi', hint: '0 — hammasi bepul (Beta); 1 — oldindan e’lon (hali bepul); 2 — qulf: boshlanish bepul, A1 qolgani — do‘st yoki bir martalik to‘lov, A2+ — do‘st yoki oylik to‘lov (har til alohida). «Tillar», All Access, Premium — hammasi ochiq. O‘tilgan darslar ochiq qoladi', def: 0, min: 0, max: 2 },
+  { key: 'LANG_FREE_MODULES', group: 'prices', label: 'Tillar: shartsiz bepul boshlanish (modul soni)', hint: 'Har kursning birinchi modullari: alifbo/tovushlar va 1-unit = 2', def: 2, min: 0, max: 10 },
+  { key: 'LANG_A1_FRIENDS', group: 'prices', label: 'Tillar: A1 ni ochish uchun faol do‘stlar', hint: 'Har til alohida; faol do‘st — birinchi darsni o‘tgan, Telegram yoki telefon bilan bog‘langan', def: 2, min: 1, max: 50 },
+  { key: 'LANG_A1_PRICE', group: 'prices', label: 'Tillar: A1 ni ochish narxi (bir martalik, bitta til)', hint: '0 — to‘lov bilan ochish o‘chiq', def: 15_000, min: 0, max: 10_000_000, unit: 'uzs' },
+  { key: 'LANG_A2_FRIENDS', group: 'prices', label: 'Tillar: A2+ ni ochish uchun faol do‘stlar', hint: 'Har til alohida; do‘st bilan ochilgani doimiy', def: 5, min: 1, max: 100 },
+  { key: 'LANG_A2_PRICE', group: 'prices', label: 'Tillar: A2+ narxi (oyiga, bitta til)', hint: '0 — to‘lov bilan ochish o‘chiq', def: 49_000, min: 0, max: 10_000_000, unit: 'uzs' },
   // Aksiya: Kun pass / Hafta pass (narx 0 — o'chiq). Ovoz daqiqasi cheklangan, shu bilan xarajat nazorat qilinadi.
   { key: 'PASS_DAY_PRICE', group: 'prices', label: '1 kunlik ruxsat narxi', hint: '0 — o‘chiq', def: 9_900, min: 0, max: 1_000_000, unit: 'uzs' },
   { key: 'PASS_DAY_VOICE_MIN', group: 'prices', label: '1 kunlik ruxsat: ovozli suhbat', def: 6, min: 0, max: 600, unit: 'min' },
@@ -151,7 +156,7 @@ export function publicLimits(env: NodeJS.ProcessEnv = process.env) {
     passes: { day: { price: v('PASS_DAY_PRICE'), voiceMin: v('PASS_DAY_VOICE_MIN') }, week: { price: v('PASS_WEEK_PRICE'), voiceMin: v('PASS_WEEK_VOICE_MIN') } },
     referral: { xp: v('REF_XP'), planDays: v('REF_PLAN_DAYS'), inviteTarget: v('INVITE_TARGET'), inviteDays: v('INVITE_DAYS') },
     coach: { textPerDay: v('AI_COACH_DAILY_LIMIT') },
-    lang: { paywall: v('LANG_PAYWALL') },
+    lang: { paywall: v('LANG_PAYWALL'), freeModules: v('LANG_FREE_MODULES'), a1Friends: v('LANG_A1_FRIENDS'), a1Price: v('LANG_A1_PRICE'), a2Friends: v('LANG_A2_FRIENDS'), a2Price: v('LANG_A2_PRICE') },
   };
 }
 export type PublicLimits = ReturnType<typeof publicLimits>;

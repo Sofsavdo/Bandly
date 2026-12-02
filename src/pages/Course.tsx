@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CheckCircle2, Crown, Lock, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Crown, Gift, Lock, Sparkles, Volume2 } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { COURSES, lessonById, lessonsOf } from '../content/course';
 import { splitSession, buildReview, dueCards, examDone, EXAM_PASS_PCT, examId, examItems, examOpen, hangulCheck, hasExam, isDone, isUnlocked, MOCK_FULL_ID, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, MOCK_ID, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockScore, nextLesson, PASS_PCT, readiness, REVIEW_MIN, weakCards } from '../lang/session';
@@ -8,7 +8,9 @@ import { getProfile, useProfile } from '../lib/store';
 import { hasLangAccess } from '../lib/entitlement';
 import { LANG_INFO, LANG_PLAN } from '../config';
 import { fmtSum } from '../lib/pay';
-import { isLangLocked, isModuleLocked, paidLessonCount } from '../lang/access';
+import { isLangLocked, isModuleLocked, tierLessonCount, tierOf, tierOfLesson, type LangAccess } from '../lang/access';
+import { isOpen, useUnlock } from '../lang/unlock';
+import { LangUnlock } from '../lang/ui/Unlock';
 import { getAccount } from '../lib/account';
 import { recorderSupported } from '../lib/voiceTurn';
 import { Placement } from '../lang/ui/Placement';
@@ -30,13 +32,14 @@ const go = (h: string) => { window.location.hash = h; };
 /** Til yo'li: til('ko') → #/til/ko, til('de', 'review') → #/til/de/review */
 const til = (id: string, sub?: string): string => '#/til/' + id + (sub ? '/' + sub : '');
 const HCHECK_PCT = 85;
-/** «Tillar» huquqi (A2+ va kasb modullari): obuna yoki All Access/Premium. Qulf faqat admin LANG_PAYWALL=2 qilganda ishlaydi. */
-const useLangAccess = (): boolean => {
+/** Shu tildagi huquq: full — «Tillar»/All Access/Premium (hamma tillar); a1/a2 — shu til do'stlar yoki to'lov bilan ochilgan. Qulf faqat admin LANG_PAYWALL=2 qilganda ishlaydi. */
+const useLangAccess = (course: LangCourse): LangAccess => {
   const p = useProfile();
   const [, tick] = useState(0);
+  const { s } = useUnlock();
   // Server sozlamasi (LANG_PAYWALL) yuklanishi kechiksa ham qulf holati to'g'rilanadi
   useEffect(() => { void import('../lib/pay').then((m) => m.payConfig()).then(() => tick((n) => n + 1)).catch(() => undefined); }, []);
-  return hasLangAccess(p);
+  return { full: hasLangAccess(p) || !!s?.full, a1: isOpen(s, course.id, 'a1'), a2: isOpen(s, course.id, 'a2') };
 };
 /** Nemis kursi hamma uchun ochiq (Beta): A1 — tovushlar va 10 unit. */
 const DE_LIVE = true;
@@ -139,7 +142,7 @@ function Hub() {
 function CourseMap({ course }: { course: LangCourse }) {
   const p = useMemo(() => loadProgress(course.id), [course]);
   const next = nextLesson(course, p);
-  const access = useLangAccess();
+  const access = useLangAccess(course);
   const hangulDone = course.id !== 'ko' || course.modules[0]!.lessons.every((l) => isDone(p, l.id));
   return (
     <div className="lang-map">
@@ -159,7 +162,7 @@ function CourseMap({ course }: { course: LangCourse }) {
         <Fragment key={mod.id}>
         {mod.optional && !course.modules[mi - 1]?.optional && <section className="card"><h3>{L('Kasb bo‘yicha qo‘shimcha modullar')}</h3><p className="muted">{L('Ixtiyoriy: asosiy kurs (A1–A2) tugagach ochiladi. O‘zingizga kerak kasbni tanlang — modullar bir-biriga bog‘liq emas.')}</p></section>}
         <section className="card lang-module" aria-labelledby={`m-${mod.id}`}>
-          <h3 id={`m-${mod.id}`}>{mod.titleUz}{isModuleLocked(mod, access) && <span className="pro-tag"><Crown size={12} aria-hidden="true" /> {L('Pro')}</span>}</h3>
+          <h3 id={`m-${mod.id}`}>{mod.titleUz}{isModuleLocked(course, mod, access) && (tierOf(course, mod) === 'a1' ? <span className="pro-tag a1"><Lock size={12} aria-hidden="true" /> {L('{0} do‘st yoki to‘lov', [LANG_INFO.a1Friends])}</span> : <span className="pro-tag"><Crown size={12} aria-hidden="true" /> {L('Pro')}</span>)}</h3>
           <p className="muted">{mod.descUz}</p>
           <ol className="lesson-list">
             {mod.lessons.map((l) => {
@@ -193,11 +196,11 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const [plan, setPlan] = useState<{ parts: Exercise[][]; at: number; carry?: { ok: number; total: number }; first?: FinishResult } | null>(null);
   const begin = () => { unlockAudio(); const parts = splitSession(defaultSession(course, lesson)).filter((x) => x.length > 0); setPlan({ parts, at: 0 }); setStage('play'); };
   const p = loadProgress(course.id);
-  const access = useLangAccess();
+  const access = useLangAccess(course);
   const open = isUnlocked(course, p, lesson.id);
   const all = lessonsOf(course); const idx = all.findIndex((l) => l.id === lesson.id);
   const nxt = all[idx + 1];
-  if (isLangLocked(course, lesson.id, p, access)) return <LangPaywall course={course} lesson={lesson} />;
+  if (isLangLocked(course, lesson.id, p, access)) { const t = tierOfLesson(course, lesson.id); return <LangUnlock course={course} lesson={lesson} tier={t === 'a1' ? 'a1' : 'a2'} />; }
   if (!open) return <div className="card"><p>{L('Bu dars oldingi darsdan keyin ochiladi.')}</p><button type="button" className="btn" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
   if (stage === 'play' && plan) {
     const two = plan.parts.length > 1;
@@ -380,47 +383,28 @@ function PlanCard({ course }: { course: LangCourse }) {
 }
 
 /** Unit nazorati qatori: hamma darslar o'tilgach ochiladi; 70% dan o'tadi. */
-/** Yaqinlashayotgan to'lov haqida ogohlantirish (LANG_PAYWALL=1) yoki «Tillar» tarifiga taklif (=2): kurs xaritasi tepasida bitta ixcham karta. */
-function PaywallNotice({ course, access }: { course: LangCourse; access: boolean }) {
+/** Qulf haqida ixcham karta (kurs xaritasi tepasida): LANG_PAYWALL=1 — oldindan e'lon; =2 — qanday ochilishini aytadi (do'st yoki to'lov, tarif — hammasi). */
+function PaywallNotice({ course, access }: { course: LangCourse; access: LangAccess }) {
   const mode = LANG_INFO.paywall;
-  const n = paidLessonCount(course);
-  if (mode === 0 || access || n === 0) return null;
-  if (mode === 1) return <section className="card lang-pro-note"><Crown size={20} aria-hidden="true" /><p>{L('A1 — doim bepul. A2 va kasb modullari tez orada «{0}» tarifiga o‘tadi; hozircha hammasi ochiq.', [LANG_PLAN.title])}</p></section>;
+  const a1 = tierLessonCount(course, 'a1'), a2 = tierLessonCount(course, 'a2');
+  if (mode === 0 || access.full || (access.a1 && access.a2) || a1 + a2 === 0) return null;
+  if (mode === 1) return <section className="card lang-pro-note"><Crown size={20} aria-hidden="true" /><p>{L('Hozircha hamma darslar ochiq. Tez orada: boshlanish bepul, keyingi darslar — do‘st taklif qilib yoki to‘lov bilan.')}</p></section>;
   return (
     <section className="card lang-pro-note">
-      <Crown size={20} aria-hidden="true" />
-      <p>{L('A1 bepul. A2 va kasb modullari ({0} dars) — «{1}» tarifida.', [n, LANG_PLAN.title])}</p>
-      <button type="button" className="btn" onClick={() => { track('lang_paywall_click'); go('#/pricing'); }}>{fmtSum(LANG_PLAN.monthlyUzs)} {L('so‘m')} / {L('oy')}</button>
+      <Gift size={20} aria-hidden="true" />
+      <p>{L('Boshlanish bepul. A1: {0} ta do‘st yoki {1} so‘m (bir marta). A2+: {2} ta do‘st yoki {3} so‘m / oy. «{4}» tarifida — barcha tillar ochiq.', [LANG_INFO.a1Friends, fmtSum(LANG_INFO.a1Price), LANG_INFO.a2Friends, fmtSum(LANG_INFO.a2Price), LANG_PLAN.title])}</p>
     </section>
   );
 }
 
-/** Pullik dars/nazoratga kirganda: nima ochilishini, narxini va tarifga o'tish tugmasini ko'rsatadi. */
-function LangPaywall({ course, lesson }: { course: LangCourse; lesson?: LangLesson }) {
-  useEffect(() => { track('lang_paywall_view'); }, []);
-  return (
-    <div className="card lang-paywall">
-      <span className="pw-ico" aria-hidden="true"><Crown size={28} /></span>
-      <h2>{L('«{0}» tarifi', [LANG_PLAN.title])}</h2>
-      {lesson && <p className="muted"><b>{lesson.titleUz}</b></p>}
-      <p>{L('A1 darslari hammaga bepul. Bu dars A2 darajasi yoki kasb moduliga kiradi — u «{0}» tarifida ochiladi.', [LANG_PLAN.title])}</p>
-      <ul className="plain">{LANG_PLAN.features.map((f) => <li key={f}><Check size={16} aria-hidden="true" /> {f}</li>)}</ul>
-      <div className="row" style={{ gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-        <button type="button" className="btn primary lg" onClick={() => { track('lang_paywall_click'); go('#/pricing'); }}>{fmtSum(LANG_PLAN.monthlyUzs)} {L('so‘m')} / {L('oy')} <ArrowRight size={18} aria-hidden="true" /></button>
-        <button type="button" className="btn" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button>
-      </div>
-    </div>
-  );
-}
-
 function ExamGate({ course, mod }: { course: LangCourse; mod: LangModule }) {
-  const access = useLangAccess();
-  return isModuleLocked(mod, access) ? <LangPaywall course={course} /> : <ExamScreen course={course} mod={mod} />;
+  const access = useLangAccess(course);
+  return isModuleLocked(course, mod, access) ? <LangUnlock course={course} tier={tierOf(course, mod) === 'a1' ? 'a1' : 'a2'} /> : <ExamScreen course={course} mod={mod} />;
 }
 
 function ExamRow({ course, mod }: { course: LangCourse; mod: LangModule }) {
   const p = useMemo(() => loadProgress(course.id), [course]);
-  const pro = isModuleLocked(mod, useLangAccess());
+  const pro = isModuleLocked(course, mod, useLangAccess(course));
   const open = examOpen(p, mod) && !pro; const done = examDone(p, mod.id); const best = p.done[examId(mod.id)]?.best;
   return (
     <button type="button" className={`lesson-row exam-row${done ? ' done' : ''}${open ? '' : ' locked'}`} disabled={!open} onClick={() => go(til(course.id, 'exam-' + mod.id))}>

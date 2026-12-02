@@ -5,6 +5,7 @@ import { ensureXpTables } from './xp';
 import { ensureReminderColumns } from './reminders';
 import { ensureNudgeColumns } from './nudges';
 import { ensureI18nTables } from './i18n';
+import { ensureLangUnlockTable } from './langUnlock';
 import { ensureReferralColumns } from './referral';
 import { ensureCreatorTables } from './creatorSchema';
 import { ensureGroupTables } from './groups';
@@ -133,6 +134,7 @@ export function createDb(path = ':memory:'): DatabaseSync {
   ensureNudgeColumns(db);
   ensureI18nTables(db);
   ensureReferralColumns(db);
+  ensureLangUnlockTable(db);
   ensureCreatorTables(db); // Creator Growth: faqat yangi jadvallar
   ensureGroupTables(db);
   ensureLeagueNotifyColumn(db);

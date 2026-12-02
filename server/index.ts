@@ -25,6 +25,7 @@ import { ensureElchiTables, elchiByCode, elchiInfo, onVideoApproved, reconcileEl
 import { ensurePartnersTable, joinPartner, listApplications, publicTerms, setApplicationStatus, submitApplication } from './partners';
 import { claimBotPhone, ensureLeadsTable, getBotRef, hasBotPhone, hasLead, listLeads, saveBotPhone, saveLead, setBotRef, updateLead } from './leads';
 import { liveCost, livePrice, setUsageSink, textCost, textPrice, withAiCtx } from './aiUsage';
+import { unlockStatus, unlockWithFriends } from './langUnlock';
 import { approveManually, cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor } from './payments';
 import { demoMode, PERIODS, PLAN_IDS, priceFor } from './pricing';
 import { getPromo, isPassOnly, passVoice, setPromo } from './passes';
@@ -50,7 +51,7 @@ import { writeFileSync as writeFile, mkdirSync as mkdir } from 'node:fs';
 import { archive, knownContent, contentVersion, createLesson, createUnit, history, publish, publishedUnits, reorder, restore, saveLesson, saveUnit, seedContent, studioTree } from './content';
 import { awardXp, submitXp } from './xp';
 import { leagueView } from './league';
-import { assessmentUsage, refundAssessment, useAssessment } from './entitle';
+import { assessmentUsage, hasLangAccess, refundAssessment, useAssessment } from './entitle';
 import { TgAuthError, appUrl, botFromEnv, nickFrom, setBotPhoto, setupBot, tgApi, tgUpload, verifyInitData, verifyWidget, webhookSecret } from './telegram';
 import { checkMember, CHANNEL, handleBot } from './botFlow';
 import { botProfile } from './botProfile';
@@ -64,7 +65,7 @@ import { expectOf, MAX_AUDIO, NATIVE_STT_CODE, recordStt, sttAllowed, sttConfigF
 import { analytics } from './analytics';
 import { ensureEventsTable, recordEvent } from './events';
 import { cohortReport, DEFINITIONS, ensureUserEventsTable, recordUserEvent } from './userEvents';
-import { maybeRewardReferral, refStats } from './referral';
+import { maybeRewardReferral, refCodeOf, refStats } from './referral';
 import { creatorStats, creatorsOverview } from './creator';
 import { bridgeHtml, pickBridgeLang } from './creatorBridge';
 import { returnVideoForEdit, settleVideo, setVideoTerms, videoPayOf, videoQueue, videoTerms } from './videoPay';
@@ -384,6 +385,16 @@ const httpServer = createServer(async (req, res) => {
       const d = dictFor(db, i18nM[1]);
       if (url.searchParams.get('v') === d.v) { res.writeHead(304); return void res.end(); }
       return send(res, 200, d);
+    }
+    // ---- Til kurslarini ochish: do'stlar (har til alohida) yoki to'lov; «Tillar»/All Access — hammasi ochiq ----
+    if (req.method === 'GET' && url.pathname === '/api/lang/status') {
+      const p = byToken(db, String(req.headers['x-token'] ?? ''));
+      return send(res, 200, { ...unlockStatus(db, p.id), full: hasLangAccess(db, p.id), code: refCodeOf(db, p.id), bot: botUsername });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/lang/unlock') {
+      const b = (await readJson(req)) as { lang?: unknown; level?: unknown };
+      const p = byToken(db, String(req.headers['x-token'] ?? ''));
+      return send(res, 200, { ...unlockWithFriends(db, p.id, b.lang, b.level), full: hasLangAccess(db, p.id) });
     }
     // ---- Referal: taklif kodi va statistika ----
     if (req.method === 'GET' && url.pathname === '/api/referral') {

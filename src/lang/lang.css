@@ -247,3 +247,17 @@
 .lang-paywall ul { text-align: left; margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; max-width: 420px; }
 .lang-paywall li { display: flex; gap: 8px; align-items: flex-start; }
 .lang-paywall li svg { flex: none; margin-top: 2px; color: var(--ok, #16a34a); }
+
+/* Til ochish ekrani: do'st taklif qilish (havola shu yerda), bitta tilni to'lov bilan ochish, «Tillar» tarifi */
+.lang-unlock { display: grid; gap: 12px; }
+.lang-unlock > .btn { justify-self: center; }
+.unlock-way { display: grid; gap: 10px; }
+.unlock-way h3 { margin: 0; display: flex; gap: 8px; align-items: center; }
+.unlock-way p { margin: 0; }
+.unlock-way.invite { border: 2px solid color-mix(in srgb, var(--brand) 35%, transparent); }
+.unlock-way .invite-link code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unlock-share { gap: 8px; flex-wrap: wrap; }
+.unlock-share .btn { flex: 1 1 160px; justify-content: center; }
+.unlock-count { font-size: 15px; }
+.unlock-way .small { font-size: 13px; }
+.pro-tag.a1 { background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand); }

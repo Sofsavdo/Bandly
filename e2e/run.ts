@@ -933,9 +933,10 @@ try {
       assert.ok((await c.p.locator('.lang-pro-note').count()) === 1, 'xaritada tarifga taklif kartasi');
       await c.p.goto(`${base}/#/til/ru/ru.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 8000 });
       await c.p.goto(`${base}/#/til/ru/ru.u11l1`); await c.p.locator('.lang-paywall').waitFor({ timeout: 8000 });
-      assert.match(await c.p.locator('.lang-paywall').innerText(), /Tillar/, 'paywall «Tillar» tarifini ko‘rsatadi');
+      assert.match(await c.p.locator('.lang-unlock').innerText(), /Tillar/, 'qulf ekrani «Tillar» tarifini ham ko‘rsatadi');
+      assert.match(await c.p.locator('.unlock-way.pay').innerText(), /49\s000/, 'bitta til A2+: 49 000 so‘m / oy');
       assert.equal(await c.p.getByRole('button', { name: /^Boshlash/ }).count(), 0, 'qulflangan dars boshlanmaydi');
-      await c.p.locator('.lang-paywall .btn.primary').click(); await c.p.waitForURL(/#\/pricing/, { timeout: 5000 });
+      await c.p.locator('.unlock-way.plan .btn').click(); await c.p.waitForURL(/#\/pricing/, { timeout: 5000 });
       await c.p.getByRole('heading', { name: 'Tillar', exact: true }).first().waitFor({ timeout: 10000 });
       await c.ctx.close();
       // Admin «Tillar» beradi (faqat shu yo'l): All Access shart emas
@@ -953,6 +954,46 @@ try {
       await c3.p.goto(`${base}/#/til/ru/ru.u11l1`); await c3.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
       assert.equal(await c3.p.locator('.lang-paywall').count(), 0, 'to‘lov o‘chiq: paywall yo‘q');
       await c3.ctx.close();
+    } finally { await setPaywall(0); }
+  });
+
+  await step('LANG-3. Til ochish do‘stlar bilan: boshlanish bepul → A1 qulf ekranida shaxsiy havola → 2 faol do‘st → «Do‘stlar bilan ochish» → dars ochiladi; A2 alohida qulf; boshqa til alohida', async () => {
+    const setPaywall = async (v: number) => assert.equal((await api('/api/admin/settings', { method: 'PUT', token: adminToken, body: JSON.stringify({ values: { LANG_PAYWALL: v } }) })).status, 200);
+    const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Invite Host' }) })).json.token);
+    const free: Record<string, { n: number; best: number; at: number }> = {}; for (const m of COURSES.ru.modules.slice(0, 2)) for (const l of m.lessons) free[l.id] = { n: 1, best: 90, at: 1 };
+    const seed = { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Invite Host' }), 'bandly.course.v1': JSON.stringify({ ru: { srs: {}, done: free } }) };
+    try {
+      await setPaywall(2);
+      const c = await uaPage(UA.android, { seed });
+      // Boshlanish (alifbo + 1-unit) — shartsiz ochiq
+      await c.p.goto(`${base}/#/til/ru/ru.u1l1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
+      // 2-unit — A1 qulfi: ekranda shaxsiy havola, progress va to'lov
+      await c.p.goto(`${base}/#/til/ru/ru.u2l1`); await c.p.locator('.unlock-way.invite .invite-link code').waitFor({ timeout: 10000 });
+      const link = await c.p.locator('.unlock-way.invite .invite-link code').innerText();
+      assert.match(link, /\?ref=[a-z2-9]{6,10}#\/til\/ru$/, 'havola shu til kursiga olib boradi');
+      assert.match(await c.p.locator('.unlock-count').innerText(), /0 \/ 2/);
+      assert.match(await c.p.locator('.unlock-way.invite a.btn').getAttribute('href') ?? '', /^https:\/\/t\.me\/share\/url\?url=/, 'Telegram’da yuborish tugmasi');
+      assert.match(await c.p.locator('.unlock-way.pay').innerText(), /15\s000/, 'A1: 15 000 so‘m bir marta');
+      assert.equal(await c.p.getByRole('button', { name: /^Boshlash/ }).count(), 0);
+      // 2 ta faol do'st (havola orqali kelgan, Telegram bilan bog'langan, birinchi darsni tugatgan)
+      const raw = new DatabaseSync(DB);
+      const host = (raw.prepare("SELECT id FROM players WHERE nickname = 'Invite Host'").get() as { id: number }).id;
+      for (const [i, nick] of ['Friend One', 'Friend Two'].entries()) {
+        await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) });
+        raw.prepare('UPDATE players SET referred_by = ?, ref_rewarded = 1, tg_id = ? WHERE nickname = ?').run(host, 700001 + i, nick);
+      }
+      raw.close();
+      await c.p.reload(); await c.p.getByRole('button', { name: /Do‘stlar bilan ochish/ }).click({ timeout: 12000 });
+      await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
+      const st = (await api('/api/lang/status', { token: tk })).json;
+      assert.equal(st.unlocks.ru.a1, null, 'rus A1 doimiy ochildi'); assert.equal(st.available, 0, 'do‘stlar sarflandi'); assert.equal(st.unlocks.de.a1, false, 'nemis alohida');
+      // A2 — alohida shart (5 do'st yoki 49 000 / oy)
+      await c.p.goto(`${base}/#/til/ru/ru.u11l1`); await c.p.locator('.lang-unlock').waitFor({ timeout: 10000 });
+      assert.match(await c.p.locator('.lang-paywall h2').innerText(), /A2/);
+      assert.match(await c.p.locator('.unlock-count').innerText(), /0 \/ 5/);
+      await c.ctx.close();
+      // Do'stlar yetmasa — server rad etadi
+      assert.equal((await api('/api/lang/unlock', { method: 'POST', token: tk, body: JSON.stringify({ lang: 'de', level: 'a1' }) })).status, 409);
     } finally { await setPaywall(0); }
   });
 
