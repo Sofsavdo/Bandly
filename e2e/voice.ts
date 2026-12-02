@@ -649,6 +649,11 @@ try {
       while (guard++ < 160 && !(await p.locator('.ex-speak').count())) {
         if (await p.locator('.fb').count()) { await p.locator('.fb .btn').click(); continue; }
         if (await p.locator('.ex-learn').count()) { await p.locator('.ex-next').click(); continue; }
+        if (await p.locator('.ex-trace').count()) { // qo'lda yozish: kanvasda chizib tekshiramiz
+          const box = (await p.locator('.trace-canvas').boundingBox())!;
+          await p.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.2); await p.mouse.down(); await p.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.8, { steps: 8 }); await p.mouse.up();
+          await p.getByRole('button', { name: 'Tekshirish' }).click(); await p.locator('.fb').waitFor({ timeout: 4000 }); continue;
+        }
         if (await p.locator('.match').count()) {
           for (let k = 0; k < 8 && !(await p.locator('.fb').count()); k++) {
             const l = p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click();
