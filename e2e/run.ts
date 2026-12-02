@@ -929,14 +929,15 @@ try {
       assert.equal((await api('/api/pay/config')).json.limits.lang.paywall, 2);
       const c = await uaPage(UA.android, { seed });
       await c.p.goto(`${base}/#/til/ru`); await c.p.getByText('Kirill alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
-      assert.ok((await c.p.locator('.pro-tag').count()) >= 5, 'A2 modullarida Pro belgisi');
-      assert.ok((await c.p.locator('.lang-pro-note').count()) === 1, 'xaritada tarifga taklif kartasi');
+      assert.equal(await c.p.locator('.pro-tag').count(), 0, 'xaritada Pro/shart belgilari yo‘q (qo‘rqitmaslik)');
+      assert.equal(await c.p.locator('.lang-pro-note').count(), 0, 'xaritada narx/shart kartasi yo‘q');
       await c.p.goto(`${base}/#/til/ru/ru.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 8000 });
       await c.p.goto(`${base}/#/til/ru/ru.u11l1`); await c.p.locator('.lang-paywall').waitFor({ timeout: 8000 });
       assert.match(await c.p.locator('.lang-unlock').innerText(), /Tillar/, 'qulf ekrani «Tillar» tarifini ham ko‘rsatadi');
       assert.match(await c.p.locator('.unlock-way.pay').innerText(), /49\s000/, 'bitta til A2+: 49 000 so‘m / oy');
+      assert.match(await c.p.locator('.lang-paywall').innerText(), /A1 tugadi/, 'A2 sharti A1 tugagach chiqadi');
       assert.equal(await c.p.getByRole('button', { name: /^Boshlash/ }).count(), 0, 'qulflangan dars boshlanmaydi');
-      await c.p.locator('.unlock-way.plan .btn').click(); await c.p.waitForURL(/#\/pricing/, { timeout: 5000 });
+      await c.p.locator('.unlock-plan').click(); await c.p.waitForURL(/#\/pricing/, { timeout: 5000 });
       await c.p.getByRole('heading', { name: 'Tillar', exact: true }).first().waitFor({ timeout: 10000 });
       await c.ctx.close();
       // Admin «Tillar» beradi (faqat shu yo'l): All Access shart emas
@@ -957,7 +958,7 @@ try {
     } finally { await setPaywall(0); }
   });
 
-  await step('LANG-3. Til ochish do‘stlar bilan: boshlanish bepul → A1 qulf ekranida shaxsiy havola → 2 faol do‘st → «Do‘stlar bilan ochish» → dars ochiladi; A2 alohida qulf; boshqa til alohida', async () => {
+  await step('LANG-3. Til ochish: bepul qism tugaguncha shart/narx ko‘rinmaydi → 1-unitdan keyin qisqa shart va shaxsiy havola → 2 faol do‘st → o‘zi ochiladi; A2 sharti A1 tugaguncha yo‘q; boshqa til alohida', async () => {
     const setPaywall = async (v: number) => assert.equal((await api('/api/admin/settings', { method: 'PUT', token: adminToken, body: JSON.stringify({ values: { LANG_PAYWALL: v } }) })).status, 200);
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Invite Host' }) })).json.token);
     const free: Record<string, { n: number; best: number; at: number }> = {}; for (const m of COURSES.ru.modules.slice(0, 2)) for (const l of m.lessons) free[l.id] = { n: 1, best: 90, at: 1 };
@@ -965,6 +966,15 @@ try {
     try {
       await setPaywall(2);
       const c = await uaPage(UA.android, { seed });
+      // Bepul qism tugamaguncha: xaritada narx/shart yo'q, keyingi unit darsi oddiy «oldingi darsdan keyin» bilan yopiq (shart ekrani EMAS)
+      const fresh = await uaPage(UA.android, { seed: { 'bandly.account.v1': seed['bandly.account.v1'] } });
+      await fresh.p.goto(`${base}/#/til/ru`); await fresh.p.getByText('Kirill alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
+      const mapTxt = await fresh.p.locator('.lang-map').innerText();
+      assert.doesNotMatch(mapTxt, /so‘m|to‘lov|Pro\b|tarif/i, 'xaritada pul va shart haqida hech narsa yo‘q');
+      await fresh.p.goto(`${base}/#/til/ru/ru.a1`); await fresh.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 8000 });
+      await fresh.p.goto(`${base}/#/til/ru/ru.u2l1`); await fresh.p.getByText('Bu dars oldingi darsdan keyin ochiladi.').waitFor({ timeout: 8000 });
+      assert.equal(await fresh.p.locator('.lang-unlock').count(), 0, 'navbati kelmagan darsda shart ko‘rsatilmaydi');
+      await fresh.ctx.close();
       // Boshlanish (alifbo + 1-unit) — shartsiz ochiq
       await c.p.goto(`${base}/#/til/ru/ru.u1l1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
       // 2-unit — A1 qulfi: ekranda shaxsiy havola, progress va to'lov
@@ -972,6 +982,7 @@ try {
       const link = await c.p.locator('.unlock-way.invite .invite-link code').innerText();
       assert.match(link, /\?ref=[a-z2-9]{6,10}#\/til\/ru$/, 'havola shu til kursiga olib boradi');
       assert.match(await c.p.locator('.unlock-count').innerText(), /0 \/ 2/);
+      assert.match(await c.p.locator('.lang-paywall').innerText(), /2 ta do‘st/, 'shart bitta gapda: 2 do‘st yoki bir martalik to‘lov');
       assert.match(await c.p.locator('.unlock-way.invite a.btn').getAttribute('href') ?? '', /^https:\/\/t\.me\/share\/url\?url=/, 'Telegram’da yuborish tugmasi');
       assert.match(await c.p.locator('.unlock-way.pay').innerText(), /15\s000/, 'A1: 15 000 so‘m bir marta');
       assert.equal(await c.p.getByRole('button', { name: /^Boshlash/ }).count(), 0);
@@ -983,14 +994,13 @@ try {
         raw.prepare('UPDATE players SET referred_by = ?, ref_rewarded = 1, tg_id = ? WHERE nickname = ?').run(host, 700001 + i, nick);
       }
       raw.close();
-      await c.p.reload(); await c.p.getByRole('button', { name: /Do‘stlar bilan ochish/ }).click({ timeout: 12000 });
-      await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
+      await c.p.reload(); // do'stlar yetarli — o'zi ochiladi (tugma bosish shart emas)
+      await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 15000 });
       const st = (await api('/api/lang/status', { token: tk })).json;
       assert.equal(st.unlocks.ru.a1, null, 'rus A1 doimiy ochildi'); assert.equal(st.available, 0, 'do‘stlar sarflandi'); assert.equal(st.unlocks.de.a1, false, 'nemis alohida');
-      // A2 — alohida shart (5 do'st yoki 49 000 / oy)
-      await c.p.goto(`${base}/#/til/ru/ru.u11l1`); await c.p.locator('.lang-unlock').waitFor({ timeout: 10000 });
-      assert.match(await c.p.locator('.lang-paywall h2').innerText(), /A2/);
-      assert.match(await c.p.locator('.unlock-count').innerText(), /0 \/ 5/);
+      // A2 sharti A1 tugamaguncha ko'rinmaydi (LANG-2 da A1 tugagach chiqishi tekshiriladi)
+      await c.p.goto(`${base}/#/til/ru/ru.u11l1`); await c.p.getByText('Bu dars oldingi darsdan keyin ochiladi.').waitFor({ timeout: 10000 });
+      assert.equal(await c.p.locator('.lang-unlock').count(), 0);
       await c.ctx.close();
       // Do'stlar yetmasa — server rad etadi
       assert.equal((await api('/api/lang/unlock', { method: 'POST', token: tk, body: JSON.stringify({ lang: 'de', level: 'a1' }) })).status, 409);
