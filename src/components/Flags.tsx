@@ -1,5 +1,5 @@
 // Til bayroqlari: yengil inline SVG (rasm fayli yo'q, tarmoqsiz ishlaydi). Faqat bezak: matn doim yoniga yoziladi.
-export type FlagCode = 'de' | 'ko' | 'ru' | 'tr' | 'ar';
+export type FlagCode = 'en' | 'de' | 'ko' | 'ru' | 'tr' | 'ar';
 
 const bar = (x: number, y: number, w: number, key: string) => <rect key={key} x={x} y={y} width={w} height={0.9} fill="#111" />;
 /** Trigramma: 3 chiziq; `broken[i]` — o'rtasi uzilgan chiziq. */
@@ -14,6 +14,15 @@ function Tri({ broken, tx, ty, rot }: { broken: [boolean, boolean, boolean]; tx:
 export function Flag({ code, className }: { code: FlagCode; className?: string }) {
   return (
     <svg className={`cflag${className ? ` ${className}` : ''}`} viewBox="0 0 36 24" aria-hidden="true" focusable="false">
+      {code === 'en' && (
+        <>
+          <rect width="36" height="24" fill="#012169" />
+          <path d="M0 0L36 24M36 0L0 24" stroke="#fff" strokeWidth="4.2" />
+          <path d="M0 0L36 24M36 0L0 24" stroke="#c8102e" strokeWidth="1.6" />
+          <path d="M18 0V24M0 12H36" stroke="#fff" strokeWidth="7" />
+          <path d="M18 0V24M0 12H36" stroke="#c8102e" strokeWidth="4" />
+        </>
+      )}
       {code === 'de' && <><rect width="36" height="8" fill="#111" /><rect y="8" width="36" height="8" fill="#dd0000" /><rect y="16" width="36" height="8" fill="#ffce00" /></>}
       {code === 'ru' && <><rect width="36" height="8" fill="#fff" /><rect y="8" width="36" height="8" fill="#0039a6" /><rect y="16" width="36" height="8" fill="#d52b1e" /></>}
       {code === 'ko' && (
