@@ -32,7 +32,7 @@ export function PromoCodesPanel() {
   return (
     <section className="card" style={{ marginTop: 14 }}>
       <h3 style={{ marginTop: 0 }}>{L('Promo kodlar')}</h3>
-      <p className="muted" style={{ fontSize: 13 }}>{L('Kod bepul General English ochadi (Sellzen ovozli suhbatsiz). Bir hisob bir kodni bir marta ishlatadi.')}</p>
+      <p className="muted" style={{ fontSize: 13 }}>{L('Kod bepul Starter ochadi (Sellzen ovozli suhbatsiz). Bir hisob bir kodni bir marta ishlatadi.')}</p>
       <form onSubmit={(e) => void create(e)} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
         <label>{L('Promo kod')}<br /><input style={{ ...input, textTransform: 'uppercase', width: 150 }} maxLength={20} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} placeholder={EXAMPLE} /></label>
         <label>{L('Kunlar')}<br /><input style={{ ...input, width: 80 }} inputMode="numeric" value={f.days} onChange={(e) => setF({ ...f, days: e.target.value })} /></label>

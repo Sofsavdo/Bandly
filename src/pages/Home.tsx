@@ -22,7 +22,8 @@ import { loadProgress, nextLesson } from '../lib/lessons';
 import { openExamTab } from '../lib/examTab';
 import { loadAnswers } from '../lib/onboarding';
 import { L } from '../i18n';
-import { FREE_INFO, LANG_PLAN, SALE_PLANS } from '../config';
+import { FREE_INFO, PLANS_ON_SALE, type PlanId } from '../config';
+import { planRows } from '../lib/planRows';
 import { fmtSum } from '../lib/pay';
 import { QuickLinks } from '../components/QuickLinks';
 import { track } from '../lib/track';
@@ -108,10 +109,16 @@ export default function Home({ preview = false }: { preview?: boolean }) {
           </ol>
           <div className="section-title"><h2>{L('Narxlar')}</h2></div>
           <div className="land-prices">
-            <div className="card"><h3>{L('Bepul')}</h3><p className="price">0 {L('so‘m')}</p><ul><li><Check size={15} />{L('Daraja testi va mock testlar')}</li><li><Check size={15} />{FREE_INFO.lessonsPerDay === 1 ? L('Har kuni bitta yangi dars') : L('Har kuni {0} ta yangi dars', [FREE_INFO.lessonsPerDay])}</li><li><Check size={15} />{L('So‘z o‘yinlari va duel')}</li></ul></div>
-            {[SALE_PLANS[0]!, SALE_PLANS[1]!, LANG_PLAN, ...SALE_PLANS.slice(2)].map((pl) => (
-              <div key={pl.id} className={`card${'recommended' in pl && pl.recommended ? ' best' : ''}`}><h3>{pl.title}</h3><p className="price">{fmtSum(pl.monthlyUzs)} {L('so‘m / oy')}</p><ul>{pl.features.slice(0, 3).map((f) => <li key={f}><Check size={15} />{f}</li>)}</ul></div>
-            ))}
+            {(['free', ...PLANS_ON_SALE.map((x) => x.id)] as ('free' | PlanId)[]).map((id) => {
+              const pl = id === 'free' ? null : PLANS_ON_SALE.find((x) => x.id === id)!;
+              return (
+                <div key={id} className={`card${pl?.recommended ? ' best' : ''}`}>
+                  <h3>{pl ? pl.title : 'Free'}</h3>
+                  <p className="price">{pl ? `${fmtSum(pl.monthlyUzs)} ${L('so‘m / oy')}` : `0 ${L('so‘m')}`}</p>
+                  <ul>{planRows(id).filter((r) => id === 'free' || r.up).slice(0, 3).map((r) => <li key={r.key}><Check size={15} />{r.label.split(':')[0]}: {r.value}</li>)}</ul>
+                </div>
+              );
+            })}
           </div>
           <div className="row" style={{ justifyContent: 'center', margin: '6px 0 22px' }}><a className="btn primary lg" href={SIGNUP} onClick={() => track('signup_start')}>{L('Bepul boshlash')} <ArrowRight size={18} /></a></div>
         </>

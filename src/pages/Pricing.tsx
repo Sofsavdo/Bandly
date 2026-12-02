@@ -1,6 +1,7 @@
-import { Check, Crown, Gift, Info, Languages, Sparkles, Target, Bot, Mic } from 'lucide-react';
+import { Crown, Gift, Info, Sparkles, Target, Bot, Mic } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { FREE_INFO, LANG_PLAN, SALE_PERIODS, SALE_PLANS, periodPrice, type PayPlanId, type PlanId } from '../config';
+import { PLANS_ON_SALE, SALE_PERIODS, SALE_PLANS, periodPrice, type PlanId } from '../config';
+import { planFor, planRows } from '../lib/planRows';
 import { fmtDate, fmtSum, payConfig, startPurchase, type PayConfig } from '../lib/pay';
 import { setPlan, useProfile } from '../lib/store';
 import { Illo } from '../components/Illo';
@@ -9,12 +10,10 @@ import { PromoRedeem } from '../components/PromoRedeem';
 import { track, trackUser } from '../lib/track';
 import { L } from '../i18n';
 
-const ICON: Record<PayPlanId, typeof Bot> = { general: Bot, exam: Target, lang: Languages, all: Crown, premium: Mic };
-const TONE: Record<PayPlanId, string> = { general: 'blue', exam: 'red', lang: 'green', all: 'orange', premium: 'purple' };
-/** Tillar kartasi General va Exam orasida: qolgan tariflar bilan bir xil ko'rinadi. */
-const CARDS = [SALE_PLANS[0]!, LANG_PLAN, ...SALE_PLANS.slice(1)] as const;
+const ICON: Record<'free' | PlanId, typeof Bot> = { free: Gift, general: Bot, exam: Target, all: Crown, premium: Mic };
+const TONE: Record<'free' | PlanId, string> = { free: 'green', general: 'blue', exam: 'red', all: 'orange', premium: 'purple' };
 
-/** Tariflar sahifasi (MONETIZATION_SPEC §7): FREE + General English / Exam Preparation / All Access, 1 / 3 / 12 oy. */
+/** Tariflar sahifasi (egasi, 2026-12-02): Free · Starter · Premium · VIP, 1 / 3 / 12 oy. Har kartada bir xil 5 qator (planRows) — farq bir qarashda ko'rinadi. */
 export default function Pricing() {
   const p = useProfile();
   const [cfg, setCfg] = useState<PayConfig | null>(null);
@@ -29,14 +28,14 @@ export default function Pricing() {
   const live = !!cfg?.enabled;
   const demo = !live && !!cfg?.demo; // tarmoq xatosida demo tugmalari chiqmaydi
   const per = SALE_PERIODS.find((x) => x.days === days)!;
-  const planOf = (id: PayPlanId) => (id === 'lang' ? LANG_PLAN : SALE_PLANS.find((x) => x.id === id)!);
-  const priceOf = (id: PayPlanId) => cfg?.periods.find((x) => x.days === days)?.prices[id] ?? periodPrice(planOf(id).monthlyUzs, days);
-  const activeUntil = (id: PayPlanId): number | null => {
-    const tr = planOf(id).tracks.filter((t) => t !== 'mocks');
+  const planOf = (id: PlanId) => SALE_PLANS.find((x) => x.id === id)!;
+  const priceOf = (id: PlanId) => cfg?.periods.find((x) => x.days === days)?.prices[id] ?? periodPrice(planOf(id).monthlyUzs, days);
+  const activeUntil = (id: PlanId): number | null => {
+    const tr = planOf(id).tracks.filter((t) => t !== 'mocks' && t !== 'lang'); // eski General obunachisida 'lang' yozuvi yo'q, lekin Starter'da
     const us = tr.map((t) => p.planUntil[t] ?? 0);
     return us.every((u) => u > Date.now()) ? Math.min(...us) : null;
   };
-  const demoOn = (id: PayPlanId) => planOf(id).tracks.every((t) => p.plan[t]);
+  const demoOn = (id: PlanId) => planOf(id).tracks.every((t) => p.plan[t]);
   return (
     <div>
       <div className="card page-head with-illo t-mint pricing-head">
@@ -54,41 +53,37 @@ export default function Pricing() {
       {!ready ? <div className="card skel" role="status" aria-label={L('Yuklanmoqda…')} style={{ minHeight: 900 }} /> : <>
       <PassOffer />
       <PromoRedeem />
-      <div className="plans4">
-        <div className="card plan free">
-          <span className="blob green"><Gift /></span>
-          <h3 style={{ margin: 0 }}>{L('Bepul')}</h3>
-          <div className="price">{L('0 so‘m')}</div>
-          <ul>
-            {[L('Mock Arena: barcha Reading va Listening testlari — cheksiz'), L('Darajani aniqlash testi va natijalar'), L('Har kursda kuniga {0} ta yangi dars (birinchi kuni {1} ta)', [FREE_INFO.lessonsPerDay, FREE_INFO.firstDayLessons]), L('O‘tilgan darslarni takrorlash va “Xatolarim” — cheksiz'), L('AI baho: haftasiga {0} ta Writing va {1} ta Speaking', [FREE_INFO.writingPerWeek, FREE_INFO.speakingPerWeek]), L('Sellzen: haftasiga {0} daqiqa', [FREE_INFO.liveMinutesPerWeek]), L('O‘yinlar, duel va reyting')].map((f) => <li key={f}><Check size={16} />{f}</li>)}
-          </ul>
-          <a className="btn" href="#/placement">{L('Bepul boshlash')}</a>
-        </div>
-
-        {CARDS.map((pl) => {
-          const Icon = ICON[pl.id];
-          const price = priceOf(pl.id);
-          const until = activeUntil(pl.id);
-          const monthlyEq = days === 30 ? null : Math.round(price / (days === 90 ? 3 : 12) / 100) * 100;
+      <div className="plans5">
+        {(['free', ...PLANS_ON_SALE.map((x) => x.id)] as ('free' | PlanId)[]).map((id) => {
+          const Icon = ICON[id];
+          const pl = id === 'free' ? null : planOf(id);
+          const price = pl ? priceOf(pl.id) : 0;
+          const until = pl ? activeUntil(pl.id) : null;
+          const monthlyEq = !pl || days === 30 ? null : Math.round(price / (days === 90 ? 3 : 12) / 100) * 100;
+          const rec = !!pl?.recommended;
           return (
-            <div key={pl.id} className={`card plan ${'recommended' in pl && pl.recommended ? 'rec' : ''}`}>
-              {'recommended' in pl && pl.recommended && <span className="rec-badge"><Sparkles size={13} />  {L('Tavsiya etiladi')}</span>}
-              <span className={`blob ${TONE[pl.id]}`}><Icon /></span>
-              <h3 style={{ margin: 0 }}>{pl.title}</h3>
-              <p style={{ margin: 0, color: 'var(--muted)' }}>{pl.short}</p>
-              <div>
-                <div className="price">{fmtSum(price)}  {L('so‘m')} <span className="evidence">/ {per.label}</span></div>
-                {monthlyEq && <span className="evidence">{L('oyiga ≈')} {fmtSum(monthlyEq)}  {L('so‘m')}</span>}
-                {until && <span className="badge on" style={{ marginLeft: 6 }}>{L('Faol:')} {fmtDate(until)}  {L('gacha')}</span>}
+            <div key={id} className={`card plan5 t-${id}${rec ? ' rec' : ''}`}>
+              {rec && <span className="rec-badge"><Sparkles size={13} /> {L('Ko‘pchilik tanlaydi')}</span>}
+              <div className="p5-head">
+                <span className={`blob ${TONE[id]}`}><Icon /></span>
+                <div><h3>{pl ? pl.title : 'Free'}</h3><p className="p5-for">{planFor(id)}</p></div>
               </div>
-              <ul>{pl.features.map((f) => <li key={f}><Check size={16} />{f}</li>)}</ul>
-              {live
-                ? <button className={`btn ${'recommended' in pl && pl.recommended ? 'primary' : ''}`} onClick={() => startPurchase(pl.id, days)}>{until ? 'Uzaytirish' : L('Sotib olish')}</button>
+              <div className="p5-price">
+                {pl ? <><b>{fmtSum(price)}</b> {L('so‘m')} <span>/ {per.label}</span></> : <><b>0</b> {L('so‘m')}</>}
+                {monthlyEq && <small>{L('oyiga ≈')} {fmtSum(monthlyEq)} {L('so‘m')}</small>}
+                {until && <span className="badge on">{L('Faol:')} {fmtDate(until)} {L('gacha')}</span>}
+              </div>
+              <ul className="p5-rows">
+                {planRows(id).map((r) => { const RI = r.icon; return <li key={r.key} className={`${r.up ? 'up' : ''}${r.weak ? ' weak' : ''}`}><RI size={16} aria-hidden="true" /><span>{r.label}</span><b>{r.value}</b></li>; })}
+              </ul>
+              {!pl ? <a className="btn" href="#/placement">{L('Bepul boshlash')}</a>
+                : live ? <button className={`btn${rec ? ' primary' : ''}`} onClick={() => startPurchase(pl.id, days)}>{until ? L('Uzaytirish') : L('{0} ni tanlash', [pl.title])}</button>
                 : demo && <button className="btn" onClick={() => { const on = demoOn(pl.id); pl.tracks.forEach((t) => setPlan(t, !on)); }}>{demoOn(pl.id) ? L('Demo: o‘chirish') : L('Demo: yoqish')}</button>}
             </div>
           );
         })}
       </div>
+      <p className="muted p5-note">{L('Yuqori tarifda pastdagilarning hammasi bor. Rangli qiymat — oldingi tarifga nisbatan qo‘shimcha.')}</p>
 
       <div className="card">
         <details className="fold"><summary>{L('To‘lov qanday ishlaydi')}</summary>

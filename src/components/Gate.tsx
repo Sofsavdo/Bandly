@@ -18,7 +18,7 @@ export function LockCard({ track, reason }: { track: TrackId; reason?: string })
     <div className="card lock">
       <span className="blob ink" style={{ margin: '0 auto 10px' }}><Lock /></span>
       <h2>{TRACK_NAME[track]}  {L('— obuna bilan ochiladi')}</h2>
-      <p>{reason ?? L('Bu bo‘lim {0} va All Access tariflarida bor.', [plan.title])}</p>
+      <p>{reason ?? L('Bu bo‘lim {0} va undan yuqori tariflarda bor.', [plan.title])}</p>
       <div className="row" style={{ justifyContent: 'center' }}>
         <a className="btn" href="#/pricing">{L('Barcha tariflar')}</a>
         {live ? <button className="btn primary" onClick={() => startPurchase(plan.id, 30)}>{plan.title} · {fmtSum(price)}  {L('so‘m / oy')}</button> : demo && <button className="btn" onClick={() => setPlan(track, true)}>{L('Demo: sinab ko‘rish')}</button>}

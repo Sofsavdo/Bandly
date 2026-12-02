@@ -18,7 +18,7 @@ export function PromoRedeem() {
       const r = await fetch('/api/promo/redeem', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': acc.token }, body: JSON.stringify({ code }) });
       const j = (await r.json().catch(() => ({}))) as { days?: number; error?: string };
       if (!r.ok) throw new Error(j.error ?? L('Xato {0}', [r.status]));
-      setMsg({ ok: true, text: L('Promo kod faollashdi: {0} kun General English.', [j.days ?? 0]) }); setCode('');
+      setMsg({ ok: true, text: L('Promo kod faollashdi: {0} kun Starter.', [j.days ?? 0]) }); setCode('');
       void refreshEntitlements();
     } catch (x) { setMsg({ ok: false, text: (x as Error).message }); } finally { setBusy(false); }
   };
