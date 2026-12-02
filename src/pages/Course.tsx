@@ -51,7 +51,7 @@ function Hub() {
         <div className="lang-flag" lang="ko" aria-hidden="true">한</div>
         <div className="lang-main">
           <h3 id="ko-t">{L('Koreys tili')} <span className="chip">{L('Beta')}</span></h3>
-          <p className="muted">{L('Hangul’dan boshlab: yozuv, so‘zlar va birinchi suhbatlar. O‘zbek tiliga o‘xshash tuzilma asosida tushuntiriladi.')}</p>
+          <p className="muted">{L('Hangul’dan B1 gacha: {0} ta dars, ma’lumotnoma va EPS-TOPIK mashq testi. O‘zbek tiliga o‘xshash tuzilma asosida tushuntiriladi.', [lessonsOf(KO).length])}</p>
           <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pct}%` }} /></div>
         </div>
         <button type="button" className="btn primary" onClick={() => { track('lang_view_ko'); go('#/til/ko'); }}>{pct ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { COURSES, lessonsOf } from '../content/course';
 import { mergeSnapshot } from '../lib/progressMerge';
 import { decompose, readSyllable } from './hangul';
-import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, passageItem, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockPool, mockScore } from './session';
+import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, crossedMilestones, lessonsDone, passageItem, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockPool, mockScore } from './session';
 import { applyResults, markDone } from './store';
 import type { Exercise } from './types';
 
@@ -241,3 +241,12 @@ console.log('session.test (EPS mashq testi): OK');
   assert.equal(rd.length, 25); assert.equal(ls.length, 25);
 }
 console.log('session.test (matnni tushunish): OK');
+
+// Bosqichlar (anonim statistika)
+{
+  assert.deepEqual(crossedMilestones(0, 1), []); assert.deepEqual(crossedMilestones(2, 3), [3]); assert.deepEqual(crossedMilestones(3, 4), [], 'bir marta');
+  assert.deepEqual(crossedMilestones(7, 17), [8, 16], 'bir nechta kesib o‘tilsa hammasi');
+  const a = markDone(emptyProgress(), lessons.slice(0, 5).map((l) => l.id), 80, 1);
+  assert.equal(lessonsDone(ko, a), 5); assert.equal(lessonsDone(ko, markDone(a, [examId('ko.u1'), 'mock.eps'], 90, 2)), 5, 'nazorat va mashq testi darslar sonini oshirmaydi');
+}
+console.log('session.test (bosqichlar): OK');

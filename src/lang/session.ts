@@ -381,3 +381,10 @@ export function mockItems(course: LangCourse, p: LangProgress, section: MockSect
 }
 /** Taxminiy ball: har bo'lim 100 gacha, jami 200 (rasmiy imtihon shkalasiga o'xshash). */
 export const mockScore = (listenPct: number, readPct: number): number => Math.round(Math.max(0, Math.min(100, listenPct)) + Math.max(0, Math.min(100, readPct)));
+
+// ---------------- Bosqichlar (anonim statistika uchun) ----------------
+/** O'tilgan darslar soni (nazorat va mashq testlari hisobga olinmaydi). */
+export const lessonsDone = (course: LangCourse, p: LangProgress): number => course.modules.flatMap((m) => m.lessons).filter((l) => isDone(p, l.id)).length;
+export const LESSON_MILESTONES = [3, 8, 16, 32, 60] as const;
+/** Oldin va keyin o'tilgan darslar soni orasida kesib o'tilgan bosqichlar (har biri bir marta). */
+export const crossedMilestones = (before: number, after: number): number[] => LESSON_MILESTONES.filter((m) => before < m && after >= m);
