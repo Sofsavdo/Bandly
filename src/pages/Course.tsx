@@ -1,7 +1,7 @@
-import { ArrowRight, Check, CheckCircle2, Lock, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowRight, Check, CheckCircle2, Lock, Sparkles, Volume2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { COURSES, lessonById, lessonsOf } from '../content/course';
-import { buildReview, dueCards, examDone, EXAM_PASS_PCT, examId, examItems, examOpen, hangulCheck, hasExam, isDone, isUnlocked, MOCK_FULL_ID, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, MOCK_ID, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockScore, nextLesson, PASS_PCT, readiness, REVIEW_MIN, weakCards } from '../lang/session';
+import { splitSession, buildReview, dueCards, examDone, EXAM_PASS_PCT, examId, examItems, examOpen, hangulCheck, hasExam, isDone, isUnlocked, MOCK_FULL_ID, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, MOCK_ID, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockScore, nextLesson, PASS_PCT, readiness, REVIEW_MIN, weakCards } from '../lang/session';
 import { loadProgress, markDone, saveProgress, savePlan, skillPct, todayMinutes } from '../lang/store';
 import { dayKey, displayStreak } from '../lib/game';
 import { getProfile } from '../lib/store';
@@ -10,8 +10,9 @@ import { recorderSupported } from '../lib/voiceTurn';
 import { Placement } from '../lang/ui/Placement';
 import { Annotated, readAnn, writeAnn } from '../lang/ui/Annotated';
 import { Reference } from '../lang/ui/Reference';
-import { Player } from '../lang/ui/Player';
-import type { LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
+import { defaultSession, partKey, Player, type FinishResult } from '../lang/ui/Player';
+import { playAudio, preloadAudio, unlockAudio } from '../lang/audio';
+import type { Exercise, LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
 import { track } from '../lib/track';
 import { L } from '../i18n';
 import '../lang/lang.css';
@@ -98,7 +99,7 @@ function CourseMap({ course }: { course: LangCourse }) {
                   <button type="button" className={`lesson-row${done ? ' done' : ''}${open ? '' : ' locked'}`} disabled={!open} onClick={() => go('#/til/ko/' + l.id)}>
                     <span className="lr-ico" aria-hidden="true">{done ? <CheckCircle2 size={22} /> : open ? <Sparkles size={20} /> : <Lock size={18} />}</span>
                     <span className="lr-main"><b>{l.titleUz}</b><small>{l.canDoUz}</small></span>
-                    <span className="lr-meta">{done ? `${best}%` : `${l.minutes} ${L('daq')}`}</span>
+                    <span className="lr-meta">{done ? `${best}%` : p.done[partKey(l.id)] ? `1/2 · ${L('davom eting')}` : `2 × 4 ${L('daq')}`}</span>
                   </button>
                 </li>
               );
@@ -112,15 +113,40 @@ function CourseMap({ course }: { course: LangCourse }) {
 }
 
 function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLesson }) {
-  const [stage, setStage] = useState<'intro' | 'play' | 'done'>('intro');
+  const [stage, setStage] = useState<'intro' | 'play' | 'between' | 'done'>('intro');
   const [ann, setAnn] = useState(readAnn);
   const [res, setRes] = useState<{ pct: number; passed: boolean; xp: number } | null>(null);
+  useEffect(() => { preloadAudio('ko'); }, []);
+  // Dars ikki qismga bo'linadi (har biri ≈ 4 daqiqa): sessiya bir marta quriladi va ikkiga kesiladi
+  const [plan, setPlan] = useState<{ parts: Exercise[][]; at: number; carry?: { ok: number; total: number }; first?: FinishResult } | null>(null);
+  const begin = () => { unlockAudio(); const parts = splitSession(defaultSession(course, lesson)).filter((x) => x.length > 0); setPlan({ parts, at: 0 }); setStage('play'); };
   const p = loadProgress(course.id);
   const open = isUnlocked(course, p, lesson.id);
   const all = lessonsOf(course); const idx = all.findIndex((l) => l.id === lesson.id);
   const nxt = all[idx + 1];
   if (!open) return <div className="card"><p>{L('Bu dars oldingi darsdan keyin ochiladi.')}</p><button type="button" className="btn" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
-  if (stage === 'play') return <Player course={course} lesson={lesson} onExit={() => go('#/til/ko')} onFinished={(r) => { setRes(r); setStage('done'); }} />;
+  if (stage === 'play' && plan) {
+    const two = plan.parts.length > 1;
+    return <Player key={plan.at} course={course} lesson={lesson} build={() => plan.parts[plan.at]!} part={two ? { n: (plan.at + 1) as 1 | 2, ...(plan.carry ? { carry: plan.carry } : {}) } : undefined} onExit={() => go('#/til/ko')}
+      onFinished={(r) => {
+        if (two && plan.at === 0) { setPlan({ ...plan, carry: { ok: r.ok, total: r.total }, first: r }); setStage('between'); return; }
+        setRes(r); setStage('done');
+      }} />;
+  }
+  if (stage === 'between' && plan) {
+    return (
+      <div className="card lang-between">
+        <div className="done-ring ok">1/2</div>
+        <h2>{L('1-qism tugadi!')}</h2>
+        <p className="muted">{L('Yaxshi ish. Dam oling yoki davom eting: 2-qism ham taxminan 4 daqiqa.')}</p>
+        <div className="row" style={{ gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button type="button" className="btn primary lg" onClick={() => { unlockAudio(); setPlan({ ...plan, at: 1 }); setStage('play'); }}>{L('2-qism')} <ArrowRight size={18} aria-hidden="true" /></button>
+          <button type="button" className="btn" onClick={() => go('#/til/ko')}>{L('Keyinroq')}</button>
+        </div>
+        <p className="muted small">{L('Keyinroq qaytsangiz, dars boshidan, lekin allaqachon o‘rganganlaringiz qisqaroq o‘tadi.')}</p>
+      </div>
+    );
+  }
   if (stage === 'done' && res) {
     return (
       <div className="card lang-done">
@@ -130,7 +156,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
         <p className="muted">{`+${res.xp}`} {'XP'}</p>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
           {res.passed && nxt && <button type="button" className="btn primary lg" onClick={() => go('#/til/ko/' + nxt.id)}>{L('Keyingi dars')} <ArrowRight size={18} aria-hidden="true" /></button>}
-          <button type="button" className="btn" onClick={() => { setRes(null); setStage('play'); }}>{L('Qayta mashq')}</button>
+          <button type="button" className="btn" onClick={() => { setRes(null); begin(); }}>{L('Qayta mashq')}</button>
           <button type="button" className="btn" onClick={() => go('#/til/ko')}>{L('Xarita')}</button>
         </div>
       </div>
@@ -146,11 +172,11 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const annToggle = (
     <label className="ann-toggle"><input type="checkbox" checked={ann} onChange={(e) => { setAnn(e.target.checked); writeAnn(e.target.checked); }} /> {L('Koreyscha so‘zlar yonida o‘qilishini ko‘rsatish')}</label>
   );
-  const start = <button type="button" className="btn primary lg" onClick={() => setStage('play')}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>;
+  const start = <button type="button" className="btn primary lg" onClick={begin}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>;
   return (
     <div className="lang-intro">
       <section className="card">
-        <p className="eyebrow">{L('Dars')} {idx + 1} · {lesson.minutes} {L('daq')}</p>
+        <p className="eyebrow">{L('Dars')} {idx + 1} · 2 × 4 {L('daq')}</p>
         <h2>{lesson.titleUz}</h2>
         <p className="canDo"><Check size={18} aria-hidden="true" /> {L('Dars oxirida')}: {lesson.canDoUz}</p>
         {learned ? start : <p className="muted intro-hint">{L('Avval pastdagi qisqa tushuntirishni o‘qing (1–2 daqiqa), so‘ng mashqni boshlang.')}</p>}
@@ -159,7 +185,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
       {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}
       {lesson.dialog && (
         <section className="card"><h3>{L('Suhbat namunasi')}</h3>
-          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang="ko" className="d-ko">{d.tx}</span><small>{d.read}</small><small className="muted">{d.uz}</small></li>)}</ul>
+          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang="ko" className="d-ko">{d.tx}<button type="button" className="speak-btn ref-play" onClick={() => void playAudio('ko', d.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button></span><small>{d.read}</small><small className="muted">{d.uz}</small></li>)}</ul>
         </section>
       )}
       {!learned && <section className="card intro-start">{start}</section>}

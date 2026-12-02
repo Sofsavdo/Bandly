@@ -8,12 +8,13 @@ import { SttError, parkMic, recordTurn, recorderSupported, transcribeTurn } from
 import { SpeechError } from '../../lib/speech';
 import { track } from '../../lib/track';
 import { L } from '../../i18n';
-import { playAudio, preloadAudio, stopAudio } from '../audio';
+import { playAudio, prefetchAudio, preloadAudio, stopAudio, unlockAudio } from '../audio';
 import { breakdown, composeJamo, jamoOf } from '../hangul';
-import { buildSession, crossedMilestones, grade, lessonsDone, PASS_PCT, shuffle, skillOf, type Answer } from '../session';
+import { audioOf, buildSession, crossedMilestones, grade, lessonsDone, PASS_PCT, shuffle, skillOf, type Answer } from '../session';
 import { compareKo, type SpeakResult } from '../speakCheck';
 import { applyResults, loadProgress, saveProgress } from '../store';
 import type { Card, Exercise, LangCourse, LangLesson, Skill } from '../types';
+import { AudioStatus } from './AudioStatus';
 import { JamoKeyboard } from './Keyboard';
 import { TraceView } from './TraceView';
 
@@ -261,11 +262,19 @@ function MatchView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'match' }>; o
 const cardOf = (course: LangCourse, id: string): Card | undefined => course.modules.flatMap((m) => m.lessons).flatMap((l) => l.cards).find((c) => c.id === id);
 
 /** Dars sessiyasi: mashqlar ketma-ketligi, har javobdan keyin qisqa fikr, xatolar oxirida bir marta qayta so'raladi (jazosiz). */
-export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = false, onExit, onFinished }: {
-  course: LangCourse; lesson: LangLesson; build?: () => Exercise[]; passPct?: number; /** jim test (daraja testi): javob ko'rsatilmaydi, qayta so'ralmaydi, XP/progress yozilmaydi */ quiet?: boolean;
-  onExit: () => void; onFinished: (r: { pct: number; passed: boolean; xp: number }) => void;
+/** Standart dars sessiyasi (hisob bor va mikrofon bo'lsa — gapirish mashqlari ham). */
+export const defaultSession = (course: LangCourse, lesson: LangLesson): Exercise[] => buildSession({ course, lesson, progress: loadProgress(LANG), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() });
+
+export interface FinishResult { pct: number; passed: boolean; xp: number; ok: number; total: number }
+/** Dars qismi: 1-qism darsni «o'tilgan» qilmaydi (alohida kalit), 2-qism ikkala qismning umumiy foizi bilan darsni yopadi. */
+export interface PartInfo { n: 1 | 2; carry?: { ok: number; total: number } }
+export const partKey = (lessonId: string): string => `${lessonId}.p1`;
+
+export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = false, part, onExit, onFinished }: {
+  course: LangCourse; lesson: LangLesson; build?: () => Exercise[]; passPct?: number; /** jim test (daraja testi): javob ko'rsatilmaydi, qayta so'ralmaydi, XP/progress yozilmaydi */ quiet?: boolean; part?: PartInfo;
+  onExit: () => void; onFinished: (r: FinishResult) => void;
 }) {
-  const [queue, setQueue] = useState<Exercise[]>(() => build ? build() : buildSession({ course, lesson, progress: loadProgress(LANG), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() }));
+  const [queue, setQueue] = useState<Exercise[]>(() => build ? build() : defaultSession(course, lesson));
   const [i, setI] = useState(0);
   const [fb, setFb] = useState<{ ok: boolean; correct: string; card?: Card } | null>(null);
   const results = useRef<{ id: string; ok: boolean }[]>([]);
@@ -274,8 +283,8 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
   const scored = useRef({ ok: 0, total: 0 });
   const startedAt = useRef(Date.now());
   const skillTally = useRef<Partial<Record<Skill, { ok: number; n: number }>>>({});
-  const [finished, setFinished] = useState<{ pct: number; passed: boolean; xp: number } | null>(null);
-  useEffect(() => { preloadAudio(LANG); if (!quiet) track('lang_start_ko'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [finished, setFinished] = useState<FinishResult | null>(null);
+  useEffect(() => { unlockAudio(); preloadAudio(LANG); prefetchAudio(LANG, queue.flatMap(audioOf)); if (!quiet && part?.n !== 2) track('lang_start_ko'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ex = queue[i];
   const total = queue.length;
@@ -301,18 +310,22 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
     setFb(null);
     if (i + 1 < queue.length) { setI(i + 1); return; }
     // yakun
-    const pct = scored.current.total ? Math.round((100 * scored.current.ok) / scored.current.total) : 100;
+    const { ok, total: nTot } = scored.current;
+    const partPct = nTot ? Math.round((100 * ok) / nTot) : 100;
+    const carry = part?.carry;
+    const pct = carry ? Math.round((100 * (ok + carry.ok)) / Math.max(1, nTot + carry.total)) : partPct; // 2-qism: butun dars bo'yicha
     const passed = pct >= passPct;
-    if (quiet) { const r0 = { pct, passed, xp: 0 }; setFinished(r0); onFinished(r0); return; }
+    if (quiet) { const r0 = { pct, passed, xp: 0, ok, total: nTot }; setFinished(r0); onFinished(r0); return; }
     const prev = loadProgress(LANG);
-    const prog = applyResults(prev, lesson.id, results.current, pct, Date.now(), skillTally.current, (Date.now() - startedAt.current) / 1000);
+    const first = part?.n === 1; // 1-qism: faqat takrorlash natijalari va vaqt; dars o'tilmaydi
+    const prog = applyResults(prev, first ? partKey(lesson.id) : lesson.id, results.current, first ? partPct : pct, Date.now(), skillTally.current, (Date.now() - startedAt.current) / 1000);
     saveProgress(LANG, prog);
-    for (const m of crossedMilestones(lessonsDone(course, prev), lessonsDone(course, prog))) track(`lang_ms_${m}` as 'lang_ms_3');
-    const xp = passed ? 15 + Math.round(pct / 10) : 5;
-    addXp(xp, 'lesson', `${lesson.id}:${dayKey()}`);
-    if (passed) { confetti(60); sfx('level'); }
-    track('lang_done_ko');
-    const r = { pct, passed, xp };
+    if (!first) for (const m of crossedMilestones(lessonsDone(course, prev), lessonsDone(course, prog))) track(`lang_ms_${m}` as 'lang_ms_3');
+    const xp = first ? 5 + Math.round(partPct / 20) : passed ? 15 + Math.round(pct / 10) : 5;
+    addXp(xp, 'lesson', `${first ? partKey(lesson.id) : lesson.id}:${dayKey()}`);
+    if (passed && !first) { confetti(60); sfx('level'); }
+    if (!first) track('lang_done_ko');
+    const r = { pct: first ? partPct : pct, passed: first ? true : passed, xp, ok, total: nTot };
     setFinished(r); onFinished(r);
   };
 
@@ -322,9 +335,11 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
 
   return (
     <div className="player">
+      <AudioStatus />
       <div className="player-top">
         <button type="button" className="icon-btn" onClick={onExit} aria-label={L('Chiqish')}><X size={20} aria-hidden="true" /></button>
-        <div className="pbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctBar} aria-label={L('Dars bo‘yicha')}><i style={{ width: `${pctBar}%` }} /></div>
+        {part && <span className="part-tag">{part.n}/2</span>}
+      <div className="pbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctBar} aria-label={L('Dars bo‘yicha')}><i style={{ width: `${pctBar}%` }} /></div>
       </div>
       <div className="player-body">
         {ex.kind === 'trace' && <TraceView key={i} ex={ex} onDone={answered} />}
@@ -341,7 +356,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
         <div className={`fb ${fb.ok ? 'ok' : 'bad'}`} role="status">
           <div className="fb-head">{fb.ok ? <><Check size={20} aria-hidden="true" /> {L('To‘g‘ri!')}</> : <><X size={20} aria-hidden="true" /> {L('Aniq javob')}</>}</div>
           {!fb.ok && fb.correct && <div className="fb-ans" lang="ko">{fb.correct}</div>}
-          {fb.card && <div className="fb-card"><span lang="ko" className="fb-ko">{fb.card.tx}</span>{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
+          {fb.card && <div className="fb-card"><span lang="ko" className="fb-ko">{fb.card.tx}</span> <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, fb.card!.say ?? fb.card!.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
           <button type="button" className="btn primary lg" autoFocus onClick={next}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
         </div>
       )}

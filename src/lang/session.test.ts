@@ -334,3 +334,26 @@ console.log('session.test (qo‘lda yozish): OK');
   assert.ok(picCount > 100, `rasmli savollar: ${picCount}`);
 }
 console.log('session.test (rasmli so‘zlar): OK');
+
+// Darsni ikki qismga bo'lish: har bir sessiya 2 ta ~4 daqiqalik qism; bo'linish yangi karta bilan uning savoli orasida emas; hech narsa tanishtirilmasdan so'ralmaydi
+{
+  const { splitSession, audioOf } = await import('./session');
+  let sizes: number[] = [];
+  for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
+    const full = buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd) });
+    const [a, b] = splitSession(full);
+    assert.deepEqual([...a, ...b], full, `${l.id}: bo‘lish tartibni buzmasligi kerak`);
+    if (full.length >= 14) {
+      assert.ok(a.length >= 8 && b.length >= 8, `${l.id}: qismlar muvozanatli (${a.length}/${b.length})`);
+      assert.ok(Math.abs(a.length - b.length) <= Math.ceil(full.length * 0.31), `${l.id}: qismlar teng emas (${a.length}/${b.length})`);
+      assert.notEqual(a[a.length - 1]!.kind, 'learn', `${l.id}: 1-qism yangi karta bilan tugamasligi kerak`);
+      assert.ok(a.length <= 26 && b.length <= 26, `${l.id}: qism juda uzun (${a.length}/${b.length})`);
+    }
+    sizes.push(Math.max(a.length, b.length));
+    // har bir qismdagi har bir ovoz matni kursda bor (ovozsiz mashq yo'q)
+    for (const e of full) for (const t of audioOf(e)) assert.ok(t.length > 0);
+  }
+  assert.ok(Math.max(...sizes) <= 26, `eng uzun qism: ${Math.max(...sizes)}`);
+  assert.deepEqual(splitSession([]), [[], []]);
+}
+console.log('session.test (2 qismli dars): OK');

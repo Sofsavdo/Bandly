@@ -169,6 +169,34 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   return [...teach, ...core, ...tail];
 }
 
+
+/** Mashq ishlatadigan ovoz matnlari (oldindan yuklash va «hammasi ovozlashtirilganmi» tekshiruvi uchun). */
+export function audioOf(ex: Exercise): string[] {
+  switch (ex.kind) {
+    case 'learn': return [ex.card.say ?? ex.card.tx];
+    case 'trace': return ex.say ? [ex.say] : [];
+    case 'pick': return ex.say ? [ex.say] : [];
+    case 'build': case 'type': return ex.say ? [ex.say] : [];
+    case 'speak': return [ex.say];
+    case 'match': return ex.pairs.flatMap((p) => (p.say ? [p.say] : []));
+    case 'talk': return ex.turns.map((t) => t.say);
+    case 'write': return [];
+  }
+}
+
+/** Darsni ikki qismga bo'ladi (har biri ≈ 4 daqiqa). Bo'linish «yangi kartalar → ularning savollari» orasida emas, balki savollardan keyin, o'rtaga eng yaqin joyda. */
+export function splitSession(ex: Exercise[]): [Exercise[], Exercise[]] {
+  const n = ex.length;
+  if (n < 14) return [ex, []];
+  let best = -1;
+  for (let i = Math.floor(n * 0.35); i <= Math.ceil(n * 0.65); i++) {
+    if (ex[i - 1]!.kind === 'learn') continue; // yangi karta ko'rsatildi — uning savoli shu qismda bo'lsin
+    if (best < 0 || Math.abs(i - n / 2) < Math.abs(best - n / 2)) best = i;
+  }
+  if (best < 0) best = Math.floor(n / 2);
+  return [ex.slice(0, best), ex.slice(best)];
+}
+
 // ---------------- Tekshirish ----------------
 /** Mashq qaysi ko'nikmani o'lchaydi (profil uchun). */
 export function skillOf(ex: Exercise): Skill | null {
