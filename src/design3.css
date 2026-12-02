@@ -2044,3 +2044,24 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 @media (max-width: 400px) { .stat-pills span { font-size: 11px; text-align: center; overflow-wrap: anywhere; hyphens: auto; } }
 .btn { max-width: 100%; }
 .card.ref-link .btn { height: auto; min-height: 44px; padding-top: 10px; padding-bottom: 10px; border-radius: 22px; white-space: normal; text-align: center; line-height: 1.25; }
+
+/* Eng tor telefon (≤340px, masalan 320): sarlavhada logotip yozuvi barcha tillarda yashiriladi — menyu tugmasi ekranga sig'sin */
+@media (max-width: 340px) { .app-header .logo-word { display: none; } }
+/* Ichki menyu (SubNav) telefonda: har bir yorliq bitta qatorda, sig'masa yonga aylantiriladi (avval uzun tarjimalar 2 qatorga tushardi) */
+@media (max-width: 719px) {
+  .subnav { display: flex; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav a { flex: 1 0 auto; white-space: nowrap; padding: 0 12px; }
+  .subnav a span { overflow: visible; text-overflow: clip; white-space: nowrap; }
+}
+/* Murabbiy sozlamasi: tor ekranda ustunlar kontentga qarab kengayib ketmaydi, uzun yorliqlar o'raladi */
+.tsetup-voices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tsetup-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tsetup-voice, .tsetup-card { min-width: 0; overflow-wrap: anywhere; }
+.tsetup-voice b, .tsetup-card b { min-width: 0; font-size: 13px; line-height: 1.2; text-align: center; }
+
+/* Tor ekranda to'rt/uch ustunli ko'rsatkich yorliqlari: uzun so'z (Ёдгирифташуда, силсилаи) bo'laklanmasin — shrift ekran kengligiga qarab kichrayadi */
+@media (max-width: 400px) {
+  .stat-pills span { font-size: clamp(9.5px, 2.9vw, 11px); overflow-wrap: normal; hyphens: manual; }
+  .prog-stats > * > span { font-size: clamp(9.5px, 2.9vw, 12px); overflow-wrap: normal; hyphens: manual; }
+}
