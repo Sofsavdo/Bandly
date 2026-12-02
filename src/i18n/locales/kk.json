@@ -16641,7 +16641,6 @@
  "Kutish: nemis": "Күту: неміс",
  "Kutish: rus": "Күту: орыс",
  "Kutish: turk": "Күту: түрік",
- "Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.": "Ресейге бару және мигрант емтиханына дайындық: тіл, тарих, заң. Жақында.",
  "Rus tili": "Орыс тілі",
  "Tez kunda": "Жақында",
  "Turk tili": "Түрік тілі",
@@ -16654,5 +16653,17 @@
  "Nemis: dars boshladi": "Неміс: сабақ бастады",
  "Nemis: dars tugatdi": "Неміс: сабақты аяқтады",
  "Nemis: kursni ochdi": "Неміс: курсты ашты",
- "A1 ning birinchi yarmi: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik ({0} ta dars). Davomi (A2, B1) tayyorlanmoqda.": "A1 деңгейінің бірінші жартысы: дыбыстар мен оқу, танысу, сандар, отбасы, тамақ, уақыт, үй, жол, жұмыс және денсаулық ({0} сабақ). Жалғасы (A2, B1) дайындалуда."
+ "A1 ning birinchi yarmi: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik ({0} ta dars). Davomi (A2, B1) tayyorlanmoqda.": "A1 деңгейінің бірінші жартысы: дыбыстар мен оқу, танысу, сандар, отбасы, тамақ, уақыт, үй, жол, жұмыс және денсаулық ({0} сабақ). Жалғасы (A2, B1) дайындалуда.",
+ "Ekrandagi rus klaviaturasi": "Экрандағы орыс пернетақтасы",
+ "Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha ({0} ta dars). Grammatika va xatosiz yozish ham bor.": "Еркін сөйлеу және түсіну: кирилл әліпбиінен күнделікті әңгімеге дейін ({0} сабақ). Грамматика және қатесіз жазу да бар.",
+ "Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha, grammatika va xatosiz yozish bilan. Tez kunda.": "Еркін сөйлеу және түсіну: кирилл әліпбиінен күнделікті әңгімеге дейін, грамматика және қатесіз жазумен. Жақында.",
+ "Gapni ruscha tuzing": "Сөйлемді орысша құраңыз",
+ "Rus harflari": "Орыс әріптері",
+ "Rus: dars boshladi": "Орыс тілі: сабақты бастады",
+ "Rus: dars tugatdi": "Орыс тілі: сабақты аяқтады",
+ "Rus: kursni ochdi": "Орыс тілі: курсты ашты",
+ "Ruscha qaysi?": "Орысшасы қайсы?",
+ "Ruscha so‘zlar yonida o‘qilishini ko‘rsatish": "Орыс сөздерінің жанында оқылуын көрсету",
+ "Ruscha yozing": "Орысша жазыңыз",
+ "Telefon klaviaturasi": "Телефон пернетақтасы"
 }

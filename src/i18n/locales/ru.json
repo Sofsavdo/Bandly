@@ -16641,7 +16641,6 @@
  "Kutish: nemis": "Ожидают: немецкий",
  "Kutish: rus": "Ожидают: русский",
  "Kutish: turk": "Ожидают: турецкий",
- "Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.": "Подготовка к поездке в Россию и экзамену для мигрантов: язык, история, законы. Скоро.",
  "Rus tili": "Русский язык",
  "Tez kunda": "Скоро",
  "Turk tili": "Турецкий язык",
@@ -16654,5 +16653,17 @@
  "Nemis: dars boshladi": "Немецкий: начали урок",
  "Nemis: dars tugatdi": "Немецкий: закончили урок",
  "Nemis: kursni ochdi": "Немецкий: открыли курс",
- "A1 ning birinchi yarmi: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik ({0} ta dars). Davomi (A2, B1) tayyorlanmoqda.": "Первая половина A1: звуки и чтение, знакомство, числа, семья, еда, время, дом, дорога, работа и здоровье ({0} уроков). Продолжение (A2, B1) готовится."
+ "A1 ning birinchi yarmi: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik ({0} ta dars). Davomi (A2, B1) tayyorlanmoqda.": "Первая половина A1: звуки и чтение, знакомство, числа, семья, еда, время, дом, дорога, работа и здоровье ({0} уроков). Продолжение (A2, B1) готовится.",
+ "Ekrandagi rus klaviaturasi": "Русская клавиатура на экране",
+ "Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha ({0} ta dars). Grammatika va xatosiz yozish ham bor.": "Свободно говорить и понимать: от кириллицы до повседневного разговора ({0} уроков). Есть и грамматика, и грамотное письмо.",
+ "Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha, grammatika va xatosiz yozish bilan. Tez kunda.": "Свободно говорить и понимать: от кириллицы до повседневного разговора, с грамматикой и грамотным письмом. Скоро.",
+ "Gapni ruscha tuzing": "Составьте предложение по-русски",
+ "Rus harflari": "Русские буквы",
+ "Rus: dars boshladi": "Русский: начал урок",
+ "Rus: dars tugatdi": "Русский: закончил урок",
+ "Rus: kursni ochdi": "Русский: открыл курс",
+ "Ruscha qaysi?": "Как по-русски?",
+ "Ruscha so‘zlar yonida o‘qilishini ko‘rsatish": "Показывать чтение рядом с русскими словами",
+ "Ruscha yozing": "Напишите по-русски",
+ "Telefon klaviaturasi": "Клавиатура телефона"
 }

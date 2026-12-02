@@ -12,13 +12,16 @@ import { playAudio, prefetchAudio, preloadAudio, stopAudio, unlockAudio } from '
 import { breakdown, composeJamo, jamoOf } from '../hangul';
 import { picUrl } from '../../content/course/ko/pics';
 import { audioOf, buildSession, crossedMilestones, grade, lessonsDone, PASS_PCT, shuffle, skillOf, type Answer } from '../session';
-import { compareKo, type SpeakResult } from '../speakCheck';
+import { compareKo, compareWords, type SpeakResult } from '../speakCheck';
+import { normalizeAnswer } from '../answer';
 import { applyResults, loadProgress, saveProgress } from '../store';
 import type { Card, Exercise, LangCourse, LangLesson, Skill } from '../types';
 import { AudioStatus } from './AudioStatus';
 import { LangCtx, useLang } from './langCtx';
 import { ArtText } from './ArtText';
 import { LatinInput } from './LatinInput';
+import { CyrInput } from './CyrInput';
+import { LANG_TEXT } from './langText';
 import { JamoKeyboard } from './Keyboard';
 import { TraceView } from './TraceView';
 
@@ -66,21 +69,21 @@ function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' 
   const comp = ex.mode === 'comp';
   const audioOnly = ex.mode === 'hear' || !!ex.listenOnly;
   useEffect(() => { setChosen(null); if (audioOnly && ex.say) void playAudio(LANG, ex.say); }, [ex]); // eslint-disable-line react-hooks/exhaustive-deps
-  const hearToTx = ex.options.some((o) => /[ᄀ-ᇿ㄰-㆏가-힣]/.test(o));
+  const hearToTx = ex.options.some((o) => /[ᄀ-ᇿ㄰-㆏가-힣\u0400-\u04FF]/.test(o));
   const pic = ex.mode === 'pic';
-  const q = pic ? L('Qaysi rasm?') : comp ? (ex.listenOnly ? L('Eshiting va savolga javob bering') : L('Matnni o‘qing va savolga javob bering')) : ex.mode === 'hear' ? L('Nimani eshitdingiz?') : ex.mode === 'back' ? (LANG === 'ko' ? L('Koreyscha qaysi?') : L('Nemischa qaysi?')) : ex.mode === 'read' ? L('Qanday o‘qiladi?') : L('Bu nima?');
+  const q = pic ? L('Qaysi rasm?') : comp ? (ex.listenOnly ? L('Eshiting va savolga javob bering') : L('Matnni o‘qing va savolga javob bering')) : ex.mode === 'hear' ? L('Nimani eshitdingiz?') : ex.mode === 'back' ? LANG_TEXT[LANG].which() : ex.mode === 'read' ? L('Qanday o‘qiladi?') : L('Bu nima?');
   return (
     <div className="ex">
       <div className="ex-q">{q}</div>
       {audioOnly ? <div className="ex-hear"><Speak text={ex.say ?? ''} /></div>
         : comp ? <div className="ex-pass" lang={LANG}>{ex.prompt}{ex.say && <Speak text={ex.say} />}</div>
-        : <div className={ex.mode === 'back' ? 'uz-big' : 'big-tx'} lang={ex.mode === 'back' ? undefined : 'ko'}>{ex.prompt}{ex.mode !== 'back' && ex.say && <Speak text={ex.say} />}</div>}
+        : <div className={ex.mode === 'back' ? 'uz-big' : 'big-tx'} lang={ex.mode === 'back' ? undefined : LANG}>{ex.prompt}{ex.mode !== 'back' && ex.say && <Speak text={ex.say} />}</div>}
       {ex.hint && ex.hint.toLowerCase() !== ex.prompt.toLowerCase() && (ex.mode === 'see' || pic) && <div className="read-line hint-line">{ex.hint}</div>}
       {comp && ex.question && <div className="ex-ques">{ex.question}</div>}
       <div className={`opts${pic ? ' pic-opts' : ''}`} role="group" aria-label={L('Javob variantlari')}>
         {ex.options.map((o, i) => {
           const state = chosen === null ? '' : quiet ? (i === chosen ? ' sel' : '') : i === ex.answer ? ' ok' : i === chosen ? ' bad' : '';
-          return <button key={o} type="button" className={`opt${state}${pic ? ' pic' : ''}${hearToTx && ex.mode !== 'back' && !pic ? ' ko' : ''}${ex.mode === 'back' ? ' ko' : ''}`} disabled={chosen !== null} lang={ex.mode === 'back' || (ex.mode === 'hear' && hearToTx) ? 'ko' : undefined}
+          return <button key={o} type="button" className={`opt${state}${pic ? ' pic' : ''}${hearToTx && ex.mode !== 'back' && !pic ? ' ko' : ''}${ex.mode === 'back' ? ' ko' : ''}`} disabled={chosen !== null} lang={ex.mode === 'back' || (ex.mode === 'hear' && hearToTx) ? LANG : undefined}
             onClick={() => { setChosen(i); onDone(i === ex.answer, pic ? '' : ex.options[ex.answer]!); }}>{pic ? <PicImg slug={o} /> : (hearToTx || ex.mode === 'back') ? <ArtText text={o} /> : o}</button>;
         })}
       </div>
@@ -98,7 +101,7 @@ function BuildView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'build' }>; o
   const check = () => { setLocked(true); onDone(grade(ex, { tiles: picked }), ex.answer); };
   return (
     <div className="ex">
-      <div className="ex-q">{(LANG === 'ko' ? L('Gapni koreyscha tuzing') : L('Gapni nemischa tuzing'))}</div>
+      <div className="ex-q">{LANG_TEXT[LANG].build()}</div>
       <div className="uz-big">{ex.promptUz}</div>
       <div className="build-line" lang={LANG} aria-live="polite">{picked.length ? picked.map((t, k) => <button key={k} type="button" className="tile on" disabled={locked} onClick={() => setUsed(used.filter((_, j) => j !== k))}>{t}</button>) : <span className="jamo-ph">{L('So‘zlarni tanlang')}</span>}</div>
       <div className="tiles" lang={LANG}>{ex.tiles.map((t, i) => <button key={i} type="button" className="tile" disabled={locked || used.includes(i)} onClick={() => setUsed([...used, i])}>{t}</button>)}</div>
@@ -115,9 +118,9 @@ function TypeView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'type' }>; onD
   const check = () => { setLocked(true); onDone(grade(ex, { text: LANG === 'ko' ? composeJamo(raw) : raw }), ex.answer); };
   return (
     <div className="ex">
-      <div className="ex-q">{LANG === 'ko' ? L('Koreyscha yozing') : L('Nemischa yozing')}</div>
+      <div className="ex-q">{LANG_TEXT[LANG].write()}</div>
       <div className="uz-big">{ex.promptUz}{ex.say && <Speak text={ex.say} />}</div>
-      {LANG === 'ko' ? <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} /> : <LatinInput value={raw} onChange={setRaw} disabled={locked} lang={LANG} onEnter={check} />}
+      {LANG === 'ko' ? <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} /> : LANG === 'ru' ? <CyrInput value={raw} onChange={setRaw} disabled={locked} onEnter={check} /> : <LatinInput value={raw} onChange={setRaw} disabled={locked} lang={LANG} onEnter={check} />}
       <button type="button" className="btn primary lg ex-next" disabled={locked || !raw} onClick={check}>{L('Tekshirish')}</button>
     </div>
   );
@@ -142,10 +145,10 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
       const rec = await recordTurn({ silenceMs: 1300, maxMs: 12_000, noSpeechMs: 6000, endRef, signal: sig.current, onLevel: setLvl });
       if (!rec.blob) { setErr(rec.heard === false ? L('Mikrofondan ovoz kelmadi. Telefonni og‘izga yaqinroq tuting, mikrofon ruxsatini tekshiring va yana bosing.') : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
       setPhase('proc');
-      const t = await transcribeTurn(rec, 'ko');
+      const t = await transcribeTurn(rec, LANG);
       if (!t.text.trim()) { setErr(L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
-      const r = compareKo(ex.tx, t.text);
-      setRes(r); setBest((b) => (!b || r.pct > b.pct ? r : b)); setTries((n) => n + 1); setPhase('res'); track(LANG === 'ko' ? 'lang_speak_ko' : 'lang_speak_de');
+      const r = LANG === 'ko' ? compareKo(ex.tx, t.text) : compareWords(ex.tx, t.text, normalizeAnswer);
+      setRes(r); setBest((b) => (!b || r.pct > b.pct ? r : b)); setTries((n) => n + 1); setPhase('res'); track(`lang_speak_${LANG}`);
     } catch (e) {
       setErr(e instanceof SttError ? e.message : e instanceof SpeechError ? (e.code === 'denied' ? L('Mikrofonga ruxsat berilmagan. Brauzer sozlamalarida ruxsat bering.') : e.code === 'nomic' ? L('Mikrofon topilmadi.') : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')) : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.'));
       setPhase('idle');
@@ -242,10 +245,10 @@ function WriteView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'write' }>; o
   const check = () => { setLocked(true); const text = LANG === 'ko' ? composeJamo(raw) : raw; onDone(grade(ex, { text }), ex.accept[0]!); };
   return (
     <div className="ex">
-      <div className="ex-q">{LANG === 'ko' ? L('Koreyscha yozing') : L('Nemischa yozing')}</div>
+      <div className="ex-q">{LANG_TEXT[LANG].write()}</div>
       <div className="uz-big">{ex.promptUz}</div>
       {ex.hintUz && <p className="muted" lang={LANG}>{L('Maslahat')}: {ex.hintUz}</p>}
-      {LANG === 'ko' ? <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} space /> : <LatinInput value={raw} onChange={setRaw} disabled={locked} lang={LANG} onEnter={check} />}
+      {LANG === 'ko' ? <JamoKeyboard value={raw} onChange={setRaw} disabled={locked} space /> : LANG === 'ru' ? <CyrInput value={raw} onChange={setRaw} disabled={locked} onEnter={check} /> : <LatinInput value={raw} onChange={setRaw} disabled={locked} lang={LANG} onEnter={check} />}
       <button type="button" className="btn primary lg ex-next" disabled={locked || !raw} onClick={check}>{L('Tekshirish')}</button>
     </div>
   );
@@ -302,7 +305,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
   const startedAt = useRef(Date.now());
   const skillTally = useRef<Partial<Record<Skill, { ok: number; n: number }>>>({});
   const [finished, setFinished] = useState<FinishResult | null>(null);
-  useEffect(() => { unlockAudio(); preloadAudio(LANG); prefetchAudio(LANG, queue.flatMap(audioOf)); for (const s of new Set(queue.flatMap((e) => (e.kind === 'learn' && e.card.pic ? [e.card.pic] : e.kind === 'pick' && e.mode === 'pic' ? e.options : [])))) { const im = new Image(); im.src = picUrl(s); } if (!quiet && part?.n !== 2) track(LANG === 'ko' ? 'lang_start_ko' : 'lang_start_de'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { unlockAudio(); preloadAudio(LANG); prefetchAudio(LANG, queue.flatMap(audioOf)); for (const s of new Set(queue.flatMap((e) => (e.kind === 'learn' && e.card.pic ? [e.card.pic] : e.kind === 'pick' && e.mode === 'pic' ? e.options : [])))) { const im = new Image(); im.src = picUrl(s); } if (!quiet && part?.n !== 2) track(`lang_start_${LANG}`); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ex = queue[i];
   const total = queue.length;
@@ -342,7 +345,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
     const xp = first ? 5 + Math.round(partPct / 20) : passed ? 15 + Math.round(pct / 10) : 5;
     addXp(xp, 'lesson', `${first ? partKey(lesson.id) : lesson.id}:${dayKey()}`);
     if (passed && !first) { confetti(60); sfx('level'); }
-    if (!first) track(course.id === 'ko' ? 'lang_done_ko' : 'lang_done_de');
+    if (!first) track(`lang_done_${course.id}`);
     const r = { pct: first ? partPct : pct, passed: first ? true : passed, xp, ok, total: nTot };
     setFinished(r); onFinished(r);
   };

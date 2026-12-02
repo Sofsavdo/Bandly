@@ -70,6 +70,15 @@ console.log('stt: OK');
   const c7k: (string | null)[] = [];
   const r7k = await transcribeLearner({ ...base, fetchImpl: mk({ kor: { text: '안녕하세요', lp: -0.02 } }, c7k) }, audio, 'audio/wav', 'uzb', 'ko');
   assert.deepEqual(c7k, ['kor'], 'bitta so‘rov, koreys tili majburiy'); assert.equal(r7k.text, '안녕하세요');
+  // Nemis va rus kurslari: shu tilda majburiy tanish (avval koreyscha tanilib, nemis gapi doim 0% chiqardi)
+  const c7d: (string | null)[] = [];
+  const r7d = await transcribeLearner({ ...base, fetchImpl: mk({ deu: { text: 'Guten Tag', lp: -0.02 } }, c7d) }, audio, 'audio/wav', 'uzb', 'de');
+  assert.deepEqual(c7d, ['deu'], 'bitta so‘rov, nemis tili majburiy'); assert.equal(r7d.text, 'Guten Tag');
+  const c7r: (string | null)[] = [];
+  const r7r = await transcribeLearner({ ...base, fetchImpl: mk({ rus: { text: 'Привет', lp: -0.02 } }, c7r) }, audio, 'audio/wav', 'uzb', 'ru');
+  assert.deepEqual(c7r, ['rus'], 'bitta so‘rov, rus tili majburiy'); assert.equal(r7r.text, 'Привет');
+  const { expectOf } = await import('./stt');
+  assert.equal(expectOf('ru'), 'ru'); assert.equal(expectOf('de'), 'de'); assert.equal(expectOf('ko'), 'ko'); assert.equal(expectOf('en'), 'en'); assert.equal(expectOf('xx'), 'any'); assert.equal(expectOf(undefined), 'any');
   // 7) Moslashuvchan tartib: o'quvchi inglizcha gapirayotgan bo'lsa avval inglizcha — ishonchli bo'lsa BITTA so'rov
   const c8: (string | null)[] = [];
   const r8 = await transcribeLearner({ ...base, fetchImpl: mk({ eng: { text: 'I went to the market', lp: -0.04 } }, c8) }, audio, 'audio/wav', 'uzb', 'en-first');

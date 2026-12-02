@@ -1,4 +1,4 @@
-# Til kurslari (koreys, keyin nemis): arxitektura va sifat jarayoni
+# Til kurslari (koreys, nemis, rus): arxitektura va sifat jarayoni
 
 Maqsad: ingliz tilidan tashqari tillarni **noldan, to'rt ko'nikma bilan** (tinglash, o'qish, gapirish, yozish) o'rgatish. Imtihon — nazorat nuqtasi, dastur emas.
 Reja va asos: bozor/metodika tahlili (2026-12-01 sessiya). Bu hujjat — kodda nima bor va qanday kengaytiriladi.
@@ -54,7 +54,8 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 
 ## Tillar yo'l xaritasi (qaror: 2026-12-02)
 - **Hozir:** koreys (A1–A2, Beta). **Boshlandi:** nemis tili (ish va Ausbildung yo'nalishi, A1 dan B1 gacha). Nemis tugagach platformada 3 til bo'ladi (ingliz, koreys, nemis).
-- **Rus, turk, arab:** ilovada «Tez kunda» kartochkalari bor; «Xabar bering» bosishlari anonim hisoblanadi (`lang_waitlist_ru/tr/ar`, Admin → O'sish). Talab shu bilan o'lchanadi.
+- **Rus tili boshlandi (2026-12-02, egasi qarori):** pozitsiya — «erkin gapirish va tushunish» (migrant/ishga ketish deb ko'rsatilmaydi), reja: `docs/RUSSIAN_PLAN.md`. Ichki ko'rikda (`#/til/ru`), hub'da hali «Tez kunda».
+- **Turk, arab:** ilovada «Tez kunda» kartochkalari bor; «Xabar bering» bosishlari anonim hisoblanadi (`lang_waitlist_ru/tr/ar`, Admin → O'sish). Talab shu bilan o'lchanadi.
 - **Qoida:** keyingi til foydalanuvchilar soni **10–15 mingga** yetganda qo'shiladi (2026-12 da ≈1 200). Tilni tanlash — shu paytdagi kutish ro'yxati va migratsiya oqimiga qarab. Bozor tahlili (2026-12-02): nemis — eng qimmat o'quvchi (hamshira/Ausbildung B1–B2), rus — eng katta oqim (migrant imtihoni; davlatning bepul `Test.xorijda.uz` platformasi raqobatchi), turk — kichikroq (asosan sertifikat), arab — ma'lumot kam, texnik murakkab (o'ngdan chapga, lahja).
 
 ## Navbatdagi ishlar
