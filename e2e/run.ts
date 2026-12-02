@@ -324,7 +324,7 @@ try {
     await c.p.getByRole('button', { name: /Xabar bering/ }).first().click(); // turk
     await c.p.getByRole('button', { name: /Qayd etildi/ }).waitFor({ timeout: 3000 });
     assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 1, 'bosilgani qayd etildi');
-    await c.p.getByRole('button', { name: /Boshlash/ }).first().click(); await c.p.waitForURL(/#\/til\/ko$/);
+    await c.p.locator('section[aria-labelledby="ko-t"]').getByRole('button', { name: /Boshlash/ }).click(); await c.p.waitForURL(/#\/til\/ko$/);
     // 2-dars qulf, 1-dars ochiq
     await c.p.locator('.lesson-row').first().waitFor({ timeout: 10000 });
     assert.ok(await c.p.locator('.lesson-row.locked').count() >= 1, 'keyingi darslar qulf');
