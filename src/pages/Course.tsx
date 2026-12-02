@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CheckCircle2, Crown, Gift, Lock, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Gift, Lock, Sparkles, Volume2 } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { COURSES, lessonById, lessonsOf } from '../content/course';
 import { splitSession, buildReview, dueCards, examDone, EXAM_PASS_PCT, examId, examItems, examOpen, hangulCheck, hasExam, isDone, isUnlocked, MOCK_FULL_ID, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, MOCK_ID, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockScore, nextLesson, PASS_PCT, readiness, REVIEW_MIN, weakCards } from '../lang/session';
@@ -6,9 +6,7 @@ import { loadProgress, markDone, saveProgress, savePlan, skillPct, todayMinutes 
 import { dayKey, displayStreak } from '../lib/game';
 import { getProfile, useProfile } from '../lib/store';
 import { hasLangAccess } from '../lib/entitlement';
-import { LANG_INFO, LANG_PLAN } from '../config';
-import { fmtSum } from '../lib/pay';
-import { isLangLocked, isModuleLocked, tierLessonCount, tierOf, tierOfLesson, type LangAccess } from '../lang/access';
+import { isLangLocked, isModuleLocked, tierOf, tierOfLesson, type LangAccess } from '../lang/access';
 import { isOpen, useUnlock } from '../lang/unlock';
 import { LangUnlock } from '../lang/ui/Unlock';
 import { getAccount } from '../lib/account';
@@ -155,23 +153,23 @@ function CourseMap({ course }: { course: LangCourse }) {
       {course.id === 'ko' && <PlanCard course={course} />}
       {course.id === 'ko' && <section className="card ref-link"><button type="button" className="btn" onClick={() => go(til(course.id, 'ref'))}>{L('Ma’lumotnoma: grammatika va lug‘at')} <ArrowRight size={16} aria-hidden="true" /></button></section>}
       {course.id === 'ko' && <ReadinessCard course={course} />}
-      <PaywallNotice course={course} access={access} />
       <ReviewCard course={course} />
       <SkillsCard course={course} />
       {course.modules.map((mod, mi) => (
         <Fragment key={mod.id}>
         {mod.optional && !course.modules[mi - 1]?.optional && <section className="card"><h3>{L('Kasb bo‘yicha qo‘shimcha modullar')}</h3><p className="muted">{L('Ixtiyoriy: asosiy kurs (A1–A2) tugagach ochiladi. O‘zingizga kerak kasbni tanlang — modullar bir-biriga bog‘liq emas.')}</p></section>}
         <section className="card lang-module" aria-labelledby={`m-${mod.id}`}>
-          <h3 id={`m-${mod.id}`}>{mod.titleUz}{isModuleLocked(course, mod, access) && (tierOf(course, mod) === 'a1' ? <span className="pro-tag a1"><Lock size={12} aria-hidden="true" /> {L('{0} do‘st yoki to‘lov', [LANG_INFO.a1Friends])}</span> : <span className="pro-tag"><Crown size={12} aria-hidden="true" /> {L('Pro')}</span>)}</h3>
+          <h3 id={`m-${mod.id}`}>{mod.titleUz}</h3>
           <p className="muted">{mod.descUz}</p>
           <ol className="lesson-list">
             {mod.lessons.map((l) => {
               const seq = isUnlocked(course, p, l.id); const done = isDone(p, l.id); const best = p.done[l.id]?.best;
-              const pro = isLangLocked(course, l.id, p, access); const open = seq && !pro;
+              // Shart faqat navbati kelgan darsda ko'rinadi (oldingi darslar tugagach): undan oldin hech qanday belgi, narx yoki shart yo'q
+              const pro = seq && isLangLocked(course, l.id, p, access); const open = seq && !pro;
               return (
                 <li key={l.id}>
-                  <button type="button" className={`lesson-row${done ? ' done' : ''}${open ? '' : ' locked'}${pro ? ' pro' : ''}`} disabled={!seq && !pro} onClick={() => go(til(course.id, l.id))}>
-                    <span className="lr-ico" aria-hidden="true">{done ? <CheckCircle2 size={22} /> : pro ? <Crown size={19} /> : open ? <Sparkles size={20} /> : <Lock size={18} />}</span>
+                  <button type="button" className={`lesson-row${done ? ' done' : ''}${open ? '' : ' locked'}${pro ? ' pro' : ''}`} disabled={!seq} onClick={() => go(til(course.id, l.id))}>
+                    <span className="lr-ico" aria-hidden="true">{done ? <CheckCircle2 size={22} /> : pro ? <Gift size={19} /> : open ? <Sparkles size={20} /> : <Lock size={18} />}</span>
                     <span className="lr-main"><b>{l.titleUz}</b><small>{l.canDoUz}</small></span>
                     <span className="lr-meta">{done ? `${best}%` : p.done[partKey(l.id)] ? `1/2 · ${L('davom eting')}` : `2 × 4 ${L('daq')}`}</span>
                   </button>
@@ -200,7 +198,8 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const open = isUnlocked(course, p, lesson.id);
   const all = lessonsOf(course); const idx = all.findIndex((l) => l.id === lesson.id);
   const nxt = all[idx + 1];
-  if (isLangLocked(course, lesson.id, p, access)) { const t = tierOfLesson(course, lesson.id); return <LangUnlock course={course} lesson={lesson} tier={t === 'a1' ? 'a1' : 'a2'} />; }
+  // Avval ketma-ketlik: navbati kelmagan darsda oddiy «oldingi darsdan keyin» xabari (shart va narx bu yerda ko'rsatilmaydi)
+  if (open && isLangLocked(course, lesson.id, p, access)) { const t = tierOfLesson(course, lesson.id); return <LangUnlock course={course} tier={t === 'a1' ? 'a1' : 'a2'} />; }
   if (!open) return <div className="card"><p>{L('Bu dars oldingi darsdan keyin ochiladi.')}</p><button type="button" className="btn" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
   if (stage === 'play' && plan) {
     const two = plan.parts.length > 1;
@@ -383,20 +382,6 @@ function PlanCard({ course }: { course: LangCourse }) {
 }
 
 /** Unit nazorati qatori: hamma darslar o'tilgach ochiladi; 70% dan o'tadi. */
-/** Qulf haqida ixcham karta (kurs xaritasi tepasida): LANG_PAYWALL=1 — oldindan e'lon; =2 — qanday ochilishini aytadi (do'st yoki to'lov, tarif — hammasi). */
-function PaywallNotice({ course, access }: { course: LangCourse; access: LangAccess }) {
-  const mode = LANG_INFO.paywall;
-  const a1 = tierLessonCount(course, 'a1'), a2 = tierLessonCount(course, 'a2');
-  if (mode === 0 || access.full || (access.a1 && access.a2) || a1 + a2 === 0) return null;
-  if (mode === 1) return <section className="card lang-pro-note"><Crown size={20} aria-hidden="true" /><p>{L('Hozircha hamma darslar ochiq. Tez orada: boshlanish bepul, keyingi darslar — do‘st taklif qilib yoki to‘lov bilan.')}</p></section>;
-  return (
-    <section className="card lang-pro-note">
-      <Gift size={20} aria-hidden="true" />
-      <p>{L('Boshlanish bepul. A1: {0} ta do‘st yoki {1} so‘m (bir marta). A2+: {2} ta do‘st yoki {3} so‘m / oy. «{4}» tarifida — barcha tillar ochiq.', [LANG_INFO.a1Friends, fmtSum(LANG_INFO.a1Price), LANG_INFO.a2Friends, fmtSum(LANG_INFO.a2Price), LANG_PLAN.title])}</p>
-    </section>
-  );
-}
-
 function ExamGate({ course, mod }: { course: LangCourse; mod: LangModule }) {
   const access = useLangAccess(course);
   return isModuleLocked(course, mod, access) ? <LangUnlock course={course} tier={tierOf(course, mod) === 'a1' ? 'a1' : 'a2'} /> : <ExamScreen course={course} mod={mod} />;
