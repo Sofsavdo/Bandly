@@ -77,10 +77,9 @@ export interface BuildOptions { course: LangCourse; lesson: LangLesson; progress
 /** Darsga mos mashqlar ketma-ketligi: o'rgatish (yangi kartalar) → aralash mashq + takrorlash → juftlash → ishlab chiqarish (yozish/gap tuzish). */
 export function buildSession({ course, lesson, progress, now, rnd, max = SESSION_MAX, speak = false }: BuildOptions): Exercise[] {
   const srs = progress.srs;
-  const allLessons = course.modules.flatMap((m) => m.lessons);
-  const idx = allLessons.findIndex((l) => l.id === lesson.id);
-  const earlier = allLessons.slice(0, Math.max(0, idx));
-  const pool: Card[] = [...allLessons.slice(0, idx + 1).flatMap((l) => l.cards), ...(lesson.syllables ?? []).map(sylCard)];
+  const known = course.modules.some((m) => m.lessons.some((l) => l.id === lesson.id));
+  const earlier = priorLessons(course, lesson.id);
+  const pool: Card[] = [...(known ? [...earlier, lesson] : []).flatMap((l) => l.cards), ...(lesson.syllables ?? []).map(sylCard)];
   const own = lesson.cards;
   const unseen = own.filter((c) => !srs[c.id]);
 
@@ -248,13 +247,21 @@ export const emptyProgress = (): LangProgress => ({ srs: {}, done: {} });
 
 export function isDone(p: LangProgress, lessonId: string): boolean { return (p.done[lessonId]?.best ?? -1) >= PASS_PCT; }
 /** Dars ochiqmi: birinchisi doim, qolganlari oldingi dars o'tilgach (yoki Hangul tekshiruvi orqali). */
-export function isUnlocked(course: LangCourse, p: LangProgress, lessonId: string): boolean {
-  const all = course.modules.flatMap((m) => m.lessons);
-  const i = all.findIndex((l) => l.id === lessonId);
-  return i <= 0 || isDone(p, all[i - 1]!.id);
+/** Darsdan oldingi darslar. Ixtiyoriy (kasb) modullar bir-biridan mustaqil: ularda faqat asosiy kurs va o'z moduli oldingi hisoblanadi. */
+export function priorLessons(course: LangCourse, lessonId: string): LangLesson[] {
+  const mod = course.modules.find((m) => m.lessons.some((l) => l.id === lessonId));
+  if (!mod) return [];
+  const core = course.modules.filter((m) => !m.optional).flatMap((m) => m.lessons);
+  if (!mod.optional) return core.slice(0, Math.max(0, core.findIndex((l) => l.id === lessonId)));
+  return [...core, ...mod.lessons.slice(0, mod.lessons.findIndex((l) => l.id === lessonId))];
 }
+export function isUnlocked(course: LangCourse, p: LangProgress, lessonId: string): boolean {
+  const prior = priorLessons(course, lessonId);
+  return prior.length === 0 || isDone(p, prior[prior.length - 1]!.id);
+}
+/** Keyingi dars — faqat asosiy kursdan (ixtiyoriy kasb modullari o'quvchi o'zi tanlaydi). */
 export function nextLesson(course: LangCourse, p: LangProgress): LangLesson | null {
-  return course.modules.flatMap((m) => m.lessons).find((l) => !isDone(p, l.id)) ?? null;
+  return course.modules.filter((m) => !m.optional).flatMap((m) => m.lessons).find((l) => !isDone(p, l.id)) ?? null;
 }
 
 /** Hangul tekshiruvi (bilganlar uchun): barcha Hangul darslaridagi bo'g'inlar va so'zlardan 16 ta o'qish savoli. 85% va yuqori — Hangul o'tilgan. */
@@ -387,7 +394,7 @@ export function examItems(course: LangCourse, mod: LangModule, rnd: Rnd, picks =
 export interface Readiness { level: CefrLevel; lessons: { done: number; total: number }; exams: { passed: number; total: number }; skillsAvg: number | null; pct: number; ready: boolean; todo: string[] }
 /** Daraja tayyorligi: darslar (60%) + unit nazoratlari (40%); «tayyor» — hammasi o'tilgan va ko'nikmalar o'rtacha ≥ 65%. */
 export function readiness(course: LangCourse, p: LangProgress, level: CefrLevel = 'A1'): Readiness {
-  const mods = course.modules.filter((m) => (m.level ?? 'A1') === level);
+  const mods = course.modules.filter((m) => !m.optional && (m.level ?? 'A1') === level);
   const lessons = mods.flatMap((m) => m.lessons);
   const exMods = mods.filter((m) => hasExam(course, m));
   const done = lessons.filter((l) => isDone(p, l.id)).length;

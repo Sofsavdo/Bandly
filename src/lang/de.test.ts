@@ -6,7 +6,8 @@ import { rd } from '../content/course/de/make';
 import { audioTexts } from './audioTexts';
 import { normalizeAnswer } from './answer';
 import { pronounceDe } from './de/pronounce';
-import { answerOf, audioOf, buildSession, emptyProgress, grade, seeded, splitSession } from './session';
+import { answerOf, audioOf, buildSession, emptyProgress, grade, isDone, isUnlocked, nextLesson, priorLessons, readiness, seeded, splitSession } from './session';
+import { markDone } from './store';
 import type { Card } from './types';
 
 const de = COURSES.de;
@@ -26,10 +27,11 @@ for (const l of lessons) {
 
 // 2) Lug'at auditi: gaplar, suhbatlar va yozish javoblaridagi har bir so'z shu yoki oldingi darslardagi kartalarda uchragan
 const tok = (s: string): string[] => s.toLowerCase().match(/[a-zäöüß]+/g) ?? [];
-const known = new Set<string>();
 const REVIEWED = new Set<string>(['anna', 'max', 'berlin', 'null']); // ism va xalqaro so'zlar kartalarda ham bor, bu ro'yxat — ongli istisno uchun
 for (const l of lessons) {
-  for (const c of l.cards) tok(c.tx).forEach((t) => known.add(t));
+  // Ixtiyoriy kasb modullari bir-biridan mustaqil: faqat asosiy kurs va o'z moduli darslaridagi so'zlar «tanish» hisoblanadi (priorLessons)
+  const known = new Set<string>();
+  for (const x of [...priorLessons(de, l.id), l]) for (const c of x.cards) tok(c.tx).forEach((t) => known.add(t));
   const unknown = (txt: string): string[] => tok(txt).filter((t) => !known.has(t) && !REVIEWED.has(t));
   for (const s of l.sentences!) assert.deepEqual(unknown(s.tx), [], `${l.id}: gapda tanishtirilmagan so'z «${s.tx}»`);
   for (const d of l.dialog!) assert.deepEqual(unknown(d.tx), [], `${l.id}: suhbatda tanishtirilmagan so'z «${d.tx}»`);
@@ -88,3 +90,28 @@ console.log(`de.test: OK (${lessons.length} dars, ${lessons.flatMap((l) => l.car
   assert.ok(items.filter((x) => x.voice === 'b').length >= 20, 'ikkinchi ovoz qatorlari bor');
 }
 console.log('de.test (suhbat ovozlari): OK');
+
+// Ixtiyoriy kasb modullari: asosiy kurs tugagach ochiladi, bir-biridan mustaqil, «keyingi dars» va daraja tayyorligiga kirmaydi
+{
+  const opt = de.modules.filter((m) => m.optional);
+  const core = de.modules.filter((m) => !m.optional);
+  assert.ok(opt.length >= 4, 'kamida 4 ta kasb moduli (hamshiralik, qurilish, haydovchi/ombor, oshxona/mehmonxona)');
+  assert.ok(de.modules.indexOf(opt[0]!) > de.modules.indexOf(core[core.length - 1]!), 'kasb modullari asosiy kursdan keyin');
+  const coreIds = core.flatMap((m) => m.lessons.map((l) => l.id));
+  let p = emptyProgress();
+  assert.equal(isUnlocked(de, p, opt[0]!.lessons[0]!.id), false, 'asosiy kurs tugamaguncha kasb moduli yopiq');
+  p = markDone(p, coreIds.slice(0, -1), 100, 1);
+  assert.equal(isUnlocked(de, p, opt[0]!.lessons[0]!.id), false, 'oxirgi asosiy dars qolgan');
+  p = markDone(p, coreIds, 100, 1);
+  assert.equal(nextLesson(de, p), null, 'keyingi dars faqat asosiy kursdan');
+  for (const m of opt) { assert.equal(isUnlocked(de, p, m.lessons[0]!.id), true, `${m.id}: asosiy kurs tugagach ochiq (boshqa kasbni o'tmasdan)`); assert.equal(isUnlocked(de, p, m.lessons[1]!.id), false, `${m.id}: ichida ketma-ket`); }
+  assert.equal(readiness(de, p, 'A2').lessons.total, core.filter((m) => m.level === 'A2').flatMap((m) => m.lessons).length, 'daraja tayyorligiga kasb darslari kirmaydi');
+  // kasb darsida oldingi = asosiy kurs + o'z moduli (boshqa kasb modullari emas)
+  const k3 = opt[2]!; const pr = priorLessons(de, k3.lessons[1]!.id).map((l) => l.id);
+  assert.ok(pr.includes(k3.lessons[0]!.id) && !pr.some((id) => opt.filter((m) => m !== k3).some((m) => m.lessons.some((l) => l.id === id))), 'boshqa kasb modullari oldingi hisoblanmaydi');
+  // sessiyada savol variantlari faqat o'quvchi ko'rgan kartalardan
+  const seen = new Set([...pr, k3.lessons[1]!.id].flatMap((id) => de.modules.flatMap((m) => m.lessons).find((l) => l.id === id)!.cards.map((c) => c.id)));
+  for (const sd of [1, 2, 3]) for (const ex of buildSession({ course: de, lesson: k3.lessons[1]!, progress: emptyProgress(), now: 1, rnd: seeded(sd) })) { if (ex.kind === 'pick' && ex.cardId.includes('.c')) assert.ok(seen.has(ex.cardId), `${ex.cardId}: ko'rilmagan kartadan savol`); }
+  assert.equal(isDone(p, opt[0]!.lessons[0]!.id), false);
+}
+console.log('de.test (kasb modullari): OK');

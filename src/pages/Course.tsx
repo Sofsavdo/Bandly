@@ -1,5 +1,5 @@
 import { ArrowRight, Check, CheckCircle2, Lock, Sparkles, Volume2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { COURSES, lessonById, lessonsOf } from '../content/course';
 import { splitSession, buildReview, dueCards, examDone, EXAM_PASS_PCT, examId, examItems, examOpen, hangulCheck, hasExam, isDone, isUnlocked, MOCK_FULL_ID, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, MOCK_ID, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockScore, nextLesson, PASS_PCT, readiness, REVIEW_MIN, weakCards } from '../lang/session';
 import { loadProgress, markDone, saveProgress, savePlan, skillPct, todayMinutes } from '../lang/store';
@@ -94,7 +94,7 @@ function Hub() {
           <div className="lang-flag" lang="de" aria-hidden="true">{'DE'}</div>
           <div className="lang-main">
             <h3 id="de-t">{L('Nemis tili')} <span className="chip">{L('Beta')}</span></h3>
-            <p className="muted">{L('A1 va A2 to‘liq: tovushlar va o‘qish, tanishuv, kundalik hayot, o‘tgan zamon, ish va idoralar ({0} ta dars). Davomi (B1) tayyorlanmoqda.', [lessonsOf(DE).length])}</p>
+            <p className="muted">{L('A1 va A2 to‘liq: tovushlar va o‘qish, tanishuv, kundalik hayot, o‘tgan zamon, ish va idoralar. Qo‘shimcha: kasb modullari (qurilish, haydovchi va ombor, oshxona va mehmonxona, hamshiralik). Jami {0} ta dars. Davomi (B1) tayyorlanmoqda.', [lessonsOf(DE).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(DE)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(DE)}%` }} /></div>
           </div>
           <button type="button" className="btn primary" onClick={() => { track('lang_view_de'); go('#/til/de'); }}>{pctOf(DE) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
@@ -133,8 +133,10 @@ function CourseMap({ course }: { course: LangCourse }) {
       {course.id === 'ko' && <ReadinessCard course={course} />}
       <ReviewCard course={course} />
       <SkillsCard course={course} />
-      {course.modules.map((mod) => (
-        <section key={mod.id} className="card lang-module" aria-labelledby={`m-${mod.id}`}>
+      {course.modules.map((mod, mi) => (
+        <Fragment key={mod.id}>
+        {mod.optional && !course.modules[mi - 1]?.optional && <section className="card"><h3>{L('Kasb bo‘yicha qo‘shimcha modullar')}</h3><p className="muted">{L('Ixtiyoriy: asosiy kurs (A1–A2) tugagach ochiladi. O‘zingizga kerak kasbni tanlang — modullar bir-biriga bog‘liq emas.')}</p></section>}
+        <section className="card lang-module" aria-labelledby={`m-${mod.id}`}>
           <h3 id={`m-${mod.id}`}>{mod.titleUz}</h3>
           <p className="muted">{mod.descUz}</p>
           <ol className="lesson-list">
@@ -153,6 +155,7 @@ function CourseMap({ course }: { course: LangCourse }) {
           </ol>
           {hasExam(course, mod) && <ExamRow course={course} mod={mod} />}
         </section>
+        </Fragment>
       ))}
     </div>
   );
