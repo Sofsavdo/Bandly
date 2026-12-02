@@ -23,7 +23,17 @@ export interface Icon { slug: string; bg: string; svg: string }
 export const icon = (slug: string, bg: string, ...parts: string[]): Icon => ({ slug, bg, svg: parts.join('') });
 
 /** To'liq SVG: yumshoq rangli doira + obyekt */
-export const wrap = (i: Icon): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img"><defs><clipPath id="c"><circle cx="48" cy="48" r="47"/></clipPath></defs><circle cx="48" cy="48" r="47" fill="${i.bg}"/><g clip-path="url(#c)">${i.svg}</g></svg>\n`;
+/** Hajm effekti: yumshoq yorug'lik (diffuse lighting) + yupqa konturli soya — tekis shakllar «haqiqiyroq», hajmli ko'rinadi. Barcha rasmlarga bir xil qo'llanadi. */
+const DEFS = `<defs><clipPath id="c"><circle cx="48" cy="48" r="47"/></clipPath>`
+  + `<radialGradient id="g" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
+  + `<filter id="v" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">`
+  + `<feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b"/>`
+  + `<feDiffuseLighting in="b" surfaceScale="3.2" diffuseConstant="1.1" lighting-color="#ffffff" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>`
+  + `<feComposite in="l" in2="SourceAlpha" operator="in" result="lm"/>`
+  + `<feBlend in="SourceGraphic" in2="lm" mode="multiply" result="m"/>`
+  + `<feColorMatrix in="m" type="matrix" values="1.05 0 0 0 0.02  0 1.05 0 0 0.02  0 0 1.05 0 0.02  0 0 0 1 0" result="bright"/>`
+  + `<feDropShadow in="bright" dx="0" dy="2.2" stdDeviation="2" flood-color="#2a2540" flood-opacity=".28"/></filter></defs>`;
+export const wrap = (i: Icon): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img">${DEFS}<circle cx="48" cy="48" r="47" fill="${i.bg}"/><circle cx="48" cy="48" r="47" fill="url(#g)"/><g clip-path="url(#c)"><g filter="url(#v)">${i.svg}</g></g></svg>\n`;
 
 // ---- odamlar ----
 export interface PersonOpts { x?: N; y?: N; s?: N; skin?: string; hair?: string; shirt?: string; style?: 'short' | 'long' | 'bun' | 'bald' | 'kid' | 'cap' | 'grey'; glasses?: boolean; mustache?: boolean; extra?: string; smile?: boolean }
