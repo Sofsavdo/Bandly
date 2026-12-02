@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT15: LangModule = {
-  id: 'ko.u15', titleUz: '15-unit: Maosh, hujjat, ta’til', descUz: 'Oylik, bank, pul jo‘natish, hujjatlar, sug‘urta va ta’til.',
+  id: 'ko.u15', titleUz: '20-unit: Maosh, hujjat, ta’til', descUz: 'Oylik, bank, pul jo‘natish, hujjatlar, sug‘urta va ta’til.',
   lessons: [
     mk({
       id: 'ko.u15l1', titleUz: 'Oylik va pul jo‘natish', canDoUz: 'Oylik haqida gapirib, oilaga pul jo‘natishni ayta olasiz', minutes: 9,

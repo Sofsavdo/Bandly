@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT12: LangModule = {
-  id: 'ko.u12', titleUz: '12-unit: Telefon, uy-joy, taklif', descUz: 'Qo‘ng‘iroq qilish, qayerda yashashingiz, do‘stni taklif qilish.',
+  id: 'ko.u12', titleUz: '17-unit: Telefon, uy-joy, taklif', descUz: 'Qo‘ng‘iroq qilish, qayerda yashashingiz, do‘stni taklif qilish.',
   lessons: [
     mk({
       id: 'ko.u12l1', titleUz: 'Telefon', canDoUz: 'Telefonda salomlashib, raqamingizni aytib bera olasiz', minutes: 9,

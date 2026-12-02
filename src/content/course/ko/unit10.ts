@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT10: LangModule = {
-  id: 'ko.u10', titleUz: '10-unit: Xohlash, ruxsat, majburiyat', descUz: '“Xohlayman”, “mumkinmi?”, “kerak” — gap qurishning uchta kuchli qolipi.',
+  id: 'ko.u10', titleUz: '15-unit: Xohlash, ruxsat, majburiyat', descUz: '“Xohlayman”, “mumkinmi?”, “kerak” — gap qurishning uchta kuchli qolipi.',
   lessons: [
     mk({
       id: 'ko.u10l1', titleUz: 'Xohlayman: -고 싶어요', canDoUz: 'Nimani xohlayotganingizni (“Koreyada ishlamoqchiman”) ayta olasiz', minutes: 9,

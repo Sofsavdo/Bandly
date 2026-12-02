@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT21: LangModule = {
-  id: 'ko.u21', titleUz: '21-unit: Ot oldidagi shakllar', descUz: '“Katta xona”, “ishlaydigan odam”, “kecha yegan taom” — koreyscha gapning eng muhim qurilish bloki.',
+  id: 'ko.u21', titleUz: '26-unit: Ot oldidagi shakllar', descUz: '“Katta xona”, “ishlaydigan odam”, “kecha yegan taom” — koreyscha gapning eng muhim qurilish bloki.',
   lessons: [
     mk({
       id: 'ko.u21l1', titleUz: 'Sifat + ot: katta xona', canDoUz: '“Katta xona”, “mazali taom” kabi sifat bilan ot birikmalarini tuza olasiz', minutes: 10,

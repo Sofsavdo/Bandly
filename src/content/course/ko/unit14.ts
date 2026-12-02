@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT14: LangModule = {
-  id: 'ko.u14', titleUz: '14-unit: Ish joyida muloqot', descUz: 'Savol berish, tushunmaganingizni aytish, “men qilaman” deb va’da berish.',
+  id: 'ko.u14', titleUz: '19-unit: Ish joyida muloqot', descUz: 'Savol berish, tushunmaganingizni aytish, “men qilaman” deb va’da berish.',
   lessons: [
     mk({
       id: 'ko.u14l1', titleUz: 'Savol va yordam', canDoUz: '“Savolim bor”, “yordam kerak” deb aniq ayta olasiz', minutes: 9,

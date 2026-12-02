@@ -7,6 +7,7 @@ export const READ_FIX: Record<string, string> = {
   '지금 몇 시예요?': 'jigïm myot sshiyeyo‘', // 몇 + 시: ㅅ qattiqlashadi
   '금요일': 'gïmnyo‘il', '일요일': 'illyo‘il',   // ㄴ-qo'shilishi (금+요일)
   '십 분 걸려요': 'ship ppun gollyoyo‘',          // 십 + 분: ㅂ qattiqlashadi
+  '몇 살이에요?': 'myot ssarieyo‘', '열하나': 'yorana', '맛없어요': 'madopsoyo‘', '거의 안 해요': 'goi an heyo‘',
 };
 /** So'zlar chegarasidagi tovush o'zgarishlari (generator har so'zni alohida ishlaydi): tez-tez uchraydigan ketma-ketliklar. */
 const CROSS: [RegExp, string][] = [

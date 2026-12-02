@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT20: LangModule = {
-  id: 'ko.u20', titleUz: '20-unit: O‘zingiz haqingizda, suhbat', descUz: 'Yosh, oilaviy holat, tajriba va ish suhbatida o‘zingizni tanishtirish.',
+  id: 'ko.u20', titleUz: '25-unit: O‘zingiz haqingizda, suhbat', descUz: 'Yosh, oilaviy holat, tajriba va ish suhbatida o‘zingizni tanishtirish.',
   lessons: [
     mk({
       id: 'ko.u20l1', titleUz: 'Yosh va oilaviy holat', canDoUz: 'Yoshingiz, oilaviy holatingiz haqida savollarga javob bera olasiz', minutes: 10,
