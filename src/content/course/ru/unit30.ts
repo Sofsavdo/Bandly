@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT30: LangModule = {
-  id: 'ru.u30', titleUz: '31-unit: Uy-joy: ijara, kommunal to‘lovlar, nosozlik', descUz: 'Kvartira ijaraga olish, egasi bilan gaplashish, hisob-kitoblar va uydagi muammolarni aytish.', level: 'A2',
+  id: 'ru.u30', titleUz: '38-unit: Uy-joy: ijara, kommunal to‘lovlar, nosozlik', descUz: 'Kvartira ijaraga olish, egasi bilan gaplashish, hisob-kitoblar va uydagi muammolarni aytish.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u30l1', titleUz: 'Квартира в аренду', canDoUz: 'kvartira ijaraga olish haqida gaplasha olasiz: Я снима́ю кварти́ру, ско́лько сто́ит аре́нда, ско́лько ко́мнат',

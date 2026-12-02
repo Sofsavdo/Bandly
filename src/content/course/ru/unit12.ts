@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT12: LangModule = {
-  id: 'ru.u12', titleUz: '17-unit: Kelasi zamon va fe’l turlari', descUz: 'Rejalaringizni ayting (бу́ду + fe’l) va «qildim» bilan «qilib qo‘ydim» farqini o‘rganing (де́лать — сде́лать).', level: 'A2',
+  id: 'ru.u12', titleUz: '24-unit: Kelasi zamon va fe’l turlari', descUz: 'Rejalaringizni ayting (бу́ду + fe’l) va «qildim» bilan «qilib qo‘ydim» farqini o‘rganing (де́лать — сде́лать).', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u12l1', titleUz: 'Kelasi zamon: бу́ду + fe’l', canDoUz: 'ertaga va kelajakda nima qilishingizni ayta olasiz, boshqalardan so‘ray olasiz',

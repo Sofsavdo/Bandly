@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT11: LangModule = {
-  id: 'ru.u11', titleUz: '16-unit: Yo‘q, kimniki, nechta (qaratqich)', descUz: 'Rus tilining eng ko‘p ishlatiladigan kelishigi: «yo‘q», «…ning», «…dan», «uchun» va miqdor.', level: 'A2',
+  id: 'ru.u11', titleUz: '23-unit: Yo‘q, kimniki, nechta (qaratqich)', descUz: 'Rus tilining eng ko‘p ishlatiladigan kelishigi: «yo‘q», «…ning», «…dan», «uchun» va miqdor.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u11l1', titleUz: 'Нет + …: нет вре́мени', canDoUz: 'nimangiz yo‘qligini to‘g‘ri kelishikda ayta olasiz va «lekin» bilan qarama-qarshi gap tuza olasiz',
