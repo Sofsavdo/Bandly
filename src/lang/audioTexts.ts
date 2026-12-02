@@ -12,6 +12,7 @@ export function audioTexts(course: LangCourse): AudioItem[] {
     for (const s of l.syllables ?? []) add(s);
     for (const s of l.sentences ?? []) add(s.say ?? s.tx);
     for (const d of l.dialog ?? []) add(d.tx, d.who === 'A' ? 'a' : 'b');
+    for (const ps of l.passages ?? []) add(ps.tx);
   }
   return [...m.values()];
 }

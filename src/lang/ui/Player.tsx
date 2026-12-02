@@ -45,14 +45,18 @@ function LearnView({ card, onNext }: { card: Card; onNext: () => void }) {
 
 function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' }>; onDone: (ok: boolean, answer: string) => void; quiet?: boolean }) {
   const [chosen, setChosen] = useState<number | null>(null);
-  useEffect(() => { setChosen(null); if (ex.mode === 'hear' && ex.say) void playAudio(LANG, ex.say); }, [ex]);
+  const comp = ex.mode === 'comp';
+  const audioOnly = ex.mode === 'hear' || !!ex.listenOnly;
+  useEffect(() => { setChosen(null); if (audioOnly && ex.say) void playAudio(LANG, ex.say); }, [ex]); // eslint-disable-line react-hooks/exhaustive-deps
   const hearToTx = ex.options.some((o) => /[ᄀ-ᇿ㄰-㆏가-힣]/.test(o));
-  const q = ex.mode === 'hear' ? L('Nimani eshitdingiz?') : ex.mode === 'back' ? L('Koreyscha qaysi?') : ex.mode === 'read' ? L('Qanday o‘qiladi?') : L('Bu nima?');
+  const q = comp ? (ex.listenOnly ? L('Eshiting va savolga javob bering') : L('Matnni o‘qing va savolga javob bering')) : ex.mode === 'hear' ? L('Nimani eshitdingiz?') : ex.mode === 'back' ? L('Koreyscha qaysi?') : ex.mode === 'read' ? L('Qanday o‘qiladi?') : L('Bu nima?');
   return (
     <div className="ex">
       <div className="ex-q">{q}</div>
-      {ex.mode === 'hear' ? <div className="ex-hear"><Speak text={ex.say ?? ''} /></div>
+      {audioOnly ? <div className="ex-hear"><Speak text={ex.say ?? ''} /></div>
+        : comp ? <div className="ex-pass" lang="ko">{ex.prompt}{ex.say && <Speak text={ex.say} />}</div>
         : <div className={ex.mode === 'back' ? 'uz-big' : 'big-tx'} lang={ex.mode === 'back' ? undefined : 'ko'}>{ex.prompt}{ex.mode !== 'back' && ex.say && <Speak text={ex.say} />}</div>}
+      {comp && ex.question && <div className="ex-ques">{ex.question}</div>}
       <div className="opts" role="group" aria-label={L('Javob variantlari')}>
         {ex.options.map((o, i) => {
           const state = chosen === null ? '' : quiet ? (i === chosen ? ' sel' : '') : i === ex.answer ? ' ok' : i === chosen ? ' bad' : '';
@@ -60,6 +64,7 @@ function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' 
             onClick={() => { setChosen(i); onDone(i === ex.answer, ex.options[ex.answer]!); }}>{o}</button>;
         })}
       </div>
+      {comp && chosen !== null && !quiet && ex.translation && <div className="ex-trans muted" role="note">{L('Tarjimasi')}: {ex.translation}</div>}
     </div>
   );
 }

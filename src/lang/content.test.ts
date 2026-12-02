@@ -83,3 +83,16 @@ import { GRAMMAR } from '../content/course/ko/grammar';
   assert.ok(GRAMMAR.length >= 50, `kamida 50 grammatika qolipi: ${GRAMMAR.length}`);
 }
 console.log('content.test (grammatika): OK');
+
+// Matnni tushunish: har savol 4 ta noyob variant, to'g'ri javob indeksi, matn audiosi bor
+{
+  const spoken = new Set(audioTexts(ko).map((x) => x.text)); let n = 0;
+  for (const l of lessons) for (const ps of l.passages ?? []) {
+    n++; assert.equal(ps.options.length, 4, `${ps.id}: 4 variant`); assert.equal(new Set(ps.options).size, 4, `${ps.id}: variantlar noyob`);
+    assert.ok(ps.answer >= 0 && ps.answer < 4 && ps.q && ps.uz && ps.tx, `${ps.id}: to'liq emas`);
+    assert.ok(spoken.has(ps.tx.trim()), `${ps.id}: audio ro'yxatda yo'q`);
+    for (const ch of ps.tx.replace(/[\s?.,!]/g, '')) assert.ok(decompose(ch), `${ps.id}: Hangul bo'lmagan belgi «${ch}»`);
+  }
+  assert.ok(n >= 15, `kamida 15 ta matn: ${n}`);
+}
+console.log('content.test (matnni tushunish): OK');

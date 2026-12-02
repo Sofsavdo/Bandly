@@ -18,6 +18,8 @@ export interface Block { title?: string; body: string[]; table?: { a: string; b:
 export interface DialogLine { who: 'A' | 'B'; tx: string; read: string; uz: string }
 
 /** Yo'naltirilgan yozish (A1): o'quvchi maqsad tilida gap yozadi; qabul qilinadigan javoblar ro'yxati, aniq tekshiruv. */
+/** O'qish/tinglash matni (belgi, e'lon, jadval, xabar): savol va 4 variant. */
+export interface Passage { id: string; tx: string; uz: string; q: string; options: string[]; answer: number }
 export interface WriteTask { id: string; promptUz: string; hintUz?: string; accept: string[] }
 
 export interface LangLesson {
@@ -31,6 +33,7 @@ export interface LangLesson {
   sentences?: Sentence[];
   dialog?: DialogLine[];
   typing?: boolean;              // jamo klaviaturasi bilan yozish mashqi
+  passages?: Passage[];          // matnni tushunish (B1): belgilar, e'lonlar, jadvallar
   writing?: WriteTask[];         // gap yozish topshiriqlari (A1: qisqa, aniq tekshiriladi)
 }
 export type CefrLevel = 'A1' | 'A2' | 'B1';
@@ -38,10 +41,10 @@ export interface LangModule { id: string; titleUz: string; descUz: string; lesso
 export interface LangCourse { id: LangId; titleUz: string; nativeName: string; status: 'beta'; modules: LangModule[]; voices: { a: string; b: string } }
 
 /** Mashqlar: hammasi deterministik tekshiriladi (AI kerak emas), takrorlanganda yangi variantlar hosil bo'ladi. */
-export type PickMode = 'hear' | 'see' | 'back' | 'read';
+export type PickMode = 'hear' | 'see' | 'back' | 'read' | 'comp';
 export type Exercise =
   | { kind: 'learn'; card: Card }
-  | { kind: 'pick'; mode: PickMode; cardId: string; prompt: string; say?: string; options: string[]; answer: number }
+  | { kind: 'pick'; mode: PickMode; cardId: string; prompt: string; say?: string; options: string[]; answer: number; /** matn bo'yicha savol (comp) */ question?: string; /** to'liq tarjima (javobdan keyin) */ translation?: string; /** faqat tinglash: matn ko'rsatilmaydi */ listenOnly?: boolean }
   | { kind: 'build'; id: string; promptUz: string; tiles: string[]; answer: string; say?: string }
   | { kind: 'type'; cardId: string; promptUz: string; answer: string; say?: string }
   | { kind: 'talk'; id: string; introUz: string; turns: TalkTurn[] }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { COURSES, lessonsOf } from '../content/course';
 import { mergeSnapshot } from '../lib/progressMerge';
 import { decompose, readSyllable } from './hangul';
-import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockPool, mockScore } from './session';
+import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, passageItem, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockPool, mockScore } from './session';
 import { applyResults, markDone } from './store';
 import type { Exercise } from './types';
 
@@ -219,3 +219,25 @@ console.log('session.test (nazorat, tayyorlik): OK');
   assert.equal(mockScore(80, 60), 140); assert.equal(mockScore(150, -5), 100, 'chegaralanadi');
 }
 console.log('session.test (EPS mashq testi): OK');
+
+// Matnni tushunish (passage)
+{
+  const r1 = lessons.find((l) => l.id === 'ko.r1l1')!;
+  assert.equal(r1.passages!.length, 5);
+  const ses = buildSession({ course: ko, lesson: r1, progress: emptyProgress(), now: 1, rnd: seeded(2) });
+  const comp = ses.filter((e) => e.kind === 'pick' && e.mode === 'comp');
+  assert.equal(comp.length, 2, 'darsda 2 ta matn savoli');
+  for (const e of comp) if (e.kind === 'pick') {
+    assert.ok(e.question && e.translation && e.options.length === 4);
+    assert.equal(skillOf(e), 'read'); assert.deepEqual(cardIdsOf(e), [], 'matn savoli SRS kartasi emas');
+    assert.ok(grade(e, { pick: e.answer }) && !grade(e, { pick: (e.answer + 1) % 4 }));
+  }
+  const l = passageItem(r1.passages![0]!, seeded(1), true); assert.equal(skillOf(l), 'listen');
+  // mock: o'tilgan matnlar bo'lsa ~30% savollar matn
+  const allDone = markDone(emptyProgress(), lessons.map((x) => x.id), 90, 1);
+  const rd = mockItems(ko, allDone, 'read', seeded(9), 25), ls = mockItems(ko, allDone, 'listen', seeded(9), 25);
+  assert.equal(rd.filter((e) => e.kind === 'pick' && e.mode === 'comp' && !e.listenOnly).length, 7);
+  assert.equal(ls.filter((e) => e.kind === 'pick' && e.mode === 'comp' && e.listenOnly).length, 7, 'tinglashda matn ko‘rsatilmaydi');
+  assert.equal(rd.length, 25); assert.equal(ls.length, 25);
+}
+console.log('session.test (matnni tushunish): OK');

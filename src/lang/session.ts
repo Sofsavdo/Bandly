@@ -2,7 +2,7 @@
 // takrorlash (SRS) bilan aralashtiradi va javoblarni deterministik tekshiradi. Sof funksiyalar: tasodifiylik tashqaridan beriladi (testlanadi).
 import { isDue } from '../lib/srs';
 import { decompose, normalizeKo, readSyllable } from './hangul';
-import type { Card, CefrLevel, Exercise, LangCourse, LangLesson, LangModule, LangProgress, PickMode, Skill, TalkTurn } from './types';
+import type { Card, CefrLevel, Exercise, Passage, LangCourse, LangLesson, LangModule, LangProgress, PickMode, Skill, TalkTurn } from './types';
 
 export type Rnd = () => number;
 /** Test uchun barqaror tasodifiy son generatori. */
@@ -51,6 +51,12 @@ const MODES: Record<Card['kind'], PickMode[]> = {
   letter: ['hear', 'see'], syllable: ['read', 'hear'], word: ['see', 'hear', 'back', 'read'], phrase: ['hear', 'back'],
 };
 const isHangulOnly = (s: string): boolean => [...s.replace(/\s/g, '')].every((c) => !!decompose(c));
+
+/** Matnni tushunish savoli: variantlar aralashtiriladi; listenOnly — matn ko'rsatilmaydi, faqat eshitiladi. */
+export function passageItem(ps: Passage, rnd: Rnd, listenOnly = false): Exercise {
+  const options = shuffle(ps.options, rnd); const correct = ps.options[ps.answer]!;
+  return { kind: 'pick', mode: 'comp', cardId: ps.id, prompt: ps.tx, say: ps.tx, options, answer: options.indexOf(correct), question: ps.q, translation: ps.uz, ...(listenOnly ? { listenOnly: true } : {}) };
+}
 
 export interface BuildOptions { course: LangCourse; lesson: LangLesson; progress: LangProgress; now: number; rnd: Rnd; max?: number; /** Gapirish mashqlari (hisob + mikrofon + server tanishi kerak) */ speak?: boolean }
 
@@ -112,6 +118,9 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
     }
   }
 
+  // Matnni tushunish (belgi, e'lon, jadval): darsda bo'lsa 2 tasi
+  for (const ps of shuffle(lesson.passages ?? [], rnd).slice(0, 2)) tail.push(passageItem(ps, rnd));
+
   // Missiya: dars suhbatini rol bo'yicha o'ynash (sherik gapi eshitiladi, o'quvchi javobni tanlaydi) va yozish topshiriqlari
   const talk = talkFor(course, lesson, rnd); if (talk) tail.push(talk);
   for (const w of shuffle(lesson.writing ?? [], rnd).slice(0, 2)) tail.push({ kind: 'write', id: w.id, promptUz: w.promptUz, ...(w.hintUz ? { hintUz: w.hintUz } : {}), accept: w.accept });
@@ -134,7 +143,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
 /** Mashq qaysi ko'nikmani o'lchaydi (profil uchun). */
 export function skillOf(ex: Exercise): Skill | null {
   switch (ex.kind) {
-    case 'pick': return ex.mode === 'hear' ? 'listen' : 'read';
+    case 'pick': return ex.mode === 'hear' || ex.listenOnly ? 'listen' : 'read';
     case 'match': return 'read';
     case 'talk': return 'listen';
     case 'build': case 'type': case 'write': return 'write';
@@ -161,7 +170,8 @@ export function grade(ex: Exercise, a: Answer): boolean {
 /** Qaysi SRS kartalariga ta'sir qiladi (to'g'ri/noto'g'ri). */
 export function cardIdsOf(ex: Exercise): string[] {
   switch (ex.kind) {
-    case 'pick': case 'type': return [ex.cardId];
+    case 'pick': return ex.mode === 'comp' ? [] : [ex.cardId];
+    case 'type': return [ex.cardId];
     case 'match': return ex.pairs.map((p) => p.id);
     default: return [];
   }
@@ -300,6 +310,7 @@ export function examItems(course: LangCourse, mod: LangModule, rnd: Rnd, picks =
     const extra = shuffle(pool.filter((c) => c.kind === 'word' && !s.parts.includes(c.tx)), rnd).slice(0, 1).map((c) => c.tx);
     tail.push({ kind: 'build', id: s.id, promptUz: s.uz, tiles: shuffle([...s.parts, ...extra], rnd), answer: s.tx, say: s.say ?? s.tx });
   }
+  for (const l of shuffle(mod.lessons.filter((x) => (x.passages?.length ?? 0) > 0), rnd).slice(0, 2)) tail.push(passageItem(shuffle(l.passages!, rnd)[0]!, rnd));
   for (const l of shuffle(mod.lessons.filter((x) => (x.writing?.length ?? 0) > 0), rnd).slice(0, 2)) {
     const w = shuffle(l.writing!, rnd)[0]!;
     tail.push({ kind: 'write', id: w.id, promptUz: w.promptUz, ...(w.hintUz ? { hintUz: w.hintUz } : {}), accept: w.accept });
@@ -352,17 +363,21 @@ export function mockPool(course: LangCourse, p: LangProgress): Card[] {
   return out;
 }
 
-/** Bo'lim savollari: tinglash — eshitib ma'nosini tanlash; o'qish — yozuvni o'qib ma'nosini tanlash. */
+/** O'tilgan darslardagi matnlar (belgi/e'lon/xabar) — tushunish savollari uchun. */
+export const mockPassages = (course: LangCourse, p: LangProgress): Passage[] => course.modules.flatMap((m) => m.lessons).filter((l) => isDone(p, l.id)).flatMap((l) => l.passages ?? []);
+
+/** Bo'lim savollari: tinglash — eshitib ma'nosini tanlash; o'qish — yozuvni o'qib ma'nosini tanlash. O'tilgan matnlar bo'lsa, savollarning ~30% i matnni tushunish (tinglashda matn ko'rsatilmaydi). */
 export function mockItems(course: LangCourse, p: LangProgress, section: MockSection, rnd: Rnd, n = MOCK_SECTION_N): Exercise[] {
   const pool = mockPool(course, p);
   const mode: PickMode = section === 'listen' ? 'hear' : 'see';
-  const out: Exercise[] = [];
+  const passages = shuffle(mockPassages(course, p), rnd).slice(0, Math.floor(n * 0.3));
+  const out: Exercise[] = passages.map((ps) => passageItem(ps, rnd, section === 'listen'));
   for (const c of shuffle(pool, rnd)) {
     if (out.length >= n) break;
     const e = makePick(c, mode, pool, rnd);
     if (e) out.push(e);
   }
-  return out;
+  return shuffle(out, rnd);
 }
 /** Taxminiy ball: har bo'lim 100 gacha, jami 200 (rasmiy imtihon shkalasiga o'xshash). */
 export const mockScore = (listenPct: number, readPct: number): number => Math.round(Math.max(0, Math.min(100, listenPct)) + Math.max(0, Math.min(100, readPct)));

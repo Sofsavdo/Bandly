@@ -1,6 +1,6 @@
 // Dars yozish yordamchisi: kartalar, gaplar va suhbatlar qisqa shaklda; o'qilishi (`read`) yozilishdan AVTOMATIK hosil bo'ladi (src/lang/pronounce.ts).
 import { pronounce } from '../../../lang/pronounce';
-import type { Block, Card, CardKind, LangLesson } from '../../../lang/types';
+import type { Block, Card, CardKind, LangLesson, Passage } from '../../../lang/types';
 
 /** G2P (src/lang/pronounce.ts) qamramagan joylar uchun qo'lda tuzatish: so'z/ibora → o'qilishi. Faqat shu yerda (bitta manba), content.test shuni tekshiradi. */
 export const READ_FIX: Record<string, string> = {
@@ -28,13 +28,15 @@ export const rd = (tx: string): string => READ_FIX[tx] ?? CROSS.reduce((t, [re, 
 export type CardT = [tx: string, uz: string, note?: string];
 export type SentT = [tx: string, parts: string[], uz: string];
 export type DlgT = [who: 'A' | 'B', tx: string, uz: string];
+/** [matn, to'liq tarjima, savol, 4 variant, to'g'ri javob indeksi] */
+export type PassT = [tx: string, uz: string, q: string, options: [string, string, string, string], answer: 0 | 1 | 2 | 3];
 export type WriteT = [promptUz: string, accept: string | string[], hintUz?: string];
 
 export const kindOf = (tx: string): CardKind => (/\s|[?.!]|요$|니다$|까$/.test(tx) ? 'phrase' : 'word');
 
 export interface LessonIn {
   id: string; titleUz: string; canDoUz: string; minutes?: number; typing?: boolean; blocks: Block[];
-  cards: CardT[]; sentences?: SentT[]; dialog?: DlgT[]; writing?: WriteT[];
+  cards: CardT[]; sentences?: SentT[]; dialog?: DlgT[]; writing?: WriteT[]; passages?: PassT[];
 }
 export function mk(o: LessonIn): LangLesson {
   const cards: Card[] = o.cards.map(([tx, uz, note], i) => ({ id: `${o.id}.c${i + 1}`, tx, uz, read: rd(tx), kind: kindOf(tx), ...(note ? { note } : {}) }));
@@ -42,6 +44,7 @@ export function mk(o: LessonIn): LangLesson {
     id: o.id, titleUz: o.titleUz, canDoUz: o.canDoUz, minutes: o.minutes ?? 9, typing: o.typing ?? true, blocks: o.blocks, cards,
     ...(o.sentences ? { sentences: o.sentences.map(([tx, parts, uz], i) => ({ id: `${o.id}.s${i + 1}`, tx, parts, uz, read: rd(tx) })) } : {}),
     ...(o.dialog ? { dialog: o.dialog.map(([who, tx, uz]) => ({ who, tx, uz, read: rd(tx) })) } : {}),
+    ...(o.passages ? { passages: o.passages.map(([tx, uz, q, options, answer], i): Passage => ({ id: `${o.id}.p${i + 1}`, tx, uz, q, options: [...options], answer })) } : {}),
     ...(o.writing ? { writing: o.writing.map(([promptUz, accept, hintUz], i) => ({ id: `${o.id}.w${i + 1}`, promptUz, accept: Array.isArray(accept) ? accept : [accept], ...(hintUz ? { hintUz } : {}) })) } : {}),
   };
 }
