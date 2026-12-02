@@ -16634,7 +16634,6 @@
  "Ovozni yoqish": "Садоро фаъол кардан",
  "Yaxshi ish. Dam oling yoki davom eting: 2-qism ham taxminan 4 daqiqa.": "Корҳои хуб. Истироҳат кунед ё идома диҳед: қисми 2 низ тақрибан 4 дақиқа.",
  "davom eting": "идома диҳед",
- "A1 dan boshlab: ish va Ausbildung uchun nemis tili. Tayyorlanmoqda: tayyor bo‘lganda birinchi bo‘lib xabar olishni xohlaysizmi?": "Аз A1: забони олмонӣ барои кор ва Ausbildung. Дар омодасозӣ: мехоҳед аввалин шуда хабар гиред?",
  "Arab tili": "Забони арабӣ",
  "Harflar va o‘qish, ish va safar uchun kundalik iboralar. Tez kunda.": "Ҳарфҳо ва хондан, ибораҳои ҳаррӯза барои кор ва сафар. Ба зудӣ.",
  "Kundalik gaplashuv, o‘qish va sertifikat imtihoniga tayyorgarlik. Tez kunda.": "Сӯҳбати ҳаррӯза, хондан ва тайёрӣ ба имтиҳони сертификат. Ба зудӣ.",
@@ -16644,7 +16643,6 @@
  "Kutish: turk": "Интизорӣ: туркӣ",
  "Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.": "Тайёрӣ барои рафтан ба Россия ва имтиҳони муҳоҷирон: забон, таърих, қонун. Ба зудӣ.",
  "Rus tili": "Забони русӣ",
- "Tayyorlanmoqda": "Дар омодасозӣ",
  "Tez kunda": "Ба зудӣ",
  "Turk tili": "Забони туркӣ",
  "Gapni nemischa tuzing": "Ҷумларо бо забони олмонӣ созед",
@@ -16652,5 +16650,9 @@
  "Maxsus harflar": "Ҳарфҳои махсус",
  "Nemischa qaysi?": "Ин ба олмонӣ кадом аст?",
  "Nemischa so‘zlar yonida o‘qilishini ko‘rsatish": "Хониши калимаҳои олмониро дар паҳлӯ нишон додан",
- "Nemischa yozing": "Бо забони олмонӣ нависед"
+ "Nemischa yozing": "Бо забони олмонӣ нависед",
+ "A1: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik: {0} ta dars. Ish va Ausbildung uchun poydevor.": "A1: садоҳо ва хондан, шиносоӣ, рақамҳо, оила, хӯрок, вақт, хона, роҳ, кор ва саломатӣ: {0} дарс. Асос барои кор ва Ausbildung.",
+ "Nemis: dars boshladi": "Олмонӣ: дарс оғоз кард",
+ "Nemis: dars tugatdi": "Олмонӣ: дарсро тамом кард",
+ "Nemis: kursni ochdi": "Олмонӣ: курсро кушод"
 }

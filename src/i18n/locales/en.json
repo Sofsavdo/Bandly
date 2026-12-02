@@ -16634,7 +16634,6 @@
  "Ovozni yoqish": "Turn sound on",
  "Yaxshi ish. Dam oling yoki davom eting: 2-qism ham taxminan 4 daqiqa.": "Nice work. Rest or keep going: part 2 is also about 4 minutes.",
  "davom eting": "continue",
- "A1 dan boshlab: ish va Ausbildung uchun nemis tili. Tayyorlanmoqda: tayyor bo‘lganda birinchi bo‘lib xabar olishni xohlaysizmi?": "From A1: German for work and Ausbildung. In progress: want to be the first to know when it is ready?",
  "Arab tili": "Arabic",
  "Harflar va o‘qish, ish va safar uchun kundalik iboralar. Tez kunda.": "Letters and reading, everyday phrases for work and travel. Coming soon.",
  "Kundalik gaplashuv, o‘qish va sertifikat imtihoniga tayyorgarlik. Tez kunda.": "Everyday conversation, reading and certificate exam preparation. Coming soon.",
@@ -16644,7 +16643,6 @@
  "Kutish: turk": "Waitlist: Turkish",
  "Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.": "Preparing to go to Russia and for the migrant exam: language, history, law. Coming soon.",
  "Rus tili": "Russian",
- "Tayyorlanmoqda": "In progress",
  "Tez kunda": "Coming soon",
  "Turk tili": "Turkish",
  "Gapni nemischa tuzing": "Build the sentence in German",
@@ -16652,5 +16650,9 @@
  "Maxsus harflar": "Special letters",
  "Nemischa qaysi?": "Which one is German?",
  "Nemischa so‘zlar yonida o‘qilishini ko‘rsatish": "Show pronunciation next to German words",
- "Nemischa yozing": "Write in German"
+ "Nemischa yozing": "Write in German",
+ "A1: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik: {0} ta dars. Ish va Ausbildung uchun poydevor.": "A1: sounds and reading, introductions, numbers, family, food, time, home, directions, work and health: {0} lessons. A foundation for work and Ausbildung.",
+ "Nemis: dars boshladi": "German: started a lesson",
+ "Nemis: dars tugatdi": "German: finished a lesson",
+ "Nemis: kursni ochdi": "German: opened the course"
 }

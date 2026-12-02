@@ -23,8 +23,8 @@ const go = (h: string) => { window.location.hash = h; };
 /** Til yo'li: til('ko') → #/til/ko, til('de', 'review') → #/til/de/review */
 const til = (id: string, sub?: string): string => '#/til/' + id + (sub ? '/' + sub : '');
 const HCHECK_PCT = 85;
-/** Nemis kursi ko'rinadimi: A1 tugagach `true` (hozir tayyorlanmoqda — hub'da «Tayyorlanmoqda»). Ichki ko'rik uchun: localStorage['bandly.de.preview']='1'. */
-const DE_LIVE = false || (typeof localStorage !== 'undefined' && (() => { try { return localStorage.getItem('bandly.de.preview') === '1'; } catch { return false; } })());
+/** Nemis kursi hamma uchun ochiq (Beta): A1 — tovushlar va 10 unit. */
+const DE_LIVE = true;
 
 /** #/til — tillar markazi; #/til/ko — kurs xaritasi; #/til/ko/<dars> — dars. */
 export default function Course({ hash }: { hash: string }) {
@@ -49,9 +49,8 @@ function Screens({ hash }: { hash: string }) {
 
 const pctOf = (c: LangCourse): number => { const p = loadProgress(c.id); const ls = lessonsOf(c); return Math.round((100 * ls.filter((l) => isDone(p, l.id)).length) / ls.length); };
 
-/** Tez kunda chiqadigan tillar. Tartib: nemis (hozir tayyorlanmoqda), so'ng rus, arab, turk. «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
+/** Tez kunda chiqadigan tillar. Nemis tili ochiq (Beta); rus, turk, arab — tez kunda. «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
 const SOON = [
-  { code: 'de', flag: 'DE', lang: 'de', title: () => L('Nemis tili'), desc: () => L('A1 dan boshlab: ish va Ausbildung uchun nemis tili. Tayyorlanmoqda: tayyor bo‘lganda birinchi bo‘lib xabar olishni xohlaysizmi?'), chip: () => L('Tayyorlanmoqda') },
   { code: 'ru', flag: 'РУ', lang: 'ru', title: () => L('Rus tili'), desc: () => L('Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.'), chip: () => L('Tez kunda') },
   { code: 'tr', flag: 'TR', lang: 'tr', title: () => L('Turk tili'), desc: () => L('Kundalik gaplashuv, o‘qish va sertifikat imtihoniga tayyorgarlik. Tez kunda.'), chip: () => L('Tez kunda') },
   { code: 'ar', flag: 'ع', lang: 'ar', title: () => L('Arab tili'), desc: () => L('Harflar va o‘qish, ish va safar uchun kundalik iboralar. Tez kunda.'), chip: () => L('Tez kunda') },
@@ -86,6 +85,17 @@ function Hub() {
         </div>
         <button type="button" className="btn primary" onClick={() => { track('lang_view_ko'); go('#/til/ko'); }}>{pct ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
       </section>
+      {DE_LIVE && (
+        <section className="card lang-card" aria-labelledby="de-t">
+          <div className="lang-flag" lang="de" aria-hidden="true">{'DE'}</div>
+          <div className="lang-main">
+            <h3 id="de-t">{L('Nemis tili')} <span className="chip">{L('Beta')}</span></h3>
+            <p className="muted">{L('A1: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik: {0} ta dars. Ish va Ausbildung uchun poydevor.', [lessonsOf(DE).length])}</p>
+            <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(DE)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(DE)}%` }} /></div>
+          </div>
+          <button type="button" className="btn primary" onClick={() => { track('lang_view_de'); go('#/til/de'); }}>{pctOf(DE) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
+        </section>
+      )}
       {SOON.map((t) => <SoonCard key={t.code} {...t} />)}
     </div>
   );
