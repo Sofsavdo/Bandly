@@ -43,8 +43,8 @@ const sh = (n: NavItem, short: Key): NavItem => ({ ...n, short });
 export const SECTIONS: Section[] = [
   { id: 'home', item: HOME, children: [] },
   { id: 'learn', item: by('#/learn'), children: [LESSONS, by('#/grammar'), by('#/games')] },
-  { id: 'coach', item: by('#/coach'), children: [] },
   { id: 'exam', item: by('#/exam'), children: [by('#/exam'), sh(IELTS_COURSE, 'nav.s.ielts'), sh(by('#/mocks'), 'nav.s.mocks'), RESULTS, sh(TOOLS, 'nav.s.tools')] },
+  { id: 'coach', item: by('#/coach'), children: [] },
   { id: 'practice', item: PRACTICE_SECTION, children: [PRACTICE, MISTAKES, sh(SHADOW, 'nav.s.shadow'), sh(HOMEWORK, 'nav.s.homework')] },
   { id: 'league', item: by('#/league'), children: [by('#/league'), by('#/duel')] },
   { id: 'profile', item: PROFILE, children: [PROFILE, sh(CERTIFICATES, 'nav.s.certificates'), sh(PRICING, 'nav.s.pricing')] },

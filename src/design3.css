@@ -2011,10 +2011,14 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .lang-strip { display: grid; gap: 10px; padding: 14px 14px 12px; }
 .ls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ls-head h3 { margin: 0; font-size: 18px; }
 .ls-head a { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; color: var(--brand-700); text-decoration: none; min-height: 32px; }
-.ls-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ls-tile { display: grid; gap: 8px; justify-items: center; align-content: center; padding: 14px 6px 12px; border-radius: 16px; background: var(--surface-2, rgba(120,120,160,.08)); text-decoration: none; color: var(--ink); min-height: 92px; text-align: center; }
-.ls-tile b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.ls-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ls-tile { display: grid; gap: 8px; justify-items: center; align-content: center; padding: 12px 4px 10px; border-radius: 16px; background: var(--surface-2, rgba(120,120,160,.08)); text-decoration: none; color: var(--ink); min-height: 92px; text-align: center; }
+.ls-tile b { font-size: 12.5px; line-height: 1.2; overflow-wrap: anywhere; }
 .ls-tile:hover { box-shadow: var(--shadow-2); }
+.ls-exams { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 2px; }
+.ls-exams span { font-weight: 700; font-size: 12.5px; color: var(--ink-2); margin-right: 2px; }
+.ls-exams a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 99px; background: var(--surface-2, rgba(120,120,160,.08)); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px; }
+.ls-exams a:hover { box-shadow: var(--shadow-2); }
 .w-hero .lang-strip { margin: 18px 0 4px; }
 .cflag { width: 48px; height: 32px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(20,22,43,.14); flex: 0 0 auto; display: block; }
 

@@ -60,7 +60,7 @@ export function Header({ hash }: { hash: string }) {
           {/* Til tanlash sahifaning eng yuqorisida: telefonda sarlavha qatorida (mehmon uchun), kompyuterda logotip ostida */}
           <LangPicker compact />
           <nav className="nav" aria-label={t('nav.main')}>
-            {SECTIONS.map((sc, i) => <Fragment key={sc.id}><a href={sc.item.href} className={here === sc.id ? 'active' : ''} aria-current={here === sc.id ? 'page' : undefined}><sc.item.icon size={16} />{t(sc.item.label)}</a>{i === 1 && <a href="#/til" className={isActive(hash, '#/til') ? 'active' : ''}><Languages size={16} />{L('Chet tillari')}</a>}</Fragment>)}
+            {SECTIONS.map((sc, i) => <Fragment key={sc.id}><a href={sc.item.href} className={here === sc.id ? 'active' : ''} aria-current={here === sc.id ? 'page' : undefined}><sc.item.icon size={16} />{t(sc.item.label)}</a>{i === 1 && <a href="#/til" className={isActive(hash, '#/til') ? 'active' : ''}><Languages size={16} />{L('Tillar')}</a>}</Fragment>)}
             {extra.map((x) => <a key={x.href} href={x.href} className={isActive(hash, x.href) ? 'active' : ''}><x.icon size={16} />{x.label}</a>)}
           </nav>
           <div className="header-right">
@@ -81,7 +81,7 @@ export function Header({ hash }: { hash: string }) {
             </div>
             <div className="dstats"><Stats /></div>
             <LangPicker />
-            {SECTIONS.map((sc, i) => <Fragment key={sc.id}><a href={sc.item.href} className={`dlink ${here === sc.id ? 'active' : ''}`}><sc.item.icon size={20} />{t(sc.item.label)}</a>{i === 1 && <a className={`dlink ${isActive(hash, '#/til') ? 'active' : ''}`} href="#/til"><Languages size={20} />{L('Chet tillari')}</a>}</Fragment>)}
+            {SECTIONS.map((sc, i) => <Fragment key={sc.id}><a href={sc.item.href} className={`dlink ${here === sc.id ? 'active' : ''}`}><sc.item.icon size={20} />{t(sc.item.label)}</a>{i === 1 && <a className={`dlink ${isActive(hash, '#/til') ? 'active' : ''}`} href="#/til"><Languages size={20} />{L('Tillar')}</a>}</Fragment>)}
             {extra.map((x) => <a key={x.href} className={`dlink ${isActive(hash, x.href) ? 'active' : ''}`} href={x.href}><x.icon size={20} />{x.label}</a>)}
             {!isStandalone() && <a className={`dlink ${isActive(hash, '#/ilova') ? 'active' : ''}`} href="#/ilova"><Smartphone size={20} />{L('Ilovani o‘rnatish')}</a>}
             <div className="dacct">

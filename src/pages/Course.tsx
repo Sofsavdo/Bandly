@@ -33,7 +33,7 @@ const RU_LIVE = true;
 
 /** #/til — tillar markazi; #/til/ko — kurs xaritasi; #/til/ko/<dars> — dars. */
 export default function Course({ hash }: { hash: string }) {
-  return <><h1 className="sr-only">{L('Chet tillari')}</h1><Screens hash={hash} /></>;
+  return <><h1 className="sr-only">{L('Tillar')}</h1><Screens hash={hash} /></>;
 }
 
 function Screens({ hash }: { hash: string }) {
@@ -79,15 +79,14 @@ function Hub() {
   const pct = pctOf(KO);
   return (
     <div className="lang-hub">
-      <section className="card page-head"><h2>{L('Chet tillari')}</h2><p className="muted">{L('Har kuni 10–15 daqiqa: o‘qish, tinglash, gapirish, yozish.')}</p></section>
-      <section className="card lang-card" aria-labelledby="ko-t">
-        <Flag code="ko" className="lang-flagimg" />
+      <section className="card page-head"><h2>{L('Tillar')}</h2><p className="muted">{L('Har kuni 10–15 daqiqa: o‘qish, tinglash, gapirish, yozish.')}</p></section>
+      <section className="card lang-card" aria-labelledby="en-t">
+        <Flag code="en" className="lang-flagimg" />
         <div className="lang-main">
-          <h3 id="ko-t">{L('Koreys tili')} <span className="chip">{L('Beta')}</span></h3>
-          <p className="muted">{L('Hangul’dan A2 gacha · {0} ta dars', [lessonsOf(KO).length])}</p>
-          <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pct}%` }} /></div>
+          <h3 id="en-t">{L('Ingliz tili')}</h3>
+          <p className="muted">{L('General English · IELTS · CEFR · SAT')}</p>
         </div>
-        <button type="button" className="btn primary" onClick={() => { track('lang_view_ko'); go('#/til/ko'); }}>{pct ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
+        <button type="button" className="btn primary" onClick={() => go('#/learn')}>{L('Ochish')} <ArrowRight size={16} aria-hidden="true" /></button>
       </section>
       {DE_LIVE && (
         <section className="card lang-card" aria-labelledby="de-t">
@@ -100,6 +99,15 @@ function Hub() {
           <button type="button" className="btn primary" onClick={() => { track('lang_view_de'); go('#/til/de'); }}>{pctOf(DE) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
         </section>
       )}
+      <section className="card lang-card" aria-labelledby="ko-t">
+        <Flag code="ko" className="lang-flagimg" />
+        <div className="lang-main">
+          <h3 id="ko-t">{L('Koreys tili')} <span className="chip">{L('Beta')}</span></h3>
+          <p className="muted">{L('Hangul’dan A2 gacha · {0} ta dars', [lessonsOf(KO).length])}</p>
+          <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pct}%` }} /></div>
+        </div>
+        <button type="button" className="btn primary" onClick={() => { track('lang_view_ko'); go('#/til/ko'); }}>{pct ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
+      </section>
       {RU_LIVE && (
         <section className="card lang-card" aria-labelledby="ru-t">
           <Flag code="ru" className="lang-flagimg" />
