@@ -27,8 +27,8 @@ const til = (id: string, sub?: string): string => '#/til/' + id + (sub ? '/' + s
 const HCHECK_PCT = 85;
 /** Nemis kursi hamma uchun ochiq (Beta): A1 — tovushlar va 10 unit. */
 const DE_LIVE = true;
-/** Rus kursi: ichki ko'rik (#/til/ru to'g'ridan-to'g'ri ochiladi); hub'da hozircha «Tez kunda». A1 ning birinchi qismi tayyor bo'lgach true. */
-const RU_LIVE = false;
+/** Rus kursi hamma uchun ochiq (Beta): kirill alifbosi va A1 (10 unit). */
+const RU_LIVE = true;
 
 /** #/til — tillar markazi; #/til/ko — kurs xaritasi; #/til/ko/<dars> — dars. */
 export default function Course({ hash }: { hash: string }) {
