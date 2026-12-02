@@ -520,6 +520,39 @@ try {
     await c.ctx.close();
   });
 
+  await step('KO-7. Koreys kursi: matnni tushunish (belgi/e’lon): matn + savol + javobdan keyin tarjima; audio 404 emas', async () => {
+    const ids = ['ko.h1', 'ko.h2', 'ko.h3', 'ko.h4', 'ko.h5', 'ko.h6', 'ko.h7', 'ko.h8']; for (let u = 1; u <= 25; u++) for (let k = 1; k <= 3; k++) ids.push(`ko.u${u}l${k}`);
+    const done: Record<string, { n: number; best: number; at: number }> = {}; for (const id of ids) done[id] = { n: 1, best: 90, at: 1 };
+    const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
+    const bad: string[] = []; c.p.on('response', (r) => { if (r.url().includes('/audio/ko/') && r.status() >= 400) bad.push(r.url()); });
+    await c.p.goto(`${base}/#/til/ko/ko.r1l1`); await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    let guard = 0, seenPass = false, trans = false;
+    while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
+      if (await c.p.locator('.ex-pass').count()) {
+        seenPass = true; assert.ok(await c.p.locator('.ex-ques').count(), 'savol ko‘rsatilgan');
+        trans = trans || (await c.p.locator('.ex-trans').count()) > 0;
+        if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+        const en = c.p.locator('.opts .opt:not(:disabled)'); if (await en.count()) { await en.first().click(); await c.p.waitForTimeout(80); trans = trans || (await c.p.locator('.ex-trans').count()) > 0; continue; }
+        await c.p.waitForTimeout(60); continue;
+      }
+      if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+      if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
+      if (await c.p.locator('.match').count()) {
+        for (let k = 0; k < 8 && !(await c.p.locator('.fb').count()); k++) {
+          const l = c.p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click();
+          const rs = c.p.locator('.match-col').nth(1).locator('.opt:not(.ok)'); const n = await rs.count();
+          for (let j = 0; j < n; j++) { await rs.nth(j).click(); if (!(await c.p.locator('.match-col').first().locator('.opt.sel').count())) break; }
+        }
+        continue;
+      }
+      if (await c.p.locator('.jamo').count()) { for (const k of [0, 5, 9]) await c.p.locator('.jamo-key').nth(k).click(); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
+      await c.p.waitForTimeout(80);
+    }
+    assert.ok(seenPass, 'matn savoli ko‘rindi'); assert.ok(trans, 'javobdan keyin tarjima ko‘rsatildi'); assert.deepEqual(bad, [], 'audio fayllari topilgan');
+    await c.ctx.close();
+  });
+
   await step('PWA-5. Brauzerga o‘tkazish: Telegram’dan kirgan o‘quvchi tashqi brauzerda qayta kirmasdan ochiladi (kod bir martalik)', async () => {
     const nick = `Hand${Date.now() % 1e6}`;
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);
