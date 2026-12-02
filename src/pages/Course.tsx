@@ -1,13 +1,14 @@
 import { ArrowRight, Check, CheckCircle2, Lock, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { COURSES, lessonById, lessonsOf } from '../content/course';
-import { buildReview, dueCards, examDone, EXAM_PASS_PCT, examId, examItems, examOpen, hangulCheck, hasExam, isDone, isUnlocked, MOCK_ID, MOCK_MIN_LESSONS, mockItems, mockOpen, mockScore, nextLesson, PASS_PCT, readiness, REVIEW_MIN, weakCards } from '../lang/session';
+import { buildReview, dueCards, examDone, EXAM_PASS_PCT, examId, examItems, examOpen, hangulCheck, hasExam, isDone, isUnlocked, MOCK_FULL_ID, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, MOCK_ID, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockScore, nextLesson, PASS_PCT, readiness, REVIEW_MIN, weakCards } from '../lang/session';
 import { loadProgress, markDone, saveProgress, savePlan, skillPct, todayMinutes } from '../lang/store';
 import { dayKey, displayStreak } from '../lib/game';
 import { getProfile } from '../lib/store';
 import { getAccount } from '../lib/account';
 import { recorderSupported } from '../lib/voiceTurn';
 import { Placement } from '../lang/ui/Placement';
+import { Reference } from '../lang/ui/Reference';
 import { Player } from '../lang/ui/Player';
 import type { LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
 import { track } from '../lib/track';
@@ -29,7 +30,9 @@ function Screens({ hash }: { hash: string }) {
   if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={KO} />;
   if (lang === 'ko' && lessonId === 'review') return <ReviewScreen course={KO} />;
   if (lang === 'ko' && lessonId === 'placement') return <Placement course={KO} onDone={go} />;
+  if (lang === 'ko' && lessonId === 'ref') return <Reference course={KO} onGo={go} />;
   if (lang === 'ko' && lessonId === 'mock') return <MockScreen course={KO} />;
+  if (lang === 'ko' && lessonId === 'mock-full') return <MockScreen course={KO} full />;
   if (lang === 'ko' && lessonId?.startsWith('exam-')) { const mod = KO.modules.find((x) => x.id === lessonId.slice(5)); if (mod && hasExam(KO, mod)) return <ExamScreen course={KO} mod={mod} />; }
   if (lang === 'ko' && lessonId) { const l = lessonById(KO, lessonId); if (l) return <LessonScreen key={l.id} course={KO} lesson={l} />; }
   if (lang === 'ko') return <CourseMap course={KO} />;
@@ -78,6 +81,7 @@ function CourseMap({ course }: { course: LangCourse }) {
         {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go('#/til/ko/check')}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
       </section>
       <PlanCard course={course} />
+      <section className="card ref-link"><button type="button" className="btn" onClick={() => go('#/til/ko/ref')}>{L('Ma’lumotnoma: grammatika va lug‘at')} <ArrowRight size={16} aria-hidden="true" /></button></section>
       <ReadinessCard course={course} />
       <ReviewCard course={course} />
       <SkillsCard course={course} />
@@ -301,11 +305,11 @@ function ExamScreen({ course, mod }: { course: LangCourse; mod: LangModule }) {
 /** Daraja tayyorligi: darslar + unit nazoratlari + ko'nikmalar. A1 tugagach A2 ko'rsatiladi. Halol: bu o'z-o'zini baholash, rasmiy imtihon emas. */
 function ReadinessCard({ course }: { course: LangCourse }) {
   const p = useMemo(() => loadProgress(course.id), [course]);
-  const r = useMemo(() => { const a1 = readiness(course, p, 'A1'); return a1.ready ? readiness(course, p, 'A2') : a1; }, [course, p]);
-  const mockBest = p.done[MOCK_ID]?.best;
+  const r = useMemo(() => { const a1 = readiness(course, p, 'A1'); if (!a1.ready) return a1; const a2 = readiness(course, p, 'A2'); return a2.ready ? readiness(course, p, 'B1') : a2; }, [course, p]);
+  const mockBest = p.done[MOCK_ID]?.best; const fullBest = p.done[MOCK_FULL_ID]?.best;
   if (r.lessons.done === 0) return null;
-  const a2 = r.level === 'A2';
-  const title = a2 ? (r.ready ? L('A2 darajasiga tayyorsiz!') : L('A2 daraja tayyorligi')) : (r.ready ? L('A1 darajasiga tayyorsiz!') : L('A1 daraja tayyorligi'));
+  const a2 = r.level === 'A2'; const b1 = r.level === 'B1';
+  const title = b1 ? (r.ready ? L('B1 darajasiga tayyorsiz!') : L('B1 daraja tayyorligi')) : a2 ? (r.ready ? L('A2 darajasiga tayyorsiz!') : L('A2 daraja tayyorligi')) : (r.ready ? L('A1 darajasiga tayyorsiz!') : L('A1 daraja tayyorligi'));
   return (
     <section className="card lang-ready" aria-labelledby="rd-h">
       <h3 id="rd-h">{title} <span className="muted">· {r.pct}%</span></h3>
@@ -315,39 +319,45 @@ function ReadinessCard({ course }: { course: LangCourse }) {
         <li className={r.exams.passed === r.exams.total ? 'ok' : ''}>{L('Unit nazoratlari')}: {r.exams.passed}/{r.exams.total}</li>
         <li className={r.skillsAvg !== null && r.skillsAvg >= 65 ? 'ok' : ''}>{L('Ko‘nikmalar o‘rtachasi')}: {r.skillsAvg === null ? '—' : `${r.skillsAvg}%`} <span className="muted">({L('kerak: 65%')})</span></li>
       </ul>
-      <p className="muted">{a2
+      <p className="muted">{b1
+        ? (r.ready ? L('B1 tugadi: murakkab gaplar, ish joyi odobi va suhbatni egalladingiz. To‘liq EPS-TOPIK mashq testidan o‘ting. Eslatma: bu o‘z-o‘zini baholash, rasmiy imtihon emas.') : L('B1 — fikrni batafsil bog‘lash: ot oldidagi shakllar, shart, maqsad, payt, hurmat shakli va ish joyi odobi. Rasmiy imtihon (EPS-TOPIK) ga tayyorlikning asosiy qismi shu.'))
+        : a2
         ? (r.ready ? L('A2 tugadi: ish joyi, xarid, yo‘l va suhbatdagi asosiy vaziyatlarni bilasiz. Endi EPS-TOPIK mashq testidan o‘ting. Eslatma: bu o‘z-o‘zini baholash, rasmiy imtihon emas.') : L('A2 — kundalik hayot va ish joyi: salomatlik, xarid, yo‘l, ish ko‘rsatmalari va suhbat. Rasmiy imtihon (EPS-TOPIK) ga tayyorlanish uchun bu bosqich ham kerak.'))
         : (r.ready ? L('Siz kundalik oddiy vaziyatlarda o‘zingizni tushuntira olasiz. Keyingi bosqich — A2. Eslatma: bu o‘z-o‘zini baholash, rasmiy imtihon emas.') : L('A1 — boshlang‘ich daraja: tanishuv, sanash, do‘kon, yo‘l va ish joyidagi eng zarur gaplar. Rasmiy imtihon (EPS-TOPIK) uchun keyingi bosqichlar ham kerak bo‘ladi.'))}</p>
       <div className="mock-row">
         {mockOpen(course, p)
           ? <button type="button" className="btn" onClick={() => go('#/til/ko/mock')}>{L('EPS-TOPIK mashq testi')}{mockBest ? ` · ${L('eng yaxshi')}: ${Math.round(mockBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
           : <p className="muted">{L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p>}
+        {mockOpen(course, p) && (mockFullOpen(course, p)
+          ? <button type="button" className="btn" onClick={() => go('#/til/ko/mock-full')}>{L('To‘liq mashq testi (50 savol)')}{fullBest ? ` · ${L('eng yaxshi')}: ${Math.round(fullBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
+          : <p className="muted">{L('To‘liq mashq testi (50 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS])}</p>)}
       </div>
     </section>
   );
 }
 
 /** EPS-TOPIK mashq testi: tinglash (15) va o'qish (15) — jim test, o'tilgan darslar kartalaridan; taxminiy ball 200 dan. */
-function MockScreen({ course }: { course: LangCourse }) {
+function MockScreen({ course, full = false }: { course: LangCourse; full?: boolean }) {
+  const N = full ? MOCK_FULL_N : 15; const ID = full ? MOCK_FULL_ID : MOCK_ID;
   const [stage, setStage] = useState<'intro' | 'listen' | 'read' | 'done'>('intro');
   const [pcts, setPcts] = useState<{ listen: number; read: number }>({ listen: 0, read: 0 });
   const p0 = useMemo(() => loadProgress(course.id), [course]);
   const mk = (id: string): LangLesson => ({ id, titleUz: id.endsWith('listen') ? L('Tinglash') : L('O‘qish'), canDoUz: '', minutes: 5, blocks: [], cards: [] });
-  const listenLesson = useMemo(() => mk(`${MOCK_ID}.listen`), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const readLesson = useMemo(() => mk(`${MOCK_ID}.read`), []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!mockOpen(course, p0)) return <div className="card lang-done"><h2>{L('Test hali yopiq')}</h2><p className="muted">{L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p><button type="button" className="btn primary" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
+  const listenLesson = useMemo(() => mk(`${ID}.listen`), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const readLesson = useMemo(() => mk(`${ID}.read`), []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (full ? !mockFullOpen(course, p0) : !mockOpen(course, p0)) return <div className="card lang-done"><h2>{L('Test hali yopiq')}</h2><p className="muted">{full ? L('To‘liq mashq testi (50 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS]) : L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p><button type="button" className="btn primary" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
   if (stage === 'intro') {
     return (
       <div className="card lang-done">
-        <h2>{L('EPS-TOPIK mashq testi')}</h2>
-        <p className="muted">{L('Ikki bo‘lim: tinglash va o‘qish, har biri 15 savol. Javoblar test oxirigacha ko‘rsatilmaydi. Savollar siz o‘tgan darslardan tuziladi.')}</p>
+        <h2>{full ? L('To‘liq mashq testi (50 savol)') : L('EPS-TOPIK mashq testi')}</h2>
+        <p className="muted">{full ? L('Ikki bo‘lim: tinglash va o‘qish, har biri 25 savol — rasmiy imtihon hajmiga o‘xshash. Javoblar test oxirigacha ko‘rsatilmaydi. Savollar siz o‘tgan darslardan tuziladi.') : L('Ikki bo‘lim: tinglash va o‘qish, har biri 15 savol. Javoblar test oxirigacha ko‘rsatilmaydi. Savollar siz o‘tgan darslardan tuziladi.')}</p>
         <p className="muted">{L('Natija — taxminiy ball (200 dan). Rasmiy imtihondagi o‘tish balli har yili o‘zgaradi, shuning uchun bu faqat mashq.')}</p>
         <button type="button" className="btn primary lg" onClick={() => setStage('listen')}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>
       </div>
     );
   }
-  if (stage === 'listen') return <Player key="listen" course={course} lesson={listenLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'listen', Math.random)} onExit={() => go('#/til/ko')} onFinished={(r) => { setPcts((x) => ({ ...x, listen: r.pct })); setStage('read'); }} />;
-  if (stage === 'read') return <Player key="read" course={course} lesson={readLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'read', Math.random)} onExit={() => go('#/til/ko')} onFinished={(r) => {
+  if (stage === 'listen') return <Player key="listen" course={course} lesson={listenLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'listen', Math.random, N)} onExit={() => go('#/til/ko')} onFinished={(r) => { setPcts((x) => ({ ...x, listen: r.pct })); setStage('read'); }} />;
+  if (stage === 'read') return <Player key="read" course={course} lesson={readLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'read', Math.random, N)} onExit={() => go('#/til/ko')} onFinished={(r) => {
     const total = mockScore(pcts.listen, r.pct); const avg = (pcts.listen + r.pct) / 2;
     saveProgress(course.id, markDone(loadProgress(course.id), [MOCK_ID], avg, Date.now())); track('lang_mock_ko');
     setPcts((x) => ({ ...x, read: r.pct })); void total; setStage('done');

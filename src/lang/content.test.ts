@@ -66,3 +66,20 @@ for (const l of lessons) {
   if (l.dialog) assert.ok(l.dialog.some((d) => d.who === 'A') && l.dialog.some((d) => d.who === 'B'), `${l.id}: suhbatda ikki rol bo'lishi kerak`);
 }
 console.log('content.test (yozish, suhbat): OK');
+
+// Grammatika ma'lumotnomasi: har bir misol kursdagi audio bor matn; dars mavjud
+import { GRAMMAR } from '../content/course/ko/grammar';
+{
+  const spoken = new Set(audioTexts(ko).map((x) => x.text));
+  const gids = new Set<string>();
+  for (const g of GRAMMAR) {
+    assert.ok(!gids.has(g.id), `grammatika id takrorlangan: ${g.id}`); gids.add(g.id);
+    const l = lessons.find((x) => x.id === g.lesson); assert.ok(l, `${g.id}: dars yo'q (${g.lesson})`);
+    assert.ok(spoken.has(g.ex), `${g.id}: misol «${g.ex}» uchun audio yo'q`);
+    const texts = [...l!.cards.map((c) => c.tx), ...(l!.sentences ?? []).map((x) => x.tx)]; assert.ok(texts.includes(g.ex), `${g.id}: misol «${g.ex}» ${g.lesson} darsida yo'q`);
+    assert.ok(g.titleUz && g.formulaUz && g.exUz, `${g.id}: matn to'liq emas`);
+    const lv = ko.modules.find((m) => m.lessons.some((x) => x.id === g.lesson))!.level; assert.equal(g.level, lv, `${g.id}: daraja darsga mos emas`);
+  }
+  assert.ok(GRAMMAR.length >= 50, `kamida 50 grammatika qolipi: ${GRAMMAR.length}`);
+}
+console.log('content.test (grammatika): OK');

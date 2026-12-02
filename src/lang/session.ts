@@ -327,17 +327,34 @@ export function readiness(course: LangCourse, p: LangProgress, level: CefrLevel 
 }
 
 // ---------------- EPS-TOPIK mashq testi ----------------
-// Haqiqiy imtihon 2 bo'lim: tinglash va o'qish (4 variantli savollar). Bu — mashq: o'tilgan darslar kartalaridan, taxminiy ball (rasmiy imtihon emas).
+// Haqiqiy imtihon 2 bo'lim: tinglash va o'qish (4 variantli savollar). Bu — mashq: o'tilgan darslar matnlaridan, taxminiy ball (rasmiy imtihon emas).
 export const MOCK_ID = 'mock.eps';
-export const MOCK_MIN_LESSONS = 20;       // test ochilishi uchun o'tilgan darslar
+export const MOCK_FULL_ID = 'mock.eps.full';
+export const MOCK_MIN_LESSONS = 20;       // qisqa test ochilishi uchun o'tilgan darslar
+export const MOCK_FULL_MIN_LESSONS = 40;  // to'liq test (25 + 25) uchun
 export const MOCK_SECTION_N = 15;
+export const MOCK_FULL_N = 25;
 export type MockSection = 'listen' | 'read';
-export const mockOpen = (course: LangCourse, p: LangProgress): boolean => course.modules.flatMap((m) => m.lessons).filter((l) => isDone(p, l.id)).length >= MOCK_MIN_LESSONS;
+const doneCount = (course: LangCourse, p: LangProgress): number => course.modules.flatMap((m) => m.lessons).filter((l) => isDone(p, l.id)).length;
+export const mockOpen = (course: LangCourse, p: LangProgress): boolean => doneCount(course, p) >= MOCK_MIN_LESSONS;
+export const mockFullOpen = (course: LangCourse, p: LangProgress): boolean => doneCount(course, p) >= MOCK_FULL_MIN_LESSONS;
 
-/** Bo'lim savollari: tinglash — eshitib ma'nosini tanlash; o'qish — yozuvni o'qib ma'nosini tanlash. Kartalar faqat o'tilgan darslardan; so'z va iboralar. */
+/** Test matnlari: o'tilgan darslardagi so'z, ibora, gap va suhbat qatorlari (hammasida audio bor). Juda qisqa (≤2 bo'g'in) matnlar savol bo'lmaydi. */
+export function mockPool(course: LangCourse, p: LangProgress): Card[] {
+  const out: Card[] = []; const seen = new Set<string>();
+  const add = (c: Card) => { if (!seen.has(c.tx) && [...c.tx.replace(/[\s.,!?]/g, '')].length >= 3) { seen.add(c.tx); out.push(c); } };
+  for (const l of course.modules.flatMap((m) => m.lessons)) {
+    if (!isDone(p, l.id)) continue;
+    for (const c of l.cards) if (c.kind === 'word' || c.kind === 'phrase') add(c);
+    for (const s of l.sentences ?? []) add({ id: s.id, tx: s.tx, read: s.read, uz: s.uz, kind: 'phrase' });
+    (l.dialog ?? []).forEach((d, i) => add({ id: `${l.id}.d${i + 1}`, tx: d.tx, read: d.read, uz: d.uz, kind: 'phrase' }));
+  }
+  return out;
+}
+
+/** Bo'lim savollari: tinglash — eshitib ma'nosini tanlash; o'qish — yozuvni o'qib ma'nosini tanlash. */
 export function mockItems(course: LangCourse, p: LangProgress, section: MockSection, rnd: Rnd, n = MOCK_SECTION_N): Exercise[] {
-  const doneLessons = course.modules.flatMap((m) => m.lessons).filter((l) => isDone(p, l.id));
-  const pool = doneLessons.flatMap((l) => l.cards).filter((c) => c.kind === 'word' || c.kind === 'phrase');
+  const pool = mockPool(course, p);
   const mode: PickMode = section === 'listen' ? 'hear' : 'see';
   const out: Exercise[] = [];
   for (const c of shuffle(pool, rnd)) {

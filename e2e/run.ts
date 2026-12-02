@@ -445,7 +445,7 @@ try {
     const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
     await c.p.goto(`${base}/#/til/ko`);
     await c.p.getByRole('heading', { name: /A1 daraja tayyorligi/ }).waitFor({ timeout: 10000 });
-    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 20, '20 ta unit nazorati qatori (8 ta A1 + 12 ta A2)');
+    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 25, '25 ta unit nazorati qatori (8 ta A1 + 12 ta A2 + 5 ta B1)');
     assert.equal(await c.p.locator('.exam-row:not(.locked)').count(), 2, '1- va 2-unit nazorati ochiq, qolganlari yopiq');
     await rows.first().click(); await c.p.waitForURL(/#\/til\/ko\/exam-ko\.u1$/);
     await c.p.locator('.player').waitFor({ timeout: 8000 });
@@ -485,6 +485,38 @@ try {
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { done: Record<string, { best: number }> } };
     assert.ok(saved.ko?.done['mock.eps'] !== undefined, 'natija saqlangan');
     const xp = await c.p.evaluate(() => localStorage.getItem('bandly.xpq.v1')); assert.ok(!xp || xp === '[]', 'mashq testi XP bermaydi');
+    await c.ctx.close();
+  });
+
+  await step('KO-6. Koreys kursi: ma’lumotnoma (grammatika + lug‘at, qidiruv, audio) va to‘liq mashq testi (25 + 25 savol)', async () => {
+    const ids = ['ko.h1', 'ko.h2', 'ko.h3', 'ko.h4', 'ko.h5', 'ko.h6', 'ko.h7', 'ko.h8']; for (let u = 1; u <= 12; u++) for (let k = 1; k <= 3; k++) ids.push(`ko.u${u}l${k}`);
+    const done: Record<string, { n: number; best: number; at: number }> = {}; for (const id of ids) done[id] = { n: 1, best: 90, at: 1 };
+    const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
+    // 1) ma'lumotnoma: grammatika
+    await c.p.goto(`${base}/#/til/ko`); await c.p.getByRole('button', { name: /^Ma’lumotnoma: grammatika va lug‘at/ }).click(); await c.p.waitForURL(/#\/til\/ko\/ref$/);
+    await c.p.locator('.ref-item').first().waitFor({ timeout: 8000 });
+    assert.ok((await c.p.locator('.ref-item').count()) >= 50, 'kamida 50 grammatika qolipi');
+    assert.match(await c.p.locator('.lang-ref').innerText(), /-\(으\)면 안 돼요|Taqiq: -\(으\)면 안 돼요/);
+    const audio: string[] = []; c.p.on('request', (r) => { if (r.url().includes('/audio/ko/')) audio.push(r.url()); });
+    await c.p.locator('.ref-item .speak-btn').first().click(); await c.p.waitForTimeout(600);
+    assert.ok(audio.some((u) => u.endsWith('.mp3')), 'misol audiosi so‘ralgan');
+    // 2) lug'at: qidiruv va filtr
+    await c.p.getByRole('tab', { name: /^Lug‘at/ }).click(); await c.p.locator('.ref-word').first().waitFor({ timeout: 5000 });
+    await c.p.getByLabel('Lug‘atdan qidirish').fill('kimchi'); await c.p.waitForTimeout(150);
+    assert.match(await c.p.locator('.ref-list.words').innerText(), /김치/);
+    await c.p.getByLabel('Lug‘atdan qidirish').fill('zzzzqq'); await c.p.getByText('Hech narsa topilmadi.').waitFor({ timeout: 3000 });
+    // 3) to'liq test: 44 dars o'tilgan → ochiq; 50 savol; natija
+    await c.p.goto(`${base}/#/til/ko`); await c.p.getByRole('button', { name: /^To‘liq mashq testi \(50 savol\)/ }).click(); await c.p.waitForURL(/#\/til\/ko\/mock-full$/);
+    await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    let guard = 0, picks = 0;
+    while (guard++ < 400 && !(await c.p.locator('.lang-done').count())) {
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); picks++; await c.p.waitForTimeout(30); continue; }
+      await c.p.waitForTimeout(60);
+    }
+    assert.ok(picks >= 48, `50 savol javoblandi: ${picks}`);
+    assert.match(await c.p.locator('.lang-done').innerText(), /Taxminiy ball: \d+\/200/);
+    const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { done: Record<string, unknown> } };
+    assert.ok(saved.ko?.done['mock.eps.full'] !== undefined, 'to‘liq test natijasi saqlangan');
     await c.ctx.close();
   });
 
