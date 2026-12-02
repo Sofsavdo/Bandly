@@ -69,3 +69,9 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 - Kontentdagi `read` qo'lda yozilmaydi: `src/lang/pronounce.ts` (G2P) yozilishdan hosil qiladi (bog'lanish, burunlashish, qattiqlashish, ㅎ, ㄹ qoidalari).
 - Qoidalar qamramagan joylar (ㄴ-qo'shilishi, so'zlar orasidagi qattiqlashish) — faqat `src/content/course/ko/make.ts` dagi `READ_FIX` da; `content.test.ts` hamma `read` shu manbaga mosligini tekshiradi.
 - Yangi dars qo'shish: `mk({...})` (`make.ts`) — karta/gap/suhbat qisqa tuplelar; keyin `npx tsx scripts/lang/audio.ts ko --verify`.
+
+## Tarif qarori (egasi, 2026-12-02)
+- **Xarajat:** til kurslari ish vaqtida deyarli bepul (statik kontent + tayyor audio; gapirish tekshiruvi soatiga ≈ $0,20, kuniga 40 daqiqa/foydalanuvchi, platforma bo'yicha 600 daqiqa). Bir martalik: audio yaratish kreditlari (koreys ≈ 4,9 ming, nemis ≈ 18,9 ming, rus ≈ 4,9 ming) va Scribe tekshiruvi.
+- **Qaror:** barcha tillarning **A1 darajasi to'liq bepul**; **A2 dan boshlab oylik pullik** (alohida «Tillar» tarifi; All Access va Premium ichiga kiradi). Narx hali belgilanmagan (taklif: 79 000 so'm/oy, Admin → Narxlar orqali o'zgaradi).
+- **Beta davri (B1 chiqquncha):** hammasi bepul. Beta davrida o'tilgan darslar abadiy ochiq qoladi (ingliz tilidagi «ochilgan dars abadiy ochiq» qoidasi bilan bir xil).
+- **Amalga oshirish (kutilmoqda):** yangi `lang` obuna turi (entitle, payments, Tariflar sahifasi, Admin narxi, planParity testi) + A2+ darslar va kasb modullari uchun «Pro» qulf-nishoni (`LangModule.level`/`optional` bo'yicha) + `lang_paywall_view` hodisasi.

@@ -69,6 +69,16 @@ const api = async (path: string, init: RequestInit & { token?: string } = {}) =>
 const browser = await chromium.launch();
 const problems: string[] = [];
 let scenario = '';
+/** Suhbat (chat) ekrani: chat ichki skrolsiz (balandligi cheklanmagan), javob paneli yo'q paytda pastki bo'sh joy katta emas. Har sahifa uchun bir marta. */
+const talkChecked = new WeakSet<object>();
+async function checkTalkLayout(p: import('playwright').Page): Promise<void> {
+  if (talkChecked.has(p)) return; talkChecked.add(p);
+  const m = await p.evaluate(() => { const ch = document.querySelector('.ex-talk .chat') as HTMLElement; const pb = document.querySelector('.player-body') as HTMLElement; const cs = getComputedStyle(ch); return { capped: cs.maxHeight !== 'none' || cs.overflowY === 'auto' || cs.overflowY === 'scroll', padBottom: parseFloat(getComputedStyle(pb).paddingBottom) }; });
+  assert.ok(!m.capped, 'suhbat (chat) balandligi cheklanmagan va ichki skrolsiz');
+  assert.ok(m.padBottom < 120, `javob paneli yo‘q paytda pastki bo‘sh joy katta emas (${m.padBottom}px)`);
+  if (process.env.E2E_TALK_SHOT) await p.screenshot({ path: process.env.E2E_TALK_SHOT });
+}
+
 async function page(init?: (ls: Record<string, string>) => void, seed: Record<string, string> = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
   if (init) await ctx.addInitScript(([s]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, [seed]);
@@ -915,7 +925,7 @@ try {
     let typed = 0, guard = 0;
     while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
-      if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
+      if (await c.p.locator('.lang-between').count()) { await c.p.waitForTimeout(150); const over = await c.p.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight); assert.ok(over <= 2, `1-qism natija sahifasi skrol bo‘lmasligi kerak (ortiqcha ${over}px)`); await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
       if (await c.p.locator('.latin-in').count()) {
         typed++; assert.equal(await c.p.locator('.latin-keys .jamo-key').count(), 4, 'ä ö ü ß tugmalari');
@@ -932,6 +942,7 @@ try {
         continue;
       }
       if (await c.p.locator('.ex-talk').count()) {
+        await checkTalkLayout(c.p);
         const o = c.p.locator('.ex-talk .opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); await c.p.waitForTimeout(60); continue; }
         const b = c.p.locator('.ex-talk .btn'); if (await b.count()) { await b.first().click(); continue; }
       }
@@ -939,7 +950,8 @@ try {
       const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
       await c.p.waitForTimeout(80);
     }
-    await c.p.locator('.lang-done').waitFor({ timeout: 5000 });
+    await c.p.locator('.lang-done').waitFor({ timeout: 5000 }); await c.p.waitForTimeout(150);
+    const overDone = await c.p.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight); assert.ok(overDone <= 2, `dars natijasi sahifasi skrol bo‘lmasligi kerak (ortiqcha ${overDone}px)`);
     assert.ok(typed >= 1, 'lotin yozuvi kiritish mashqi bor');
     assert.ok(audio.length >= 5, `nemis audio fayllari yuklandi (${audio.length})`); assert.deepEqual(bad, [], 'nemis audio 404 emas');
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { de?: { done: Record<string, unknown> } };
@@ -954,12 +966,12 @@ try {
     await c.ctx.close();
   });
 
-  await step('RU-1. Rus kursi (Beta): hub’da ochiq, «erkin gapirish» (migrant so‘zisiz); alifbo darsi → mashqlar (ekrandagi kirill klaviaturasi) → natija; audio 404 emas', async () => {
+  await step('RU-1. Rus kursi (Beta): hub’da ochiq (migrant so‘zisiz); alifbo darsi → mashqlar (ekrandagi kirill klaviaturasi) → natija; audio 404 emas', async () => {
     const c = await uaPage(UA.android);
     const bad: string[] = []; const audio: string[] = []; c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/ru/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: /Rus tili/ }).first().waitFor({ timeout: 10000 });
     const hub = await c.p.locator('.lang-hub').innerText();
-    assert.match(hub, /Erkin gapirish va tushunish/, 'rus kartasi: erkin gapirish va tushunish'); assert.ok((await c.p.getByRole('button', { name: /^(Boshlash|Davom etish)/ }).count()) >= 3, 'hub’da koreys, nemis va rus kursi ochiq'); assert.doesNotMatch(hub, /migrant/i, 'hub’da «migrant» so‘zi yo‘q');
+    assert.match(hub, /Kirill alifbosidan/, 'rus kartasi: kirill alifbosidan boshlanadi'); assert.ok((await c.p.getByRole('button', { name: /^(Boshlash|Davom etish)/ }).count()) >= 3, 'hub’da koreys, nemis va rus kursi ochiq'); assert.doesNotMatch(hub, /migrant/i, 'hub’da «migrant» so‘zi yo‘q');
     await c.p.goto(`${base}/#/til/ru`); await c.p.getByText('Kirill alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
     await c.p.goto(`${base}/#/til/ru/ru.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().click();
     let typed = 0, guard = 0;
@@ -982,6 +994,7 @@ try {
         continue;
       }
       if (await c.p.locator('.ex-talk').count()) {
+        await checkTalkLayout(c.p);
         const o = c.p.locator('.ex-talk .opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); await c.p.waitForTimeout(60); continue; }
         const b = c.p.locator('.ex-talk .btn'); if (await b.count()) { await b.first().click(); continue; }
       }

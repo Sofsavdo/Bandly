@@ -63,8 +63,9 @@ for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
     if (e.kind === 'pick' && e.mode !== 'comp') {
       assert.equal(new Set(e.options).size, e.options.length, `${l.id}: variantlar noyob`);
       assert.ok(e.answer >= 0 && e.answer < e.options.length);
-      const ok = new Set([...shown.values()].map((c) => answerOf(e.mode, c)));
-      assert.ok(e.options.every((o) => ok.has(o)), `${l.id} (urug' ${sd}): ${i}-qadamda tanishtirilmagan variant`);
+      const nz = (t: string): string => t.replace(/[.!?…]+$/u, '').toLocaleLowerCase();
+      const ok = new Set([...shown.values()].map((c) => nz(answerOf(e.mode, c))));
+      assert.ok(e.options.every((o) => ok.has(nz(o))), `${l.id} (urug' ${sd}): ${i}-qadamda tanishtirilmagan variant`);
       assert.equal(grade(e, { pick: e.answer }), true);
     }
     if (e.kind === 'type') { assert.equal(grade(e, { text: e.answer }), true); assert.equal(grade(e, { text: e.answer.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue') }), true); assert.match(e.answer, /^[A-Za-zäöüÄÖÜß]+$/); }

@@ -1419,6 +1419,8 @@ details.card[open] > summary { margin-bottom: 12px; }
 }
 /* Footer doim birinchi ekrandan pastda — kontent yuklanib uzayganda footer ekranga kirib-chiqib sakramasin */
 main.container { min-height: 100vh; }
+/* Telefonda footer yo'q: sarlavha + pastki panel o'rni ayriladi, aks holda qisqa sahifa (masalan dars natijasi) ham ~120px skrol bo'lib pastki bo'sh joyni ko'rsatadi */
+@media (max-width: 719px) { main.container, .page-loading { min-height: calc(100vh - var(--header-h, 56px) - 66px - env(safe-area-inset-bottom)); min-height: calc(100svh - var(--header-h, 56px) - 66px - env(safe-area-inset-bottom)); } }
 .avatar.has-photo { padding: 0; overflow: hidden; background: var(--surface-2); }
 .avatar.has-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .stat-pills b small { font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -2010,10 +2012,9 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .ls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ls-head h3 { margin: 0; font-size: 18px; }
 .ls-head a { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; color: var(--brand-700); text-decoration: none; min-height: 32px; }
 .ls-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ls-tile { display: grid; gap: 4px; justify-items: start; align-content: start; padding: 10px; border-radius: 16px; background: var(--surface-2, rgba(120,120,160,.08)); text-decoration: none; color: var(--ink); min-height: 112px; }
-.ls-tile b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; } .ls-tile small { color: var(--ink-2); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.ls-tile { display: grid; gap: 8px; justify-items: center; align-content: center; padding: 14px 6px 12px; border-radius: 16px; background: var(--surface-2, rgba(120,120,160,.08)); text-decoration: none; color: var(--ink); min-height: 92px; text-align: center; }
+.ls-tile b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
 .ls-tile:hover { box-shadow: var(--shadow-2); }
-.ls-tile .lp-flag { width: 38px; height: 38px; font-size: 16px; }
-.ls-note { margin: 0; font-size: 12.5px; }
+.flag { width: 48px; height: 32px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(20,22,43,.14); flex: 0 0 auto; display: block; }
 
 @media (prefers-color-scheme: dark) { .lp-flag, .ls-head a { color: var(--lilac); } }
