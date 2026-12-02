@@ -32,3 +32,8 @@ Mashq generatori (`session.ts`), SRS, 2 qismli dars, ovoz qatlami, imtihon/mock 
 - Qolgan: B1 (xat, intervyu, hamshiralik leksikasi), Goethe formatidagi mock'lar, ona tili egasi tomonidan tekshiruv.
 - Qoida: har darsdagi gap/suhbat/yozuv faqat oldin o'rgatilgan so'zlardan (de.test.ts tekshiradi).
 - Kasblar: A2 asosiy kursi umumiy ish joyiga moslangan (qurilish, ombor, zavod, oshxona, ofis). Ixtiyoriy kasb modullari (`optional: true`, bir-biridan mustaqil, asosiy kurs tugagach ochiladi): hamshiralik (k1), qurilish va ustaxona (k2), haydovchi va ombor (k3), oshxona/restoran/mehmonxona (k4). Keyingi kasblar: zavod va ishlab chiqarish, savdo, tozalash, bog‘bonchilik/dehqonchilik.
+
+## A2 to'ldirildi (2026-12-02): 31–37-unitlar
+- 31-unit Wechselpräpositionen (Wo? Dativ / Wohin? Akkusativ, stehen-stellen, liegen-legen, sitzen-setzen), 32-unit sifat tugatmalari (ein neuer Job, den neuen Chef, in einer ruhigen Straße), 33-unit odobli iltimos va Modalverben Präteritum (Könnten Sie…, Ich hätte gern…, konnte/musste/wollte, Es tut mir leid), 34-unit fikr va rozilik, 35-unit uy-joy (Miete, Kaution, Nebenkosten, nosozlik), 36-unit yo'lda (Straßenbahn, Fahrkarte, Flughafen), 37-unit bank va pochta.
+- Hozir: 129 dars, 1 372 karta, 1 808 audio klip. Yangi so'zlar A1 ≈ 640, A2 jami ≈ 1 250 (+ kasb modullari ≈ 120).
+- Qolgan: ona tilida so'zlashuvchi korrektor; B1 (Relativsatz, Genitiv, Passiv, Konjunktiv II kengaytirilgan).
