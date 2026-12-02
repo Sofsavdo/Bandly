@@ -439,6 +439,31 @@ try {
     await c.ctx.close();
   });
 
+  await step('KO-4. Koreys kursi: unit nazorati (jim test) hamma darslar o‘tilgach ochiladi; tayyorlik kartasi; natija saqlanadi', async () => {
+    const ids = ['ko.h1', 'ko.h2', 'ko.h3', 'ko.h4', 'ko.h5', 'ko.h6', 'ko.h7', 'ko.h8', 'ko.u1l1', 'ko.u1l2', 'ko.u1l3', 'ko.u2l1', 'ko.u2l2', 'ko.u2l3'];
+    const done: Record<string, { n: number; best: number; at: number }> = {}; for (const id of ids) done[id] = { n: 1, best: 90, at: 1 };
+    const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
+    await c.p.goto(`${base}/#/til/ko`);
+    await c.p.getByRole('heading', { name: /A1 daraja tayyorligi/ }).waitFor({ timeout: 10000 });
+    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 8, '8 ta unit nazorati qatori');
+    assert.equal(await c.p.locator('.exam-row:not(.locked)').count(), 2, '1- va 2-unit nazorati ochiq, qolganlari yopiq');
+    await rows.first().click(); await c.p.waitForURL(/#\/til\/ko\/exam-ko\.u1$/);
+    await c.p.locator('.player').waitFor({ timeout: 8000 });
+    let guard = 0;
+    while (guard++ < 120 && !(await c.p.locator('.lang-done').count())) {
+      if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+      assert.equal(await c.p.locator('.ex-learn').count(), 0, 'nazoratda o‘rgatish yo‘q');
+      if (await c.p.locator('.jamo').count()) { for (const k of [0, 5, 9]) await c.p.locator('.jamo-key').nth(k).click(); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+      if (await c.p.locator('.tiles').count()) { const ts = c.p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
+      await c.p.waitForTimeout(80);
+    }
+    const t = await c.p.locator('.lang-done').innerText();
+    assert.match(t, /Hali tayyor emas|Unit nazoratidan o‘tdingiz!/);
+    const xp = await c.p.evaluate(() => localStorage.getItem('bandly.xpq.v1')); assert.ok(!xp || xp === '[]', 'nazorat XP bermaydi');
+    await c.ctx.close();
+  });
+
   await step('PWA-5. Brauzerga o‘tkazish: Telegram’dan kirgan o‘quvchi tashqi brauzerda qayta kirmasdan ochiladi (kod bir martalik)', async () => {
     const nick = `Hand${Date.now() % 1e6}`;
     const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) })).json.token);

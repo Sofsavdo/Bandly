@@ -33,7 +33,8 @@ export interface LangLesson {
   typing?: boolean;              // jamo klaviaturasi bilan yozish mashqi
   writing?: WriteTask[];         // gap yozish topshiriqlari (A1: qisqa, aniq tekshiriladi)
 }
-export interface LangModule { id: string; titleUz: string; descUz: string; lessons: LangLesson[] }
+export type CefrLevel = 'A1' | 'A2';
+export interface LangModule { id: string; titleUz: string; descUz: string; lessons: LangLesson[]; level?: CefrLevel }
 export interface LangCourse { id: LangId; titleUz: string; nativeName: string; status: 'beta'; modules: LangModule[]; voices: { a: string; b: string } }
 
 /** Mashqlar: hammasi deterministik tekshiriladi (AI kerak emas), takrorlanganda yangi variantlar hosil bo'ladi. */

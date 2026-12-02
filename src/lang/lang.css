@@ -136,3 +136,12 @@
 .plan-card h3 { margin: 0 0 8px; } .plan-card p { margin: 8px 0; }
 .plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; max-width: 46ch; }
 .plan-list li { padding: 10px 14px; border-radius: var(--r-sm); background: var(--surface-2); }
+
+/* Tayyorlik va unit nazorati */
+.lang-ready h3 { margin: 0 0 10px; }
+.lang-ready .bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-bottom: 12px; }
+.lang-ready .bar i { display: block; height: 100%; background: var(--brand); border-radius: 999px; transition: width .4s; }
+.ready-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.ready-list li { padding: 8px 12px; border-radius: var(--r-sm); background: var(--surface-2); }
+.ready-list li.ok { background: var(--green-50); color: var(--ink); font-weight: 600; }
+.exam-row { margin-top: 10px; border-style: dashed; }
