@@ -96,3 +96,13 @@ console.log('content.test (grammatika): OK');
   assert.ok(n >= 15, `kamida 15 ta matn: ${n}`);
 }
 console.log('content.test (matnni tushunish): OK');
+
+// Lug'at qamrovi: gap/suhbat/matn/yozish javoblaridagi so'zlar o'rgatilgan bo'lishi kerak. Qo'lda ko'rib chiqilgan (tanish so'zning shakli: ot+입니다/이에요, 켜요→켜세요 ...) istisnolar:
+import { unknownWords } from './vocabAudit';
+{
+  const REVIEWED = new Set(['팔입니다', '육입니다', '세', '명입니다', '형이에요', '책이에요', '역에서', '찍으면', '켜세요', '이십오', '낼게요', '민수입니다', '명입니다']);
+  const bad: string[] = [];
+  for (const [id, ws] of Object.entries(unknownWords(ko))) for (const w of ws) if (!REVIEWED.has(w)) bad.push(`${id}:${w}`);
+  assert.deepEqual(bad, [], `tanishtirilmagan so‘zlar (karta qo‘shing yoki gapni o‘zgartiring): ${bad.join(' ')}`);
+}
+console.log('content.test (lug‘at qamrovi): OK');

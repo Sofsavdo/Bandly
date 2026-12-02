@@ -22,7 +22,7 @@ export const UNIT11: LangModule = {
         { title: 'Ob-havo so‘zlari', body: ['날씨 (ob-havo), 더워요 (issiq), 추워요 (sovuq), 따뜻해요 (iliq), 시원해요 (salqin), 맑아요 (ochiq), 비가 와요 (yomg‘ir yog‘yapti), 눈이 와요 (qor yog‘yapti).', '“Yog‘moq” — 오다 (kelmoq) bilan ifodalanadi: yomg‘ir “keladi”. Bu o‘zbekchadan farq, lekin qolip yodlab olinadi.'] },
         { title: 'Savol va kelasi zamon', body: ['날씨가 어때요? — “Havo qanday?”. 어때요 — “qanday?” (so‘rov so‘zi). Ertangi ob-havo: 내일은 맑을 거예요 — “Ertaga ochiq bo‘ladi” (-ㄹ 거예요 — kelasi zamon).', 'Ba’zi sifatlar o‘zgaradi: 덥다 → 더워요, 춥다 → 추워요. Bularni ham chunk sifatida yodlang.'] },
       ],
-      cards: [['날씨', 'ob-havo'], ['더워요', 'issiq'], ['추워요', 'sovuq'], ['따뜻해요', 'iliq'], ['시원해요', 'salqin'], ['맑아요', 'ochiq (havo)'], ['비가 와요', 'Yomg‘ir yog‘yapti.'], ['눈이 와요', 'Qor yog‘yapti.'], ['여름', 'yoz'], ['겨울', 'qish']],
+      cards: [['날씨', 'ob-havo'], ['더워요', 'issiq'], ['추워요', 'sovuq'], ['따뜻해요', 'iliq'], ['시원해요', 'salqin'], ['맑아요', 'ochiq (havo)'], ['비가 와요', 'Yomg‘ir yog‘yapti.'], ['눈이 와요', 'Qor yog‘yapti.'], ['여름', 'yoz'], ['겨울', 'qish'], ['어때요?', 'Qanday? (holat, fikr so‘rash)']],
       sentences: [['오늘 날씨가 더워요', ['오늘', '날씨가', '더워요'], 'Bugun havo issiq.'], ['한국 겨울은 추워요', ['한국', '겨울은', '추워요'], 'Koreyada qish sovuq.'], ['내일 비가 올 거예요', ['내일', '비가', '올', '거예요'], 'Ertaga yomg‘ir yog‘adi.']],
       dialog: [['A', '오늘 날씨가 어때요?', 'Bugun havo qanday?'], ['B', '비가 와요. 추워요.', 'Yomg‘ir yog‘yapti. Sovuq.'], ['A', '내일은 어때요?', 'Ertaga-chi?'], ['B', '내일은 맑을 거예요.', 'Ertaga ochiq bo‘ladi.']],
       writing: [['Yozing: Bugun havo qanday?', ['오늘 날씨가 어때요', '날씨가 어때요'], '날씨 + 가 + 어때요'], ['Yozing: Sovuq.', '추워요'], ['Yozing: Yomg‘ir yog‘yapti.', ['비가 와요'], '비 + 가 + 와요']],

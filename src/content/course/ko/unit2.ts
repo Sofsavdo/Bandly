@@ -11,7 +11,7 @@ export const UNIT2: LangModule = {
         { title: 'Koreyscha ikki xil sanoq bor', body: ['O‘zbekcha bitta sanoq: bir, ikki, uch… Koreyscha ikkita: 일·이·삼… (xitoy ildizli) va 하나·둘·셋… (sof koreys).', 'Hozir birinchisini o‘rganamiz: u telefon raqami, sana, narx (원), daqiqa va xona raqami uchun ishlatiladi. Sof koreys sanog‘i keyingi darsda — dona va soat uchun.'] },
         { title: '1–10 ni bitta bo‘g‘inda', body: ['Hammasi qisqa: 일 (1), 이 (2), 삼 (3), 사 (4), 오 (5), 육 (6), 칠 (7), 팔 (8), 구 (9), 십 (10). “Nol” — 영 (yoki 공: telefon raqamida).', 'Ikki xonali raqam o‘zbekchadagidek yig‘iladi: 십오 = “o‘n” + “besh” = 15 (o‘zbekcha “o‘n besh”). 이십 = “ikki o‘n” = 20.'] },
       ],
-      cards: [['일', '1 (bir)'], ['이', '2 (ikki)'], ['삼', '3 (uch)'], ['사', '4 (to‘rt)'], ['오', '5 (besh)'], ['육', '6 (olti)'], ['칠', '7 (yetti)'], ['팔', '8 (sakkiz)'], ['구', '9 (to‘qqiz)'], ['십', '10 (o‘n)'], ['영', '0 (nol)'], ['십오', '15 (o‘n besh)', '십 + 오: o‘zbekchadagi tartib bilan bir xil']],
+      cards: [['일', '1 (bir)'], ['이', '2 (ikki)'], ['삼', '3 (uch)'], ['사', '4 (to‘rt)'], ['오', '5 (besh)'], ['육', '6 (olti)'], ['칠', '7 (yetti)'], ['팔', '8 (sakkiz)'], ['구', '9 (to‘qqiz)'], ['십', '10 (o‘n)'], ['영', '0 (nol)'], ['더하기', 'qo‘shish (+)'], ['빼기', 'ayirish (−)']],
       sentences: [['오 더하기 삼은 팔입니다', ['오', '더하기', '삼은', '팔', '입니다'], '5 + 3 = 8.'], ['십 빼기 사는 육입니다', ['십', '빼기', '사는', '육', '입니다'], '10 − 4 = 6.']],
       writing: [['Yozing: 7 (xitoy-koreys sanog‘i).', '칠', '“yetti”'], ['Yozing: 10.', '십'], ['Yozing: 15.', '십오', '십 + 오']],
     }),

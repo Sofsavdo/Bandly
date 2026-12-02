@@ -79,6 +79,7 @@ const U1L3: LangLesson = {
     ph('u1l3.s2', '저는 우즈베키스탄 사람입니다', 'Men O‘zbekistonlikman.', 'jonïn ujï bekisïtan saram imnida'),
     ph('u1l3.s3', '이름이 뭐예요?', 'Ismingiz nima?', 'irïmi mwoyeyo'),
     ph('u1l3.s4', '만나서 반갑습니다', 'Tanishganimdan xursandman.', 'mannaso bangapsïmnida'),
+    wd('u1l3.minsu', '민수', 'Minsu (koreys ismi)'),
   ],
   writing: [
     { id: 'ko.u1l3.w1', promptUz: 'Yozing: Mening ismim Ali.', hintUz: '제 이름은 … 입니다', accept: ['제 이름은 알리입니다', '제 이름은 알리예요'] },

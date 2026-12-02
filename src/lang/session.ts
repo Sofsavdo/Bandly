@@ -20,12 +20,13 @@ const sylCard = (tx: string): Card => ({ id: sylId(tx), tx, read: readSyllable(t
 
 /** Karta turiga qarab: mashq javob variantlari nimadan iborat. */
 export function answerOf(mode: PickMode, c: Card): string {
+  if (mode === 'pic') return c.pic ?? '';
   if (mode === 'back') return c.tx;
   if (mode === 'hear') return c.kind === 'letter' || c.kind === 'syllable' ? c.tx : c.uz;
   if (mode === 'see') return c.kind === 'letter' || c.kind === 'syllable' ? c.read : c.uz;
   return c.read; // read
 }
-const promptOf = (mode: PickMode, c: Card): string => (mode === 'hear' ? '' : mode === 'back' ? c.uz : c.tx);
+const promptOf = (mode: PickMode, c: Card): string => (mode === 'hear' ? '' : mode === 'back' ? c.uz : c.tx); // pic: so'z (tx), variantlar — rasmlar
 
 /** Javob turi: harf/bo'g'in (yozuv belgisi yoki o'qilishi) va so'z/ibora (o'zbekcha ma'no yoki koreyscha so'z) — ularni variantlarda aralashtirib bo'lmaydi. */
 const isSymbol = (c: Card): boolean => c.kind === 'letter' || c.kind === 'syllable';
@@ -33,7 +34,7 @@ const isSymbol = (c: Card): boolean => c.kind === 'letter' || c.kind === 'syllab
 function distractors(card: Card, mode: PickMode, pool: Card[], rnd: Rnd, n: number): string[] {
   const correct = answerOf(mode, card);
   const seen = new Set<string>([correct]);
-  const same = pool.filter((p) => isSymbol(p) === isSymbol(card));
+  const same = pool.filter((p) => (mode === 'pic' ? !!p.pic : isSymbol(p) === isSymbol(card)));
   const sameKind = shuffle(same.filter((p) => p.id !== card.id && p.kind === card.kind), rnd);
   const rest = shuffle(same.filter((p) => p.id !== card.id && p.kind !== card.kind), rnd);
   // Bo'g'in o'qishda eng foydali chalg'ituvchi: bir xil undosh yoki bir xil unlili bo'g'inlar
@@ -44,6 +45,7 @@ function distractors(card: Card, mode: PickMode, pool: Card[], rnd: Rnd, n: numb
 }
 
 export function makePick(card: Card, mode: PickMode, pool: Card[], rnd: Rnd): Exercise | null {
+  if (mode === 'pic' && !card.pic) return null;
   const wrong = distractors(card, mode, pool, rnd, 3);
   if (wrong.length < 1) return null;
   const correct = answerOf(mode, card);
@@ -54,6 +56,7 @@ export function makePick(card: Card, mode: PickMode, pool: Card[], rnd: Rnd): Ex
 const MODES: Record<Card['kind'], PickMode[]> = {
   letter: ['hear', 'see'], syllable: ['read', 'hear'], word: ['see', 'hear', 'back', 'read'], phrase: ['hear', 'back'],
 };
+const modesOf = (c: Card): PickMode[] => (c.pic && c.kind === 'word' ? [...MODES[c.kind], 'pic'] : MODES[c.kind]);
 const isHangulOnly = (s: string): boolean => [...s.replace(/\s/g, '')].every((c) => !!decompose(c));
 
 /** Matnni tushunish savoli: variantlar aralashtiriladi; listenOnly — matn ko'rsatilmaydi, faqat eshitiladi. */
@@ -87,8 +90,9 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
       shown.push(...g);
       const seenPool = [...pool.filter((c) => earlierCards.has(c.id)), ...shown];
       for (const c of shuffle(g, rnd)) {
-        const p = makePick(c, c.kind === 'letter' || c.kind === 'syllable' ? 'hear' : 'see', seenPool, rnd);
-        if (p) teach.push(hangulLesson && p.kind === 'pick' && p.mode === 'see' ? { ...p, hint: c.read } : p);
+        const picOk = !!c.pic && seenPool.filter((x) => x.pic).length >= 3;
+        const p = makePick(c, c.kind === 'letter' || c.kind === 'syllable' ? 'hear' : picOk ? 'pic' : 'see', seenPool, rnd);
+        if (p) teach.push(hangulLesson && p.kind === 'pick' && (p.mode === 'see' || p.mode === 'pic') ? { ...p, hint: c.read } : p);
       }
     }
   };
@@ -100,8 +104,8 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   // 2) Aralash mashq: har kartaga 2 xil turdagi savol
   const mid: Exercise[] = [];
   for (const c of own) {
-    const modes = shuffle(MODES[c.kind], rnd).slice(0, unseen.includes(c) ? 1 : 2); // bu sessiyada yangi o'rgatilgan kartaga o'rgatish savoli birinchi eslash edi: aralash mashqda 1 ta savol yetadi
-    for (const m of modes) { const p = makePick(c, m, pool, rnd); if (p) mid.push(hangulLesson && m === 'see' && p.kind === 'pick' && c.kind !== 'letter' ? { ...p, hint: c.read } : p); }
+    const modes = shuffle(modesOf(c), rnd).slice(0, unseen.includes(c) ? 1 : 2); // bu sessiyada yangi o'rgatilgan kartaga o'rgatish savoli birinchi eslash edi: aralash mashqda 1 ta savol yetadi
+    for (const m of modes) { const p = makePick(c, m, pool, rnd); if (p) mid.push(hangulLesson && (m === 'see' || m === 'pic') && p.kind === 'pick' && c.kind !== 'letter' ? { ...p, hint: c.read } : p); }
   }
   // Hangul bo'g'inlari: o'qish (asosiy ko'nikma) va eshitib tanish
   const syls = shuffle(lesson.syllables ?? [], rnd);
@@ -111,7 +115,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   // 3) Takrorlash: oldingi darslardagi muddati kelgan kartalar (kuniga bir necha dona)
   const dueOld = earlier.flatMap((l) => l.cards).filter((c) => srs[c.id] && isDue(srs[c.id], now)).sort((a, b) => srs[a.id]!.box - srs[b.id]!.box).slice(0, 4);
   const reviews: Exercise[] = [];
-  for (const c of dueOld) { const p = makePick(c, shuffle(MODES[c.kind], rnd)[0]!, pool, rnd); if (p) reviews.push(p); }
+  for (const c of dueOld) { const p = makePick(c, shuffle(modesOf(c), rnd)[0]!, pool, rnd); if (p) reviews.push(p); }
 
   // Aralashtirish: bir xil karta ketma-ket kelmasin
   const mixed: Exercise[] = [];
@@ -135,6 +139,13 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
     for (const c of shuffle(own.filter((x) => x.kind === 'word' && isHangulOnly(x.tx) && [...x.tx].length <= 5), rnd).slice(0, 2)) {
       tail.push({ kind: 'type', cardId: c.id, promptUz: c.uz, answer: c.tx, say: c.say ?? c.tx });
     }
+  }
+
+  // Qo'lda yozish (Hangul darslari): shu darsdagi harflardan 2 tasini ustidan chizish, 2 tasini xotiradan yozish
+  if (hangulLesson) {
+    const letters = lesson.cards.filter((c) => c.kind === 'letter' && c.tx !== 'ㅇ');
+    const mix = shuffle(letters, rnd);
+    for (const [k, c] of mix.slice(0, 4).entries()) tail.push({ kind: 'trace', cardId: c.id, glyph: c.tx, cue: c.kind === 'letter' ? c.read : c.tx, memory: k >= 2, say: c.say ?? c.tx });
   }
 
   // Matnni tushunish (belgi, e'lon, jadval): darsda bo'lsa 2 tasi
@@ -165,7 +176,7 @@ export function skillOf(ex: Exercise): Skill | null {
     case 'pick': return ex.mode === 'hear' || ex.listenOnly ? 'listen' : 'read';
     case 'match': return 'read';
     case 'talk': return 'listen';
-    case 'build': case 'type': case 'write': return 'write';
+    case 'build': case 'type': case 'write': case 'trace': return 'write';
     case 'speak': return 'speak';
     case 'learn': return null;
   }
@@ -180,6 +191,7 @@ export function grade(ex: Exercise, a: Answer): boolean {
     case 'build': return 'tiles' in a && normalizeKo(a.tiles.join('')) === normalizeKo(ex.answer);
     case 'type': return 'text' in a && normalizeKo(a.text) === normalizeKo(ex.answer);
     case 'match': return 'matched' in a && a.matched === ex.pairs.length && a.mistakes === 0;
+    case 'trace': return false; // chizilgan iz interfeysda (trace.ts scoreInk) baholanadi
     case 'speak': return false; // tekshiruv interfeysda (compareKo): serverdan matn kelgandan keyin
     case 'talk': return false; // suhbat: xatolar sanog'i interfeysda
     case 'write': return 'text' in a && ex.accept.some((x) => normalizeKo(x) === normalizeKo(a.text));
@@ -190,7 +202,7 @@ export function grade(ex: Exercise, a: Answer): boolean {
 export function cardIdsOf(ex: Exercise): string[] {
   switch (ex.kind) {
     case 'pick': return ex.mode === 'comp' ? [] : [ex.cardId];
-    case 'type': return [ex.cardId];
+    case 'type': case 'trace': return [ex.cardId];
     case 'match': return ex.pairs.map((p) => p.id);
     default: return [];
   }
@@ -256,7 +268,7 @@ export function buildReview({ course, progress, now, rnd, n = 14, speak = false 
   if (picked.length < REVIEW_MIN) return [];
   const pool = allCards(course);
   const out: Exercise[] = [];
-  for (const c of picked) { const p = makePick(c, shuffle(MODES[c.kind], rnd)[0]!, pool, rnd); if (p) out.push(p); }
+  for (const c of picked) { const p = makePick(c, shuffle(modesOf(c), rnd)[0]!, pool, rnd); if (p) out.push(p); }
   const matchable = shuffle(picked.filter((c) => c.kind !== 'phrase'), rnd).slice(0, 4);
   if (matchable.length >= 3) out.push({ kind: 'match', pairs: matchable.map((c) => ({ id: c.id, a: c.tx, b: c.kind === 'letter' ? c.read : c.uz, say: c.say ?? c.tx })) });
   if (speak) for (const c of shuffle(picked.filter((x) => (x.kind === 'word' || x.kind === 'phrase') && [...x.tx.replace(/\s/g, '')].length >= 2), rnd).slice(0, 1)) out.push({ kind: 'speak', cardId: c.id, tx: c.tx, read: c.read, uz: c.uz, say: c.say ?? c.tx });
