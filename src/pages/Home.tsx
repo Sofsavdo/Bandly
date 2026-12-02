@@ -97,6 +97,8 @@ export default function Home({ preview = false }: { preview?: boolean }) {
         <a className="course c-lilac wide" href="#/mocks"><h3>{L('Mock Arena')}</h3><p>{tests}  {L('ta test, taymer va izohlar')}</p><span className="go"><ArrowRight size={17} /></span><span className="tag">{L('Bepul')}</span><Illo kind="clock" /></a>
       </div>
 
+      <LangCard />
+
       {!acc && (
         <>
           <div className="section-title"><h2>{L('Qanday')} <em className="it">{L('ishlaydi?')}</em></h2></div>

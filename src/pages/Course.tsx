@@ -94,7 +94,7 @@ function Hub() {
           <div className="lang-flag" lang="de" aria-hidden="true">{'DE'}</div>
           <div className="lang-main">
             <h3 id="de-t">{L('Nemis tili')} <span className="chip">{L('Beta')}</span></h3>
-            <p className="muted">{L('A1 va A2 to‘liq: tovushlar va o‘qish, tanishuv, kundalik hayot, o‘tgan zamon, ish va idoralar. Qo‘shimcha: kasb modullari (qurilish, haydovchi va ombor, oshxona va mehmonxona, hamshiralik). Jami {0} ta dars. Davomi (B1) tayyorlanmoqda.', [lessonsOf(DE).length])}</p>
+            <p className="muted">{L('Noldan A2 gacha: {0} ta dars. Qo‘shimcha kasb modullari: qurilish, haydovchi, oshxona, hamshiralik. B1 tayyorlanmoqda.', [lessonsOf(DE).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(DE)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(DE)}%` }} /></div>
           </div>
           <button type="button" className="btn primary" onClick={() => { track('lang_view_de'); go('#/til/de'); }}>{pctOf(DE) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
