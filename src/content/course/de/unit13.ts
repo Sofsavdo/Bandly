@@ -34,7 +34,7 @@ export const UNIT13: LangModule = {
       ],
       cards: [['nett', 'yoqimli; yaxshi'], ['freundlich', 'xushmuomala'], ['lustig', 'quvnoq'], ['fleißig', 'mehnatkash'], ['hungrig', 'och'], ['durstig', 'chanqagan'], ['glücklich', 'baxtli'], ['traurig', 'xafa'], ['aber', 'lekin'], ['Er ist nett.', 'U (erkak) yoqimli.'], ['Sie ist freundlich.', 'U (ayol) xushmuomala.'], ['Ich bin hungrig.', 'Men ochman.'], ['Er ist klein, aber nett.', 'U kichik, lekin yoqimli.']],
       sentences: [['Er ist nett.', ['Er', 'ist', 'nett.'], 'U (erkak) yoqimli.'], ['Ich bin hungrig und durstig.', ['Ich', 'bin', 'hungrig', 'und', 'durstig.'], 'Men ochman va chanqaganman.'], ['Er ist klein, aber nett.', ['Er', 'ist', 'klein,', 'aber', 'nett.'], 'U kichik, lekin yoqimli.']],
-      dialog: [['A', 'Wie ist dein Bruder?', 'Akang qanday odam?'], ['B', 'Er ist klein, aber sehr nett.', 'U kichik, lekin juda yoqimli.'], ['A', 'Und deine Schwester?', 'Opang-chi?'], ['B', 'Sie ist fleißig und freundlich.', 'U mehnatkash va xushmuomala.']],
+      dialog: [['A', 'Wie ist Max?', 'Maks qanday odam?'], ['B', 'Er ist klein, aber sehr nett.', 'U kichik, lekin juda yoqimli.'], ['A', 'Und Anna?', 'Anna-chi?'], ['B', 'Sie ist fleißig und freundlich.', 'U mehnatkash va xushmuomala.']],
       writing: [['Nemischa «Men ochman» deb yozing', 'Ich bin hungrig'], ['Nemischa «U (erkak) yoqimli» deb yozing', 'Er ist nett']],
     }),
   ],

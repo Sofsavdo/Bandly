@@ -42,7 +42,7 @@ export const READ1: LangModule = {
       blocks: [
         { title: 'Xabarni o‘qish', body: ['SMS yoki e’londagi qisqa xabarlarda eng muhimi: kim, qachon, nima. Soat, kun va sabab so‘zlariga e’tibor bering: «um acht Uhr» (soat sakkizda), «am Montag» (dushanba kuni), «krank» (kasal), «nicht» (emas).'] },
       ],
-      cards: [['Hallo Anna!', 'Salom, Anna!'], ['Ich komme um acht Uhr.', 'Men soat sakkizda kelaman.'], ['Ihr Termin ist am Montag.', 'Sizning uchrashuvingiz dushanba kuni.'], ['Ich bin krank.', 'Men kasalman.'], ['Ich komme heute nicht.', 'Men bugun kelmayman.'], ['Bis morgen!', 'Ertagacha!'], ['Danke für die Nachricht.', 'Xabar uchun rahmat.']],
+      cards: [['Hallo Anna!', 'Salom, Anna!'], ['Ich komme um acht Uhr.', 'Men soat sakkizda kelaman.'], ['Ihr Termin ist am Montag.', 'Sizning uchrashuvingiz dushanba kuni.'], ['Ich bin krank.', 'Men kasalman.'], ['Ich komme heute nicht.', 'Men bugun kelmayman.'], ['Bis morgen!', 'Ertagacha!'], ['Danke für die Nachricht.', 'Xabar uchun rahmat.'], ['Ich komme morgen.', 'Men ertaga kelaman.']],
       sentences: [['Ich komme heute nicht.', ['Ich', 'komme', 'heute', 'nicht.'], 'Men bugun kelmayman.'], ['Ihr Termin ist am Montag.', ['Ihr', 'Termin', 'ist', 'am', 'Montag.'], 'Sizning uchrashuvingiz dushanba kuni.']],
       dialog: [['A', 'Ich bin krank. Ich komme heute nicht.', 'Men kasalman. Bugun kelmayman.'], ['B', 'Gute Besserung! Bis morgen!', 'Tezroq tuzaling! Ertagacha!'], ['A', 'Danke für die Nachricht.', 'Xabar uchun rahmat.']],
       writing: [['Nemischa «Men bugun kelmayman» deb yozing', 'Ich komme heute nicht'], ['Nemischa «Xabar uchun rahmat» deb yozing', 'Danke für die Nachricht']],

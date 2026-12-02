@@ -11,7 +11,7 @@ export const UNIT14: LangModule = {
       ],
       cards: [['die Hose', 'shim'], ['das Hemd', 'ko‘ylak (erkaklar)'], ['die Jacke', 'kurtka'], ['der Pullover', 'sviter'], ['das Kleid', 'ko‘ylak (ayollar)'], ['der Rock', 'yubka'], ['der Mantel', 'palto'], ['die Mütze', 'bosh kiyim (shapka)'], ['die Schuhe', 'poyabzal'], ['die Socken', 'paypoq'], ['Ich suche eine Hose.', 'Men shim qidiryapman.'], ['Ich brauche eine Jacke.', 'Menga kurtka kerak.']],
       sentences: [['Ich suche eine Hose.', ['Ich', 'suche', 'eine', 'Hose.'], 'Men shim qidiryapman.'], ['Ich brauche eine Jacke.', ['Ich', 'brauche', 'eine', 'Jacke.'], 'Menga kurtka kerak.'], ['Das ist meine Mütze.', ['Das', 'ist', 'meine', 'Mütze.'], 'Bu mening shapkam.']],
-      dialog: [['A', 'Guten Tag! Was suchen Sie?', 'Xayrli kun! Nima qidiryapsiz?'], ['B', 'Ich suche eine Jacke. Ich brauche auch Schuhe.', 'Men kurtka qidiryapman. Menga poyabzal ham kerak.'], ['A', 'Hier sind die Jacken und die Schuhe.', 'Mana kurtkalar va poyabzal.'], ['B', 'Danke!', 'Rahmat!']],
+      dialog: [['A', 'Guten Tag! Was möchten Sie?', 'Xayrli kun! Nima buyurasiz?'], ['B', 'Ich suche eine Jacke. Ich brauche Schuhe.', 'Men kurtka qidiryapman. Menga poyabzal kerak.'], ['A', 'Hier ist die Jacke. Hier sind die Schuhe.', 'Mana kurtka. Mana poyabzal.'], ['B', 'Danke!', 'Rahmat!']],
       writing: [['Nemischa «Menga kurtka kerak» deb yozing', 'Ich brauche eine Jacke'], ['Nemischa «Men shim qidiryapman» deb yozing', 'Ich suche eine Hose']],
     }),
     mk({

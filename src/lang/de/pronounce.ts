@@ -7,7 +7,7 @@ function word(w: string): string {
   let s = w
     .replace(/tsch/g, 'Ç').replace(/sch/g, 'Ş').replace(/^sp/, 'Şp').replace(/^st/, 'Şt')
     .replace(/chs/g, 'ks').replace(/ck/g, 'k').replace(/ph/g, 'f').replace(/qu/g, 'kW').replace(/tz/g, 'ts').replace(/dt/g, 't')
-    .replace(/ig$/, 'iH').replace(/ig(?=lich|keit|e$)/g, 'iH')
+    .replace(/(?<!e)ig$/, 'iH').replace(/(?<!e)ig(?=lich|keit|e$)/g, 'iH')
     .replace(/(?<=[aou]|au)ch/g, 'X').replace(/ch/g, 'H')
     .replace(/ie/g, 'I').replace(/ei|ai/g, 'Y').replace(/eu|äu/g, 'O')
     .replace(/ee/g, 'e').replace(/aa/g, 'a').replace(/oo/g, 'o');
