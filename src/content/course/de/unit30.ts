@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT30: LangModule = {
-  id: 'de.u30', titleUz: '30-unit: Idoralar va hujjatlar', descUz: 'Ro‘yxatdan o‘tish, anketa to‘ldirish, bank hisobi va sug‘urta — Germaniyada hayot uchun zarur.', level: 'A2',
+  id: 'de.u30', titleUz: '29-unit: Idoralar va hujjatlar', descUz: 'Ro‘yxatdan o‘tish, anketa to‘ldirish, bank hisobi va sug‘urta — Germaniyada hayot uchun zarur.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u30l1', titleUz: 'Ro‘yxatdan o‘tish (Anmeldung)', canDoUz: 'idorada yashash joyingizni ro‘yxatdan o‘tkazishni so‘ray olasiz',

@@ -122,6 +122,9 @@ import { UNIT34 as DE_U34 } from './de/unit34';
 import { UNIT35 as DE_U35 } from './de/unit35';
 import { UNIT36 as DE_U36 } from './de/unit36';
 import { UNIT37 as DE_U37 } from './de/unit37';
+import { UNIT40 as DE_U40 } from './de/unit40';
+import { UNIT39 as DE_U39 } from './de/unit39';
+import { UNIT38 as DE_U38 } from './de/unit38';
 import { READ2 as DE_R2 } from './de/reading2';
 import { KASB_PFLEGE } from './de/kasb1';
 import { KASB_BAU } from './de/kasb2';
@@ -131,7 +134,7 @@ import { KASB_GASTRO } from './de/kasb4';
 const withPics = (m: LangModule): LangModule => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, cards: l.cards.map((c) => (PICS[c.tx] && c.kind !== 'letter' ? { ...c, pic: PICS[c.tx]! } : c)) })) });
 export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'beta', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8, UNIT26, UNIT27, UNIT28, UNIT29, UNIT34, READ0].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12, UNIT13, UNIT14, UNIT15, UNIT16, UNIT17, UNIT18, UNIT19, UNIT20].map((m) => ({ ...m, level: 'A2' as const })), ...[UNIT21, UNIT22, UNIT23, UNIT24, UNIT25, UNIT30, UNIT31, UNIT32, UNIT33, UNIT35, UNIT36, READ1].map((m) => ({ ...m, level: 'A2' as const }))].map(withPics), voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
 /** Nemis tili (Beta, tayyorlanmoqda): voices — ona tilida so'zlashuvchi ovozlar (Ela, Jonas Berger). */
-export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'Deutsch', status: 'beta', modules: [...[SOUNDS, DE_U1, DE_U2, DE_U3, DE_U4, DE_U5, DE_U6, DE_U7, DE_U8, DE_U9, DE_U10, DE_U11, DE_U12, DE_U13, DE_U14, DE_U15, DE_U16, DE_U17, DE_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[DE_U19, DE_U20, DE_U21, DE_U22, DE_U23, DE_U24, DE_U25, DE_U26, DE_U27, DE_U28, DE_U29, DE_U30, DE_U31, DE_U32, DE_U33, DE_U34, DE_U35, DE_U36, DE_U37, DE_R2, KASB_BAU, KASB_FAHRER, KASB_GASTRO, KASB_PFLEGE].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'SJJe86Va82zRzg6zi2dX', b: 'K8bIZwDsGMHreGKTIVHN' } };
+export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'Deutsch', status: 'beta', modules: [...[SOUNDS, DE_U1, DE_U2, DE_U3, DE_U4, DE_U5, DE_U6, DE_U7, DE_U8, DE_U9, DE_U10, DE_U11, DE_U12, DE_U13, DE_U14, DE_U15, DE_U16, DE_U17, DE_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[DE_U19, DE_U20, DE_U21, DE_U22, DE_U23, DE_U24, DE_U25, DE_U26, DE_U27, DE_U28, DE_U29, DE_U30, DE_U31, DE_U32, DE_U33, DE_U34, DE_U35, DE_U36, DE_U37, DE_U38, DE_U39, DE_U40, DE_R2, KASB_BAU, KASB_FAHRER, KASB_GASTRO, KASB_PFLEGE].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'SJJe86Va82zRzg6zi2dX', b: 'K8bIZwDsGMHreGKTIVHN' } };
 /** Rus tili (ichki ko'rik): erkin gapirish va tushunish; voices — ona tilida so'zlashuvchi ovozlar (Marina, Oleg). */
 export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'beta', modules: [...[RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10, RU_U21, RU_U22, RU_U23, RU_U24, RU_U34, RU_U37, RU_U38, RU_U39, RU_U40, RU_U41, RU_U42, RU_U43, RU_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[RU_U11, RU_U12, RU_U13, RU_U14, RU_U15, RU_U16, RU_U17, RU_U18, RU_U19, RU_U20, RU_U25, RU_U26, RU_U27, RU_U28, RU_U29, RU_U30, RU_U31, RU_U32, RU_U35, RU_U36, RU_R2].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
 export const COURSES: Record<LangId, LangCourse> = { ko: KO, de: DE, ru: RU };

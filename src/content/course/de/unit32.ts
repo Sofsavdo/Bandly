@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT32: LangModule = {
-  id: 'de.u32', titleUz: '32-unit: Sifat tugatmalari (ein neuer Job, der neue Chef)', descUz: 'Sifat otdan oldin kelganda tugatma oladi: ein neuer Job, die kleine Wohnung, mit dem neuen Chef.', level: 'A2',
+  id: 'de.u32', titleUz: '31-unit: Sifat tugatmalari (ein neuer Job, der neue Chef)', descUz: 'Sifat otdan oldin kelganda tugatma oladi: ein neuer Job, die kleine Wohnung, mit dem neuen Chef.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u32l1', titleUz: 'Nominativ: ein neuer Job, der neue Plan', canDoUz: 'sifatni ot oldida to‘g‘ri tugatma bilan ayta olasiz: ein neuer Job, eine schöne Wohnung, das neue Auto',

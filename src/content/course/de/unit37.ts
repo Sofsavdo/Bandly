@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT37: LangModule = {
-  id: 'de.u37', titleUz: '37-unit: Bank va pochta', descUz: 'Hisob ochish, pul yechish, o‘tkazma, karta muammosi; paket va xat jo‘natish.', level: 'A2',
+  id: 'de.u37', titleUz: '36-unit: Bank va pochta', descUz: 'Hisob ochish, pul yechish, o‘tkazma, karta muammosi; paket va xat jo‘natish.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u37l1', titleUz: 'Konto eröffnen, Geld abheben', canDoUz: 'bankda hisob ochishni va pul yechishni so‘ray olasiz: Ich möchte ein Konto eröffnen',

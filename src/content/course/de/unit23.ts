@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT23: LangModule = {
-  id: 'de.u23', titleUz: '23-unit: Ajraladigan fe’llar', descUz: 'einkaufen, ankommen, anrufen, mitkommen: gapda ikkiga bo‘linadigan fe’llar, ularning o‘tgan zamoni va kun tartibi.', level: 'A2',
+  id: 'de.u23', titleUz: '22-unit: Ajraladigan fe’llar', descUz: 'einkaufen, ankommen, anrufen, mitkommen: gapda ikkiga bo‘linadigan fe’llar, ularning o‘tgan zamoni va kun tartibi.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u23l1', titleUz: 'Ajraladigan fe’llar: ich kaufe ein', canDoUz: 'ajraladigan fe’llarni hozirgi zamonda to‘g‘ri gapga qo‘ya olasiz',

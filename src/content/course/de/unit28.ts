@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT28: LangModule = {
-  id: 'de.u28', titleUz: '28-unit: Ish joyi va ish kuni', descUz: 'Qurilish, ombor, zavod, ustaxona, oshxona — har qanday ish joyida kerak bo‘ladigan so‘zlar: ish joyi, smena, xavfsizlik va boshliq ko‘rsatmalari.', level: 'A2',
+  id: 'de.u28', titleUz: '27-unit: Ish joyi va ish kuni', descUz: 'Qurilish, ombor, zavod, ustaxona, oshxona — har qanday ish joyida kerak bo‘ladigan so‘zlar: ish joyi, smena, xavfsizlik va boshliq ko‘rsatmalari.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u28l1', titleUz: 'Ish joyi: qayerda ishlaysiz?', canDoUz: 'ish joyingizni (qurilish, ombor, zavod, ustaxona, oshxona) nemischa aytib bera olasiz',

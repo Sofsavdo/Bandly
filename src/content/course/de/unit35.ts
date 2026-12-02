@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT35: LangModule = {
-  id: 'de.u35', titleUz: '35-unit: Uy-joy: ijara, qo‘shnilar, nosozlik', descUz: 'Miete, Kaution, Nebenkosten, Vermieter; qo‘shnilar va uy qoidalari; «Die Heizung ist kaputt» deb xabar berish.', level: 'A2',
+  id: 'de.u35', titleUz: '34-unit: Uy-joy: ijara, qo‘shnilar, nosozlik', descUz: 'Miete, Kaution, Nebenkosten, Vermieter; qo‘shnilar va uy qoidalari; «Die Heizung ist kaputt» deb xabar berish.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u35l1', titleUz: 'Miete, Kaution, Nebenkosten', canDoUz: 'kvartira ijarasi haqida savol bera olasiz: Wie hoch ist die Miete? Wie viel ist die Kaution?',
