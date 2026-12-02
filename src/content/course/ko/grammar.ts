@@ -1,5 +1,5 @@
 // Grammatika ma'lumotnomasi: har qolip — qisqa formula, bitta misol (kursdagi audio bor matn) va dars havolasi.
-export interface GrammarPoint { id: string; level: 'A1' | 'A2' | 'B1'; titleUz: string; formulaUz: string; ex: string; exUz: string; lesson: string }
+export interface GrammarPoint { id: string; level: 'A1' | 'A2'; titleUz: string; formulaUz: string; ex: string; exUz: string; lesson: string }
 
 export const GRAMMAR: GrammarPoint[] = [
   { id: 'g-imnida', level: 'A1', titleUz: 'Rasmiy shakl: -입니다 / -입니까?', formulaUz: 'ot + 입니다 = “…man / …dir”; savol: ot + 입니까?', ex: '저는 학생입니다', exUz: 'Men talabaman.', lesson: 'ko.u1l2' },
@@ -42,15 +42,15 @@ export const GRAMMAR: GrammarPoint[] = [
   { id: 'g-seems', level: 'A2', titleUz: 'Taxmin: -(으)ㄹ 것 같아요', formulaUz: '“…bo‘lsa kerak, …ar ekan”', ex: '비가 올 것 같아요', exUz: 'Yomg‘ir yog‘ar ekan.', lesson: 'ko.u19l3' },
   { id: 'g-ever', level: 'A2', titleUz: 'Tajriba: -(으)ㄴ 적이 있어요', formulaUz: '“…gan edim”', ex: '일한 적이 있어요', exUz: 'Ishlagan edim.', lesson: 'ko.u20l2' },
   { id: 'g-gesseumnida', level: 'A2', titleUz: 'Rasmiy niyat: -겠습니다', formulaUz: 'qat’iy niyat / va’da, rasmiy nutq', ex: '열심히 하겠습니다', exUz: 'Astoydil mehnat qilaman.', lesson: 'ko.u20l3' },
-  { id: 'g-adj', level: 'B1', titleUz: 'Sifat + ot: -(으)ㄴ', formulaUz: 'unli → -ㄴ, undosh → -은; 있다/없다 → -는', ex: '큰 방', exUz: 'Katta xona.', lesson: 'ko.u21l1' },
-  { id: 'g-verb-mod', level: 'B1', titleUz: 'Fe’l + ot (hozirgi): -는', formulaUz: '일하는 사람 = “ishlaydigan odam”', ex: '일하는 사람', exUz: 'Ishlaydigan odam.', lesson: 'ko.u21l2' },
-  { id: 'g-past-mod', level: 'B1', titleUz: 'O‘tgan / kelasi + ot: -(으)ㄴ / -(으)ㄹ', formulaUz: '본 영화 (ko‘rgan), 할 일 (qiladigan)', ex: '어제 본 영화', exUz: 'Kecha ko‘rgan film.', lesson: 'ko.u21l3' },
-  { id: 'g-if', level: 'B1', titleUz: 'Shart: -(으)면', formulaUz: '“…-sa”', ex: '비가 오면 안 가요', exUz: 'Yomg‘ir yog‘sa bormayman.', lesson: 'ko.u22l1' },
-  { id: 'g-purpose', level: 'B1', titleUz: 'Maqsad: -(으)러 / -(으)려고', formulaUz: '-(으)러 + 가다/오다 = “…gani”; -(으)려고 = “…ish uchun”', ex: '밥을 먹으러 가요', exUz: 'Ovqatlangani boraman.', lesson: 'ko.u22l2' },
-  { id: 'g-beforeafter', level: 'B1', titleUz: 'Oldin / keyin: -기 전에 / -(으)ㄴ 후에', formulaUz: '자기 전에 = uxlashdan oldin; 퇴근한 후에 = ishdan keyin', ex: '퇴근한 후에 운동해요', exUz: 'Ishdan keyin mashq qilaman.', lesson: 'ko.u22l3' },
-  { id: 'g-when', level: 'B1', titleUz: 'Payt: -(으)ㄹ 때', formulaUz: '“…-ganda”; o‘tgan: -았/었을 때', ex: '아플 때 병원에 가요', exUz: 'Kasal bo‘lganimda kasalxonaga boraman.', lesson: 'ko.u23l1' },
-  { id: 'g-or', level: 'B1', titleUz: '“Yoki”: -거나 / -(이)나', formulaUz: 'fe’l + -거나; ot + -(이)나', ex: '주말에 쉬거나 운동해요', exUz: 'Dam olish kunlari dam olaman yoki mashq qilaman.', lesson: 'ko.u23l2' },
-  { id: 'g-nde', level: 'B1', titleUz: 'Fon / qarama-qarshilik: -(으)ㄴ/는데', formulaUz: 'fe’l → -는데; sifat → -(으)ㄴ데', ex: '한국어는 어려운데 재미있어요', exUz: 'Koreys tili qiyin, lekin qiziq.', lesson: 'ko.u23l3' },
-  { id: 'g-hon', level: 'B1', titleUz: 'Hurmat: -(으)시-, 께, 드리다', formulaUz: '있다 → 계세요; 먹다 → 드세요; 주다 → 드리다', ex: '사장님은 어디에 계세요', exUz: 'Boshliq qayerda?', lesson: 'ko.u24l3' },
-  { id: 'g-sorry', level: 'B1', titleUz: 'Uzr: -아서/어서 + 죄송합니다', formulaUz: '“…gani uchun kechirasiz”', ex: '늦어서 죄송합니다', exUz: 'Kech qolganim uchun kechirasiz.', lesson: 'ko.u25l3' },
+  { id: 'g-adj', level: 'A2', titleUz: 'Sifat + ot: -(으)ㄴ', formulaUz: 'unli → -ㄴ, undosh → -은; 있다/없다 → -는', ex: '큰 방', exUz: 'Katta xona.', lesson: 'ko.u21l1' },
+  { id: 'g-verb-mod', level: 'A2', titleUz: 'Fe’l + ot (hozirgi): -는', formulaUz: '일하는 사람 = “ishlaydigan odam”', ex: '일하는 사람', exUz: 'Ishlaydigan odam.', lesson: 'ko.u21l2' },
+  { id: 'g-past-mod', level: 'A2', titleUz: 'O‘tgan / kelasi + ot: -(으)ㄴ / -(으)ㄹ', formulaUz: '본 영화 (ko‘rgan), 할 일 (qiladigan)', ex: '어제 본 영화', exUz: 'Kecha ko‘rgan film.', lesson: 'ko.u21l3' },
+  { id: 'g-if', level: 'A2', titleUz: 'Shart: -(으)면', formulaUz: '“…-sa”', ex: '비가 오면 안 가요', exUz: 'Yomg‘ir yog‘sa bormayman.', lesson: 'ko.u22l1' },
+  { id: 'g-purpose', level: 'A2', titleUz: 'Maqsad: -(으)러 / -(으)려고', formulaUz: '-(으)러 + 가다/오다 = “…gani”; -(으)려고 = “…ish uchun”', ex: '밥을 먹으러 가요', exUz: 'Ovqatlangani boraman.', lesson: 'ko.u22l2' },
+  { id: 'g-beforeafter', level: 'A2', titleUz: 'Oldin / keyin: -기 전에 / -(으)ㄴ 후에', formulaUz: '자기 전에 = uxlashdan oldin; 퇴근한 후에 = ishdan keyin', ex: '퇴근한 후에 운동해요', exUz: 'Ishdan keyin mashq qilaman.', lesson: 'ko.u22l3' },
+  { id: 'g-when', level: 'A2', titleUz: 'Payt: -(으)ㄹ 때', formulaUz: '“…-ganda”; o‘tgan: -았/었을 때', ex: '아플 때 병원에 가요', exUz: 'Kasal bo‘lganimda kasalxonaga boraman.', lesson: 'ko.u23l1' },
+  { id: 'g-or', level: 'A2', titleUz: '“Yoki”: -거나 / -(이)나', formulaUz: 'fe’l + -거나; ot + -(이)나', ex: '주말에 쉬거나 운동해요', exUz: 'Dam olish kunlari dam olaman yoki mashq qilaman.', lesson: 'ko.u23l2' },
+  { id: 'g-nde', level: 'A2', titleUz: 'Fon / qarama-qarshilik: -(으)ㄴ/는데', formulaUz: 'fe’l → -는데; sifat → -(으)ㄴ데', ex: '한국어는 어려운데 재미있어요', exUz: 'Koreys tili qiyin, lekin qiziq.', lesson: 'ko.u23l3' },
+  { id: 'g-hon', level: 'A2', titleUz: 'Hurmat: -(으)시-, 께, 드리다', formulaUz: '있다 → 계세요; 먹다 → 드세요; 주다 → 드리다', ex: '사장님은 어디에 계세요', exUz: 'Boshliq qayerda?', lesson: 'ko.u24l3' },
+  { id: 'g-sorry', level: 'A2', titleUz: 'Uzr: -아서/어서 + 죄송합니다', formulaUz: '“…gani uchun kechirasiz”', ex: '늦어서 죄송합니다', exUz: 'Kech qolganim uchun kechirasiz.', lesson: 'ko.u25l3' },
 ];

@@ -29,7 +29,7 @@ import { READ1 } from './ko/reading1';
 import { PICS } from './ko/pics';
 
 const withPics = (m: LangModule): LangModule => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, cards: l.cards.map((c) => (PICS[c.tx] && c.kind !== 'letter' ? { ...c, pic: PICS[c.tx]! } : c)) })) });
-export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'beta', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12, UNIT13, UNIT14, UNIT15, UNIT16, UNIT17, UNIT18, UNIT19, UNIT20].map((m) => ({ ...m, level: 'A2' as const })), ...[UNIT21, UNIT22, UNIT23, UNIT24, UNIT25, READ1].map((m) => ({ ...m, level: 'B1' as const }))].map(withPics), voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
+export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'beta', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12, UNIT13, UNIT14, UNIT15, UNIT16, UNIT17, UNIT18, UNIT19, UNIT20].map((m) => ({ ...m, level: 'A2' as const })), ...[UNIT21, UNIT22, UNIT23, UNIT24, UNIT25, READ1].map((m) => ({ ...m, level: 'A2' as const }))].map(withPics), voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
 export const COURSES: Record<LangId, LangCourse> = { ko: KO };
 export const lessonsOf = (c: LangCourse): LangLesson[] => c.modules.flatMap((m) => m.lessons);
 export const lessonById = (c: LangCourse, id: string): LangLesson | undefined => lessonsOf(c).find((l) => l.id === id);
