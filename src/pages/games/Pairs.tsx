@@ -65,7 +65,7 @@ export default function Pairs() {
     }
   }
 
-  if (locked) return <LockCard track="exam" reason="Bugungi bepul o‘yinlar tugadi. Istalgan obuna bilan o‘yinlar cheksiz." />;
+  if (locked) return <LockCard track="exam" reason={L('Bugungi bepul o‘yinlar tugadi. Istalgan tarifda o‘yinlar cheksiz.')} />;
 
   if (phase === 'intro') {
     return (
@@ -84,7 +84,7 @@ export default function Pairs() {
       <div className="card" style={{ textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'center' }}><Illo kind="star" size={96} /></div>
         <h2>{L('Hammasi topildi!')}</h2>
-        <p>{L('Vaqt:')} {fmt(elapsed)}  {L('· Xatolar:')} {total} · <b>+{earned}  {L('XP')}</b></p>
+        <p>{L('Vaqt: {0} · Xatolar: {1}', [fmt(elapsed), total])} · <b>+{earned}  {L('XP')}</b></p>
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn primary" onClick={start}>{L('Yana o‘ynash')}</button>
           <a className="btn" href="#/games">{L('O‘yinlar')}</a>

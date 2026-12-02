@@ -1,3 +1,4 @@
+import { getAccount } from '../lib/account';
 import { useState } from 'react';
 import { LISTENING_TABLE, READING_ACADEMIC_TABLE, READING_GENERAL_TABLE, overallBand, rawToBand } from '../lib/band';
 import { Illo } from '../components/Illo';
@@ -20,7 +21,7 @@ function Overall() {
           </label>
         ))}
       </div>
-      <p className="big">{L('Overall:')} {o.toFixed(1)}</p>
+      <p className="big">{L('Overall: {0}', [o.toFixed(1)])}</p>
       <p className="evidence">{L('4 ball o‘rtachasi 0.5 ga yaxlitlanadi.')}</p>
     </div>
   );
@@ -44,7 +45,7 @@ function Raw() {
 export default function Tools() {
   return (
     <div>
-      <div className="card"><h2>{L('Bepul asboblar')}</h2><Illo kind="books" size={124} /><p>{L('Ro‘yxatdan o‘tish shart emas.')}</p></div>
+      <div className="card"><h2>{L('Bepul asboblar')}</h2><Illo kind="books" size={124} />{!getAccount() && <p>{L('Ro‘yxatdan o‘tish shart emas.')}</p>}</div>
       <Overall />
       <Raw />
       <div className="card"><h3>{L('Boshqa bepul vositalar')}</h3><p className="row"><a className="btn" href="/vositalar/ielts-cefr-multilevel">{L('IELTS ↔ CEFR ↔ Multilevel')}</a><a className="btn" href="/vositalar/speaking-writing-mavzular">{L('Speaking va Writing mavzulari')}</a></p></div>

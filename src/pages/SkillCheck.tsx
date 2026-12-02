@@ -69,13 +69,13 @@ export default function SkillCheck() {
       <section className="card page-head with-illo t-sky">
         <h2>{L('Ko‘nikmalar tekshiruvi')}</h2><Illo kind="headphones" size={124} />
         <p>{L('Reading va Listening darajangizni alohida baholaydi.')}</p>
-        <p className="row"><span className="pill">{L('To‘plam:')} {set.level}</span><span className="pill">{L('~10 daqiqa')}</span>{p.level ? <span className="pill" style={{ whiteSpace: 'normal' }}>{L('Daraja testi:')} {p.level}</span> : <a className="btn sm" href="#/placement">{L('Avval daraja testi')}</a>}</p>
+        <p className="row"><span className="pill">{L('To‘plam: {0}', [set.level])}</span><span className="pill">{L('~10 daqiqa')}</span>{p.level ? <span className="pill" style={{ whiteSpace: 'normal' }}>{L('Daraja testi: {0}', [p.level])}</span> : <a className="btn sm" href="#/placement">{L('Avval daraja testi')}</a>}</p>
         {phase === 'intro' && <button className="btn primary" onClick={() => setPhase('reading')}>{L('Boshlash')} <ArrowRight size={14} /></button>}
       </section>
 
       {phase === 'reading' && (
         <section className="card">
-          <h3><BookOpen size={18} />  {L('Reading ·')} {set.reading.title}</h3>
+          <h3><BookOpen size={18} />  {L('Reading · {0}', [set.reading.title])}</h3>
           <p style={{ whiteSpace: 'pre-line' }}>{set.reading.text}</p>
           <Questions items={set.reading.questions} answers={rAns} show={rShown} onPick={(i, v) => setRAns((a) => { const n = [...a]; n[i] = v; return n; })} />
           {!rShown
@@ -86,7 +86,7 @@ export default function SkillCheck() {
 
       {phase === 'listening' && (
         <section className="card">
-          <h3><Headphones size={18} />  {L('Listening ·')} {set.listening.title}</h3>
+          <h3><Headphones size={18} />  {L('Listening · {0}', [set.listening.title])}</h3>
           {(
             <>
               <button className="btn" disabled={plays >= MAX_PLAYS || playing} onClick={() => void play()}><Play size={14} /> {playing ? L('O‘qilmoqda…') : L('Eshitish ({0} marta qoldi)', [MAX_PLAYS - plays])}</button>

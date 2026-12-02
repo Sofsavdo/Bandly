@@ -59,7 +59,7 @@ export default function Spell() {
     setI(i + 1); setText(''); setResult(null); setMood('idle'); setMsg('');
   }
 
-  if (locked) return <LockCard track="exam" reason="Bugungi bepul o‘yinlar tugadi. Istalgan obuna bilan o‘yinlar cheksiz." />;
+  if (locked) return <LockCard track="exam" reason={L('Bugungi bepul o‘yinlar tugadi. Istalgan tarifda o‘yinlar cheksiz.')} />;
 
   if (phase === 'intro') {
     return (

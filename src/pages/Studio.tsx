@@ -201,11 +201,11 @@ function LessonEditor({ lesson, onClose, onSaved }: { lesson: TLesson; onClose: 
         <label className="studio-field"><b>{L('Topshiriq')}</b><textarea rows={2} value={f.wPrompt} onChange={set('wPrompt')} /></label>
         <label className="studio-field"><b>{L('Eng kam so‘z')}</b><input value={f.wMin} onChange={set('wMin')} /></label>
         <label className="studio-field"><b>{L('Namuna javob')}</b><textarea rows={3} value={f.wModel} onChange={set('wModel')} /></label>
-        <p className="muted" style={{ fontSize: 13 }}>{L('Grammatik qoidalar tekshiruvi (')}{d.writing?.require.length ?? 0}  {L('ta) saqlanadi; namuna javob ulardan o‘tishi kerak.')}</p>
+        <p className="muted" style={{ fontSize: 13 }}>{L('Grammatik qoidalar tekshiruvi ({0} ta) saqlanadi; namuna javob ulardan o‘tishi kerak.', [d.writing?.require.length ?? 0])}</p>
       </details>
       {errors.length > 0
         ? <div className="notice" role="alert"><b>{errors.length}  {L('ta xato — tuzatilmaguncha e’lon qilinmaydi:')}</b><ul>{errors.slice(0, 12).map((e) => <li key={e}>{e}</li>)}</ul></div>
-        : <p className="ok"><CheckCircle2 size={16} />  {L('Tekshiruvdan o‘tdi:')} {built.practice.length}  {L('ta mashq,')} {built.check.length}  {L('ta tekshiruv savoli.')}</p>}
+        : <p className="ok"><CheckCircle2 size={16} />  {L('Tekshiruvdan o‘tdi: {0} ta mashq, {1} ta tekshiruv savoli.', [built.practice.length, built.check.length])}</p>}
       {msg && <p className="notice">{msg}</p>}
       <div className="row">
         <button className="btn" disabled={saving} onClick={() => void save(false)}>{L('Qoralama saqlash')}</button>

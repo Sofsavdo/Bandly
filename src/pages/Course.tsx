@@ -171,7 +171,7 @@ function CourseMap({ course }: { course: LangCourse }) {
                   <button type="button" className={`lesson-row${done ? ' done' : ''}${open ? '' : ' locked'}${pro ? ' pro' : ''}`} disabled={!seq} onClick={() => go(til(course.id, l.id))}>
                     <span className="lr-ico" aria-hidden="true">{done ? <CheckCircle2 size={22} /> : pro ? <Gift size={19} /> : open ? <Sparkles size={20} /> : <Lock size={18} />}</span>
                     <span className="lr-main"><b>{l.titleUz}</b><small>{l.canDoUz}</small></span>
-                    <span className="lr-meta">{done ? `${best}%` : p.done[partKey(l.id)] ? `1/2 · ${L('davom eting')}` : `2 × 4 ${L('daq')}`}</span>
+                    <span className="lr-meta">{done ? `${best}%` : p.done[partKey(l.id)] ? `1/2 · ${L('davom eting')}` : `8 ${L('daq')}`}</span>
                   </button>
                 </li>
               );
@@ -252,10 +252,10 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   return (
     <div className="lang-intro">
       <section className="card">
-        <p className="eyebrow">{L('Dars')} {idx + 1} · 2 × 4 {L('daq')}</p>
+        <p className="eyebrow">{L('Dars {0}', [idx + 1])} · 8 {L('daq')}</p>
         <h2>{lesson.titleUz}</h2>
         <p className="canDo"><Check size={18} aria-hidden="true" /> {L('Dars oxirida')}: {lesson.canDoUz}</p>
-        {learned ? start : <p className="muted intro-hint">{L('Avval pastdagi qisqa tushuntirishni o‘qing (1–2 daqiqa), so‘ng mashqni boshlang.')}</p>}
+        {learned && start}
       </section>
       {lesson.blocks.length > 0 && course.id === 'ko' && annToggle}
       {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}

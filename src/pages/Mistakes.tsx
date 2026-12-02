@@ -38,7 +38,7 @@ function Card({ m, onDone }: { m: Mistake; onDone: (correct: boolean) => void })
     if (!l || !item) return <p className="muted">{L('Bu mashq endi mavjud emas.')}</p>;
     return (
       <div>
-        <p className="muted">{L('Dars:')} {l.titleUz}</p>
+        <p className="muted">{L('Dars: {0}', [l.titleUz])}</p>
         <ItemView item={item} value={ans} revealed={shown !== null} onChange={setAns} />
         {shown === null && <button className="btn primary" style={{ marginTop: 8 }} disabled={ans === undefined || (Array.isArray(ans) && !ans.length)} onClick={() => finish(checkItem(item, ans))}>{L('Tekshirish')}</button>}
       </div>
@@ -48,7 +48,7 @@ function Card({ m, onDone }: { m: Mistake; onDone: (correct: boolean) => void })
   if (!g) return <p className="muted">{L('Bu savol endi mavjud emas.')}</p>;
   return (
     <div>
-      <p className="muted">{L('Grammar:')} {g.topic}</p>
+      <p className="muted">{L('Grammar: {0}', [g.topic])}</p>
       <p><b>{g.q}</b></p>
       <div className="stack">
         {g.options.map((o, i) => (
@@ -89,7 +89,7 @@ export default function Mistakes() {
       <section className="card page-head with-illo t-coral">
         <h2>{L('Xatolar ustida ishlash')}</h2><Illo kind="target" size={124} />
         <p>{L('Xatolaringiz shu yerda 1, 3, 7 kundan keyin qaytadi.')}</p>
-        <p className="row"><span className="pill">{L('Bugun:')} {queue.length}</span><span className="pill">{L('Ochiq xatolar:')} {open.length}</span>{(stats.ok + stats.bad) > 0 && <span className="pill">{L('Bu safar:')} {stats.ok} ✓ · {stats.bad} ✗</span>}</p>
+        <p className="row"><span className="pill">{L('Bugun: {0}', [queue.length])}</span><span className="pill">{L('Ochiq xatolar: {0}', [open.length])}</span>{(stats.ok + stats.bad) > 0 && <span className="pill">{L('Bu safar: {0}', [stats.ok])} ✓ · {stats.bad} ✗</span>}</p>
       </section>
       {cur ? (
         <section className="card" key={cur.id + round}>

@@ -34,7 +34,7 @@ export function DailyCards() {
   return (
     <div className="daily">
       <div className="daily-card word">
-        <small>{L('Kun so‘zi ·')} {w.pos} · {w.level}</small>
+        <small>{L('Kun so‘zi · {0}', [w.pos])} · {w.level}</small>
         <h3>{w.word}</h3>
         <p className="uz">{w.uz}</p>
         <p className="def">{w.def}</p>

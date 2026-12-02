@@ -84,14 +84,14 @@ export function SatPrep() {
     <div>
       <div className="card">
         <h3>{L('Digital SAT')}</h3>
-        <p className="muted" style={{ fontSize: 13 }}>{L('Rasmiy College Board sahifalari')} {F.verifiedAt}  {L('sanasida tekshirildi.')}</p>
+        <p className="muted" style={{ fontSize: 13 }}>{L('Rasmiy College Board sahifalari {0} sanasida tekshirildi.', [F.verifiedAt])}</p>
         <div className="stack">
           {F.sections.map((s) => (
             <div key={s.nameUz} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: '1px solid var(--line)' }}>
-              <span><b>{s.nameUz}</b> <span className="muted">· {s.questions}  {L('savol ·')} {s.modules}</span></span><b>{s.minutes}  {L('daq')}</b>
+              <span><b>{s.nameUz}</b> <span className="muted">· {s.questions}  {L('savol · {0}', [s.modules])}</span></span><b>{s.minutes}  {L('daq')}</b>
             </div>
           ))}
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: '1px solid var(--line)' }}><span>{L('Jami (bo‘limlar orasida')} {F.totals.breakMin}  {L('daqiqa tanaffus)')}</span><b>{F.totals.questions}  {L('savol ·')} {F.totals.minutes}  {L('daq')}</b></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: '1px solid var(--line)' }}><span>{L('Jami (bo‘limlar orasida {0} daqiqa tanaffus)', [F.totals.breakMin])}</span><b>{F.totals.questions}  {L('savol · {0} daq', [F.totals.minutes])}</b></div>
         </div>
         <p style={{ marginTop: 10 }}>{F.adaptiveUz}</p>
         <p><b>{L('Ball:')}</b>  {L('umumiy')} {F.scores.total}, {F.scores.section}.</p>
@@ -104,8 +104,8 @@ export function SatPrep() {
       <div className="card">
         <h3>{L('Mashq')}</h3>
         <p className="row">
-          <button type="button" className={`chipbtn ${set === 'rw' ? 'on' : ''}`} onClick={() => setSet('rw')}>{L('Reading and Writing ·')} {SAT_RW.length}  {L('savol')}</button>
-          <button type="button" className={`chipbtn ${set === 'math' ? 'on' : ''}`} onClick={() => setSet('math')}>{L('Math ·')} {SAT_MATH.length}  {L('savol')}</button>
+          <button type="button" className={`chipbtn ${set === 'rw' ? 'on' : ''}`} onClick={() => setSet('rw')}>{L('Reading and Writing · {0} savol', [SAT_RW.length])}</button>
+          <button type="button" className={`chipbtn ${set === 'math' ? 'on' : ''}`} onClick={() => setSet('math')}>{L('Math · {0} savol', [SAT_MATH.length])}</button>
         </p>
         {limitAt !== null && <DailyLimit course="sat" resetAt={limitAt} back="#/exam" />}
         {set === 'rw' && <Practice key="rw" items={SAT_RW} title={L('Reading and Writing')} />}

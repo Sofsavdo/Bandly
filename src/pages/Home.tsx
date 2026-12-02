@@ -1,3 +1,4 @@
+import { Accent, Rich } from '../components/Accent';
 import { InstallBanner } from '../components/InstallBanner';
 import { LangCard } from '../components/LangCard';
 import { ArrowRight, BookOpenCheck, Check, Compass, Flame, Megaphone, Plus, Send } from 'lucide-react';
@@ -89,7 +90,7 @@ export default function Home({ preview = false }: { preview?: boolean }) {
         </div>
       </section>
 
-      <div className="section-title" style={{ marginTop: 26 }}><h2>{L('Nimani')} <em className="it">{L('o‘rganasiz?')}</em></h2></div>
+      <div className="section-title" style={{ marginTop: 26 }}><h2><Accent text={L('Nimani *o‘rganasiz?*')} /></h2></div>
       <div className="courses">
         <a className="course c-coral tall" href="#/learn"><h3>{L('Ingliz tili')}</h3><p>{L('A1 dan C2 gacha darslar xaritasi')}</p><span className="go"><ArrowRight size={17} /></span><span className="tag">{L('Boshlash bepul')}</span><Illo kind="books" /></a>
         <a className="course c-butter" href="#/exam" onClick={() => openExamTab('ielts')}><h3>{L('IELTS')}</h3><p>{L('4 ko‘nikma, AI baho')}</p><span className="go"><ArrowRight size={17} /></span><Illo kind="target" /></a>
@@ -101,7 +102,7 @@ export default function Home({ preview = false }: { preview?: boolean }) {
 
       {!acc && (
         <>
-          <div className="section-title"><h2>{L('Qanday')} <em className="it">{L('ishlaydi?')}</em></h2></div>
+          <div className="section-title"><h2><Accent text={L('Qanday *ishlaydi?*')} /></h2></div>
           <ol className="how-steps">
             <li><b>1</b><div><h3>{L('Ro‘yxatdan o‘ting')}</h3><p>{L('Telegram orqali, bir bosishda — bepul.')}</p></div></li>
             <li><b>2</b><div><h3>{L('Maqsad va daraja')}</h3><p>{L('Maqsadingizni tanlaysiz, 3 daqiqalik test darajangizni aniqlaydi.')}</p></div></li>
@@ -200,7 +201,7 @@ export default function Home({ preview = false }: { preview?: boolean }) {
 
       <QuickLinks />
       {lvl && <InsightsCard />}
-      {!acc && <p className="notice">{L('Progress hozir faqat shu qurilmada.')} <a href="#/profile">{L('Hisob oching')}</a>  {L('— boshqa qurilmada ham ochiladi.')}</p>}
+      {!acc && <p className="notice"><Rich text={L('Progress hozir faqat shu qurilmada. [Hisob oching](#/profile) — boshqa qurilmada ham ochiladi.')} /></p>}
       {!lvl && <PlanCard />}
       <QuestsCard />
       <ProgressCard />

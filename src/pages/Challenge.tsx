@@ -149,7 +149,7 @@ export default function Challenge() {
           <p><b>{topic.en}</b></p>
           <Tower floors={floors} gold={gold} goal={lv.goal} shake={shake} falling={falling} />
           <p aria-live="polite" className="row" style={{ justifyContent: 'center' }}>
-            <span className="pill">{L('Qoldi:')} {Math.ceil(left / 1000)} s</span>
+            <span className="pill">{L('Qoldi: {0}', [Math.ceil(left / 1000)])} s</span>
             <span className="pill">{L('{0} qavat', [floors])}</span>
             <span className="pill">{L('{0} oltin', [b.linkers])}</span>
             {Number.isFinite(lim) && <span className={`pill ${shake > 0.6 ? 'bad' : ''}`}>{L('Jimlik: {0} / {1} s', [(silent / 1000).toFixed(1), lim / 1000])}</span>}

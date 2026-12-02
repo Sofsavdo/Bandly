@@ -1,3 +1,4 @@
+import { Accent } from '../components/Accent';
 import { BookOpen, Headphones } from 'lucide-react';
 import { Illo } from '../components/Illo';
 import { LadderCard } from '../components/LadderCard';
@@ -28,7 +29,7 @@ export default function TestList({ track, kind }: { track: 'exam' | 'mocks'; kin
   return (
     <div>
       <div className={`card page-head with-illo ${kind === 'reading' ? 't-sky' : 't-coral'}`}>
-        <h2 style={{ margin: 0 }}>{kind === 'reading' ? 'Reading' : 'Listening'} <em className="it">{L('testlari')}</em></h2>
+        <h2 style={{ margin: 0 }}><Accent text={L('{0} *testlari*', [kind === 'reading' ? 'Reading' : 'Listening'])} /></h2>
         <p style={{ margin: '6px 0 0' }}>{L('IELTS formati va taymer — qiyinlik darajangizga mos.')} <span className="badge on">{L('Bepul')}</span></p>
         {!p.level && <p className="evidence" style={{ margin: '6px 0 0' }}><a href="#/placement">{L('Darajangizni aniqlang')}</a>  {L('— testlar sizga moslab tartiblanadi.')}</p>}
         <Illo kind={kind === 'reading' ? 'books' : 'headphones'} size={128} />

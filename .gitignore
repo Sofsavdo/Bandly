@@ -6,3 +6,4 @@ server/data.sqlite*
 voice-demo-out
 pseudo-left.txt
 .audio-cache/
+e2e/.audit/

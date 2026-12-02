@@ -1,3 +1,4 @@
+import { Rich } from '../components/Accent';
 import { ArrowDown, ArrowRight, ArrowUp, Crown, Flame, Shield, Timer } from 'lucide-react';
 import { Illo } from '../components/Illo';
 import { RankBadge } from '../components/RankBadge';
@@ -56,14 +57,15 @@ export default function League() {
             </tbody>
           </table></div>
         )}
-        {board?.me && board.me.rank > 20 && <p className="evidence">{L('Sizning o‘rningiz:')} {board.me.rank}{L('-o‘rin,')} {board.me.xp}  {L('XP')}</p>}
-        {acc && <p className="evidence">{L('Siz reytingda')} <b>{acc.nickname}</b>  {L('nomi bilan qatnashyapsiz. Hisobdan chiqish — Profil sahifasida.')}</p>}
-        <p className="evidence">{L('XP server tomonidan hisoblanadi: har faoliyat turi va kun uchun chegara bor.')}</p>
+        {board?.me && board.me.rank > 20 && <p className="evidence">{L('Sizning o‘rningiz: {0}-o‘rin, {1} XP', [board.me.rank, board.me.xp])}</p>}
+        {acc && <p className="evidence"><Rich text={L('Reytingda *{0}* nomi bilan qatnashyapsiz.', [acc.nickname])} /></p>}
       </div>}
     </div>
   );
 }
 
+/** Liga nomi foydalanuvchi tilida (server o'zbekcha nom yuboradi; daraja raqami bo'yicha tarjima). */
+const tierTitle = (i: number, fallback: string): string => [L('Bronza ligasi'), L('Kumush ligasi'), L('Oltin ligasi'), L('Zumrad ligasi'), L('Olmos ligasi')][i] ?? `${fallback} ${L('ligasi')}`;
 interface LeagueView { tier: number; tierName: string; endsAt: number; joined: boolean; promote: number; demote: number; rows: { rank: number; nickname: string; xp: number; me: boolean; zone: 'up' | 'down' | null }[] }
 const TIER_COLORS = ['#c27a3e', '#9aa3b5', '#f5b400', '#12b76a', '#5cd6ff'];
 function Podium({ rows }: { rows: { nickname: string; xp: number; me?: boolean }[] }) {
@@ -90,7 +92,7 @@ function LeagueCard({ v }: { v: LeagueView }) {
     <div className="card league">
       <div className="league-head">
         <span className="league-badge" style={{ background: TIER_COLORS[v.tier] }}><Shield size={26} /></span>
-        <div><h3 style={{ margin: 0 }}>{v.tierName}  {L('ligasi')}</h3><p className="muted" style={{ margin: 0 }}>{L('Yuqori')} {v.promote}  {L('— keyingi ligaga, quyi')} {v.demote}  {L('— pastga')}</p></div>
+        <div><h3 style={{ margin: 0 }}>{tierTitle(v.tier, v.tierName)}</h3><p className="muted" style={{ margin: 0 }}>{L('Yuqori {0} — keyingi ligaga, quyi {1} — pastga', [v.promote, v.demote])}</p></div>
       </div>
       <div className="league-tiers" aria-hidden="true">{TIER_COLORS.map((c, i) => <i key={c} style={{ background: c, opacity: i <= v.tier ? 1 : 0.25 }} />)}</div>
       <div className="countdown"><Timer size={26} color="var(--brand)" /><div><small>{L('Liga tugashiga')}</small><b>{L('{0} kun {1} soat {2} daq', [d, h, m])}</b></div></div>

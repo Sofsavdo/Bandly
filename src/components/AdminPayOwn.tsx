@@ -124,7 +124,7 @@ export function OwnPayPanel() {
       <p className="muted" style={{ marginTop: 0 }}>{L('Mijoz summani kartaga o‘tkazadi; Telegram’dagi karta-xabari botidan pul kelganini o‘qib, obuna avtomatik ochiladi. Karta limiti to‘lsa, boshqa karta ko‘rsatiladi.')}</p>
       {msg && <p className={msg.ok ? 'muted' : 'notice'} role="status">{msg.text}</p>}
       {ov.config.mode === 'live' && !ov.ready && <p className="notice" role="alert">{L('Diqqat: bo‘sh limitli karta yo‘q — yangi to‘lovlar Hamyon orqali ochiladi va karta xabari ularni faollashtirmaydi. Karta qo‘shing yoki limitni oshiring.')}</p>}
-      <p style={{ margin: '6px 0' }}><b>{'Telegram'}</b>{': '}{tgText}{tg.error && ` — ${tg.error}`} · <span className="muted">{L('Oxirgi xabar:')} {tg.lastNoticeAt ? time(tg.lastNoticeAt) : L('hali yo‘q')}</span></p>
+      <p style={{ margin: '6px 0' }}><b>{'Telegram'}</b>{': '}{tgText}{tg.error && ` — ${tg.error}`} · <span className="muted">{L('Oxirgi xabar: {0}', [tg.lastNoticeAt ? time(tg.lastNoticeAt) : L('hali yo‘q')])}</span></p>
       <TgConnect tg={tg} onChange={reload} onMsg={setMsg} />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end', margin: '10px 0' }}>
         <label style={{ fontSize: 13 }}>{L('Rejim')}<br /><select value={cfg.mode} onChange={(e) => setCfg({ ...cfg, mode: e.target.value })} style={inputStyle}>{MODES.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

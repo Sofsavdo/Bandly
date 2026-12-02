@@ -1,3 +1,4 @@
+import { Rich } from '../components/Accent';
 import { TrendingUp } from 'lucide-react';
 import { LineChart, type Pt } from '../components/LineChart';
 import { loadMocks } from '../lib/history';
@@ -35,7 +36,7 @@ export default function Results() {
         <p className="muted" style={{ marginTop: 0 }}>{L('Birinchi testni topshiring — balingiz, ko‘nikmalaringiz va o‘sishingiz shu yerda ko‘rinadi. Maqsadingiz: {0}.', [p.target.toFixed(1)])}</p>
         <div className="row" style={{ gap: 8 }}><a className="btn primary" href="#/mocks/full">{L('To‘liq imtihon (bepul)')}</a><a className="btn" href="#/mocks/reading">{L('Qisqa Reading test')}</a></div>
       </div>
-      <BandProgress />
+      <BandProgress hideStart />
     </div>
   );
   return (
@@ -60,7 +61,7 @@ export default function Results() {
       <div className="card">
         <h3 style={{ marginTop: 0 }}>{L('Overall o‘sishi')}</h3>
         <LineChart points={series} />
-        {series.length < 2 && <p className="evidence">{L('O‘sishni ko‘rish uchun')} <a href="#/mocks/full">{L('to‘liq imtihon')}</a>  {L('topshiring yoki')} <a href="#/placement">{L('darajani qayta aniqlang')}</a>.</p>}
+        {series.length < 2 && <p className="evidence"><Rich text={L('O‘sishni ko‘rish uchun [to‘liq imtihon](#/mocks/full) topshiring yoki [darajani qayta aniqlang](#/placement).')} /></p>}
       </div>
       <div className="card">
         <h3 style={{ marginTop: 0 }}>{L('So‘nggi natijalar')}</h3>

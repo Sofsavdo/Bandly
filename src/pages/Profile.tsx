@@ -60,7 +60,7 @@ export default function Profile() {
     if (pl) { const until = Math.min(...pl.tracks.filter((t) => t !== 'mocks').map((t) => u[t]!)); return <span><b className="ok">{pl.title}</b> · {L('{0} gacha', [fmtDate(until)])}</span>; }
     if (hasTrack(p, 'lang', now)) return <span><b className="ok">{LANG_PLAN.title}</b> · {L('{0} gacha', [fmtDate(u.lang!)])}</span>;
     const demo = (['exam', 'grammar'] as const).filter((t) => p.plan[t]);
-    return demo.length ? <span>{L('Demo:')} {demo.map((t) => TRACK_NAME[t]).join(', ')} <small className="muted">{L('(faqat shu qurilmada)')}</small></span> : <span>{L('Bepul tarif')}</span>;
+    return demo.length ? <span>{L('Demo: {0}', [demo.map((t) => TRACK_NAME[t]).join(', ')])} <small className="muted">{L('(faqat shu qurilmada)')}</small></span> : <span>{L('Bepul tarif')}</span>;
   })();
 
   return (
@@ -120,10 +120,10 @@ export default function Profile() {
         </details>
         {earned.length > 0 && <p className="row" style={{ marginTop: 8 }}>{earned.slice(-4).map((a) => <span key={a.id} className="pill"><Trophy size={13} /> {a.title}</span>)}</p>}
       </div>
-      <div className="card">
+      {results.length > 0 && <div className="card">
         <h3>{L('Natijalar tarixi')}</h3>
         <ResultList results={results} limit={10} moreHref="#/results" />
-      </div>
+      </div>}
 
       {/* 2. Obuna — bitta qator (batafsil — «Obuna» tabida) */}
       <section className="card prof-plan">

@@ -117,7 +117,7 @@ export default function Listening({ test: t }: { test: ListeningTest }) {
       questions={t.questions}
       table={LISTENING_TABLE}
       testId={t.id}
-      intro={<><p>{L('Audioni tinglab')} {t.questions.length}  {L('ta savolga javob bering. Audio tabiiy ovozda yozilgan va imtihon qoidasi bo‘yicha bir marta eshittiriladi (mashq rejimida pauza va qayta eshitish mumkin).')}</p><SoundCheck /></>}
+      intro={<><p>{L('Audioni tinglab {0} ta savolga javob bering. Audio tabiiy ovozda yozilgan va imtihon qoidasi bo‘yicha bir marta eshittiriladi (mashq rejimida pauza va qayta eshitish mumkin).', [t.questions.length])}</p><SoundCheck /></>}
       left={(state) => <Player test={t} state={state} />}
     />
   );

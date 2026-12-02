@@ -25,10 +25,10 @@ export function ReadinessCard() {
         ))}
       </div>
       <p className="row" style={{ marginTop: 10 }}>
-        <span className="pill">{L('Umumiy:')} {r.overall?.toFixed(1) ?? '—'} {L('(taxm.)')}</span>
-        <span className="pill">{L('Maqsad:')} {r.target.toFixed(1)}</span>
-        {r.gap !== null && <span className="pill">{L('Farq:')} {r.gap.toFixed(1)}</span>}
-        {r.daysToExam !== null && r.daysToExam >= 0 && <span className="pill">{L('Imtihongacha')} {r.daysToExam}  {L('kun')}</span>}
+        <span className="pill">{L('Umumiy: {0} (taxm.)', [r.overall?.toFixed(1) ?? '—'])}</span>
+        <span className="pill">{L('Maqsad: {0}', [r.target.toFixed(1)])}</span>
+        {r.gap !== null && <span className="pill">{L('Farq: {0}', [r.gap.toFixed(1)])}</span>}
+        {r.daysToExam !== null && r.daysToExam >= 0 && <span className="pill">{L('Imtihongacha {0} kun', [r.daysToExam])}</span>}
       </p>
       {r.weakest && (
         <a className="btn primary" style={{ whiteSpace: 'normal' }} href={HREF[r.weakest]}>

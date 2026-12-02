@@ -132,11 +132,11 @@ export default function Practice() {
             {KINDS.map((k) => <button key={k.id} className={`kindbtn ${k.id === kind ? 'on' : ''}`} onClick={() => setKind(k.id)}><b>{k.label}</b><span>{k.hint}</span></button>)}
           </div>
           <div className="row" style={{ marginTop: 16 }}>
-            <button className="btn primary lg" onClick={start}>{L('Boshlash (')}{SIZE}  {L('ta)')} <ArrowRight size={18} /></button>
-            {!unlocked && <span className="evidence">{L('Bugun bepul:')} {Math.max(0, FREE_PER_DAY - freeUsed())}  {L('ta mashq. Grammar obunasi bilan cheksiz.')}</span>}
+            <button className="btn primary lg" onClick={start}>{L('Boshlash ({0} ta)', [SIZE])} <ArrowRight size={18} /></button>
+            {!unlocked && <span className="evidence">{L('Bugun bepul: {0} ta mashq. Starter tarifida cheksiz.', [Math.max(0, FREE_PER_DAY - freeUsed())])}</span>}
           </div>
         </div>
-        {lockedNow && <LockCard track="grammar" reason="Bugungi bepul mashqlar tugadi. Grammar obunasi bilan cheklovsiz davom eting." />}
+        {lockedNow && <LockCard track="grammar" reason={L('Bugungi bepul mashqlar tugadi. Starter tarifida cheklovsiz davom eting.')} />}
       </div>
     );
   }

@@ -82,7 +82,7 @@ export function LessonSpeak({ sentences, onDone }: { sentences: string[]; onDone
             {active === i && (
               <div className="mic-live" role="status">
                 <span className="mic-meter" aria-hidden="true" style={{ '--lvl': lvl } as CSSProperties}><i /></span>
-                <span className="muted">{L('Tinglayapman…')} {interim}</span>
+                <span className="muted">{L('Tinglayapman… {0}', [interim])}</span>
                 {quiet && <p className="bad">{L('Ovoz kelmayapti. Telefonni og‘izga yaqinroq tuting yoki mikrofon ruxsatini tekshiring.')}</p>}
               </div>
             )}
