@@ -2033,3 +2033,8 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .cflag { width: 48px; height: 32px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(20,22,43,.14); flex: 0 0 auto; display: block; }
 
 @media (prefers-color-scheme: dark) { .lp-flag, .ls-head a { color: var(--lilac); } }
+
+/* Uzun so'zlar (Английский, Противопоставление, Англисче...) tor kartochkada so'z o'rtasidan emas, bo'g'in bo'yicha ko'chadi; juda uzunlari esa o'ralib sig'adi */
+.course h3, .course p, .ls-tile b, .lang-main h3, .lang-main p, .zn-label, .card h3, .card p, .tag, .chip { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; word-break: normal; }
+.course h3 { font-size: clamp(16px, 5vw, 19px); }
+@media (max-width: 400px) { .course .tag { font-size: 11px; padding: 3px 9px; } }
