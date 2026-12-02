@@ -146,3 +146,17 @@
 .ready-list li.ok { background: var(--green-50); color: var(--ink); font-weight: 600; }
 .exam-row { margin-top: 10px; border-style: dashed; }
 .mock-row { margin-top: 12px; }
+
+/* Ma'lumotnoma */
+.ref-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ref-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ref-item { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-2); }
+.ref-item.done { background: var(--green-50); }
+.ref-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; }
+.speak-btn.ref-play { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; position: static; }
+.ref-filter { display: grid; gap: 8px; margin: 10px 0; }
+.ref-search { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-size: 16px; }
+.ref-check { display: flex; align-items: center; gap: 8px; }
+.ref-word { display: grid; grid-template-columns: minmax(70px, 1fr) minmax(80px, 1fr) 2fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.rw-tx { font-size: 18px; font-weight: 600; }
+@media (max-width: 560px) { .ref-word { grid-template-columns: 1fr auto; } .rw-read, .rw-uz { grid-column: 1; } }

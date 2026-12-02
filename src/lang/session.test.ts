@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { COURSES, lessonsOf } from '../content/course';
 import { mergeSnapshot } from '../lib/progressMerge';
 import { decompose, readSyllable } from './hangul';
-import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_MIN_LESSONS, mockItems, mockOpen, mockScore } from './session';
+import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockPool, mockScore } from './session';
 import { applyResults, markDone } from './store';
 import type { Exercise } from './types';
 
@@ -197,18 +197,25 @@ console.log('session.test (nazorat, tayyorlik): OK');
 
 // EPS-TOPIK mashq testi
 {
-  const lessonsAll = lessons;
   assert.ok(!mockOpen(ko, emptyProgress()), 'bo‘sh progressda yopiq');
-  const some = markDone(emptyProgress(), lessonsAll.slice(0, MOCK_MIN_LESSONS).map((l) => l.id), 80, 1);
-  assert.ok(mockOpen(ko, some));
-  const doneIds = new Set(lessonsAll.slice(0, MOCK_MIN_LESSONS).map((l) => l.id));
-  const owned = new Set(lessonsAll.filter((l) => doneIds.has(l.id)).flatMap((l) => l.cards).map((c) => c.id));
+  const some = markDone(emptyProgress(), lessons.slice(0, MOCK_MIN_LESSONS).map((l) => l.id), 80, 1);
+  assert.ok(mockOpen(ko, some)); assert.ok(!mockFullOpen(ko, some), 'to‘liq test 40 darsdan keyin');
+  const doneIds = new Set(lessons.slice(0, MOCK_MIN_LESSONS).map((l) => l.id));
+  const owned = new Set<string>();
+  for (const l of lessons.filter((x) => doneIds.has(x.id))) { l.cards.forEach((c) => owned.add(c.id)); (l.sentences ?? []).forEach((s) => owned.add(s.id)); (l.dialog ?? []).forEach((_, i) => owned.add(`${l.id}.d${i + 1}`)); }
   for (const sec of ['listen', 'read'] as const) {
     const it = mockItems(ko, some, sec, seeded(5));
     assert.equal(it.length, 15); assert.ok(it.every((e) => e.kind === 'pick' && e.options.length === 4 && owned.has(e.cardId)), `${sec}: faqat o‘tilgan darslardan, 4 variant`);
     assert.ok(it.every((e) => e.kind === 'pick' && e.mode === (sec === 'listen' ? 'hear' : 'see')));
     assert.notEqual(JSON.stringify(it), JSON.stringify(mockItems(ko, some, sec, seeded(6))), 'har safar boshqacha');
+    const texts = it.map((e) => (e.kind === 'pick' ? e.say : '')); assert.equal(new Set(texts).size, texts.length, 'savollar takrorlanmaydi');
   }
+  // to'liq test: 25 + 25, o'tilgan 40 darsdan, savollar takrorlanmaydi
+  const big = markDone(emptyProgress(), lessons.slice(0, MOCK_FULL_MIN_LESSONS).map((l) => l.id), 80, 1);
+  assert.ok(mockFullOpen(ko, big));
+  const full = mockItems(ko, big, 'listen', seeded(7), MOCK_FULL_N); assert.equal(full.length, 25);
+  assert.equal(new Set(full.map((e) => (e.kind === 'pick' ? e.say : ''))).size, 25);
+  assert.ok(mockPool(ko, big).length >= 120, 'savollar banki yetarli');
   assert.equal(mockScore(80, 60), 140); assert.equal(mockScore(150, -5), 100, 'chegaralanadi');
 }
 console.log('session.test (EPS mashq testi): OK');
