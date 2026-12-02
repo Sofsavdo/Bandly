@@ -321,6 +321,12 @@ try {
     const yExplain = (await c.p.getByRole('heading', { name: 'Hangul qanday ishlaydi' }).boundingBox())!.y, yStart = (await c.p.getByRole('button', { name: /^Boshlash/ }).boundingBox())!.y;
     assert.ok(yExplain < yStart || (await c.p.locator('.intro-start').count()) === 1, `tushuntirish tugmadan oldin: ${yExplain} < ${yStart}`);
     assert.match(await c.p.locator('.intro-hint').innerText(), /Avval pastdagi qisqa tushuntirishni o‘qing/);
+    // koreyscha so'zlar yonida o'qilishi (yoqilgan, o'chirsa yo'qoladi va eslab qolinadi)
+    assert.ok((await c.p.locator('.lang-intro .ann').count()) >= 1, 'tushuntirishda o‘qilishi ko‘rsatilgan');
+    await c.p.getByLabel('Koreyscha so‘zlar yonida o‘qilishini ko‘rsatish').uncheck();
+    assert.equal(await c.p.locator('.lang-intro .ann').count(), 0, 'o‘chirilganda o‘qilishi yo‘q');
+    assert.equal(await c.p.evaluate(() => localStorage.getItem('bandly.ko.ann')), '0', 'tanlov eslab qolinadi');
+    await c.p.getByLabel('Koreyscha so‘zlar yonida o‘qilishini ko‘rsatish').check();
     await c.p.getByRole('button', { name: /^Boshlash/ }).click();
     // pleyer: har qadamda ko'rinadigan elementga qarab javob beramiz (to'g'riligi ahamiyatsiz — oqim tugashi tekshiriladi)
     let guard = 0;

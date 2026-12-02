@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { GRAMMAR, type GrammarPoint } from '../../content/course/ko/grammar';
 import { L } from '../../i18n';
 import { playAudio, preloadAudio } from '../audio';
+import { pronounce } from '../pronounce';
 import { isDone } from '../session';
 import { loadProgress } from '../store';
 import type { CefrLevel, LangCourse } from '../types';
@@ -61,7 +62,7 @@ export function Reference({ course, onGo }: { course: LangCourse; onGo: (hash: s
                 <li key={g.id} className={`ref-item${doneOf(g) ? ' done' : ''}`}>
                   <b>{g.titleUz}</b>
                   <span className="muted">{g.formulaUz}</span>
-                  <span className="ref-ex"><span lang="ko">{g.ex}</span> <Play text={g.ex} /> <span className="muted">— {g.exUz}</span></span>
+                  <span className="ref-ex"><span lang="ko">{g.ex}</span> <Play text={g.ex} /> <span className="ann">({pronounce(g.ex)})</span> <span className="muted">— {g.exUz}</span></span>
                   <button type="button" className="link-btn" onClick={() => onGo('#/til/ko/' + g.lesson)}>{lessonTitle(g.lesson)} <ArrowRight size={14} aria-hidden="true" /></button>
                 </li>
               ))}
