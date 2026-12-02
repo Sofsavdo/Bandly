@@ -1163,6 +1163,28 @@ try {
     assert.equal((await api('/api/partners/join', { method: 'POST', token: t1, body: JSON.stringify({ kind: 'admin' }) })).status, 400);
   });
 
+  await step('UI-1. Ilova tillari × tor telefon (320/360): menyu tugmasi ekranda, pastki panel yorliqlari kesilmaydi, gorizontal skrol yo‘q, ichki menyu va til kartalari bir qatorda', async () => {
+    for (const lang of ['ru', 'en', 'tg', 'kk']) for (const width of [320, 360]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 700 }, isMobile: true, hasTouch: true });
+      await ctx.addInitScript(([l]) => { try { localStorage.setItem('bandly.lang', l as string); } catch { /* */ } }, [lang]);
+      const p = await ctx.newPage();
+      for (const hash of ['', '#/til', '#/exam', '#/practice']) {
+        await p.goto(`${base}/${hash}`, { waitUntil: 'load' }); await p.waitForTimeout(1400);
+        const r = await p.evaluate(() => {
+          const iw = innerWidth; const bad: string[] = [];
+          if (document.documentElement.scrollWidth > iw + 1) bad.push(`gorizontal skrol ${document.documentElement.scrollWidth}>${iw}`);
+          const mb = document.querySelector('.menu-btn') as HTMLElement | null; if (mb) { const q = mb.getBoundingClientRect(); if (q.right > iw + 0.5 || q.left < 0) bad.push(`menyu tugmasi ekrandan chiqdi ${Math.round(q.left)}..${Math.round(q.right)}`); }
+          for (const sp of document.querySelectorAll('.tabbar a span')) { const e = sp as HTMLElement; if (e.scrollWidth > e.clientWidth + 1) bad.push(`pastki panel yorlig‘i kesildi «${e.innerText}»`); }
+          for (const t of document.querySelectorAll('.ls-tile b')) { const e = t as HTMLElement; if (e.getBoundingClientRect().height > 22) bad.push(`til kartasi nomi 2 qator «${e.innerText}»`); }
+          for (const t of document.querySelectorAll('.subnav a span')) { const e = t as HTMLElement; if (e.getBoundingClientRect().height > 20) bad.push(`ichki menyu yorlig‘i 2 qator «${e.innerText}»`); }
+          return bad;
+        });
+        assert.deepEqual(r, [], `${lang} ${width}px ${hash || '/'}: ${r.join('; ')}`);
+      }
+      await ctx.close();
+    }
+  });
+
   assert.deepEqual(problems, [], 'brauzerda JS xatosi yoki 5xx bo‘lmasligi kerak');
   console.log('e2e: OK');
 } catch (e) {
