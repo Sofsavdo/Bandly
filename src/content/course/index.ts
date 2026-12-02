@@ -53,6 +53,10 @@ import { UNIT3 as RU_U3 } from './ru/unit3';
 import { UNIT4 as RU_U4 } from './ru/unit4';
 import { UNIT5 as RU_U5 } from './ru/unit5';
 import { UNIT6 as RU_U6 } from './ru/unit6';
+import { UNIT7 as RU_U7 } from './ru/unit7';
+import { UNIT8 as RU_U8 } from './ru/unit8';
+import { UNIT9 as RU_U9 } from './ru/unit9';
+import { UNIT10 as RU_U10 } from './ru/unit10';
 import { UNIT19 as DE_U19 } from './de/unit19';
 import { UNIT20 as DE_U20 } from './de/unit20';
 import { UNIT21 as DE_U21 } from './de/unit21';
@@ -72,7 +76,7 @@ export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '�
 /** Nemis tili (Beta, tayyorlanmoqda): voices — ona tilida so'zlashuvchi ovozlar (Ela, Jonas Berger). */
 export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'Deutsch', status: 'beta', modules: [...[SOUNDS, DE_U1, DE_U2, DE_U3, DE_U4, DE_U5, DE_U6, DE_U7, DE_U8, DE_U9, DE_U10, DE_U11, DE_U12, DE_U13, DE_U14, DE_U15, DE_U16, DE_U17, DE_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[DE_U19, DE_U20, DE_U21, DE_U22, DE_U23, DE_U24, DE_U25, DE_U26, DE_U27, DE_U28, DE_U29, DE_U30, DE_R2].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'SJJe86Va82zRzg6zi2dX', b: 'K8bIZwDsGMHreGKTIVHN' } };
 /** Rus tili (ichki ko'rik): erkin gapirish va tushunish; voices — ona tilida so'zlashuvchi ovozlar (Marina, Oleg). */
-export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'beta', modules: [RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6].map((m) => ({ ...m, level: 'A1' as const })), voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
+export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'beta', modules: [RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10].map((m) => ({ ...m, level: 'A1' as const })), voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
 export const COURSES: Record<LangId, LangCourse> = { ko: KO, de: DE, ru: RU };
 export const lessonsOf = (c: LangCourse): LangLesson[] => c.modules.flatMap((m) => m.lessons);
 export const lessonById = (c: LangCourse, id: string): LangLesson | undefined => lessonsOf(c).find((l) => l.id === id);
