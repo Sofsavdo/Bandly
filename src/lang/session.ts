@@ -325,3 +325,27 @@ export function readiness(course: LangCourse, p: LangProgress, level: CefrLevel 
   const ready = done === lessons.length && passed === exMods.length && (skillsAvg ?? 0) >= 65;
   return { level, lessons: { done, total: lessons.length }, exams: { passed, total: exMods.length }, skillsAvg, pct, ready, todo };
 }
+
+// ---------------- EPS-TOPIK mashq testi ----------------
+// Haqiqiy imtihon 2 bo'lim: tinglash va o'qish (4 variantli savollar). Bu — mashq: o'tilgan darslar kartalaridan, taxminiy ball (rasmiy imtihon emas).
+export const MOCK_ID = 'mock.eps';
+export const MOCK_MIN_LESSONS = 20;       // test ochilishi uchun o'tilgan darslar
+export const MOCK_SECTION_N = 15;
+export type MockSection = 'listen' | 'read';
+export const mockOpen = (course: LangCourse, p: LangProgress): boolean => course.modules.flatMap((m) => m.lessons).filter((l) => isDone(p, l.id)).length >= MOCK_MIN_LESSONS;
+
+/** Bo'lim savollari: tinglash — eshitib ma'nosini tanlash; o'qish — yozuvni o'qib ma'nosini tanlash. Kartalar faqat o'tilgan darslardan; so'z va iboralar. */
+export function mockItems(course: LangCourse, p: LangProgress, section: MockSection, rnd: Rnd, n = MOCK_SECTION_N): Exercise[] {
+  const doneLessons = course.modules.flatMap((m) => m.lessons).filter((l) => isDone(p, l.id));
+  const pool = doneLessons.flatMap((l) => l.cards).filter((c) => c.kind === 'word' || c.kind === 'phrase');
+  const mode: PickMode = section === 'listen' ? 'hear' : 'see';
+  const out: Exercise[] = [];
+  for (const c of shuffle(pool, rnd)) {
+    if (out.length >= n) break;
+    const e = makePick(c, mode, pool, rnd);
+    if (e) out.push(e);
+  }
+  return out;
+}
+/** Taxminiy ball: har bo'lim 100 gacha, jami 200 (rasmiy imtihon shkalasiga o'xshash). */
+export const mockScore = (listenPct: number, readPct: number): number => Math.round(Math.max(0, Math.min(100, listenPct)) + Math.max(0, Math.min(100, readPct)));

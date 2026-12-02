@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { COURSES, lessonsOf } from '../content/course';
 import { mergeSnapshot } from '../lib/progressMerge';
 import { decompose, readSyllable } from './hangul';
-import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness } from './session';
+import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_MIN_LESSONS, mockItems, mockOpen, mockScore } from './session';
 import { applyResults, markDone } from './store';
 import type { Exercise } from './types';
 
@@ -194,3 +194,21 @@ console.log('session.test (daraja testi, reja): OK');
   assert.ok(!readiness(ko, { ...full, skills: { ...full.skills!, write: { ok: 1, n: 10 }, read: { ok: 1, n: 10 } } }).ready, 'ko‘nikma past — tayyor emas');
 }
 console.log('session.test (nazorat, tayyorlik): OK');
+
+// EPS-TOPIK mashq testi
+{
+  const lessonsAll = lessons;
+  assert.ok(!mockOpen(ko, emptyProgress()), 'bo‘sh progressda yopiq');
+  const some = markDone(emptyProgress(), lessonsAll.slice(0, MOCK_MIN_LESSONS).map((l) => l.id), 80, 1);
+  assert.ok(mockOpen(ko, some));
+  const doneIds = new Set(lessonsAll.slice(0, MOCK_MIN_LESSONS).map((l) => l.id));
+  const owned = new Set(lessonsAll.filter((l) => doneIds.has(l.id)).flatMap((l) => l.cards).map((c) => c.id));
+  for (const sec of ['listen', 'read'] as const) {
+    const it = mockItems(ko, some, sec, seeded(5));
+    assert.equal(it.length, 15); assert.ok(it.every((e) => e.kind === 'pick' && e.options.length === 4 && owned.has(e.cardId)), `${sec}: faqat o‘tilgan darslardan, 4 variant`);
+    assert.ok(it.every((e) => e.kind === 'pick' && e.mode === (sec === 'listen' ? 'hear' : 'see')));
+    assert.notEqual(JSON.stringify(it), JSON.stringify(mockItems(ko, some, sec, seeded(6))), 'har safar boshqacha');
+  }
+  assert.equal(mockScore(80, 60), 140); assert.equal(mockScore(150, -5), 100, 'chegaralanadi');
+}
+console.log('session.test (EPS mashq testi): OK');
