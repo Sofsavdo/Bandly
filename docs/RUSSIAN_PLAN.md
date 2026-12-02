@@ -17,7 +17,7 @@ Lekin kurs dasturi shunday tuzilganki, A1–A2 ni tugatgan o'quvchiga rus tili b
 ## Bosqichlar
 1. **TAYYOR (shu PR):** dvigatel (`LangId 'ru'`, normalizatsiya, kirill klaviatura, rus G2P, nutq tanish), «Kirill alifbosi» moduli (5 dars) + 1-unit (tanishuv) + 2-unit (bu kim/nima, jins, raqamlar) — 11 dars. 
 2. **A1 (10 unit) — TAYYOR, hub'da ochiq (Beta):** 3-unit oila (у меня есть, yosh), 4-unit ovqat va xarid (tushum kelishigi -у, kafe, narx), 5-unit kun tartibi (fe'l qoliplari 1- va 2-tur, soat), 6-unit shahar va yo'l (joylar, yo'nalish, transport). 7-unit uy-joy (sifat jinsi, в/на + -е), 8-unit ish va kasb (vosita kelishigi -ом/-ем, hafta kunlari, могу/умею), 9-unit salomatlik (болит, dorixona, tez yordam), 10-unit o'tgan zamon (был/была, -л/-ла/-ли, kechagi kun hikoyasi). Jami 35 dars.
-3. **A2:** fe'l turlari (совершенный/несовершенный), harakat fe'llari, qiyoslash, rasmiy murojaat (idora, bank, shifokor), uzunroq suhbatlar va matnlar; unit nazorat testlari va «tayyorlik» foizi.
+3. **A2, jarayonda:** TAYYOR — 11-unit qaratqich (нет + …, egalik, из/для, miqdor), 12-unit kelasi zamon va fe'l turlari (бу́ду, де́лать — сде́лать), 13-unit harakat fe'llari (идти́/ходи́ть, е́хать/е́здить, Куда́/Где, пришёл/ушёл), 14-unit jo'nalish kelishigi (кому́), нра́вится, на́до/мо́жно/нельзя́. Qolgan reja: fe'l turlari (совершенный/несовершенный), harakat fe'llari, qiyoslash, rasmiy murojaat (idora, bank, shifokor), uzunroq suhbatlar va matnlar; unit nazorat testlari va «tayyorlik» foizi.
 4. **Ochildi (2026-12-02):** A1 to'liq va audio tekshirilgan — `RU_LIVE = true`, hub'da «Beta».
 
 ## Sifat va cheklovlar
