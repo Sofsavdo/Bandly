@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT27: LangModule = {
-  id: 'de.u27', titleUz: '27-unit: Kelajak, rejalar va takrorlanish', descUz: 'werden bilan kelasi zamon, orzu va maqsad, «qanchalik tez-tez» so‘zlari.', level: 'A2',
+  id: 'de.u27', titleUz: '26-unit: Kelajak, rejalar va takrorlanish', descUz: 'werden bilan kelasi zamon, orzu va maqsad, «qanchalik tez-tez» so‘zlari.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u27l1', titleUz: 'Kelasi zamon: werden', canDoUz: 'kelajak rejalaringizni «werden» bilan va vaqt so‘zlari bilan ayta olasiz',

@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT31: LangModule = {
-  id: 'de.u31', titleUz: '31-unit: Wo? Wohin? (Wechselpräpositionen)', descUz: 'in, auf, an, unter, über, vor, hinter, neben, zwischen: joy (Wo? — Dativ) va yo‘nalish (Wohin? — Akkusativ).', level: 'A2',
+  id: 'de.u31', titleUz: '30-unit: Wo? Wohin? (Wechselpräpositionen)', descUz: 'in, auf, an, unter, über, vor, hinter, neben, zwischen: joy (Wo? — Dativ) va yo‘nalish (Wohin? — Akkusativ).', level: 'A2',
   lessons: [
     mk({
       id: 'de.u31l1', titleUz: 'Wo? — auf dem Tisch', canDoUz: 'narsa qayerda turganini ayta olasiz (Das Buch liegt auf dem Tisch)',

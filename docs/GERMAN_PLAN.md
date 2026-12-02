@@ -37,3 +37,6 @@ Mashq generatori (`session.ts`), SRS, 2 qismli dars, ovoz qatlami, imtihon/mock 
 - 31-unit Wechselpräpositionen (Wo? Dativ / Wohin? Akkusativ, stehen-stellen, liegen-legen, sitzen-setzen), 32-unit sifat tugatmalari (ein neuer Job, den neuen Chef, in einer ruhigen Straße), 33-unit odobli iltimos va Modalverben Präteritum (Könnten Sie…, Ich hätte gern…, konnte/musste/wollte, Es tut mir leid), 34-unit fikr va rozilik, 35-unit uy-joy (Miete, Kaution, Nebenkosten, nosozlik), 36-unit yo'lda (Straßenbahn, Fahrkarte, Flughafen), 37-unit bank va pochta.
 - Hozir: 129 dars, 1 372 karta, 1 808 audio klip. Yangi so'zlar A1 ≈ 640, A2 jami ≈ 1 250 (+ kasb modullari ≈ 120).
 - Qolgan: ona tilida so'zlashuvchi korrektor; B1 (Relativsatz, Genitiv, Passiv, Konjunktiv II kengaytirilgan).
+
+## Lug'at kengaytirildi (2026-12-02, 2-bosqich): 38–40-unitlar
+- 38 tabiat va hayvonlar, 39 telefon-kompyuter-internet, 40 maktab va o'qish. A2 jami ≈ 1 316 (rasmiy minimum ≈ 1 300), kasb modullari bilan ≈ 1 435. Hozir 138 dars.

@@ -13,6 +13,12 @@ export const READ_FIX: Record<string, string> = {
   idee: 'idee',
   funktionieren: 'funktsioniren',
   funktioniert: 'funktsionirt',
+  computer: 'kompyuta',
+  laptop: 'leptop',
+  tablet: 'teblet',
+  wlan: 've-el-an',
+  app: 'ep',
+  unterricht: 'unterriht',
 };
 /** Ibora ichida so'zma-so'z tuzatish */
 const fixWords = (tx: string): string => tx.toLowerCase().replace(/[a-zäöüß]+/g, (w) => READ_FIX[w] ?? pronounceDe(w));

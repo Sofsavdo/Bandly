@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT21: LangModule = {
-  id: 'de.u21', titleUz: '21-unit: Akkusativ', descUz: 'Fe’l ob’ekti: den, einen, meinen, olmoshlar (mich, dich, ihn …) va Akkusativ bilan kelgan predloglar.', level: 'A2',
+  id: 'de.u21', titleUz: '20-unit: Akkusativ', descUz: 'Fe’l ob’ekti: den, einen, meinen, olmoshlar (mich, dich, ihn …) va Akkusativ bilan kelgan predloglar.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u21l1', titleUz: 'Akkusativ: der → den', canDoUz: 'fe’lning to‘g‘ridan-to‘g‘ri ob’ektini to‘g‘ri artikl bilan ayta olasiz (Ich sehe den Bus)',
