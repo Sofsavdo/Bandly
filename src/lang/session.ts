@@ -1,7 +1,8 @@
 // Kunlik sessiya: darsdagi kartalardan HAR SAFAR yangi mashqlar hosil qiladi (qat'iy savol banki emas — yodlab bo'lmaydi),
 // takrorlash (SRS) bilan aralashtiradi va javoblarni deterministik tekshiradi. Sof funksiyalar: tasodifiylik tashqaridan beriladi (testlanadi).
 import { isDue } from '../lib/srs';
-import { decompose, normalizeKo, readSyllable } from './hangul';
+import { normalizeAnswer } from './answer';
+import { decompose, readSyllable } from './hangul';
 import type { Card, CefrLevel, Exercise, Passage, LangCourse, LangLesson, LangModule, LangProgress, PickMode, Skill, TalkTurn } from './types';
 
 export type Rnd = () => number;
@@ -58,6 +59,8 @@ const MODES: Record<Card['kind'], PickMode[]> = {
 };
 const modesOf = (c: Card): PickMode[] => (c.pic && c.kind === 'word' ? [...MODES[c.kind], 'pic'] : MODES[c.kind]);
 const isHangulOnly = (s: string): boolean => [...s.replace(/\s/g, '')].every((c) => !!decompose(c));
+/** Yozish mashqi uchun mos so'zmi: koreys — faqat Hangul bo'g'inlari (≤5); nemis — harflar (ä ö ü ß bilan, ≤12). */
+const isTypable = (lang: string, s: string): boolean => (lang === 'ko' ? isHangulOnly(s) && [...s].length <= 5 : /^[A-Za-zäöüÄÖÜß]+$/.test(s) && s.length <= 12);
 
 /** Matnni tushunish savoli: variantlar aralashtiriladi; listenOnly — matn ko'rsatilmaydi, faqat eshitiladi. */
 export function passageItem(ps: Passage, rnd: Rnd, listenOnly = false): Exercise {
@@ -83,6 +86,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   const earlierCards = new Set(earlier.flatMap((l) => l.cards).map((c) => c.id));
   const shown: Card[] = [];
   const hangulLesson = lesson.id.startsWith('ko.h');
+  const soundLesson = hangulLesson || lesson.id.startsWith('de.s'); // o'qish asoslari darslari: so'z ko'rsatilganda o'qilishi ham ko'rsatiladi
   const introduce = (cards: Card[]): void => {
     for (let i = 0; i < cards.length; i += 3) {
       const g = cards.slice(i, i + 3);
@@ -92,7 +96,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
       for (const c of shuffle(g, rnd)) {
         const picOk = !!c.pic && seenPool.filter((x) => x.pic).length >= 3;
         const p = makePick(c, c.kind === 'letter' || c.kind === 'syllable' ? 'hear' : picOk ? 'pic' : 'see', seenPool, rnd);
-        if (p) teach.push(hangulLesson && p.kind === 'pick' && (p.mode === 'see' || p.mode === 'pic') ? { ...p, hint: c.read } : p);
+        if (p) teach.push(soundLesson && p.kind === 'pick' && (p.mode === 'see' || p.mode === 'pic') ? { ...p, hint: c.read } : p);
       }
     }
   };
@@ -105,7 +109,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   const mid: Exercise[] = [];
   for (const c of own) {
     const modes = shuffle(modesOf(c), rnd).slice(0, unseen.includes(c) ? 1 : 2); // bu sessiyada yangi o'rgatilgan kartaga o'rgatish savoli birinchi eslash edi: aralash mashqda 1 ta savol yetadi
-    for (const m of modes) { const p = makePick(c, m, pool, rnd); if (p) mid.push(hangulLesson && (m === 'see' || m === 'pic') && p.kind === 'pick' && c.kind !== 'letter' ? { ...p, hint: c.read } : p); }
+    for (const m of modes) { const p = makePick(c, m, pool, rnd); if (p) mid.push(soundLesson && (m === 'see' || m === 'pic') && p.kind === 'pick' && c.kind !== 'letter' ? { ...p, hint: c.read } : p); }
   }
   // Hangul bo'g'inlari: o'qish (asosiy ko'nikma) va eshitib tanish
   const syls = shuffle(lesson.syllables ?? [], rnd);
@@ -136,7 +140,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
     tail.push({ kind: 'build', id: s.id, promptUz: s.uz, tiles: shuffle([...s.parts, ...extra], rnd), answer: s.tx, say: s.say ?? s.tx });
   }
   if (lesson.typing) {
-    for (const c of shuffle(own.filter((x) => x.kind === 'word' && isHangulOnly(x.tx) && [...x.tx].length <= 5), rnd).slice(0, 2)) {
+    for (const c of shuffle(own.filter((x) => x.kind === 'word' && isTypable(course.id, x.tx)), rnd).slice(0, 2)) {
       tail.push({ kind: 'type', cardId: c.id, promptUz: c.uz, answer: c.tx, say: c.say ?? c.tx });
     }
   }
@@ -216,13 +220,13 @@ export function grade(ex: Exercise, a: Answer): boolean {
   switch (ex.kind) {
     case 'learn': return true;
     case 'pick': return 'pick' in a && a.pick === ex.answer;
-    case 'build': return 'tiles' in a && normalizeKo(a.tiles.join('')) === normalizeKo(ex.answer);
-    case 'type': return 'text' in a && normalizeKo(a.text) === normalizeKo(ex.answer);
+    case 'build': return 'tiles' in a && normalizeAnswer(a.tiles.join('')) === normalizeAnswer(ex.answer);
+    case 'type': return 'text' in a && normalizeAnswer(a.text) === normalizeAnswer(ex.answer);
     case 'match': return 'matched' in a && a.matched === ex.pairs.length && a.mistakes === 0;
     case 'trace': return false; // chizilgan iz interfeysda (trace.ts scoreInk) baholanadi
     case 'speak': return false; // tekshiruv interfeysda (compareKo): serverdan matn kelgandan keyin
     case 'talk': return false; // suhbat: xatolar sanog'i interfeysda
-    case 'write': return 'text' in a && ex.accept.some((x) => normalizeKo(x) === normalizeKo(a.text));
+    case 'write': return 'text' in a && ex.accept.some((x) => normalizeAnswer(x) === normalizeAnswer(a.text));
   }
 }
 

@@ -18,8 +18,13 @@ import { L } from '../i18n';
 import '../lang/lang.css';
 
 const KO = COURSES.ko;
+const DE = COURSES.de;
 const go = (h: string) => { window.location.hash = h; };
+/** Til yo'li: til('ko') → #/til/ko, til('de', 'review') → #/til/de/review */
+const til = (id: string, sub?: string): string => '#/til/' + id + (sub ? '/' + sub : '');
 const HCHECK_PCT = 85;
+/** Nemis kursi ko'rinadimi: A1 tugagach `true` (hozir tayyorlanmoqda — hub'da «Tayyorlanmoqda»). Ichki ko'rik uchun: localStorage['bandly.de.preview']='1'. */
+const DE_LIVE = false || (typeof localStorage !== 'undefined' && (() => { try { return localStorage.getItem('bandly.de.preview') === '1'; } catch { return false; } })());
 
 /** #/til — tillar markazi; #/til/ko — kurs xaritasi; #/til/ko/<dars> — dars. */
 export default function Course({ hash }: { hash: string }) {
@@ -29,15 +34,16 @@ export default function Course({ hash }: { hash: string }) {
 function Screens({ hash }: { hash: string }) {
   const m = hash.match(/^#\/til(?:\/([a-z]{2}))?(?:\/([\w.-]+))?$/);
   const lang = m?.[1]; const lessonId = m?.[2];
+  const course = lang === 'ko' ? KO : lang === 'de' && DE_LIVE ? DE : null;
   if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={KO} />;
-  if (lang === 'ko' && lessonId === 'review') return <ReviewScreen course={KO} />;
+  if (course && lessonId === 'review') return <ReviewScreen course={course} />;
   if (lang === 'ko' && lessonId === 'placement') return <Placement course={KO} onDone={go} />;
   if (lang === 'ko' && lessonId === 'ref') return <Reference course={KO} onGo={go} />;
   if (lang === 'ko' && lessonId === 'mock') return <MockScreen course={KO} />;
   if (lang === 'ko' && lessonId === 'mock-full') return <MockScreen course={KO} full />;
-  if (lang === 'ko' && lessonId?.startsWith('exam-')) { const mod = KO.modules.find((x) => x.id === lessonId.slice(5)); if (mod && hasExam(KO, mod)) return <ExamScreen course={KO} mod={mod} />; }
-  if (lang === 'ko' && lessonId) { const l = lessonById(KO, lessonId); if (l) return <LessonScreen key={l.id} course={KO} lesson={l} />; }
-  if (lang === 'ko') return <CourseMap course={KO} />;
+  if (course && lessonId?.startsWith('exam-')) { const mod = course.modules.find((x) => x.id === lessonId.slice(5)); if (mod && hasExam(course, mod)) return <ExamScreen course={course} mod={mod} />; }
+  if (course && lessonId) { const l = lessonById(course, lessonId); if (l) return <LessonScreen key={l.id} course={course} lesson={l} />; }
+  if (course) return <CourseMap course={course} />;
   return <Hub />;
 }
 
@@ -88,18 +94,18 @@ function Hub() {
 function CourseMap({ course }: { course: LangCourse }) {
   const p = useMemo(() => loadProgress(course.id), [course]);
   const next = nextLesson(course, p);
-  const hangulDone = course.modules[0]!.lessons.every((l) => isDone(p, l.id));
+  const hangulDone = course.id !== 'ko' || course.modules[0]!.lessons.every((l) => isDone(p, l.id));
   return (
     <div className="lang-map">
       <section className="card page-head">
-        <h2 lang="ko">{course.nativeName} <span className="muted">· {L('Koreys tili')}</span></h2>
+        <h2 lang={course.id}>{course.nativeName} <span className="muted">· {course.id === 'ko' ? L('Koreys tili') : L('Nemis tili')}</span></h2>
         <p className="muted">{L('Har dars 6–10 daqiqa: yangi so‘zlar, eshitish, o‘qish va yozish. Mashqlar har safar yangicha tuziladi.')}</p>
-        {next && <button type="button" className="btn primary lg" onClick={() => go('#/til/ko/' + next.id)}>{isDone(p, next.id) ? L('Takrorlash') : L('Bugungi dars')}: {next.titleUz} <ArrowRight size={18} aria-hidden="true" /></button>}
-        {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go('#/til/ko/check')}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
+        {next && <button type="button" className="btn primary lg" onClick={() => go(til(course.id, next.id))}>{isDone(p, next.id) ? L('Takrorlash') : L('Bugungi dars')}: {next.titleUz} <ArrowRight size={18} aria-hidden="true" /></button>}
+        {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go(til(course.id, 'check'))}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
       </section>
-      <PlanCard course={course} />
-      <section className="card ref-link"><button type="button" className="btn" onClick={() => go('#/til/ko/ref')}>{L('Ma’lumotnoma: grammatika va lug‘at')} <ArrowRight size={16} aria-hidden="true" /></button></section>
-      <ReadinessCard course={course} />
+      {course.id === 'ko' && <PlanCard course={course} />}
+      {course.id === 'ko' && <section className="card ref-link"><button type="button" className="btn" onClick={() => go(til(course.id, 'ref'))}>{L('Ma’lumotnoma: grammatika va lug‘at')} <ArrowRight size={16} aria-hidden="true" /></button></section>}
+      {course.id === 'ko' && <ReadinessCard course={course} />}
       <ReviewCard course={course} />
       <SkillsCard course={course} />
       {course.modules.map((mod) => (
@@ -111,7 +117,7 @@ function CourseMap({ course }: { course: LangCourse }) {
               const open = isUnlocked(course, p, l.id); const done = isDone(p, l.id); const best = p.done[l.id]?.best;
               return (
                 <li key={l.id}>
-                  <button type="button" className={`lesson-row${done ? ' done' : ''}${open ? '' : ' locked'}`} disabled={!open} onClick={() => go('#/til/ko/' + l.id)}>
+                  <button type="button" className={`lesson-row${done ? ' done' : ''}${open ? '' : ' locked'}`} disabled={!open} onClick={() => go(til(course.id, l.id))}>
                     <span className="lr-ico" aria-hidden="true">{done ? <CheckCircle2 size={22} /> : open ? <Sparkles size={20} /> : <Lock size={18} />}</span>
                     <span className="lr-main"><b>{l.titleUz}</b><small>{l.canDoUz}</small></span>
                     <span className="lr-meta">{done ? `${best}%` : p.done[partKey(l.id)] ? `1/2 · ${L('davom eting')}` : `2 × 4 ${L('daq')}`}</span>
@@ -131,7 +137,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const [stage, setStage] = useState<'intro' | 'play' | 'between' | 'done'>('intro');
   const [ann, setAnn] = useState(readAnn);
   const [res, setRes] = useState<{ pct: number; passed: boolean; xp: number } | null>(null);
-  useEffect(() => { preloadAudio('ko'); }, []);
+  useEffect(() => { preloadAudio(course.id); }, [course.id]);
   // Dars ikki qismga bo'linadi (har biri ≈ 4 daqiqa): sessiya bir marta quriladi va ikkiga kesiladi
   const [plan, setPlan] = useState<{ parts: Exercise[][]; at: number; carry?: { ok: number; total: number }; first?: FinishResult } | null>(null);
   const begin = () => { unlockAudio(); const parts = splitSession(defaultSession(course, lesson)).filter((x) => x.length > 0); setPlan({ parts, at: 0 }); setStage('play'); };
@@ -139,10 +145,10 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const open = isUnlocked(course, p, lesson.id);
   const all = lessonsOf(course); const idx = all.findIndex((l) => l.id === lesson.id);
   const nxt = all[idx + 1];
-  if (!open) return <div className="card"><p>{L('Bu dars oldingi darsdan keyin ochiladi.')}</p><button type="button" className="btn" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
+  if (!open) return <div className="card"><p>{L('Bu dars oldingi darsdan keyin ochiladi.')}</p><button type="button" className="btn" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
   if (stage === 'play' && plan) {
     const two = plan.parts.length > 1;
-    return <Player key={plan.at} course={course} lesson={lesson} build={() => plan.parts[plan.at]!} part={two ? { n: (plan.at + 1) as 1 | 2, ...(plan.carry ? { carry: plan.carry } : {}) } : undefined} onExit={() => go('#/til/ko')}
+    return <Player key={plan.at} course={course} lesson={lesson} build={() => plan.parts[plan.at]!} part={two ? { n: (plan.at + 1) as 1 | 2, ...(plan.carry ? { carry: plan.carry } : {}) } : undefined} onExit={() => go(til(course.id))}
       onFinished={(r) => {
         if (two && plan.at === 0) { setPlan({ ...plan, carry: { ok: r.ok, total: r.total }, first: r }); setStage('between'); return; }
         setRes(r); setStage('done');
@@ -156,7 +162,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
         <p className="muted">{L('Yaxshi ish. Dam oling yoki davom eting: 2-qism ham taxminan 4 daqiqa.')}</p>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
           <button type="button" className="btn primary lg" onClick={() => { unlockAudio(); setPlan({ ...plan, at: 1 }); setStage('play'); }}>{L('2-qism')} <ArrowRight size={18} aria-hidden="true" /></button>
-          <button type="button" className="btn" onClick={() => go('#/til/ko')}>{L('Keyinroq')}</button>
+          <button type="button" className="btn" onClick={() => go(til(course.id))}>{L('Keyinroq')}</button>
         </div>
         <p className="muted small">{L('Keyinroq qaytsangiz, dars boshidan, lekin allaqachon o‘rganganlaringiz qisqaroq o‘tadi.')}</p>
       </div>
@@ -170,9 +176,9 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
         <p className="muted">{res.passed ? L('Siz endi: {0}', [lesson.canDoUz]) : L('Keyingi darsni ochish uchun kamida {0}% kerak.', [PASS_PCT])}</p>
         <p className="muted">{`+${res.xp}`} {'XP'}</p>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {res.passed && nxt && <button type="button" className="btn primary lg" onClick={() => go('#/til/ko/' + nxt.id)}>{L('Keyingi dars')} <ArrowRight size={18} aria-hidden="true" /></button>}
+          {res.passed && nxt && <button type="button" className="btn primary lg" onClick={() => go(til(course.id, nxt.id))}>{L('Keyingi dars')} <ArrowRight size={18} aria-hidden="true" /></button>}
           <button type="button" className="btn" onClick={() => { setRes(null); begin(); }}>{L('Qayta mashq')}</button>
-          <button type="button" className="btn" onClick={() => go('#/til/ko')}>{L('Xarita')}</button>
+          <button type="button" className="btn" onClick={() => go(til(course.id))}>{L('Xarita')}</button>
         </div>
       </div>
     );
@@ -180,12 +186,12 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const learned = isDone(p, lesson.id); // qayta kirganlarga tushuntirish yig'iq turadi
   const explain = lesson.blocks.map((b, k) => (
     <section className="card" key={k}>
-      {b.title && <h3><Annotated text={b.title} show={ann} /></h3>}
-      {b.body.map((t, j) => <p key={j}><Annotated text={t} show={ann} /></p>)}
+      {b.title && <h3><Annotated text={b.title} show={ann && course.id === 'ko'} /></h3>}
+      {b.body.map((t, j) => <p key={j}><Annotated text={t} show={ann && course.id === 'ko'} /></p>)}
     </section>
   ));
   const annToggle = (
-    <label className="ann-toggle"><input type="checkbox" checked={ann} onChange={(e) => { setAnn(e.target.checked); writeAnn(e.target.checked); }} /> {L('Koreyscha so‘zlar yonida o‘qilishini ko‘rsatish')}</label>
+    <label className="ann-toggle"><input type="checkbox" checked={ann} onChange={(e) => { setAnn(e.target.checked); writeAnn(e.target.checked); }} /> {course.id === 'ko' ? L('Koreyscha so‘zlar yonida o‘qilishini ko‘rsatish') : L('Nemischa so‘zlar yonida o‘qilishini ko‘rsatish')}</label>
   );
   const start = <button type="button" className="btn primary lg" onClick={begin}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>;
   return (
@@ -196,11 +202,11 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
         <p className="canDo"><Check size={18} aria-hidden="true" /> {L('Dars oxirida')}: {lesson.canDoUz}</p>
         {learned ? start : <p className="muted intro-hint">{L('Avval pastdagi qisqa tushuntirishni o‘qing (1–2 daqiqa), so‘ng mashqni boshlang.')}</p>}
       </section>
-      {lesson.blocks.length > 0 && annToggle}
+      {lesson.blocks.length > 0 && course.id === 'ko' && annToggle}
       {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}
       {lesson.dialog && (
         <section className="card"><h3>{L('Suhbat namunasi')}</h3>
-          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang="ko" className="d-ko">{d.tx}<button type="button" className="speak-btn ref-play" onClick={() => void playAudio('ko', d.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button></span><small>{d.read}</small><small className="muted">{d.uz}</small></li>)}</ul>
+          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang={course.id} className="d-ko">{d.tx}<button type="button" className="speak-btn ref-play" onClick={() => void playAudio(course.id, d.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button></span><small>{d.read}</small><small className="muted">{d.uz}</small></li>)}</ul>
         </section>
       )}
       {!learned && <section className="card intro-start">{start}</section>}
@@ -218,11 +224,11 @@ function HangulCheck({ course }: { course: LangCourse }) {
         <div className={`done-ring ${res.passed ? 'ok' : 'bad'}`}>{res.pct}%</div>
         <h2>{res.passed ? L('Hangul’ni bilasiz!') : L('Hangul’ni noldan o‘rganamiz')}</h2>
         <p className="muted">{res.passed ? L('Hangul darslari o‘tilgan deb belgilandi. 1-unitdan boshlaymiz.') : L('Natija 85% dan past. Hangul darslaridan boshlash sizga qulay bo‘ladi.')}</p>
-        <button type="button" className="btn primary lg" onClick={() => go('#/til/ko')}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" className="btn primary lg" onClick={() => go(til(course.id))}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
       </div>
     );
   }
-  return <Player course={course} lesson={lesson} passPct={HCHECK_PCT} build={() => hangulCheck(course, Math.random)} onExit={() => go('#/til/ko')}
+  return <Player course={course} lesson={lesson} passPct={HCHECK_PCT} build={() => hangulCheck(course, Math.random)} onExit={() => go(til(course.id))}
     onFinished={(r) => {
       if (r.pct >= HCHECK_PCT) { const ids = course.modules[0]!.lessons.map((l) => l.id); saveProgress(course.id, markDone(loadProgress(course.id), ids, r.pct, Date.now())); }
       setRes({ pct: r.pct, passed: r.pct >= HCHECK_PCT });
@@ -246,7 +252,7 @@ function ReviewCard({ course }: { course: LangCourse }) {
         <h3 id="rv-t">{L('Takrorlash')}</h3>
         <p className="muted">{ready ? L('{0} ta so‘z takrorlashni kutyapti — 3–5 daqiqa. Shu bilan ular uzoq xotirada qoladi.', [due + Math.min(weak, 4)]) : L('Hozircha takrorlash kerak emas. Yangi dars qiling — keyin yana chiqadi.')}</p>
       </div>
-      <button type="button" className={`btn${ready ? ' primary' : ''}`} disabled={!ready} onClick={() => go('#/til/ko/review')}>{L('Takrorlash')} <ArrowRight size={16} aria-hidden="true" /></button>
+      <button type="button" className={`btn${ready ? ' primary' : ''}`} disabled={!ready} onClick={() => go(til(course.id, 'review'))}>{L('Takrorlash')} <ArrowRight size={16} aria-hidden="true" /></button>
     </section>
   );
 }
@@ -278,15 +284,15 @@ function ReviewScreen({ course }: { course: LangCourse }) {
   const lesson: LangLesson = useMemo(() => ({ id: `${course.id}.review`, titleUz: L('Takrorlash'), canDoUz: '', minutes: 5, blocks: [], cards: [] }), [course]);
   const build = () => buildReview({ course, progress: loadProgress(course.id), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() });
   const probe = useMemo(() => build().length, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!probe) return <div className="card lang-done"><h2>{L('Hozircha takrorlash kerak emas')}</h2><button type="button" className="btn primary" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
-  if (stage === 'play') return <Player course={course} lesson={lesson} build={build} passPct={0} onExit={() => go('#/til/ko')} onFinished={(r) => { setRes(r); setStage('done'); }} />;
+  if (!probe) return <div className="card lang-done"><h2>{L('Hozircha takrorlash kerak emas')}</h2><button type="button" className="btn primary" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
+  if (stage === 'play') return <Player course={course} lesson={lesson} build={build} passPct={0} onExit={() => go(til(course.id))} onFinished={(r) => { setRes(r); setStage('done'); }} />;
   return (
     <div className="card lang-done">
       <div className={`done-ring ${(res?.pct ?? 0) >= 70 ? 'ok' : 'bad'}`}>{res?.pct}%</div>
       <h2>{L('Takrorlash tugadi!')}</h2>
       <p className="muted">{(res?.pct ?? 0) >= 70 ? L('Zo‘r! So‘zlar xotirangizda mustahkamlandi.') : L('Qiyin so‘zlar yaqin kunlarda yana chiqadi — shunda esda qoladi.')}</p>
       <p className="muted">{`+${res?.xp ?? 0}`} {'XP'}</p>
-      <button type="button" className="btn primary lg" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button>
+      <button type="button" className="btn primary lg" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button>
     </div>
   );
 }
@@ -301,7 +307,7 @@ function PlanCard({ course }: { course: LangCourse }) {
         <h3 id="pl-t">{L('Shaxsiy reja tuzing')}</h3>
         <p className="muted">{L('3–4 daqiqalik test sizni to‘g‘ri joydan boshlaydi, kunlik vaqt va maqsadingizga mos reja tuziladi. Noldan boshlasangiz — testsiz.')}</p>
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-          <button type="button" className="btn primary" onClick={() => go('#/til/ko/placement')}>{L('Reja tuzish')} <ArrowRight size={16} aria-hidden="true" /></button>
+          <button type="button" className="btn primary" onClick={() => go(til(course.id, 'placement'))}>{L('Reja tuzish')} <ArrowRight size={16} aria-hidden="true" /></button>
           <button type="button" className="btn" onClick={() => { savePlan(course.id, { goal: 'daily', minutes: 15, at: Date.now(), startLesson: null, tested: false }, null, Date.now()); window.location.reload(); }}>{L('Boshidan boshlayman')}</button>
         </div>
       </section>
@@ -315,7 +321,7 @@ function PlanCard({ course }: { course: LangCourse }) {
       <h3 id="pl-t">{min >= plan.minutes ? L('Bugungi maqsad bajarildi!') : L('Bugungi maqsad')}</h3>
       <div className="pbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Bugungi maqsad')}><i style={{ width: `${pct}%` }} /></div>
       <p className="muted">{min >= plan.minutes ? L('Zo‘r! Yana mashq qilsangiz — yaxshi, qilmasangiz ham seriyangiz saqlanadi.') : L('Bugun: {0} / {1} daqiqa', [min, plan.minutes])}{streak > 0 ? ` · ${L('Seriya: {0} kun', [streak])}` : ''}</p>
-      <button type="button" className="link-btn" onClick={() => go('#/til/ko/placement')}>{L('Rejani o‘zgartirish yoki testni qayta topshirish')}</button>
+      <button type="button" className="link-btn" onClick={() => go(til(course.id, 'placement'))}>{L('Rejani o‘zgartirish yoki testni qayta topshirish')}</button>
     </section>
   );
 }
@@ -325,7 +331,7 @@ function ExamRow({ course, mod }: { course: LangCourse; mod: LangModule }) {
   const p = useMemo(() => loadProgress(course.id), [course]);
   const open = examOpen(p, mod); const done = examDone(p, mod.id); const best = p.done[examId(mod.id)]?.best;
   return (
-    <button type="button" className={`lesson-row exam-row${done ? ' done' : ''}${open ? '' : ' locked'}`} disabled={!open} onClick={() => go('#/til/ko/exam-' + mod.id)}>
+    <button type="button" className={`lesson-row exam-row${done ? ' done' : ''}${open ? '' : ' locked'}`} disabled={!open} onClick={() => go(til(course.id, 'exam-' + mod.id))}>
       <span className="lr-ico" aria-hidden="true">{done ? <CheckCircle2 size={22} /> : open ? <Sparkles size={20} /> : <Lock size={18} />}</span>
       <span className="lr-main"><b>{L('Unit nazorati')}</b><small>{open ? L('Unitdagi hamma darslardan aralash test. O‘tish: 70%.') : L('Avval shu unitning hamma darslarini o‘ting.')}</small></span>
       <span className="lr-meta">{done ? `${best}%` : open ? L('5 daq') : ''}</span>
@@ -337,19 +343,19 @@ function ExamRow({ course, mod }: { course: LangCourse; mod: LangModule }) {
 function ExamScreen({ course, mod }: { course: LangCourse; mod: LangModule }) {
   const [res, setRes] = useState<{ pct: number; passed: boolean } | null>(null);
   const lesson: LangLesson = useMemo(() => ({ id: examId(mod.id), titleUz: L('Unit nazorati'), canDoUz: '', minutes: 5, blocks: [], cards: [] }), [mod]);
-  if (!examOpen(loadProgress(course.id), mod)) return <div className="card lang-done"><h2>{L('Nazorat hali yopiq')}</h2><p className="muted">{L('Avval shu unitning hamma darslarini o‘ting.')}</p><button type="button" className="btn primary" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
+  if (!examOpen(loadProgress(course.id), mod)) return <div className="card lang-done"><h2>{L('Nazorat hali yopiq')}</h2><p className="muted">{L('Avval shu unitning hamma darslarini o‘ting.')}</p><button type="button" className="btn primary" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
   if (res) {
     return (
       <div className="card lang-done">
         <div className={`done-ring ${res.passed ? 'ok' : 'bad'}`}>{res.pct}%</div>
         <h2>{res.passed ? L('Unit nazoratidan o‘tdingiz!') : L('Hali tayyor emas')}</h2>
         <p className="muted">{res.passed ? L('Bu unit mustahkam. Keyingisiga o‘ting.') : L('O‘tish uchun 70% kerak. Unit darslarini yana bir bor mashq qiling va qayta urinib ko‘ring.')}</p>
-        <button type="button" className="btn primary lg" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')} <ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" className="btn primary lg" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')} <ArrowRight size={18} aria-hidden="true" /></button>
         {!res.passed && <button type="button" className="btn" onClick={() => setRes(null)}>{L('Qayta urinish')}</button>}
       </div>
     );
   }
-  return <Player course={course} lesson={lesson} quiet passPct={EXAM_PASS_PCT} build={() => examItems(course, mod, Math.random)} onExit={() => go('#/til/ko')}
+  return <Player course={course} lesson={lesson} quiet passPct={EXAM_PASS_PCT} build={() => examItems(course, mod, Math.random)} onExit={() => go(til(course.id))}
     onFinished={(r) => { if (r.pct >= EXAM_PASS_PCT) saveProgress(course.id, markDone(loadProgress(course.id), [examId(mod.id)], r.pct, Date.now())); track('lang_exam_ko'); setRes({ pct: r.pct, passed: r.pct >= EXAM_PASS_PCT }); }} />;
 }
 
@@ -375,10 +381,10 @@ function ReadinessCard({ course }: { course: LangCourse }) {
         : (r.ready ? L('Siz kundalik oddiy vaziyatlarda o‘zingizni tushuntira olasiz. Keyingi bosqich — A2. Eslatma: bu o‘z-o‘zini baholash, rasmiy imtihon emas.') : L('A1 — boshlang‘ich daraja: tanishuv, sanash, do‘kon, yo‘l va ish joyidagi eng zarur gaplar. Rasmiy imtihon (EPS-TOPIK) uchun keyingi bosqichlar ham kerak bo‘ladi.'))}</p>
       <div className="mock-row">
         {mockOpen(course, p)
-          ? <button type="button" className="btn" onClick={() => go('#/til/ko/mock')}>{L('EPS-TOPIK mashq testi')}{mockBest ? ` · ${L('eng yaxshi')}: ${Math.round(mockBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
+          ? <button type="button" className="btn" onClick={() => go(til(course.id, 'mock'))}>{L('EPS-TOPIK mashq testi')}{mockBest ? ` · ${L('eng yaxshi')}: ${Math.round(mockBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
           : <p className="muted">{L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p>}
         {mockOpen(course, p) && (mockFullOpen(course, p)
-          ? <button type="button" className="btn" onClick={() => go('#/til/ko/mock-full')}>{L('To‘liq mashq testi (50 savol)')}{fullBest ? ` · ${L('eng yaxshi')}: ${Math.round(fullBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
+          ? <button type="button" className="btn" onClick={() => go(til(course.id, 'mock-full'))}>{L('To‘liq mashq testi (50 savol)')}{fullBest ? ` · ${L('eng yaxshi')}: ${Math.round(fullBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
           : <p className="muted">{L('To‘liq mashq testi (50 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS])}</p>)}
       </div>
     </section>
@@ -394,7 +400,7 @@ function MockScreen({ course, full = false }: { course: LangCourse; full?: boole
   const mk = (id: string): LangLesson => ({ id, titleUz: id.endsWith('listen') ? L('Tinglash') : L('O‘qish'), canDoUz: '', minutes: 5, blocks: [], cards: [] });
   const listenLesson = useMemo(() => mk(`${ID}.listen`), []); // eslint-disable-line react-hooks/exhaustive-deps
   const readLesson = useMemo(() => mk(`${ID}.read`), []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (full ? !mockFullOpen(course, p0) : !mockOpen(course, p0)) return <div className="card lang-done"><h2>{L('Test hali yopiq')}</h2><p className="muted">{full ? L('To‘liq mashq testi (50 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS]) : L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p><button type="button" className="btn primary" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')}</button></div>;
+  if (full ? !mockFullOpen(course, p0) : !mockOpen(course, p0)) return <div className="card lang-done"><h2>{L('Test hali yopiq')}</h2><p className="muted">{full ? L('To‘liq mashq testi (50 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS]) : L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p><button type="button" className="btn primary" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
   if (stage === 'intro') {
     return (
       <div className="card lang-done">
@@ -405,8 +411,8 @@ function MockScreen({ course, full = false }: { course: LangCourse; full?: boole
       </div>
     );
   }
-  if (stage === 'listen') return <Player key="listen" course={course} lesson={listenLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'listen', Math.random, N)} onExit={() => go('#/til/ko')} onFinished={(r) => { setPcts((x) => ({ ...x, listen: r.pct })); setStage('read'); }} />;
-  if (stage === 'read') return <Player key="read" course={course} lesson={readLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'read', Math.random, N)} onExit={() => go('#/til/ko')} onFinished={(r) => {
+  if (stage === 'listen') return <Player key="listen" course={course} lesson={listenLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'listen', Math.random, N)} onExit={() => go(til(course.id))} onFinished={(r) => { setPcts((x) => ({ ...x, listen: r.pct })); setStage('read'); }} />;
+  if (stage === 'read') return <Player key="read" course={course} lesson={readLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'read', Math.random, N)} onExit={() => go(til(course.id))} onFinished={(r) => {
     const total = mockScore(pcts.listen, r.pct); const avg = (pcts.listen + r.pct) / 2;
     saveProgress(course.id, markDone(loadProgress(course.id), [ID], avg, Date.now())); track('lang_mock_ko');
     setPcts((x) => ({ ...x, read: r.pct })); void total; setStage('done');
@@ -420,7 +426,7 @@ function MockScreen({ course, full = false }: { course: LangCourse; full?: boole
       <ul className="ready-list"><li>{L('Tinglash')}: {Math.round(pcts.listen)}%</li><li>{L('O‘qish')}: {Math.round(pcts.read)}%</li></ul>
       <p className="muted">{weak}</p>
       <p className="muted">{L('Bu mashq testi: rasmiy imtihonda savollar boshqacha va murakkabroq bo‘ladi.')}</p>
-      <button type="button" className="btn primary lg" onClick={() => go('#/til/ko')}>{L('Xaritaga qaytish')} <ArrowRight size={18} aria-hidden="true" /></button>
+      <button type="button" className="btn primary lg" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')} <ArrowRight size={18} aria-hidden="true" /></button>
       <button type="button" className="btn" onClick={() => { setPcts({ listen: 0, read: 0 }); setStage('intro'); }}>{L('Qayta urinish')}</button>
     </div>
   );
