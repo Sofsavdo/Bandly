@@ -136,14 +136,14 @@ export function helpMsg(chatId: number, tr: Tr): Record<string, unknown> {
     chat_id: chatId,
     text: [
       tr('Buyruqlar:'),
-      `/start — ${tr('boshlash')}`, `/app — ${tr('ilovani ochish')}`, `/ilova — ${tr('ilovani telefonga o‘rnatish')}`, `/level — ${tr('darajani aniqlash')}`, `/mock — ${tr('bepul mock test')}`, `/coach — ${tr('Sellzen')}`,
+      `/start — ${tr('boshlash')}`, `/app — ${tr('ilovani ochish')}`, `/ilova — ${tr('ilovani telefonga o‘rnatish')}`, `/level — ${tr('darajani aniqlash')}`, `/mock — ${tr('bepul mock test')}`, `/coach — ${tr('Sellzen')}`, `/korean — ${tr('koreys tili kursi')}`,
       `/remind — ${tr('kunlik eslatmani yoqish')}`, `/stop — ${tr('eslatmani o‘chirish')}`, `/parol — ${tr('parolni tiklash (telefon raqam bilan kirsangiz)')}`,
       '', tr('Savol bo‘lsa, shu yerga yozing — jamoamiz javob beradi.'),
     ].join('\n'),
   };
 }
 
-const ROUTES: Record<string, string> = { app: '/', level: '/placement', mock: '/mocks', coach: '/coach', games: '/games' };
+const ROUTES: Record<string, string> = { app: '/', level: '/placement', mock: '/mocks', coach: '/coach', games: '/games', korean: '/til/ko' };
 
 /** Kanal obunasi tekshiriladi (telefon raqam endi birinchi qadamda so'ralmaydi: avval qiymat — daraja testi, raqam keyin). */
 async function gate(d: BotDeps, chatId: number, from: TgFrom, tr: Tr): Promise<boolean> {
@@ -218,7 +218,7 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
   }
   const text = (m.text ?? '').trim();
   const cmd = text.match(/^\/([a-z]+)(?:@\w+)?(?:\s+(\S+))?/i);
-  const name = cmd?.[1]?.toLowerCase();
+  const rawName = cmd?.[1]?.toLowerCase(); const name = rawName === 'koreys' ? 'korean' : rawName; // /koreys — /korean taxallusi
   if (name === 'stop' || name === 'remind') {
     const hour = name === 'remind' && /^\d{1,2}$/.test(cmd?.[2] ?? '') ? Number(cmd![2]) : null;
     if (hour !== null) {

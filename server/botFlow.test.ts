@@ -122,3 +122,18 @@ console.log('botFlow: OK');
   await handleBot({ callback_query: { id: 'q9', from: { id: 5, first_name: 'Ali' }, data: `login:${'a'.repeat(32)}`, message: { message_id: 3, chat: { id: 5 } } } }, h.d);
   assert.deepEqual(h.calls.map((c) => c.m), ['answerCallbackQuery'], 'login: callback e’tiborsiz');
 }
+
+// /korean (va /koreys): koreys kursini Mini App ichida ochadi; yordam va menyuda ko'rsatilgan
+{
+  const h = harness({ member: true, phone: true });
+  for (const cmd of ['/korean', '/koreys']) {
+    h.calls.length = 0;
+    await handleBot(msg(cmd), h.d);
+    const sent = h.calls.find((c) => c.m === 'sendMessage')!;
+    const btn = sent.b.reply_markup.inline_keyboard[0][0];
+    assert.equal(btn.web_app.url, 'https://sellzen.uz/?tg=1&r=%2Ftil%2Fko', `${cmd}: koreys kursi Mini App da ochiladi`);
+  }
+  h.calls.length = 0; await handleBot(msg('/help'), h.d);
+  assert.match(String(h.calls[0]!.b.text), /\/korean/, '/help da /korean bor');
+}
+console.log('botFlow.test (/korean): OK');
