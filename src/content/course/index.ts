@@ -12,8 +12,16 @@ import { UNIT9 } from './ko/unit9';
 import { UNIT10 } from './ko/unit10';
 import { UNIT11 } from './ko/unit11';
 import { UNIT12 } from './ko/unit12';
+import { UNIT13 } from './ko/unit13';
+import { UNIT14 } from './ko/unit14';
+import { UNIT15 } from './ko/unit15';
+import { UNIT16 } from './ko/unit16';
+import { UNIT17 } from './ko/unit17';
+import { UNIT18 } from './ko/unit18';
+import { UNIT19 } from './ko/unit19';
+import { UNIT20 } from './ko/unit20';
 
-export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'beta', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
+export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'beta', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12, UNIT13, UNIT14, UNIT15, UNIT16, UNIT17, UNIT18, UNIT19, UNIT20].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
 export const COURSES: Record<LangId, LangCourse> = { ko: KO };
 export const lessonsOf = (c: LangCourse): LangLesson[] => c.modules.flatMap((m) => m.lessons);
 export const lessonById = (c: LangCourse, id: string): LangLesson | undefined => lessonsOf(c).find((l) => l.id === id);

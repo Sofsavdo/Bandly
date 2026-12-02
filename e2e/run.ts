@@ -445,7 +445,7 @@ try {
     const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
     await c.p.goto(`${base}/#/til/ko`);
     await c.p.getByRole('heading', { name: /A1 daraja tayyorligi/ }).waitFor({ timeout: 10000 });
-    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 12, '12 ta unit nazorati qatori (8 ta A1 + 4 ta A2)');
+    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 20, '20 ta unit nazorati qatori (8 ta A1 + 12 ta A2)');
     assert.equal(await c.p.locator('.exam-row:not(.locked)').count(), 2, '1- va 2-unit nazorati ochiq, qolganlari yopiq');
     await rows.first().click(); await c.p.waitForURL(/#\/til\/ko\/exam-ko\.u1$/);
     await c.p.locator('.player').waitFor({ timeout: 8000 });
@@ -461,6 +461,30 @@ try {
     const t = await c.p.locator('.lang-done').innerText();
     assert.match(t, /Hali tayyor emas|Unit nazoratidan o‘tdingiz!/);
     const xp = await c.p.evaluate(() => localStorage.getItem('bandly.xpq.v1')); assert.ok(!xp || xp === '[]', 'nazorat XP bermaydi');
+    await c.ctx.close();
+  });
+
+  await step('KO-5. Koreys kursi: EPS-TOPIK mashq testi — yopiq (20 darsgacha), keyin tinglash + o‘qish, taxminiy ball 200 dan, eng yaxshi natija saqlanadi', async () => {
+    const mkSeed = (n: number) => { const ids = ['ko.h1', 'ko.h2', 'ko.h3', 'ko.h4', 'ko.h5', 'ko.h6', 'ko.h7', 'ko.h8', 'ko.u1l1', 'ko.u1l2', 'ko.u1l3', 'ko.u2l1', 'ko.u2l2', 'ko.u2l3', 'ko.u3l1', 'ko.u3l2', 'ko.u3l3', 'ko.u4l1', 'ko.u4l2', 'ko.u4l3', 'ko.u5l1'].slice(0, n); const done: Record<string, { n: number; best: number; at: number }> = {}; for (const id of ids) done[id] = { n: 1, best: 90, at: 1 }; return { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) }; };
+    // 1) 10 ta dars: test yopiq
+    let c = await uaPage(UA.android, { seed: mkSeed(10) });
+    await c.p.goto(`${base}/#/til/ko`); await c.p.getByRole('heading', { name: /A1 daraja tayyorligi/ }).waitFor({ timeout: 10000 });
+    assert.match(await c.p.locator('.lang-ready').innerText(), /20 ta dars o‘tilgach ochiladi/);
+    await c.p.goto(`${base}/#/til/ko/mock`); await c.p.getByRole('heading', { name: 'Test hali yopiq' }).waitFor({ timeout: 8000 }); await c.ctx.close();
+    // 2) 21 ta dars: ochiq, ikki bo'lim
+    c = await uaPage(UA.android, { seed: mkSeed(21) });
+    await c.p.goto(`${base}/#/til/ko`); await c.p.locator('.lang-ready .mock-row .btn').click(); await c.p.waitForURL(/#\/til\/ko\/mock$/);
+    await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    let guard = 0, picks = 0;
+    while (guard++ < 120 && !(await c.p.locator('.lang-done').count())) {
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); picks++; await c.p.waitForTimeout(40); continue; }
+      await c.p.waitForTimeout(80);
+    }
+    assert.ok(picks >= 28, `30 savol javoblandi: ${picks}`);
+    const t = await c.p.locator('.lang-done').innerText(); assert.match(t, /Taxminiy ball: \d+\/200/); assert.match(t, /Tinglash: \d+%/); assert.match(t, /O‘qish: \d+%/);
+    const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { done: Record<string, { best: number }> } };
+    assert.ok(saved.ko?.done['mock.eps'] !== undefined, 'natija saqlangan');
+    const xp = await c.p.evaluate(() => localStorage.getItem('bandly.xpq.v1')); assert.ok(!xp || xp === '[]', 'mashq testi XP bermaydi');
     await c.ctx.close();
   });
 

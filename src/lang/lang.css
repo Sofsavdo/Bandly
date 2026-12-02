@@ -145,3 +145,4 @@
 .ready-list li { padding: 8px 12px; border-radius: var(--r-sm); background: var(--surface-2); }
 .ready-list li.ok { background: var(--green-50); color: var(--ink); font-weight: 600; }
 .exam-row { margin-top: 10px; border-style: dashed; }
+.mock-row { margin-top: 12px; }

@@ -13,7 +13,13 @@ const CROSS: [RegExp, string][] = [
   [/myot sh/g, 'myot ssh'], [/aho‘p sh/g, 'aho‘p ssh'],         // 몇 시, 아홉 시: ㅅ qattiqlashadi
   [/mo‘t gayo‘/g, 'mo‘t kkayo‘'], [/mo‘t heyo‘/g, 'mo‘t teyo‘'],   // 못 가요, 못 해요
   [/mo‘t mogoyo‘/g, 'mo‘n mogoyo‘'], [/mo‘t jayo‘/g, 'mo‘t jjayo‘'], // 못 먹어요 (ㅁ oldidan ㄴ), 못 자요
-  [/(l) goyeyo‘/g, '$1 kkoyeyo‘'],                               // -ㄹ 거예요: ㄱ qattiq
+  [/(l) goyeyo‘/g, '$1 kkoyeyo‘'],
+  [/(l)geyo‘/g, '$1kkeyo‘'],                                     // -ㄹ게요: ㄱ qattiq (할게요 → halkkeyo‘)
+  [/(l) su (isso|opsso)/g, '$1 ssu $2'],                          // -ㄹ 수 있어요/없어요
+  [/(l) got gatayo‘/g, '$1 kkot kkatayo‘'],                       // -ㄹ 것 같아요
+  [/myot ho‘son/g, 'myoto‘son'], [/myot sal/g, 'myot ssal'], [/myot nyon/g, 'myonnyon'], // 몇 호선 / 몇 살 / 몇 년
+  [/shichongyog/g, 'shichongnyog'], [/iljui/g, 'iljjui'],        // 시청역 (ㄴ-qo'shilishi), 일주일
+  [/yolshimhi/g, 'yolsshimhi'], [/butakdïrimnida/g, 'butakttïrimnida'], // 열심히, 부탁드립니다                               // -ㄹ 거예요: ㄱ qattiq
 ];
 /** So'z/ibora o'qilishi: qo'lda tuzatish bo'lsa shu, bo'lmasa yozilishdan hosil qilinadi. So'zlar chegarasi qoidalari — `CROSS`. */
 export const rd = (tx: string): string => READ_FIX[tx] ?? CROSS.reduce((t, [re, to]) => t.replace(re, to), pronounce(tx));
