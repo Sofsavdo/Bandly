@@ -915,7 +915,7 @@ try {
     let typed = 0, guard = 0;
     while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
-      if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
+      if (await c.p.locator('.lang-between').count()) { await c.p.waitForTimeout(150); const over = await c.p.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight); assert.ok(over <= 2, `1-qism natija sahifasi skrol bo‘lmasligi kerak (ortiqcha ${over}px)`); await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
       if (await c.p.locator('.latin-in').count()) {
         typed++; assert.equal(await c.p.locator('.latin-keys .jamo-key').count(), 4, 'ä ö ü ß tugmalari');
@@ -939,7 +939,8 @@ try {
       const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
       await c.p.waitForTimeout(80);
     }
-    await c.p.locator('.lang-done').waitFor({ timeout: 5000 });
+    await c.p.locator('.lang-done').waitFor({ timeout: 5000 }); await c.p.waitForTimeout(150);
+    const overDone = await c.p.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight); assert.ok(overDone <= 2, `dars natijasi sahifasi skrol bo‘lmasligi kerak (ortiqcha ${overDone}px)`);
     assert.ok(typed >= 1, 'lotin yozuvi kiritish mashqi bor');
     assert.ok(audio.length >= 5, `nemis audio fayllari yuklandi (${audio.length})`); assert.deepEqual(bad, [], 'nemis audio 404 emas');
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { de?: { done: Record<string, unknown> } };

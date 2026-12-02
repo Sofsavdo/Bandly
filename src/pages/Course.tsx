@@ -16,6 +16,7 @@ import { playAudio, preloadAudio, unlockAudio } from '../lang/audio';
 import type { Exercise, LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
 import { track } from '../lib/track';
 import { L } from '../i18n';
+import { Flag } from '../components/Flags';
 import '../lang/lang.css';
 
 const KO = COURSES.ko;
@@ -55,20 +56,19 @@ const pctOf = (c: LangCourse): number => { const p = loadProgress(c.id); const l
 
 /** Tez kunda chiqadigan tillar. Nemis tili ochiq (Beta); rus, turk, arab — tez kunda. «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
 const SOON = [
-  { code: 'ru', flag: 'РУ', lang: 'ru', title: () => L('Rus tili'), desc: () => L('Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha, grammatika va xatosiz yozish bilan. Tez kunda.'), chip: () => L('Tez kunda') },
-  { code: 'tr', flag: 'TR', lang: 'tr', title: () => L('Turk tili'), desc: () => L('Kundalik gaplashuv, o‘qish va sertifikat imtihoniga tayyorgarlik. Tez kunda.'), chip: () => L('Tez kunda') },
-  { code: 'ar', flag: 'ع', lang: 'ar', title: () => L('Arab tili'), desc: () => L('Harflar va o‘qish, ish va safar uchun kundalik iboralar. Tez kunda.'), chip: () => L('Tez kunda') },
+  { code: 'ru', lang: 'ru', title: () => L('Rus tili'), chip: () => L('Tez kunda') },
+  { code: 'tr', lang: 'tr', title: () => L('Turk tili'), chip: () => L('Tez kunda') },
+  { code: 'ar', lang: 'ar', title: () => L('Arab tili'), chip: () => L('Tez kunda') },
 ] as const;
 
-function SoonCard({ code, flag, lang, title, desc, chip }: (typeof SOON)[number]) {
+function SoonCard({ code, title, chip }: (typeof SOON)[number]) {
   const key = `bandly.langwait.${code}`;
   const [waited, setWaited] = useState(() => { try { return localStorage.getItem(key) === '1'; } catch { return false; } });
   return (
     <section className="card lang-card soon" aria-labelledby={`${code}-t`}>
-      <div className="lang-flag" lang={lang} aria-hidden="true">{flag}</div>
+      <Flag code={code} className="lang-flagimg" />
       <div className="lang-main">
         <h3 id={`${code}-t`}>{title()} <span className="chip">{chip()}</span></h3>
-        <p className="muted">{desc()}</p>
       </div>
       <button type="button" className="btn" disabled={waited} onClick={() => { track(`lang_waitlist_${code}`); try { localStorage.setItem(key, '1'); } catch { /* xotira yopiq */ } setWaited(true); }}>{waited ? <><Check size={16} aria-hidden="true" /> {L('Qayd etildi')}</> : L('Xabar bering')}</button>
     </section>
@@ -79,22 +79,22 @@ function Hub() {
   const pct = pctOf(KO);
   return (
     <div className="lang-hub">
-      <section className="card page-head"><h2>{L('Chet tillari')}</h2><p className="muted">{L('Ingliz tilidan tashqari: noldan boshlab o‘qish, tinglash, gapirish va yozish. Har kuni 10–15 daqiqa.')}</p></section>
+      <section className="card page-head"><h2>{L('Chet tillari')}</h2><p className="muted">{L('Har kuni 10–15 daqiqa: o‘qish, tinglash, gapirish, yozish.')}</p></section>
       <section className="card lang-card" aria-labelledby="ko-t">
-        <div className="lang-flag" lang="ko" aria-hidden="true">한</div>
+        <Flag code="ko" className="lang-flagimg" />
         <div className="lang-main">
           <h3 id="ko-t">{L('Koreys tili')} <span className="chip">{L('Beta')}</span></h3>
-          <p className="muted">{L('Hangul’dan A2 gacha: {0} ta dars, ma’lumotnoma va EPS-TOPIK mashq testi. O‘zbek tiliga o‘xshash tuzilma asosida tushuntiriladi.', [lessonsOf(KO).length])}</p>
+          <p className="muted">{L('Hangul’dan A2 gacha · {0} ta dars', [lessonsOf(KO).length])}</p>
           <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pct}%` }} /></div>
         </div>
         <button type="button" className="btn primary" onClick={() => { track('lang_view_ko'); go('#/til/ko'); }}>{pct ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
       </section>
       {DE_LIVE && (
         <section className="card lang-card" aria-labelledby="de-t">
-          <div className="lang-flag" lang="de" aria-hidden="true">{'DE'}</div>
+          <Flag code="de" className="lang-flagimg" />
           <div className="lang-main">
             <h3 id="de-t">{L('Nemis tili')} <span className="chip">{L('Beta')}</span></h3>
-            <p className="muted">{L('Noldan A2 gacha: {0} ta dars. Qo‘shimcha kasb modullari: qurilish, haydovchi, oshxona, hamshiralik. B1 tayyorlanmoqda.', [lessonsOf(DE).length])}</p>
+            <p className="muted">{L('Noldan A2 gacha · {0} ta dars · kasb modullari', [lessonsOf(DE).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(DE)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(DE)}%` }} /></div>
           </div>
           <button type="button" className="btn primary" onClick={() => { track('lang_view_de'); go('#/til/de'); }}>{pctOf(DE) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
@@ -102,10 +102,10 @@ function Hub() {
       )}
       {RU_LIVE && (
         <section className="card lang-card" aria-labelledby="ru-t">
-          <div className="lang-flag" lang="ru" aria-hidden="true">{'РУ'}</div>
+          <Flag code="ru" className="lang-flagimg" />
           <div className="lang-main">
             <h3 id="ru-t">{L('Rus tili')} <span className="chip">{L('Beta')}</span></h3>
-            <p className="muted">{L('Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha ({0} ta dars). Grammatika va xatosiz yozish ham bor.', [lessonsOf(RU).length])}</p>
+            <p className="muted">{L('Kirill alifbosidan · {0} ta dars', [lessonsOf(RU).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(RU)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(RU)}%` }} /></div>
           </div>
           <button type="button" className="btn primary" onClick={() => { track('lang_view_ru'); go('#/til/ru'); }}>{pctOf(RU) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>

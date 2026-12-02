@@ -1,12 +1,13 @@
 import { ArrowRight } from 'lucide-react';
 import { L } from '../i18n';
+import { Flag, type FlagCode } from './Flags';
 
 /** Chet tillari kartochkasi (bosh sahifa va landing): ingliz tilidan tashqari kurslarga bir bosishda o'tish. Kurs kodi alohida bo'lakda, bosilganda yuklanadi. */
-const TILES = [
-  { code: 'de', flag: 'DE', name: () => L('Nemis tili'), sub: () => L('Ish va Ausbildung uchun') },
-  { code: 'ko', flag: '한', name: () => L('Koreys tili'), sub: () => L('EPS-TOPIK va kundalik') },
-  { code: 'ru', flag: 'РУ', name: () => L('Rus tili'), sub: () => L('Erkin gapirish') },
-] as const;
+const TILES: { code: FlagCode; name: () => string }[] = [
+  { code: 'de', name: () => L('Nemis tili') },
+  { code: 'ko', name: () => L('Koreys tili') },
+  { code: 'ru', name: () => L('Rus tili') },
+];
 
 export function LangCard() {
   return (
@@ -15,13 +16,11 @@ export function LangCard() {
       <div className="ls-row">
         {TILES.map((t) => (
           <a key={t.code} className="ls-tile" href={`#/til/${t.code}`}>
-            <span className="lp-flag" aria-hidden="true">{t.flag}</span>
+            <Flag code={t.code} />
             <b>{t.name()}</b>
-            <small>{t.sub()}</small>
           </a>
         ))}
       </div>
-      <p className="ls-note muted">{L('Beta: hozircha bepul. Har kuni 10 daqiqa, o‘zbekcha tushuntirish bilan.')}</p>
     </section>
   );
 }

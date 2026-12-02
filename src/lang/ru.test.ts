@@ -90,8 +90,9 @@ for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
     if (e.kind === 'match') for (const pr of e.pairs) assert.ok(shown.has(pr.id), `${l.id}: juftlashda tanishtirilmagan ${pr.id}`);
     if (e.kind === 'pick' && e.mode !== 'comp') {
       assert.equal(new Set(e.options).size, e.options.length, `${l.id}: variantlar noyob`);
-      const ok = new Set([...shown.values()].map((c) => answerOf(e.mode, c)));
-      assert.ok(e.options.every((o) => ok.has(o)), `${l.id} (urug' ${sd}): ${i}-qadamda tanishtirilmagan variant`);
+      const nz = (t: string): string => t.replace(/[.!?…]+$/u, '').toLocaleLowerCase();
+      const ok = new Set([...shown.values()].map((c) => nz(answerOf(e.mode, c))));
+      assert.ok(e.options.every((o) => ok.has(nz(o))), `${l.id} (urug' ${sd}): ${i}-qadamda tanishtirilmagan variant`);
       assert.equal(grade(e, { pick: e.answer }), true);
     }
     if (e.kind === 'type') { typed++; assert.equal(grade(e, { text: plainRu(e.answer) }), true, 'urg‘u belgisisiz yozilgan javob to‘g‘ri'); assert.equal(grade(e, { text: plainRu(e.answer).toUpperCase().replace(/Ё/g, 'Е') }), true); assert.match(plainRu(e.answer), /^[А-Яа-яЁё]+$/); }

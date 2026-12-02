@@ -40,17 +40,27 @@ function distractors(card: Card, mode: PickMode, pool: Card[], rnd: Rnd, n: numb
   const rest = shuffle(same.filter((p) => p.id !== card.id && p.kind !== card.kind), rnd);
   // Bo'g'in o'qishda eng foydali chalg'ituvchi: bir xil undosh yoki bir xil unlili bo'g'inlar
   const near = card.kind === 'syllable' ? shuffle(pool.filter((p) => { const a = decompose(card.tx), b = decompose(p.tx); return p.id !== card.id && !!a && !!b && (a.cho === b.cho || a.jung === b.jung); }), rnd) : [];
+  // Javobga uzunligi (so'zlar soni) o'xshash variantlar oldin: gap va bitta so'z aralashsa, uzunlikning o'zi javobni oshkor qiladi
+  const closer = (list: Card[]): Card[] => { const w = (t: string): number => t.trim().split(/\s+/).length; const base = w(correct); return [...list].sort((a, b) => Math.abs(w(answerOf(mode, a)) - base) - Math.abs(w(answerOf(mode, b)) - base)); };
   const out: string[] = [];
-  for (const p of [...near, ...sameKind, ...rest]) { const v = answerOf(mode, p); if (!seen.has(v) && v) { seen.add(v); out.push(v); if (out.length >= n) break; } }
+  for (const p of [...near, ...closer(sameKind), ...closer(rest)]) { const v = answerOf(mode, p); if (!seen.has(v) && v) { seen.add(v); out.push(v); if (out.length >= n) break; } }
   return out;
 }
+
+/** Variantlarda oxirgi tinish belgisi ko'rsatilmaydi: faqat bitta variantda nuqta/undov bo'lsa, u javobni oshkor qiladi. */
+const optionText = (t: string): string => t.replace(/[.!?…]+$/u, '') || t;
 
 export function makePick(card: Card, mode: PickMode, pool: Card[], rnd: Rnd): Exercise | null {
   if (mode === 'pic' && !card.pic) return null;
   const wrong = distractors(card, mode, pool, rnd, 3);
   if (wrong.length < 1) return null;
-  const correct = answerOf(mode, card);
-  const options = shuffle([correct, ...wrong], rnd);
+  // O'zbekcha variantlar (eshitish/ko'rish) va kirill variantlar bir xil bosh harf bilan: aks holda faqat bittasining bosh harfi javobni oshkor qiladi
+  const cap = (t: string): string => t.charAt(0).toLocaleUpperCase() + t.slice(1);
+  const fmt = (t: string): string => { const x = optionText(t); return ((mode === 'hear' || mode === 'see') && !isSymbol(card)) || (mode === 'back' && /^[\u0400-\u04FF]/.test(x)) ? cap(x) : x; };
+  const correct = fmt(answerOf(mode, card));
+  const wrongF = [...new Set(wrong.map(fmt))].filter((w) => w !== correct);
+  if (wrongF.length < 1) return null;
+  const options = shuffle([correct, ...wrongF], rnd);
   return { kind: 'pick', mode, cardId: card.id, prompt: promptOf(mode, card), say: card.say ?? card.tx, options, answer: options.indexOf(correct) };
 }
 
@@ -65,6 +75,9 @@ const isTypable = (lang: string, s: string): boolean => {
   if (lang === 'ru') { const p = s.normalize('NFD').replace(/\u0301/g, '').normalize('NFC'); return /^[А-Яа-яЁё]+$/.test(p) && p.length <= 12; }
   return /^[A-Za-zäöüÄÖÜß]+$/.test(s) && s.length <= 12;
 };
+
+/** Gap tuzish bo'laklarida oxirgi tinish belgisi ko'rsatilmaydi (aks holda nuqta oxirgi so'zni oshkor qiladi); javob tinish belgilarini hisobga olmaydi. */
+const tileText = (t: string): string => t.replace(/[.!?…]+$/u, '');
 
 /** Matnni tushunish savoli: variantlar aralashtiriladi; listenOnly — matn ko'rsatilmaydi, faqat eshitiladi. */
 export function passageItem(ps: Passage, rnd: Rnd, listenOnly = false): Exercise {
@@ -140,7 +153,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   if (matchable.length >= 3) tail.push({ kind: 'match', pairs: matchable.map((c) => ({ id: c.id, a: c.tx, b: c.kind === 'letter' ? c.read : c.uz, say: c.say ?? c.tx })) });
   for (const s of shuffle(lesson.sentences ?? [], rnd).slice(0, 2)) {
     const extra = shuffle(pool.filter((c) => c.kind === 'word' && !s.parts.includes(c.tx)), rnd).slice(0, 1).map((c) => c.tx);
-    tail.push({ kind: 'build', id: s.id, promptUz: s.uz, tiles: shuffle([...s.parts, ...extra], rnd), answer: s.tx, say: s.say ?? s.tx });
+    tail.push({ kind: 'build', id: s.id, promptUz: s.uz, tiles: shuffle([...s.parts.map(tileText), ...extra], rnd), answer: s.tx, say: s.say ?? s.tx });
   }
   if (lesson.typing) {
     for (const c of shuffle(own.filter((x) => x.kind === 'word' && isTypable(course.id, x.tx)), rnd).slice(0, 2)) {
@@ -381,7 +394,7 @@ export function examItems(course: LangCourse, mod: LangModule, rnd: Rnd, picks =
   for (const l of shuffle(mod.lessons.filter((x) => (x.sentences?.length ?? 0) > 0), rnd).slice(0, 3)) {
     const s = shuffle(l.sentences!, rnd)[0]!;
     const extra = shuffle(pool.filter((c) => c.kind === 'word' && !s.parts.includes(c.tx)), rnd).slice(0, 1).map((c) => c.tx);
-    tail.push({ kind: 'build', id: s.id, promptUz: s.uz, tiles: shuffle([...s.parts, ...extra], rnd), answer: s.tx, say: s.say ?? s.tx });
+    tail.push({ kind: 'build', id: s.id, promptUz: s.uz, tiles: shuffle([...s.parts.map(tileText), ...extra], rnd), answer: s.tx, say: s.say ?? s.tx });
   }
   for (const l of shuffle(mod.lessons.filter((x) => (x.passages?.length ?? 0) > 0), rnd).slice(0, 2)) tail.push(passageItem(shuffle(l.passages!, rnd)[0]!, rnd));
   for (const l of shuffle(mod.lessons.filter((x) => (x.writing?.length ?? 0) > 0), rnd).slice(0, 2)) {

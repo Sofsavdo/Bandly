@@ -181,8 +181,7 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
       )}
       <div className="sp-actions">
         {best && phase === 'res' && <button type="button" className="btn primary lg" onClick={() => onDone(best.ok, '', true)}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>}
-        {phase !== 'rec' && phase !== 'proc' && !best && tries === 0 && <button type="button" className="link-btn" onClick={onSkip}>{L('O‘tkazib yuborish')}</button>}
-        {phase !== 'rec' && phase !== 'proc' && !!err && !best && <button type="button" className="link-btn" onClick={onSkip}>{L('O‘tkazib yuborish')}</button>}
+        {phase !== 'rec' && phase !== 'proc' && !best && (tries === 0 || !!err) && <button type="button" className="link-btn" onClick={onSkip}>{L('O‘tkazib yuborish')}</button>}
       </div>
     </div>
   );
@@ -218,7 +217,6 @@ function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onD
             </div>
           );
         })}
-        <div ref={endRef} />
       </div>
       {!finished && turn?.who === 'B' && turn.options && (
         <div className="opts one" role="group" aria-label={L('Javob variantlari')}>
@@ -232,6 +230,7 @@ function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onD
           <button type="button" className="btn primary lg" onClick={() => onDone(mistakes <= 1, '', true)}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
         </div>
       )}
+      <div ref={endRef} />
     </div>
   );
 }
@@ -356,7 +355,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
 
   return (
     <LangCtx.Provider value={LANG}>
-    <div className="player">
+    <div className={`player${fb ? ' has-fb' : ''}`}>
       <AudioStatus />
       <div className="player-top">
         <button type="button" className="icon-btn" onClick={onExit} aria-label={L('Chiqish')}><X size={20} aria-hidden="true" /></button>

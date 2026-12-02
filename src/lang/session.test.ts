@@ -292,9 +292,9 @@ console.log('session.test (tanishtirilmagan variantlar yo‘q): OK');
       }
       if (e.kind === 'pick' && e.mode !== 'comp' && i < 40) {
         // variantlar faqat ko'rilgan kartalardan (oldingi darslar + shu sessiyada o'rgatilganlar + ko'rilgan bo'g'inlar)
-        const ok = new Set<string>(); for (const c of [...shown.values(), ...sylSeen.values()]) ok.add(answerOf(e.mode, c));
+        const nz = (t: string): string => t.replace(/[.!?…]+$/u, '').toLocaleLowerCase(); const ok = new Set<string>(); for (const c of [...shown.values(), ...sylSeen.values()]) ok.add(nz(answerOf(e.mode, c)));
         // bo'g'in savollari — o'qish (decoding) mashqi: bo'g'inlar o'rgatilgan harflardan yig'iladi, shuning uchun tekshirilmaydi
-        if (!e.cardId.startsWith('ko.syl.')) assert.ok(e.options.every((o) => ok.has(o)), `${l.id} (urug‘ ${sd}): ${i}-qadamda tanishtirilmagan variant: ${JSON.stringify(e.options.filter((o) => !ok.has(o)))}`);
+        if (!e.cardId.startsWith('ko.syl.')) assert.ok(e.options.every((o) => ok.has(nz(o))), `${l.id} (urug‘ ${sd}): ${i}-qadamda tanishtirilmagan variant: ${JSON.stringify(e.options.filter((o) => !ok.has(nz(o))))}`);
       }
     });
     assert.ok(ses[0]!.kind === 'learn' || earlierIds.size > 0 || lessons.indexOf(l) > 0, `${l.id}: birinchi dars o‘rgatishdan boshlanishi kerak`);
@@ -357,3 +357,18 @@ console.log('session.test (rasmli so‘zlar): OK');
   assert.deepEqual(splitSession([]), [[], []]);
 }
 console.log('session.test (2 qismli dars): OK');
+
+// Gap tuzish (build) bo'laklari — barcha tillar: oxirgi tinish belgisi ko'rinmaydi (aks holda nuqta oxirgi so'zni oshkor qiladi),
+// bo'laklar to'g'ri tartibda javobni beradi, ortiqcha (chalg'ituvchi) so'z javobga kirmaydi
+for (const lang of ['ko', 'de', 'ru'] as const) {
+  const course = COURSES[lang];
+  for (const lesson of lessonsOf(course)) for (const sd of [1, 2]) {
+    for (const ex of buildSession({ course, lesson, progress: emptyProgress(), now: 1, rnd: seeded(sd) })) {
+      if (ex.kind !== 'build') continue;
+      for (const t of ex.tiles) assert.ok(!/[.!?…]$/.test(t) && t.trim() === t && t.length > 0, `${lesson.id}: bo'lak «${t}» tinish belgisi bilan tugaydi yoki bo'sh`);
+      const src = lesson.sentences!.find((s) => s.id === ex.id)!;
+      assert.equal(grade(ex, { tiles: src.parts.map((x) => x.replace(/[.!?…]+$/u, '')) }), true, `${lesson.id}: to'g'ri tartib qabul qilinmadi «${ex.answer}»`);
+    }
+  }
+}
+console.log('session.test (gap tuzish bo‘laklari, ko/de/ru): OK');
