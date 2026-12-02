@@ -19,10 +19,26 @@ export function pickMime(): string {
   return c.find((m) => MediaRecorder.isTypeSupported?.(m)) ?? '';
 }
 
+/** AudioContext ishlab turganiga ishonch hosil qiladi. Ba'zi Android brauzerlarida (ilova ichidagi WebView) suspend() dan keyin resume() qaytmaydi —
+ *  ovoz darajasi doim 0 chiqib, mikrofon ishlayotgan bo'lsa ham «ovoz kelmadi» deyilardi. Bunda o'sha oqimdan yangi kontekst quriladi. */
+async function runCtx(m: Mic): Promise<void> {
+  const wait = () => new Promise<void>((r) => setTimeout(r, 800));
+  if (m.ctx.state !== 'running') await Promise.race([m.ctx.resume().catch(() => undefined), wait()]);
+  if (m.ctx.state === 'running') return;
+  try {
+    const ctx = new AudioContext(); void ctx.resume().catch(() => undefined);
+    const an = ctx.createAnalyser(); an.fftSize = 1024;
+    ctx.createMediaStreamSource(m.stream).connect(an);
+    await Promise.race([ctx.resume().catch(() => undefined), wait()]);
+    void m.ctx.close().catch(() => undefined);
+    m.ctx = ctx; m.an = an; m.buf = new Float32Array(an.fftSize);
+  } catch { /* eski kontekst qoladi: recordTurn «ko'r» rejimga o'tadi */ }
+}
+
 async function openMic(): Promise<Mic> {
   if (mic && mic.stream.getAudioTracks().some((t) => t.readyState === 'live')) {
     mic.stream.getAudioTracks().forEach((t) => { t.enabled = true; });
-    if (mic.ctx.state === 'suspended') await Promise.race([mic.ctx.resume().catch(() => undefined), new Promise<void>((r) => setTimeout(r, 800))]);
+    await runCtx(mic);
     return mic;
   }
   // AudioContext bosish (user gesture) ichida yaratiladi: iOS/Telegram'da getUserMedia'dan keyin yaratilsa "suspended" qolib, ovoz darajasi doim 0 chiqadi
@@ -43,8 +59,8 @@ async function openMic(): Promise<Mic> {
   an.fftSize = 1024;
   ctx.createMediaStreamSource(stream).connect(an);
   // resume() ba'zi qurilmalarda hech qachon tugamaydi: ko'pi bilan 0,8 s kutamiz (aks holda "Tinglayapman…" qotib qoladi)
-  if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => undefined), new Promise<void>((r) => setTimeout(r, 800))]);
   mic = { stream, ctx, an, buf: new Float32Array(an.fftSize), floor: 0.004 };
+  await runCtx(mic);
   return mic;
 }
 
@@ -89,8 +105,10 @@ export interface RecordOptions {
   signal: { cancelled: boolean };
 }
 /** Yozuv serverga yuboriladimi: gap aniqlangan (0,4 s dan uzun — qisqasi yo'tal/shovqin) yoki o'quvchi o'zi "Tugatdim" bosgan va mikrofon ovoz olgan. */
-export function shouldSend(d: { cancelled: boolean; speechAt: number; speechMs: number; manual: boolean; recMs: number; peak: number }): boolean {
+export function shouldSend(d: { cancelled: boolean; speechAt: number; speechMs: number; manual: boolean; recMs: number; peak: number; blind?: boolean }): boolean {
   if (d.cancelled) return false;
+  // «Ko'r» rejim: ovoz o'lchagich ishlamadi (daraja doim 0), lekin yozuv ketyapti — qaror serverdagi tanishga qoldiriladi
+  if (d.blind) return d.recMs >= 1200;
   if (d.speechAt > 0) return d.speechMs >= 400;
   return d.manual && d.recMs >= 900 && d.peak >= 0.004;
 }
@@ -105,7 +123,7 @@ export async function recordTurn(o: RecordOptions): Promise<Recording> {
   const parts: Blob[] = [];
   rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
   const start = performance.now();
-  let speechAt = 0, lastVoice = 0, loud = 0, peak = 0;
+  let speechAt = 0, lastVoice = 0, loud = 0, peak = 0, blind = false;
   return new Promise<Recording>((resolve, reject) => {
     let done = false;
     const finish = (manual = false) => {
@@ -117,11 +135,11 @@ export async function recordTurn(o: RecordOptions): Promise<Recording> {
       const speechMs = speechAt ? lastVoice - speechAt : 0;
       // Avtomatik aniqlash gapni sezmagan, lekin o'quvchi o'zi "Tugatdim" bosgan va mikrofon ovoz olgan: baribir yuboramiz
       // (past ovozli telefonlarda shu yo'l "gapirsam eshitmayapti" muammosini yo'qotadi). Mikrofon butunlay jim bo'lsa — yuborilmaydi.
-      const trusted = !speechAt && shouldSend({ cancelled: o.signal.cancelled, speechAt, speechMs, manual, recMs, peak });
-      const send = shouldSend({ cancelled: o.signal.cancelled, speechAt, speechMs, manual, recMs, peak });
+      const trusted = !speechAt && shouldSend({ cancelled: o.signal.cancelled, speechAt, speechMs, manual, recMs, peak, blind });
+      const send = shouldSend({ cancelled: o.signal.cancelled, speechAt, speechMs, manual, recMs, peak, blind });
       const mt = rec.mimeType || mime || 'audio/webm';
-      rec.onstop = () => resolve({ blob: send ? new Blob(parts, { type: mt }) : null, mime: mt, speechMs: speechAt ? speechMs : trusted ? recMs : 0, peak, heard: peak >= HEARD_RMS });
-      try { rec.state !== 'inactive' ? rec.stop() : rec.onstop(new Event('stop')); } catch { resolve({ blob: null, mime, speechMs: 0, peak, heard: peak >= HEARD_RMS }); }
+      rec.onstop = () => resolve({ blob: send ? new Blob(parts, { type: mt }) : null, mime: mt, speechMs: speechAt ? speechMs : trusted ? recMs : 0, peak, heard: blind || peak >= HEARD_RMS });
+      try { rec.state !== 'inactive' ? rec.stop() : rec.onstop(new Event('stop')); } catch { resolve({ blob: null, mime, speechMs: 0, peak, heard: blind || peak >= HEARD_RMS }); }
     };
     o.endRef.current = () => finish(true);
     rec.onerror = () => { if (!done) { done = true; clearInterval(t); o.endRef.current = null; reject(new SpeechError('unstable', L('Ovozni yozib bo‘lmadi.'))); } };
@@ -130,6 +148,8 @@ export async function recordTurn(o: RecordOptions): Promise<Recording> {
       if (o.signal.cancelled) { finish(); return; }
       const now = performance.now(), v = level(m);
       if (v > peak) peak = v;
+      // Ovoz o'lchagich 1,5 s davomida 0 ko'rsatdi va audio kontekst ishlamayapti: gapni o'zimiz sezolmaymiz — «Tugatdim» yoki maxMs gacha yozamiz
+      if (!blind && peak === 0 && m.ctx.state !== 'running' && now - start > 1500) blind = true;
       o.onLevel?.(Math.min(1, v * 12));
       const th = speechThreshold(m.floor);
       if (v > th) {
@@ -137,7 +157,7 @@ export async function recordTurn(o: RecordOptions): Promise<Recording> {
         if (loud >= 240) { if (!speechAt) { speechAt = now - loud; o.onSpeech?.(); } lastVoice = now; } // ~0.25 s davomli ovoz — gap (qisqa shovqin emas)
       } else { loud = 0; m.floor = nextFloor(m.floor, v); }
       if (speechAt && now - lastVoice > o.silenceMs) finish();
-      else if (!speechAt && now - start > o.noSpeechMs) finish();
+      else if (!speechAt && !blind && now - start > o.noSpeechMs) finish();
       else if (now - start > o.maxMs) finish();
     }, 60);
   });

@@ -19,4 +19,6 @@ assert.equal(shouldSend({ ...base, manual: true, peak: 0.001 }), false, 'mikrofo
 assert.equal(shouldSend({ ...base, manual: true, recMs: 400 }), false, 'tasodifiy bosish — yuborilmaydi');
 assert.equal(shouldSend({ ...base, manual: false }), false, 'avtomatik kutish tugadi, gap yo‘q — yuborilmaydi');
 assert.equal(shouldSend({ ...base, manual: true, cancelled: true }), false);
+assert.equal(shouldSend({ ...base, manual: false, peak: 0, recMs: 3000, blind: true }), true, 'ovoz o‘lchagich ishlamadi: yozuv serverga boradi');
+assert.equal(shouldSend({ ...base, manual: true, peak: 0, recMs: 500, blind: true }), false, 'juda qisqa — yuborilmaydi');
 console.log('voiceTurn: OK');
