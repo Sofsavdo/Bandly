@@ -22,7 +22,7 @@ export const UNIT9: LangModule = {
       ],
       cards: [['die Arbeit', 'ish; mehnat'], ['die Firma', 'kompaniya'], ['das Restaurant', 'restoran'], ['der Chef', 'xo‘jayin; boshliq'], ['der Kollege', 'hamkasb'], ['Wo arbeiten Sie?', 'Qayerda ishlaysiz?'], ['Ich arbeite im Krankenhaus.', 'Men kasalxonada ishlayman.'], ['Ich arbeite in einem Restaurant.', 'Men restoranda ishlayman.'], ['Ich arbeite bei einer Firma.', 'Men kompaniyada ishlayman.'], ['Ich suche Arbeit.', 'Men ish qidiryapman.'], ['Ich habe Arbeit.', 'Menda ish bor.'], ['Ich habe keine Arbeit.', 'Mening ishim yo‘q.']],
       sentences: [['Ich suche Arbeit.', ['Ich', 'suche', 'Arbeit.'], 'Men ish qidiryapman.'], ['Ich arbeite im Krankenhaus.', ['Ich', 'arbeite', 'im', 'Krankenhaus.'], 'Men kasalxonada ishlayman.'], ['Ich habe keine Arbeit.', ['Ich', 'habe', 'keine', 'Arbeit.'], 'Mening ishim yo‘q.']],
-      dialog: [['A', 'Wo arbeiten Sie?', 'Qayerda ishlaysiz?'], ['B', 'Ich arbeite in einem Restaurant. Und Sie?', 'Men restoranda ishlayman. O‘zingiz-chi?'], ['A', 'Ich habe keine Arbeit. Ich suche Arbeit.', 'Mening ishim yo‘q. Men ish qidiryapman.'], ['B', 'Mein Chef hat Arbeit.', 'Mening xo‘jayinimda ish bor.']],
+      dialog: [['A', 'Wo arbeiten Sie?', 'Qayerda ishlaysiz?'], ['B', 'Ich arbeite in einem Restaurant. Und Sie?', 'Men restoranda ishlayman. O‘zingiz-chi?'], ['A', 'Ich habe keine Arbeit. Ich suche Arbeit.', 'Mening ishim yo‘q. Men ish qidiryapman.'], ['B', 'Wir haben Arbeit!', 'Bizda ish bor!']],
       writing: [['Nemischa «Men ish qidiryapman» deb yozing', 'Ich suche Arbeit'], ['Nemischa «Qayerda ishlaysiz?» deb yozing', 'Wo arbeiten Sie']],
     }),
     mk({

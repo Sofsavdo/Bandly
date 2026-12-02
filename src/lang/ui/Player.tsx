@@ -51,7 +51,7 @@ function LearnView({ card, onNext, decode }: { card: Card; onNext: () => void; d
       <div className="big-tx" lang={LANG}><ArtText text={card.tx} /></div>
       {jamo.length > 1 && <div className="compose" lang={LANG} aria-label={L('Bo‘g‘in harflardan yig‘iladi')}>{jamo.join(' + ')} = {card.tx}</div>}
       {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang={LANG}>{p.syl}</b> = {p.read}</span>)}</div>}
-      <div className="read-line">{card.read}</div>
+      {card.read.toLowerCase() !== card.tx.toLowerCase() && <div className="read-line">{card.read}</div>}
       {!((card.kind === 'letter' || card.kind === 'syllable') && card.uz.startsWith(card.read)) && <div className="uz-line">{card.uz}</div>}
       {card.note && <p className="note-line">{card.note}</p>}
       <Speak text={say} />
@@ -75,7 +75,7 @@ function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' 
       {audioOnly ? <div className="ex-hear"><Speak text={ex.say ?? ''} /></div>
         : comp ? <div className="ex-pass" lang={LANG}>{ex.prompt}{ex.say && <Speak text={ex.say} />}</div>
         : <div className={ex.mode === 'back' ? 'uz-big' : 'big-tx'} lang={ex.mode === 'back' ? undefined : 'ko'}>{ex.prompt}{ex.mode !== 'back' && ex.say && <Speak text={ex.say} />}</div>}
-      {ex.hint && (ex.mode === 'see' || pic) && <div className="read-line hint-line">{ex.hint}</div>}
+      {ex.hint && ex.hint.toLowerCase() !== ex.prompt.toLowerCase() && (ex.mode === 'see' || pic) && <div className="read-line hint-line">{ex.hint}</div>}
       {comp && ex.question && <div className="ex-ques">{ex.question}</div>}
       <div className={`opts${pic ? ' pic-opts' : ''}`} role="group" aria-label={L('Javob variantlari')}>
         {ex.options.map((o, i) => {

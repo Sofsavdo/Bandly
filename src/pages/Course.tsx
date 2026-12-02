@@ -90,7 +90,7 @@ function Hub() {
           <div className="lang-flag" lang="de" aria-hidden="true">{'DE'}</div>
           <div className="lang-main">
             <h3 id="de-t">{L('Nemis tili')} <span className="chip">{L('Beta')}</span></h3>
-            <p className="muted">{L('A1: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik: {0} ta dars. Ish va Ausbildung uchun poydevor.', [lessonsOf(DE).length])}</p>
+            <p className="muted">{L('A1 ning birinchi yarmi: tovushlar va o‘qish, tanishuv, raqamlar, oila, ovqat, vaqt, uy, yo‘l, ish va salomatlik ({0} ta dars). Davomi (A2, B1) tayyorlanmoqda.', [lessonsOf(DE).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(DE)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(DE)}%` }} /></div>
           </div>
           <button type="button" className="btn primary" onClick={() => { track('lang_view_de'); go('#/til/de'); }}>{pctOf(DE) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
@@ -216,7 +216,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
       {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}
       {lesson.dialog && (
         <section className="card"><h3>{L('Suhbat namunasi')}</h3>
-          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang={course.id} className="d-ko">{d.tx}<button type="button" className="speak-btn ref-play" onClick={() => void playAudio(course.id, d.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button></span><small>{d.read}</small><small className="muted">{d.uz}</small></li>)}</ul>
+          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang={course.id} className="d-ko">{d.tx}<button type="button" className="speak-btn ref-play" onClick={() => void playAudio(course.id, d.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button></span>{d.read.toLowerCase() !== d.tx.toLowerCase() && <small>{d.read}</small>}<small className="muted">{d.uz}</small></li>)}</ul>
         </section>
       )}
       {!learned && <section className="card intro-start">{start}</section>}
