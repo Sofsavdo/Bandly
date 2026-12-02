@@ -9,5 +9,5 @@ export function hasTrack(p: PlanState, t: TrackId, now = Date.now()): boolean {
   return typeof until === 'number' ? until > now : !!p.plan[t];
 }
 export const hasAnyTrack = (p: PlanState, now = Date.now()): boolean => (['exam', 'grammar', 'mocks'] as const).some((t) => hasTrack(p, t, now));
-/** «Tillar» (A2 dan yuqori til darslari va kasb modullari): alohida «Tillar» obunasi YOKI All Access / Premium (exam + grammar). Server ham shu qoidani qo'llaydi (server/entitle.ts hasLangAccess). */
-export const hasLangAccess = (p: PlanState, now = Date.now()): boolean => hasTrack(p, 'lang', now) || (hasTrack(p, 'exam', now) && hasTrack(p, 'grammar', now));
+/** Barcha chet tillari shartsiz: Starter va undan yuqori (grammar bo'limi) yoki eski «Tillar» obunasi. Server ham shu qoidani qo'llaydi (server/entitle.ts hasLangAccess). */
+export const hasLangAccess = (p: PlanState, now = Date.now()): boolean => hasTrack(p, 'lang', now) || hasTrack(p, 'grammar', now);

@@ -17,8 +17,8 @@ assert.equal(priceFor('general', 30, { PLAN_PRICE_GENERAL: '59000' }), 59_000, '
 assert.equal(monthlyPrice('exam', { PLAN_PRICE_EXAM: 'abc' }), 99_000, 'noto‘g‘ri env e’tiborsiz');
 assert.equal(monthlyPrice('exam', { PRICE_EXAM: '149000' }), 99_000, 'eski PRICE_* o‘zgaruvchilari yangi tariflarga ta’sir qilmaydi');
 assert.throws(() => priceFor('exam', 7, {}));
-assert.deepEqual(tracksOf('all'), ['exam', 'grammar', 'mocks']);
-assert.deepEqual(tracksOf('general'), ['grammar', 'mocks']);
+assert.deepEqual(tracksOf('all'), ['exam', 'grammar', 'mocks', 'lang'], 'Premium (all): imtihon + Starter + tillar');
+assert.deepEqual(tracksOf('general'), ['grammar', 'mocks', 'lang'], 'Starter: General English + tillar');
 assert.deepEqual(tracksOf('grammar'), ['grammar'], 'eski to‘lov yozuvi');
 assert.deepEqual(tracksOf('hack'), []);
 // «Tillar» tarifi: alohida 'lang' yo‘li, oylik 79 000, admin narxi almashtiradi, grant ham ishlaydi
@@ -104,7 +104,10 @@ assert.equal(entitlements(db, a.token, T0 + 200 * DAY).subs.grammar, null);
 assert.equal(entitlements(db, a.token, T0 + 30_000).subs.exam, null);
 
 // Bekor qilish: Hamyon ham yopiladi, keyin kech kelgan to'lov baribir yetkaziladi (pul kelgan)
-const pay4 = await createPayment(db, f.api, b.token, 'exam', 30, T0, {});
+// Exam Preparation va «Tillar» endi sotilmaydi (Premium va Starter ichida)
+await assert.rejects(createPayment(db, f.api, b.token, 'exam', 30, T0, {}), /Noma’lum tarif/);
+await assert.rejects(createPayment(db, f.api, b.token, 'lang', 30, T0, {}), /Noma’lum tarif/);
+const pay4 = await createPayment(db, f.api, b.token, 'all', 30, T0, {});
 const c4 = await cancelPayment(db, f.api, b.token, pay4.id, T0 + 1000);
 assert.equal(c4.status, 'cancelled'); assert.equal(f.calls.cancel, 1);
 assert.equal(applyResult(db, pay4.id, 'paid', { paidAmount: pay4.pay_amount! }, T0 + 2000), 'delivered', 'kech kelgan to‘lov yo‘qolmaydi');
@@ -132,12 +135,12 @@ await assert.rejects(createPayment(db, f.api, 'yolgon', 'general', 30, T0, {}), 
 
 // Hamyon create yiqilsa: to'lov 'failed', foydalanuvchiga tushunarli xato
 const d = join(db, 'Dilnoza', T0);
-await assert.rejects(createPayment(db, fake({ failCreate: true }).api, d.token, 'exam', 30, T0, {}), (e: ApiError) => e.status === 502);
+await assert.rejects(createPayment(db, fake({ failCreate: true }).api, d.token, 'all', 30, T0, {}), (e: ApiError) => e.status === 502);
 assert.equal((db.prepare("SELECT status FROM payments WHERE player_id = (SELECT id FROM players WHERE nickname='Dilnoza')").get() as { status: string }).status, 'failed');
 
 // Status so'rovida Hamyondan o'qib yetkazish (callback yo'qolgan holat) va reconcile
 const e1 = join(db, 'Eldor', T0);
-const pe = await createPayment(db, f.api, e1.token, 'exam', 30, T0, {});
+const pe = await createPayment(db, f.api, e1.token, 'all', 30, T0, {});
 const paidApi = fake({ status: { status: 'paid', amount: pe.pay_amount!, shop_id: '77' } }).api;
 const sv = await statusFor(db, paidApi, '77', e1.token, pe.id, T0 + 60_000);
 assert.equal(sv.status, 'success', 'callback yo‘qolsa ham status tekshiruvi yetkazadi');
@@ -145,13 +148,13 @@ assert.ok(entitlements(db, e1.token, T0 + 61_000).subs.exam);
 // reconcile: har bir holat alohida bazada (bir nechta ochiq to'lov bir-biriga aralashmasin)
 async function one(status: HamyonStatus, nick: string) {
   const d2 = createDb(':memory:'); const u = join(d2, nick, T0);
-  const pp = await createPayment(d2, f.api, u.token, 'exam', 30, T0, {});
+  const pp = await createPayment(d2, f.api, u.token, 'all', 30, T0, {});
   const settled = await reconcile(d2, fake({ status }).api, '77', T0 + 10 * 60_000);
   return { settled, sub: entitlements(d2, u.token, T0 + 11 * 60_000).subs.exam, id: pp.id, d2 };
 }
-const paid = await one({ status: 'paid', amount: 99_000, shop_id: '77' }, 'Farid');
+const paid = await one({ status: 'paid', amount: 129_000, shop_id: '77' }, 'Farid');
 assert.equal(paid.settled, 1); assert.ok(paid.sub, 'yo‘qolgan callback reconcile orqali yetkazildi');
-const otherShop = await one({ status: 'paid', amount: 99_000, shop_id: '999' }, 'Hasan');
+const otherShop = await one({ status: 'paid', amount: 129_000, shop_id: '999' }, 'Hasan');
 assert.equal(otherShop.settled, 0); assert.equal(otherShop.sub, null, 'boshqa do‘kon javobi e‘tiborsiz');
 const wrongAmt = await one({ status: 'paid', amount: 1000, shop_id: '77' }, 'Jamol');
 assert.equal(wrongAmt.sub, null, 'summa mos kelmasa yetkazilmaydi');
@@ -159,9 +162,9 @@ const expired = await one({ status: 'cancel', amount: 0, shop_id: '77' }, 'Karim
 assert.equal(expired.settled, 1); assert.equal(expired.sub, null);
 assert.equal((expired.d2.prepare('SELECT status FROM payments WHERE id = ?').get(expired.id) as { status: string }).status, 'cancelled');
 // Juda yangi to'lov (2 daqiqadan kam) reconcile da tekshirilmaydi
-{ const d3 = createDb(':memory:'); const u = join(d3, 'Lola', T0); await createPayment(d3, f.api, u.token, 'exam', 30, T0, {}); assert.equal(await reconcile(d3, fake({ status: { status: 'paid', amount: 99_000, shop_id: '77' } }).api, '77', T0 + 30_000), 0); }
+{ const d3 = createDb(':memory:'); const u = join(d3, 'Lola', T0); await createPayment(d3, f.api, u.token, 'all', 30, T0, {}); assert.equal(await reconcile(d3, fake({ status: { status: 'paid', amount: 129_000, shop_id: '77' } }).api, '77', T0 + 30_000), 0); }
 const h1 = join(db, 'Hasan', T0);
-const ph = await createPayment(db, f.api, h1.token, 'exam', 30, T0, {});
+const ph = await createPayment(db, f.api, h1.token, 'all', 30, T0, {});
 
 // Callbackni topish
 const ph2 = findByCallback(db, { order_id: ph.id, payment_id: 'boshqa' });

@@ -82,7 +82,7 @@ export function statText(s: StatNumbers, now = Date.now(), channelMembers: numbe
     `🔥 Faol (dars/test qilgan): bugun ${num(s.active.today)} · 7 kun ${num(s.active.week)} · 30 kun ${num(s.active.month)}`,
     '',
     `💳 Faol obunachilar: ${num(s.subs.paid + s.subs.gift)} (to‘lagan ${num(s.subs.paid)}, sovg‘a/bonus ${num(s.subs.gift)})`,
-    `   General ${num(s.subs.general)} · Exam ${num(s.subs.exam)} · All Access ${num(s.subs.all)} · Premium ${num(s.subs.premium)}`,
+    `   Starter ${num(s.subs.general)} · Premium ${num(s.subs.all)} · VIP ${num(s.subs.premium)} · Exam (eski) ${num(s.subs.exam)}`,
     '',
     '💰 To‘lovlar:',
     `   Bugun: ${p(s.pay.today)}`,

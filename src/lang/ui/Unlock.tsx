@@ -3,7 +3,7 @@
 // Tarifi borlarga (Tillar / All Access / Premium) bu ekran umuman chiqmaydi (isLangLocked).
 import { ArrowRight, Copy, Gift, Send, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { LANG_INFO, LANG_PLAN } from '../../config';
+import { LANG_INFO, SALE_PLANS } from '../../config';
 import { getAccount } from '../../lib/account';
 import { fmtSum, startPurchase, type PayTrack } from '../../lib/pay';
 import { track, trackUser } from '../../lib/track';
@@ -73,7 +73,7 @@ export function LangUnlock({ course, tier }: { course: LangCourse; tier: Exclude
       {price > 0 && (
         <section className="card unlock-way pay">
           <button type="button" className="btn primary lg" onClick={buy}>{a1 ? L('{0} so‘m — bir martalik', [fmtSum(price)]) : L('{0} so‘m / oy', [fmtSum(price)])} <ArrowRight size={18} aria-hidden="true" /></button>
-          {!a1 && <button type="button" className="link-btn unlock-plan" onClick={() => { track('lang_paywall_click'); go('#/pricing'); }}>{L('Barcha tillar bir tarifda: «{0}»', [LANG_PLAN.title])}</button>}
+          {!a1 && <button type="button" className="link-btn unlock-plan" onClick={() => { track('lang_paywall_click'); go('#/pricing'); }}>{L('Barcha tillar bir tarifda: «{0}»', [SALE_PLANS[0]!.title])}</button>}
         </section>
       )}
 

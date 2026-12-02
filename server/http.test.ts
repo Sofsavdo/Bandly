@@ -109,7 +109,7 @@ try {
   assert.equal((await me()).subs.grammar, until1);
 
   // 8) Rad etildi / bekor qilindi — obuna berilmaydi; keyin kech kelgan "paid" (pul kelgan) yetkaziladi
-  const c2 = await api('/api/pay/create', { method: 'POST', body: JSON.stringify({ token, track: 'exam', days: 30 }) });
+  const c2 = await api('/api/pay/create', { method: 'POST', body: JSON.stringify({ token, track: 'all', days: 30 }) });
   const pay2 = String(c2.json.id), hp2 = [...hamyon.status.keys()].at(-1)!, price2 = Number(c2.json.pay_amount);
   await form('/api/pay/hamyon/complete', signed(hp2, price2, { order_id: pay2, status: 'cancel' }));
   assert.equal((await api(`/api/pay/status/${pay2}`, { token })).json.status, 'cancelled');
@@ -122,7 +122,7 @@ try {
   const c3 = await api('/api/pay/create', { method: 'POST', body: JSON.stringify({ token, track: 'general', days: 30 }) });
   const pay3 = String(c3.json.id), hp3 = [...hamyon.status.keys()].at(-1)!;
   await form('/api/pay/hamyon/complete', signed(hp3, Number(c3.json.pay_amount), { order_id: pay3, status: 'paid' }));
-  assert.equal((await me()).subs.grammar, until1 + 30 * 86_400_000, 'muddat ustiga qo‘shiladi');
+  assert.equal((await me()).subs.grammar, until1 + 60 * 86_400_000, 'muddat ustiga qo‘shiladi (Premium ham grammar bo‘limini 30 kunga uzaytirgan, keyin Starter yana 30)');
   // ---- AI ishlamay qolsa: tushunarli xabar, oylik baholash kvotasi qaytariladi, sayt ishlashda davom etadi ----
   const essay = Array.from({ length: 45 }, (_, i) => `word${i}`).join(' ');
   const usedBefore = (await me()).ai.writing.used as number;
@@ -152,7 +152,7 @@ try {
   assert.equal((await api('/api/pay/config')).status, 200, 'AI ishlamasa ham boshqa API ishlaydi');
 
   // 10) Callback yo'qolsa: foydalanuvchi status so'raganda Hamyondan o'qib yetkaziladi
-  const c4 = await api('/api/pay/create', { method: 'POST', body: JSON.stringify({ token, track: 'exam', days: 30 }) });
+  const c4 = await api('/api/pay/create', { method: 'POST', body: JSON.stringify({ token, track: 'all', days: 30 }) });
   const pay4 = String(c4.json.id), hp4 = [...hamyon.status.keys()].at(-1)!;
   const examBefore = (await me()).subs.exam as number;
   hamyon.status.set(hp4, { status: 'paid', amount: Number(c4.json.pay_amount) });

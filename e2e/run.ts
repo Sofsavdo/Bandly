@@ -202,7 +202,12 @@ try {
   await step('F. Tariflar → to‘lov → obuna ochiladi', async () => {
     const p = await learner();
     await p.goto(`${base}/#/pricing`); await p.waitForTimeout(1200);
-    const buy = p.locator('main .plans4 button:has-text("Sotib olish"), main .plans4 button:has-text("To‘lash"), main .plans4 button:has-text("Obuna bo‘lish"), main .plans4 button:has-text("Tanlash")').first();
+    // Tariflar: Free · Starter · Premium · VIP — har kartada bir xil 5 qator
+    assert.deepEqual(await p.locator('main .plans5 .plan5 h3').allInnerTexts(), ['Free', 'Starter', 'Premium', 'VIP'], 'to‘rtta tarif');
+    assert.equal(await p.locator('main .plans5 .plan5').first().locator('.p5-rows li').count(), 5);
+    assert.match(await p.locator('main .plan5.t-general').innerText(), /hammasi ochiq/, 'Starter: barcha chet tillari');
+    assert.equal(await p.locator('main .plan5.rec h3').innerText(), 'Premium', 'Premium — tavsiya');
+    const buy = p.locator('main .plans5 .plan5.t-general button').first();
     await buy.waitFor({ timeout: 8000 });
     await buy.click();
     // Server to'lov yaratdi (soxta Hamyon) — karta va aniq summa ko'rsatiladi
@@ -908,7 +913,7 @@ try {
     await p.goto(`${base}/#/pricing`); await p.waitForTimeout(1200);
     await p.locator('#promo-code').fill('e2epromo');
     await p.getByRole('button', { name: 'Faollashtirish', exact: true }).click();
-    await p.getByText('Promo kod faollashdi: 30 kun General English.').waitFor({ timeout: 8000 });
+    await p.getByText('Promo kod faollashdi: 30 kun Starter.').waitFor({ timeout: 8000 });
     assert.equal((await api('/api/me', { token: tk })).json.plan, 'general', 'bo‘limlar ochildi');
     assert.equal((await api('/api/coach/minutes', { token: tk })).json.total, 0, 'Sellzen daqiqasi yo‘q');
     assert.equal((await api('/api/promo/redeem', { method: 'POST', token: tk, body: JSON.stringify({ code: 'E2EPROMO' }) })).status, 409, 'ikkinchi marta rad etiladi');
@@ -933,12 +938,12 @@ try {
       assert.equal(await c.p.locator('.lang-pro-note').count(), 0, 'xaritada narx/shart kartasi yo‘q');
       await c.p.goto(`${base}/#/til/ru/ru.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 8000 });
       await c.p.goto(`${base}/#/til/ru/ru.u11l1`); await c.p.locator('.lang-paywall').waitFor({ timeout: 8000 });
-      assert.match(await c.p.locator('.lang-unlock').innerText(), /Tillar/, 'qulf ekrani «Tillar» tarifini ham ko‘rsatadi');
+      assert.match(await c.p.locator('.lang-unlock').innerText(), /Starter/, 'A2 qulf ekrani: barcha tillar bir tarifda — Starter');
       assert.match(await c.p.locator('.unlock-way.pay').innerText(), /49\s000/, 'bitta til A2+: 49 000 so‘m / oy');
       assert.match(await c.p.locator('.lang-paywall').innerText(), /A1 tugadi/, 'A2 sharti A1 tugagach chiqadi');
       assert.equal(await c.p.getByRole('button', { name: /^Boshlash/ }).count(), 0, 'qulflangan dars boshlanmaydi');
       await c.p.locator('.unlock-plan').click(); await c.p.waitForURL(/#\/pricing/, { timeout: 5000 });
-      await c.p.getByRole('heading', { name: 'Tillar', exact: true }).first().waitFor({ timeout: 10000 });
+      await c.p.getByRole('heading', { name: 'Starter', exact: true }).first().waitFor({ timeout: 10000 });
       await c.ctx.close();
       // Admin «Tillar» beradi (faqat shu yo'l): All Access shart emas
       const g = await api('/api/staff/grant', { method: 'POST', token: adminToken, body: JSON.stringify({ nickname: 'Lang Buyer', track: 'lang', days: 30, reason: 'e2e tillar' }) });
@@ -949,6 +954,14 @@ try {
       await c2.p.goto(`${base}/#/til/ru/ru.u11l1`); await c2.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
       assert.equal(await c2.p.locator('.lang-paywall').count(), 0, 'obunachiga paywall yo‘q');
       await c2.ctx.close();
+      // Starter (grammar bo'limi) — barcha tillar shartsiz ochiq
+      const stTk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Lang Starter' }) })).json.token);
+      assert.equal((await api('/api/staff/grant', { method: 'POST', token: adminToken, body: JSON.stringify({ nickname: 'Lang Starter', track: 'grammar', days: 30, reason: 'e2e starter' }) })).status, 200);
+      assert.equal((await api('/api/lang/status', { token: stTk })).json.full, true, 'Starter — barcha tillar ochiq');
+      const c4 = await uaPage(UA.android, { seed: { 'bandly.account.v1': JSON.stringify({ token: stTk, nickname: 'Lang Starter' }), 'bandly.course.v1': prog } });
+      await c4.p.goto(`${base}/#/til/ru/ru.u11l1`); await c4.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
+      assert.equal(await c4.p.locator('.lang-unlock').count(), 0, 'Starter obunachisiga shart ekrani yo‘q');
+      await c4.ctx.close();
       // To'lov o'chirilsa (0) — obunasiz ham hamma ochiq
       await setPaywall(0);
       const c3 = await uaPage(UA.android, { seed: { 'bandly.account.v1': JSON.stringify({ token: String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Lang Free' }) })).json.token), nickname: 'Lang Free' }), 'bandly.course.v1': prog } });
@@ -970,7 +983,7 @@ try {
       const fresh = await uaPage(UA.android, { seed: { 'bandly.account.v1': seed['bandly.account.v1'] } });
       await fresh.p.goto(`${base}/#/til/ru`); await fresh.p.getByText('Kirill alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
       const mapTxt = await fresh.p.locator('.lang-map').innerText();
-      assert.doesNotMatch(mapTxt, /so‘m|to‘lov|Pro\b|tarif/i, 'xaritada pul va shart haqida hech narsa yo‘q');
+      assert.doesNotMatch(mapTxt, /\d[\d\s ]*so‘m|do‘stingizni taklif|Pro\b|tarifi?da\b/i, 'xaritada pul va shart haqida hech narsa yo‘q');
       await fresh.p.goto(`${base}/#/til/ru/ru.a1`); await fresh.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 8000 });
       await fresh.p.goto(`${base}/#/til/ru/ru.u2l1`); await fresh.p.getByText('Bu dars oldingi darsdan keyin ochiladi.').waitFor({ timeout: 8000 });
       assert.equal(await fresh.p.locator('.lang-unlock').count(), 0, 'navbati kelmagan darsda shart ko‘rsatilmaydi');

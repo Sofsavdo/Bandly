@@ -13,11 +13,11 @@ export function planOf(db: DatabaseSync, playerId: number, now = Date.now()): Pl
   return has('voice') && has('exam') && has('grammar') ? 'premium' : has('exam') && has('grammar') ? 'all' : has('exam') ? 'exam' : has('grammar') ? 'general' : null;
 }
 
-/** «Tillar» (A2+ til darslari va kasb modullari) huquqi: alohida «lang» obunasi yoki All Access / Premium (exam + grammar). Mijoz qoidasi bilan bir xil (src/lib/entitlement.ts hasLangAccess). */
+/** Barcha chet tillari (shartsiz) huquqi: Starter va undan yuqori (grammar bo'limi: Starter, Premium, VIP, Kun/Hafta pass) yoki eski «Tillar» obunasi. Mijoz qoidasi bilan bir xil (src/lib/entitlement.ts hasLangAccess). */
 export function hasLangAccess(db: DatabaseSync, playerId: number, now = Date.now()): boolean {
   const rows = db.prepare('SELECT track FROM subscriptions WHERE player_id = ? AND until > ?').all(playerId, now) as { track: string }[];
   const has = (t: string) => rows.some((r) => r.track === t);
-  return has('lang') || (has('exam') && has('grammar'));
+  return has('lang') || has('grammar');
 }
 
 export type AssessKind = 'writing' | 'speaking';
@@ -33,11 +33,11 @@ export function useAssessment(db: DatabaseSync, token: string, kind: AssessKind,
   // Obunasiz (yoki General): haftalik bepul ulush — AI baholashni sinab ko'rish uchun (B varianti)
   const free = paidLimit <= 0;
   const limit = free ? freeAssessLimit(kind, freeLimitsFromEnv()) : paidLimit;
-  if (limit <= 0) throw new ApiError(402, `AI ${name} baholash Exam Preparation va All Access tariflarida bor.`);
+  if (limit <= 0) throw new ApiError(402, `AI ${name} baholash Premium va VIP tariflarida bor.`);
   const key = free ? freeAssessKey(kind, now) : monthKey(kind, now);
   const row = db.prepare('SELECT calls FROM ai_usage WHERE player_id = ? AND day = ?').get(p.id, key) as { calls: number } | undefined;
   const used = row?.calls ?? 0;
-  if (used >= limit) throw new ApiError(free ? 402 : 429, free ? `Bu haftalik bepul AI ${name} baholash ishlatildi. Keyingisi dushanba kuni ochiladi; cheksiz baholash — Exam Preparation va All Access tariflarida.` : `Bu oylik AI ${name} baholash limiti tugadi (${limit} ta).`);
+  if (used >= limit) throw new ApiError(free ? 402 : 429, free ? `Bu haftalik bepul AI ${name} baholash ishlatildi. Keyingisi dushanba kuni ochiladi; ko‘proq baholash — Premium va VIP tariflarida.` : `Bu oylik AI ${name} baholash limiti tugadi (${limit} ta).`);
   db.prepare('INSERT INTO ai_usage (player_id, day, calls) VALUES (?, ?, 1) ON CONFLICT(player_id, day) DO UPDATE SET calls = calls + 1').run(p.id, key);
   return { playerId: p.id, used: used + 1, limit };
 }

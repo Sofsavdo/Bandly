@@ -27,12 +27,12 @@ export function InviteCard() {
         <span className="blob orange"><Gift /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h3 style={{ margin: 0 }}>{L('Do‘stlarni taklif qiling')}</h3>
-          <p className="muted" style={{ margin: '2px 0 10px' }}>{r.planDays ? L('Do‘stingiz birinchi darsni tugatsa — ikkalangizga +{0} kun All Access va +{1} XP.', [r.planDays, r.xpEach]) : L('Do‘stingiz birinchi darsni tugatsa — ikkalangizga +{0} XP.', [r.xpEach])}</p>
+          <p className="muted" style={{ margin: '2px 0 10px' }}>{r.planDays ? L('Do‘stingiz birinchi darsni tugatsa — ikkalangizga +{0} kun Premium va +{1} XP.', [r.planDays, r.xpEach]) : L('Do‘stingiz birinchi darsni tugatsa — ikkalangizga +{0} XP.', [r.xpEach])}</p>
         </div>
       </div>
       {!!r.inviteDays && !!r.inviteTarget && (
         <div className="invite-goal">
-          <p><b>{L('{0} ta do‘st taklif qiling — {1} kun General English bepul (Sellzen ovozli suhbatsiz).', [r.inviteTarget, r.inviteDays])}</b></p>
+          <p><b>{L('{0} ta do‘st taklif qiling — {1} kun Starter bepul (Sellzen ovozli suhbatsiz).', [r.inviteTarget, r.inviteDays])}</b></p>
           <div className="invite-bar" role="progressbar" aria-valuemin={0} aria-valuemax={r.inviteTarget} aria-valuenow={(r.qualified ?? 0) % r.inviteTarget} aria-label={L('Taklif qilingan do‘stlar')}><i style={{ width: `${(((r.qualified ?? 0) % r.inviteTarget) / r.inviteTarget) * 100}%` }} /></div>
           <small className="muted">{L('Hisobga olingan do‘stlar: {0} / {1}', [(r.qualified ?? 0) % r.inviteTarget, r.inviteTarget])}</small>
         </div>
