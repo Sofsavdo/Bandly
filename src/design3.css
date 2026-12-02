@@ -2068,3 +2068,33 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 
 /* Yon menyu (drawer) tepasidagi ko'rsatkichlar tor ekranda sig'sin */
 @media (max-width: 360px) { .drawer .stats .mini { display: none; } }
+
+/* Tariflar (2026-12-02): Free · Starter · Premium · VIP — har kartada bir xil 5 qator, farq rangda; telefonda bitta ustun, keng ekranda 4 ta */
+.plans5 { display: grid; gap: 18px 14px; grid-template-columns: 1fr; margin-bottom: 8px; padding-top: 12px; }
+@media (min-width: 720px) { .plans5 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .plans5 { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); } }
+.plan5 { position: relative; display: flex; flex-direction: column; gap: 12px; border-radius: var(--r-lg); padding: 18px; }
+.plan5 .rec-badge { position: absolute; top: -11px; left: 18px; right: auto; width: auto; margin: 0; display: inline-flex; gap: 4px; align-items: center; padding: 3px 10px; border-radius: 99px; font: 700 12px var(--body); }
+.p5-head { display: flex; gap: 12px; align-items: center; }
+.p5-head h3 { margin: 0; font-size: 22px; }
+.p5-for { margin: 2px 0 0; color: var(--muted); font-size: 14px; line-height: 1.3; }
+.p5-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.p5-price b { font: 800 28px var(--display); letter-spacing: -.01em; white-space: nowrap; }
+.p5-price span { white-space: nowrap; }
+.p5-price span { color: var(--muted); }
+.p5-price small { flex-basis: 100%; color: var(--muted); }
+.p5-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.p5-rows li { display: grid; grid-template-columns: 18px 1fr; column-gap: 8px; row-gap: 1px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); line-height: 1.25; }
+.p5-rows li svg { color: var(--muted); grid-row: span 2; align-self: center; }
+.p5-rows li span { font-size: 12.5px; color: var(--muted); }
+.p5-rows li b { font-weight: 700; font-size: 15px; }
+.p5-rows li.weak b { font-weight: 500; color: var(--muted); }
+.p5-rows li.up b { color: var(--brand); }
+.p5-rows li.up svg { color: var(--brand); }
+.plan5 > .btn { margin-top: auto; width: 100%; justify-content: center; }
+.plan5.t-free { background: var(--mint-50); box-shadow: none; }
+.plan5.rec { border: 2px solid var(--brand); box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--brand) 60%, transparent); }
+.plan5.t-premium { background: linear-gradient(160deg, color-mix(in srgb, #f5c04a 14%, var(--surface)) 0%, var(--surface) 55%); }
+.plan5.t-premium .p5-rows li.up b, .plan5.t-premium .p5-rows li.up svg { color: #b7791f; }
+.p5-note { text-align: center; font-size: 13px; margin: 4px 0 14px; }
+@media (prefers-color-scheme: dark) { .plan5.t-free { background: var(--surface); } .plan5.t-premium .p5-rows li.up b, .plan5.t-premium .p5-rows li.up svg { color: #f5c04a; } }

@@ -16,6 +16,6 @@ assert.equal(hasLangAccess(L2({}), now), false, 'bepul');
 assert.equal(hasLangAccess(L2({ lang: true }, { lang: now + 1000 }), now), true, 'Tillar obunasi');
 assert.equal(hasLangAccess(L2({ lang: true }, { lang: now - 1000 }), now), false, 'muddati tugagan');
 assert.equal(hasLangAccess(L2({ exam: true, grammar: true }, { exam: now + 1, grammar: now + 1 }), now), true, 'All Access ichida');
-assert.equal(hasLangAccess(L2({ grammar: true }, { grammar: now + 1000 }), now), false, 'faqat General — yetmaydi');
+assert.equal(hasLangAccess(L2({ grammar: true }, { grammar: now + 1000 }), now), true, 'Starter (grammar) — barcha tillar ochiq');
 assert.equal(hasLangAccess(L2({ exam: true }, { exam: now + 1000 }), now), false, 'faqat Exam — yetmaydi');
 console.log('entitlement.test: OK');

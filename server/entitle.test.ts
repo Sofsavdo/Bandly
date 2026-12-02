@@ -38,6 +38,6 @@ assert.deepEqual(assessmentUsage(db, id('All1'), T0), { writing: { used: 0, limi
 void lang;
 extend(db, id('Lang1'), 'lang', 30, T0);
 assert.equal(planOf(db, id('Lang1'), T0), null, 'faqat «Tillar» AI baho tarifi emas');
-assert.deepEqual([hasLangAccess(db, id('Free1'), T0), hasLangAccess(db, id('Gen1'), T0), hasLangAccess(db, id('Exam1'), T0), hasLangAccess(db, id('All1'), T0), hasLangAccess(db, id('Lang1'), T0)], [false, false, false, true, true]);
+assert.deepEqual([hasLangAccess(db, id('Free1'), T0), hasLangAccess(db, id('Gen1'), T0), hasLangAccess(db, id('Exam1'), T0), hasLangAccess(db, id('All1'), T0), hasLangAccess(db, id('Lang1'), T0)], [false, true, false, true, true], 'Starter (grammar) va undan yuqori — barcha tillar; eski Exam yolg‘iz — yo‘q');
 assert.equal(hasLangAccess(db, id('Lang1'), T0 + 31 * 86_400_000), false, 'muddati tugagan');
 console.log('entitle.test: OK');
