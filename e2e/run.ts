@@ -966,12 +966,12 @@ try {
     await c.ctx.close();
   });
 
-  await step('RU-1. Rus kursi (Beta): hub’da ochiq, «erkin gapirish» (migrant so‘zisiz); alifbo darsi → mashqlar (ekrandagi kirill klaviaturasi) → natija; audio 404 emas', async () => {
+  await step('RU-1. Rus kursi (Beta): hub’da ochiq (migrant so‘zisiz); alifbo darsi → mashqlar (ekrandagi kirill klaviaturasi) → natija; audio 404 emas', async () => {
     const c = await uaPage(UA.android);
     const bad: string[] = []; const audio: string[] = []; c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/ru/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: /Rus tili/ }).first().waitFor({ timeout: 10000 });
     const hub = await c.p.locator('.lang-hub').innerText();
-    assert.match(hub, /Erkin gapirish va tushunish/, 'rus kartasi: erkin gapirish va tushunish'); assert.ok((await c.p.getByRole('button', { name: /^(Boshlash|Davom etish)/ }).count()) >= 3, 'hub’da koreys, nemis va rus kursi ochiq'); assert.doesNotMatch(hub, /migrant/i, 'hub’da «migrant» so‘zi yo‘q');
+    assert.match(hub, /Kirill alifbosidan/, 'rus kartasi: kirill alifbosidan boshlanadi'); assert.ok((await c.p.getByRole('button', { name: /^(Boshlash|Davom etish)/ }).count()) >= 3, 'hub’da koreys, nemis va rus kursi ochiq'); assert.doesNotMatch(hub, /migrant/i, 'hub’da «migrant» so‘zi yo‘q');
     await c.p.goto(`${base}/#/til/ru`); await c.p.getByText('Kirill alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
     await c.p.goto(`${base}/#/til/ru/ru.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().click();
     let typed = 0, guard = 0;
