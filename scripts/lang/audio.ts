@@ -13,6 +13,8 @@ if (!course) throw new Error(`Noma'lum til: ${lang}`);
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const DRY = process.argv.includes('--dry'), VERIFY = process.argv.includes('--verify');
 const RESERVE = Number(arg('reserve') ?? 5000);
+/** eleven_v4_turbo: 1 belgi ≈ 0,5 kredit (haqiqiy sarf ko'rib tasdiqlangan); boshqa model bo'lsa --rate=1 */
+const RATE = Number(arg('rate') ?? 0.5);
 const KEY = process.env.ELEVENLABS_API_KEY || 'proxy-injected';
 const ISO: Record<LangId, { tts: string; stt: string }> = { ko: { tts: 'ko', stt: 'kor' }, de: { tts: 'de', stt: 'deu' }, ru: { tts: 'ru', stt: 'rus' } };
 /** Rus urg'u belgisi (´) TTS ga yuborilmaydi (ba'zan alohida belgi deb o'qiladi); fayl kaliti asl matndan. */
@@ -38,8 +40,8 @@ async function credits(): Promise<number> {
   return d.character_limit - d.character_count;
 }
 let left = await credits();
-console.log(`Kredit qoldig'i: ${left}, zaxira: ${RESERVE}`);
-if (left - chars < RESERVE) { console.error(`Kredit yetmaydi (zaxira ${RESERVE} saqlanadi).`); process.exit(1); }
+console.log(`Kredit qoldig'i: ${left}, zaxira: ${RESERVE}, taxminiy sarf: ${Math.round(chars * RATE)}`);
+if (left - chars * RATE < RESERVE) { console.error(`Kredit yetmaydi (zaxira ${RESERVE} saqlanadi).`); process.exit(1); }
 
 let done = 0; const bad: string[] = [];
 for (const x of todo) {

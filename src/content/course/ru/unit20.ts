@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT20: LangModule = {
-  id: 'ru.u20', titleUz: '20-unit: Kim bilan? va A2 yakuni', descUz: '«Bilan» kelishigi (с дру́гом, с ма́мой), o‘zingiz haqingizda erkin hikoya va ko‘chadagi yozuvlarni o‘qish.', level: 'A2',
+  id: 'ru.u20', titleUz: '25-unit: Kim bilan? va o‘zingiz haqingizda', descUz: '«Bilan» kelishigi (с дру́гом, с ма́мой), o‘zingiz haqingizda erkin hikoya va ko‘chadagi yozuvlarni o‘qish.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u20l1', titleUz: 'С кем? — с дру́гом, с ма́мой', canDoUz: 'kim bilan yashashingiz, gaplashishingiz va borishingizni ayta olasiz',

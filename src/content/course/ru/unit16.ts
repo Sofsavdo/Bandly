@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT16: LangModule = {
-  id: 'ru.u16', titleUz: '16-unit: Rasmiy joylar', descUz: 'Idora, bank va pochtada rasmiy gaplashing: hujjat, anketa, imzo, navbat.', level: 'A2',
+  id: 'ru.u16', titleUz: '21-unit: Rasmiy joylar', descUz: 'Idora, bank va pochtada rasmiy gaplashing: hujjat, anketa, imzo, navbat.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u16l1', titleUz: 'Hujjatlar va anketa', canDoUz: 'rasmiy joyda hujjat ko‘rsata olasiz va anketadagi asosiy so‘rovlarni tushunasiz',
