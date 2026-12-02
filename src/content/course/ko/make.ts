@@ -8,8 +8,15 @@ export const READ_FIX: Record<string, string> = {
   '금요일': 'gïmnyo‘il', '일요일': 'illyo‘il',   // ㄴ-qo'shilishi (금+요일)
   '십 분 걸려요': 'ship ppun gollyoyo‘',          // 십 + 분: ㅂ qattiqlashadi
 };
-/** So'z/ibora o'qilishi: qo'lda tuzatish bo'lsa shu, bo'lmasa yozilishdan hosil qilinadi. «-ㄹ 거예요» da ㄱ qattiq (kk). */
-export const rd = (tx: string): string => READ_FIX[tx] ?? pronounce(tx).replace(/(l) goyeyo‘/g, '$1 kkoyeyo‘');
+/** So'zlar chegarasidagi tovush o'zgarishlari (generator har so'zni alohida ishlaydi): tez-tez uchraydigan ketma-ketliklar. */
+const CROSS: [RegExp, string][] = [
+  [/myot sh/g, 'myot ssh'], [/aho‘p sh/g, 'aho‘p ssh'],         // 몇 시, 아홉 시: ㅅ qattiqlashadi
+  [/mo‘t gayo‘/g, 'mo‘t kkayo‘'], [/mo‘t heyo‘/g, 'mo‘t teyo‘'],   // 못 가요, 못 해요
+  [/mo‘t mogoyo‘/g, 'mo‘n mogoyo‘'], [/mo‘t jayo‘/g, 'mo‘t jjayo‘'], // 못 먹어요 (ㅁ oldidan ㄴ), 못 자요
+  [/(l) goyeyo‘/g, '$1 kkoyeyo‘'],                               // -ㄹ 거예요: ㄱ qattiq
+];
+/** So'z/ibora o'qilishi: qo'lda tuzatish bo'lsa shu, bo'lmasa yozilishdan hosil qilinadi. So'zlar chegarasi qoidalari — `CROSS`. */
+export const rd = (tx: string): string => READ_FIX[tx] ?? CROSS.reduce((t, [re, to]) => t.replace(re, to), pronounce(tx));
 
 /** [koreyscha, o'zbekcha, izoh?] */
 export type CardT = [tx: string, uz: string, note?: string];

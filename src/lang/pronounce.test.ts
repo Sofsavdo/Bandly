@@ -16,4 +16,5 @@ assert.equal(pronounce('제 이름은 알리입니다'), 'je irïmïn alliimnida
 assert.equal(pronounce('hello 학생'), 'hello haksseng', 'Hangul bo‘lmagan belgi o‘zgarmaydi');
 assert.equal(pronounce('여덟'), 'yodol', 'ㄼ so‘z oxirida ㄹ');
 assert.equal(pronounce('못해요'), 'mo‘teyo‘', 'ㅅ + ㅎ → ㅌ');
+assert.equal(pronounce('같이'), 'gachi', 'palatalizatsiya ㅌ+이'); assert.equal(pronounce('굳이'), 'guji'); assert.equal(pronounce('밭이'), 'bachi');
 console.log('pronounce.test: OK');
