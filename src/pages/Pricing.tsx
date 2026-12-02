@@ -1,6 +1,6 @@
-import { Check, Crown, Gift, Info, Sparkles, Target, Bot, Mic } from 'lucide-react';
+import { Check, Crown, Gift, Info, Languages, Sparkles, Target, Bot, Mic } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { FREE_INFO, SALE_PERIODS, SALE_PLANS, periodPrice, type PlanId } from '../config';
+import { FREE_INFO, LANG_PLAN, SALE_PERIODS, SALE_PLANS, periodPrice, type PayPlanId, type PlanId } from '../config';
 import { fmtDate, fmtSum, payConfig, startPurchase, type PayConfig } from '../lib/pay';
 import { setPlan, useProfile } from '../lib/store';
 import { Illo } from '../components/Illo';
@@ -9,8 +9,10 @@ import { PromoRedeem } from '../components/PromoRedeem';
 import { track, trackUser } from '../lib/track';
 import { L } from '../i18n';
 
-const ICON: Record<PlanId, typeof Bot> = { general: Bot, exam: Target, all: Crown, premium: Mic };
-const TONE: Record<PlanId, string> = { general: 'blue', exam: 'red', all: 'orange', premium: 'purple' };
+const ICON: Record<PayPlanId, typeof Bot> = { general: Bot, exam: Target, lang: Languages, all: Crown, premium: Mic };
+const TONE: Record<PayPlanId, string> = { general: 'blue', exam: 'red', lang: 'green', all: 'orange', premium: 'purple' };
+/** Tillar kartasi General va Exam orasida: qolgan tariflar bilan bir xil ko'rinadi. */
+const CARDS = [SALE_PLANS[0]!, LANG_PLAN, ...SALE_PLANS.slice(1)] as const;
 
 /** Tariflar sahifasi (MONETIZATION_SPEC §7): FREE + General English / Exam Preparation / All Access, 1 / 3 / 12 oy. */
 export default function Pricing() {
@@ -27,13 +29,14 @@ export default function Pricing() {
   const live = !!cfg?.enabled;
   const demo = !live && !!cfg?.demo; // tarmoq xatosida demo tugmalari chiqmaydi
   const per = SALE_PERIODS.find((x) => x.days === days)!;
-  const priceOf = (id: PlanId) => cfg?.periods.find((x) => x.days === days)?.prices[id] ?? periodPrice(SALE_PLANS.find((x) => x.id === id)!.monthlyUzs, days);
-  const activeUntil = (id: PlanId): number | null => {
-    const tr = SALE_PLANS.find((x) => x.id === id)!.tracks.filter((t) => t !== 'mocks');
+  const planOf = (id: PayPlanId) => (id === 'lang' ? LANG_PLAN : SALE_PLANS.find((x) => x.id === id)!);
+  const priceOf = (id: PayPlanId) => cfg?.periods.find((x) => x.days === days)?.prices[id] ?? periodPrice(planOf(id).monthlyUzs, days);
+  const activeUntil = (id: PayPlanId): number | null => {
+    const tr = planOf(id).tracks.filter((t) => t !== 'mocks');
     const us = tr.map((t) => p.planUntil[t] ?? 0);
     return us.every((u) => u > Date.now()) ? Math.min(...us) : null;
   };
-  const demoOn = (id: PlanId) => SALE_PLANS.find((x) => x.id === id)!.tracks.every((t) => p.plan[t]);
+  const demoOn = (id: PayPlanId) => planOf(id).tracks.every((t) => p.plan[t]);
   return (
     <div>
       <div className="card page-head with-illo t-mint pricing-head">
@@ -62,14 +65,14 @@ export default function Pricing() {
           <a className="btn" href="#/placement">{L('Bepul boshlash')}</a>
         </div>
 
-        {SALE_PLANS.map((pl) => {
+        {CARDS.map((pl) => {
           const Icon = ICON[pl.id];
           const price = priceOf(pl.id);
           const until = activeUntil(pl.id);
           const monthlyEq = days === 30 ? null : Math.round(price / (days === 90 ? 3 : 12) / 100) * 100;
           return (
-            <div key={pl.id} className={`card plan ${pl.recommended ? 'rec' : ''}`}>
-              {pl.recommended && <span className="rec-badge"><Sparkles size={13} />  {L('Tavsiya etiladi')}</span>}
+            <div key={pl.id} className={`card plan ${'recommended' in pl && pl.recommended ? 'rec' : ''}`}>
+              {'recommended' in pl && pl.recommended && <span className="rec-badge"><Sparkles size={13} />  {L('Tavsiya etiladi')}</span>}
               <span className={`blob ${TONE[pl.id]}`}><Icon /></span>
               <h3 style={{ margin: 0 }}>{pl.title}</h3>
               <p style={{ margin: 0, color: 'var(--muted)' }}>{pl.short}</p>
@@ -80,7 +83,7 @@ export default function Pricing() {
               </div>
               <ul>{pl.features.map((f) => <li key={f}><Check size={16} />{f}</li>)}</ul>
               {live
-                ? <button className={`btn ${pl.recommended ? 'primary' : ''}`} onClick={() => startPurchase(pl.id, days)}>{until ? 'Uzaytirish' : L('Sotib olish')}</button>
+                ? <button className={`btn ${'recommended' in pl && pl.recommended ? 'primary' : ''}`} onClick={() => startPurchase(pl.id, days)}>{until ? 'Uzaytirish' : L('Sotib olish')}</button>
                 : demo && <button className="btn" onClick={() => { const on = demoOn(pl.id); pl.tracks.forEach((t) => setPlan(t, !on)); }}>{demoOn(pl.id) ? L('Demo: o‘chirish') : L('Demo: yoqish')}</button>}
             </div>
           );

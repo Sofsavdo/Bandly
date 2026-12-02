@@ -13,6 +13,13 @@ export function planOf(db: DatabaseSync, playerId: number, now = Date.now()): Pl
   return has('voice') && has('exam') && has('grammar') ? 'premium' : has('exam') && has('grammar') ? 'all' : has('exam') ? 'exam' : has('grammar') ? 'general' : null;
 }
 
+/** «Tillar» (A2+ til darslari va kasb modullari) huquqi: alohida «lang» obunasi yoki All Access / Premium (exam + grammar). Mijoz qoidasi bilan bir xil (src/lib/entitlement.ts hasLangAccess). */
+export function hasLangAccess(db: DatabaseSync, playerId: number, now = Date.now()): boolean {
+  const rows = db.prepare('SELECT track FROM subscriptions WHERE player_id = ? AND until > ?').all(playerId, now) as { track: string }[];
+  const has = (t: string) => rows.some((r) => r.track === t);
+  return has('lang') || (has('exam') && has('grammar'));
+}
+
 export type AssessKind = 'writing' | 'speaking';
 /** Oylik kvota: tarifdagi son (standart EXAM 10, ALL 20; GENERAL va bepul — 0). Admin panelda o'zgartiriladi (PLAN_<TARIF>_<TUR>). */
 export const assessLimit = (plan: PlanId | null, kind: AssessKind): number => (plan ? settingValue(`PLAN_${plan.toUpperCase()}_${kind.toUpperCase()}`) : 0);

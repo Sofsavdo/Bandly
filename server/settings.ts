@@ -48,6 +48,8 @@ export const SETTINGS: SettingDef[] = [
   { key: 'PLAN_PRICE_EXAM', group: 'prices', label: 'Exam Preparation narxi, oyiga', def: 99_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_ALL', group: 'prices', label: 'All Access narxi, oyiga', def: 129_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_PREMIUM', group: 'prices', label: 'Premium narxi, oyiga', def: 499_000, min: 1000, max: 10_000_000, unit: 'uzs' },
+  { key: 'PLAN_PRICE_LANG', group: 'prices', label: 'Tillar narxi (A2+ va kasb modullari), oyiga', hint: 'All Access va Premium ichida ham bor', def: 79_000, min: 1000, max: 10_000_000, unit: 'uzs' },
+  { key: 'LANG_PAYWALL', group: 'prices', label: 'Tillar: A2+ pullikmi', hint: '0 — hammasi bepul (Beta); 1 — oldindan e’lon (hali bepul); 2 — A2+ va kasb modullari pullik. A1 doim bepul; Beta davrida o‘tilgan darslar ochiq qoladi', def: 0, min: 0, max: 2 },
   // Aksiya: Kun pass / Hafta pass (narx 0 — o'chiq). Ovoz daqiqasi cheklangan, shu bilan xarajat nazorat qilinadi.
   { key: 'PASS_DAY_PRICE', group: 'prices', label: '1 kunlik ruxsat narxi', hint: '0 — o‘chiq', def: 9_900, min: 0, max: 1_000_000, unit: 'uzs' },
   { key: 'PASS_DAY_VOICE_MIN', group: 'prices', label: '1 kunlik ruxsat: ovozli suhbat', def: 6, min: 0, max: 600, unit: 'min' },
@@ -149,6 +151,7 @@ export function publicLimits(env: NodeJS.ProcessEnv = process.env) {
     passes: { day: { price: v('PASS_DAY_PRICE'), voiceMin: v('PASS_DAY_VOICE_MIN') }, week: { price: v('PASS_WEEK_PRICE'), voiceMin: v('PASS_WEEK_VOICE_MIN') } },
     referral: { xp: v('REF_XP'), planDays: v('REF_PLAN_DAYS'), inviteTarget: v('INVITE_TARGET'), inviteDays: v('INVITE_DAYS') },
     coach: { textPerDay: v('AI_COACH_DAILY_LIMIT') },
+    lang: { paywall: v('LANG_PAYWALL') },
   };
 }
 export type PublicLimits = ReturnType<typeof publicLimits>;

@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { hamyonSign } from '../server/hamyon';
+import { COURSES } from '../src/content/course';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright') as typeof import('playwright');
@@ -913,6 +914,46 @@ try {
     assert.equal((await api('/api/promo/redeem', { method: 'POST', token: tk, body: JSON.stringify({ code: 'E2EPROMO' }) })).status, 409, 'ikkinchi marta rad etiladi');
     assert.equal((await api('/api/promo/redeem', { method: 'POST', token: tk, body: JSON.stringify({ code: 'NOSUCHCODE' }) })).status, 404);
     await p.context().close();
+  });
+
+  await step('LANG-2. «Tillar» tarifi: to‘lov yoqilganda A1 bepul, A2+ qulf (paywall) → admin «Tillar» obunasini beradi → dars ochiladi; to‘lov o‘chirilsa hammasi ochiq', async () => {
+    const setPaywall = async (v: number) => assert.equal((await api('/api/admin/settings', { method: 'PUT', token: adminToken, body: JSON.stringify({ values: { LANG_PAYWALL: v } }) })).status, 200);
+    const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Lang Buyer' }) })).json.token);
+    // Rus A1 to'liq o'tilgan (A2 ketma-ketlik bo'yicha ochiq), faqat to'lov qulfi sinaladi
+    const a1done: Record<string, { n: number; best: number; at: number }> = {}; for (const m of COURSES.ru.modules) if (m.level === 'A1') for (const l of m.lessons) a1done[l.id] = { n: 1, best: 90, at: 1 };
+    const prog = JSON.stringify({ ru: { srs: {}, done: a1done } });
+    const seed = { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Lang Buyer' }), 'bandly.course.v1': prog };
+    try {
+      assert.equal((await api('/api/pay/config')).json.limits.lang.paywall, 0, 'standart: to‘lov o‘chiq');
+      await setPaywall(2);
+      assert.equal((await api('/api/pay/config')).json.limits.lang.paywall, 2);
+      const c = await uaPage(UA.android, { seed });
+      await c.p.goto(`${base}/#/til/ru`); await c.p.getByText('Kirill alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
+      assert.ok((await c.p.locator('.pro-tag').count()) >= 5, 'A2 modullarida Pro belgisi');
+      assert.ok((await c.p.locator('.lang-pro-note').count()) === 1, 'xaritada tarifga taklif kartasi');
+      await c.p.goto(`${base}/#/til/ru/ru.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 8000 });
+      await c.p.goto(`${base}/#/til/ru/ru.u11l1`); await c.p.locator('.lang-paywall').waitFor({ timeout: 8000 });
+      assert.match(await c.p.locator('.lang-paywall').innerText(), /Tillar/, 'paywall «Tillar» tarifini ko‘rsatadi');
+      assert.equal(await c.p.getByRole('button', { name: /^Boshlash/ }).count(), 0, 'qulflangan dars boshlanmaydi');
+      await c.p.locator('.lang-paywall .btn.primary').click(); await c.p.waitForURL(/#\/pricing/, { timeout: 5000 });
+      await c.p.getByRole('heading', { name: 'Tillar', exact: true }).first().waitFor({ timeout: 10000 });
+      await c.ctx.close();
+      // Admin «Tillar» beradi (faqat shu yo'l): All Access shart emas
+      const g = await api('/api/staff/grant', { method: 'POST', token: adminToken, body: JSON.stringify({ nickname: 'Lang Buyer', track: 'lang', days: 30, reason: 'e2e tillar' }) });
+      assert.equal(g.status, 200, JSON.stringify(g.json));
+      const me = (await api('/api/me', { token: tk })).json;
+      assert.ok(me.subs?.lang > Date.now(), '/api/me «lang» muddatini qaytaradi'); assert.notEqual(me.plan, 'general', 'Tillar — AI/imtihon tarifi emas');
+      const c2 = await uaPage(UA.android, { seed });
+      await c2.p.goto(`${base}/#/til/ru/ru.u11l1`); await c2.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
+      assert.equal(await c2.p.locator('.lang-paywall').count(), 0, 'obunachiga paywall yo‘q');
+      await c2.ctx.close();
+      // To'lov o'chirilsa (0) — obunasiz ham hamma ochiq
+      await setPaywall(0);
+      const c3 = await uaPage(UA.android, { seed: { 'bandly.account.v1': JSON.stringify({ token: String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Lang Free' }) })).json.token), nickname: 'Lang Free' }), 'bandly.course.v1': prog } });
+      await c3.p.goto(`${base}/#/til/ru/ru.u11l1`); await c3.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
+      assert.equal(await c3.p.locator('.lang-paywall').count(), 0, 'to‘lov o‘chiq: paywall yo‘q');
+      await c3.ctx.close();
+    } finally { await setPaywall(0); }
   });
 
   await step('DE-1. Nemis kursi (ichki ko‘rik): tovushlar darsi → mashqlar (lotin yozuvi, ä ö ü ß tugmalari) → natija; audio 404 emas; keyingi dars ochiladi; hub’da ochiq (Beta)', async () => {

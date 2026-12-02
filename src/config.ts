@@ -9,6 +9,7 @@ export const TRACK_NAME: Record<TrackId, string> = {
   grammar: 'Grammar',
   mocks: L('Mock testlar'),
   voice: L('Premium: ovozli ustoz'),
+  lang: L('Tillar: A2 va kasb modullari'),
 };
 
 // ---------------- Tariflar (owner qarori 2026-11-15, MONETIZATION_SPEC §7; 2026-11-17 dan saytda) ----------------
@@ -49,6 +50,20 @@ export const SALE_PLANS: SalePlan[] = [
     get features() { return [L('Sellzen bilan ovozli suhbat: kuniga {0} daqiqa ({1} daqiqa / oy)', [this.voiceDaily ?? 15, this.voiceMin]), L('All Access’dagi hamma narsa'), L('Erkak yoki ayol ustoz, barcha xarakterlar'), ...(this.writing > 0 ? [L('AI Writing baholash: {0} ta / oy', [this.writing])] : []), ...(this.speaking > 0 ? [L('AI Speaking baholash: {0} ta / oy', [this.speaking])] : [])]; },
   },
 ];
+// ---------------- «Tillar» tarifi (egasi, 2026-12-02): barcha chet tillarining A1 darajasi BEPUL; A2 va undan yuqori darslar hamda kasb modullari shu tarifda ----------------
+// Tillar (nemis, koreys, rus) uchun ish vaqtidagi xarajat deyarli nol (tayyor kontent va audio), shuning uchun ovoz daqiqasi/AI kvotasi yo'q: sotiladigan narsa — kontent.
+// All Access va Premium (exam + grammar obunasi) «Tillar»ni ham ochadi: alohida yozuv kerak emas (hasLangAccess). Narx — admin panelda (PLAN_PRICE_LANG),
+// yoqish — LANG_PAYWALL: 0 = hammasi bepul (Beta), 1 = oldindan e'lon (hali bepul), 2 = A2+ pullik.
+export type PayPlanId = PlanId | 'lang';
+export interface LangPlan { id: 'lang'; title: string; short: string; monthlyUzs: number; usd: string; tracks: TrackId[]; features: string[] }
+export const LANG_PLAN: LangPlan = {
+  id: 'lang', title: 'Tillar', short: L('Nemis, koreys va rus tillari: A2 va undan yuqori darslar, kasb modullari.'), monthlyUzs: 79_000, usd: '$6.99', tracks: ['lang'],
+  get features() { return [L('A2 va undan yuqori darslar: nemis, koreys, rus'), L('Kasb modullari: qurilish, haydovchi va ombor, oshxona va mehmonxona, hamshiralik'), L('Gapirish mashqlari va nazorat testlari'), L('Barcha tillarning A1 darajasi — bepul, tarifsiz'), L('All Access va Premium ichida ham bor')]; },
+};
+export const LANG_INFO = { paywall: 0 as 0 | 1 | 2 };
+/** A2+ pullikmi (admin yoqqan). */
+export const langPaywallOn = (): boolean => LANG_INFO.paywall === 2;
+
 /** Bepul tarif raqamlari (landing va ogohlantirishlarda ko'rsatiladi). Server qiymati bilan yangilanadi. */
 /** liveMinutesPerWeek — bepul ovozli suhbat haftasiga (egasi, 2026-11-27: kunlik bepul pullik tariflardan ko'p bo'lib qolardi) */
 export const FREE_INFO = { lessonsPerDay: 1, firstDayLessons: 3, writingPerWeek: 1, speakingPerWeek: 1, liveMinutesPerWeek: 5 };
@@ -57,9 +72,11 @@ export interface ServerLimits {
   plans: Record<PlanId, { voiceMin: number; writing: number; speaking: number; voiceDaily?: number }>;
   /** Aksiya: Kun/Hafta pass (narx 0 — o'chiq) */
   passes?: Record<'day' | 'week', { price: number; voiceMin: number }>;
+  /** «Tillar»: paywall holati (0 — hammasi bepul, 1 — oldindan e'lon, 2 — A2+ pullik) */
+  lang?: { paywall: number };
 }
 /** Serverdagi (admin paneldagi) limitlar va 30 kunlik narxlarni tariflarga yozadi. */
-export function applyServerLimits(limits: ServerLimits | undefined, monthly?: Partial<Record<PlanId, number>>): void {
+export function applyServerLimits(limits: ServerLimits | undefined, monthly?: Partial<Record<PayPlanId, number>>): void {
   for (const p of SALE_PLANS) {
     const l = limits?.plans?.[p.id];
     if (l) { p.voiceMin = l.voiceMin; p.writing = l.writing; p.speaking = l.speaking; if (l.voiceDaily !== undefined) p.voiceDaily = l.voiceDaily; }
@@ -67,6 +84,8 @@ export function applyServerLimits(limits: ServerLimits | undefined, monthly?: Pa
     if (typeof m === 'number' && m > 0) p.monthlyUzs = m;
   }
   if (limits?.free) Object.assign(FREE_INFO, limits.free);
+  const lm = monthly?.lang; if (typeof lm === 'number' && lm > 0) LANG_PLAN.monthlyUzs = lm;
+  if (limits?.lang) LANG_INFO.paywall = limits.lang.paywall === 2 ? 2 : limits.lang.paywall === 1 ? 1 : 0;
 }
 export interface PeriodDef { days: number; label: string; note?: string }
 export const SALE_PERIODS: PeriodDef[] = [{ days: 30, label: L('1 oy') }, { days: 90, label: L('3 oy'), note: '−10%' }, { days: 365, label: L('12 oy'), note: L('2 oy bepul') }];
