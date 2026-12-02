@@ -182,6 +182,20 @@ export default function Admin() {
         )}
         {g && (
           <section className="card">
+            <h3 style={{ marginTop: 0 }}>{L('Koreys kursi: qayerda to‘xtashadi')}</h3>
+            <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>{L('Anonim: odam emas, brauzer hisoblanadi. Birinchi ustun — noyob brauzerlar, ikkinchisi — jami hodisalar. Darslar bosqichlari: nechta dars o‘tilganda hodisa yoziladi.')}</p>
+            <div className="table-scroll"><table className="data">
+              <thead><tr><th>{L('Bosqich')}</th><th style={{ textAlign: 'right' }}>{L('Noyob')}</th><th style={{ textAlign: 'right' }}>{L('Jami')}</th></tr></thead>
+              <tbody>{([
+                [L('Kursni ochdi'), 'lang_view_ko'], [L('Dars boshladi'), 'lang_start_ko'], [L('Dars tugatdi'), 'lang_done_ko'],
+                [L('3 ta dars o‘tdi'), 'lang_ms_3'], [L('8 ta dars o‘tdi'), 'lang_ms_8'], [L('16 ta dars o‘tdi'), 'lang_ms_16'], [L('32 ta dars o‘tdi'), 'lang_ms_32'], [L('60 ta dars o‘tdi'), 'lang_ms_60'],
+                [L('Daraja testi/reja'), 'lang_plan_ko'], [L('Unit nazorati'), 'lang_exam_ko'], [L('EPS mashq testi'), 'lang_mock_ko'], [L('Gapirish mashqi'), 'lang_speak_ko'],
+              ] as const).map(([label, k]) => <tr key={k}><td>{label}</td><td style={{ textAlign: 'right' }}>{num(ev(k).unique)}</td><td style={{ textAlign: 'right' }}>{num(ev(k).total)}</td></tr>)}</tbody>
+            </table></div>
+          </section>
+        )}
+        {g && (
+          <section className="card">
             <h3 style={{ marginTop: 0 }}>{L('Mehmonlar (noyob brauzerlar)')}</h3>
             <div className="kpis">
               <div className="kpi2"><span>{L('Landingni ochdi')}</span><b>{num(g.visitors.landing)}</b></div>

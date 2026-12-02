@@ -10,7 +10,7 @@ import { track } from '../../lib/track';
 import { L } from '../../i18n';
 import { playAudio, preloadAudio, stopAudio } from '../audio';
 import { composeJamo } from '../hangul';
-import { buildSession, grade, PASS_PCT, shuffle, skillOf, type Answer } from '../session';
+import { buildSession, crossedMilestones, grade, lessonsDone, PASS_PCT, shuffle, skillOf, type Answer } from '../session';
 import { compareKo, type SpeakResult } from '../speakCheck';
 import { applyResults, loadProgress, saveProgress } from '../store';
 import type { Card, Exercise, LangCourse, LangLesson, Skill } from '../types';
@@ -296,8 +296,10 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
     const pct = scored.current.total ? Math.round((100 * scored.current.ok) / scored.current.total) : 100;
     const passed = pct >= passPct;
     if (quiet) { const r0 = { pct, passed, xp: 0 }; setFinished(r0); onFinished(r0); return; }
-    const prog = applyResults(loadProgress(LANG), lesson.id, results.current, pct, Date.now(), skillTally.current, (Date.now() - startedAt.current) / 1000);
+    const prev = loadProgress(LANG);
+    const prog = applyResults(prev, lesson.id, results.current, pct, Date.now(), skillTally.current, (Date.now() - startedAt.current) / 1000);
     saveProgress(LANG, prog);
+    for (const m of crossedMilestones(lessonsDone(course, prev), lessonsDone(course, prog))) track(`lang_ms_${m}` as 'lang_ms_3');
     const xp = passed ? 15 + Math.round(pct / 10) : 5;
     addXp(xp, 'lesson', `${lesson.id}:${dayKey()}`);
     if (passed) { confetti(60); sfx('level'); }
