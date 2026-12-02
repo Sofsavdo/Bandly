@@ -1918,6 +1918,9 @@ main.container.fit .idle-call { margin-block: 0; }
 .plans-pill:hover { filter: brightness(1.05); }
 @media (min-width: 980px) { .app-header .plans-pill { width: 100%; justify-content: center; padding: 11px 14px; border-radius: 14px; } }
 @media (max-width: 979px) { .app-header .header-right { gap: 6px; } .app-header .plans-pill { padding: 7px 10px; font-size: 13px; gap: 4px; } .app-header .plans-pill svg { width: 15px; height: 15px; } }
+/* Uzbekchadan boshqa tillarda «Obuna» yorlig'i uzunroq (Подписка, Subscription): menyu tugmasi ekrandan chiqib ketmasin — logotip yozuvi va til kodi yashiriladi */
+@media (max-width: 460px) { html:not([lang="uz"]) .app-header .logo-word { display: none; } }
+@media (max-width: 400px) { html:not([lang="uz"]) .app-header .lang-pick.compact .lang-btn b { display: none; } html:not([lang="uz"]) .app-header .plans-pill { padding: 7px 10px; } }
 /* Tor telefon (≤400px): sarlavhaga «Obuna» sig'ishi uchun */
 @media (max-width: 400px) {
   .app-header .logo { padding: 0 2px; gap: 6px; }
