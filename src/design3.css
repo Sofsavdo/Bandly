@@ -1378,7 +1378,7 @@ details.card[open] > summary { margin-bottom: 12px; }
 /* Taklif havolasi: to'liq ko'rinadi (kichik shrift, so'z ichida bo'linadi) */
 .invite-link code { white-space: normal; overflow: visible; text-overflow: clip; word-break: break-all; font-size: 12.5px; }
 /* Darslar xaritasi va kurs kartochkalari: nomlar 3 qatorgacha, kengroq yorliq */
-.zn-label { max-width: 168px; -webkit-line-clamp: 3; line-clamp: 3; }
+.zn-label { max-width: 176px; -webkit-line-clamp: 4; line-clamp: 4; }
 .lcard p { -webkit-line-clamp: 4; line-clamp: 4; }
 /* Ichki menyu (uzun tillar: ru, kk): ustunlar kontentga moslashib qisqaradi, kerak bo'lsa matn 2 qatorga o'tadi — ekrandan chiqmaydi */
 @media (max-width: 640px) {
@@ -2025,9 +2025,9 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .w-hero .lang-strip { margin: 18px 0 4px; }
 @media (max-width: 480px) {
   .ls-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ls-tile { grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 10px; padding: 9px 10px; min-height: 52px; text-align: left; }
-  .ls-tile .cflag { width: 40px; height: 27px; }
-  .ls-tile b { font-size: 13.5px; overflow-wrap: break-word; hyphens: manual; min-width: 0; }
+  .ls-tile { grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 8px; padding: 8px; min-height: 46px; text-align: left; }
+  .ls-tile .cflag { width: 32px; height: 22px; }
+  .ls-tile b { font-size: 13px; hyphens: manual; min-width: 0; }
 }
 .course .tag { max-width: 100%; line-height: 1.25; border-radius: 14px; }
 .cflag { width: 48px; height: 32px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(20,22,43,.14); flex: 0 0 auto; display: block; }
@@ -2035,6 +2035,12 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 @media (prefers-color-scheme: dark) { .lp-flag, .ls-head a { color: var(--lilac); } }
 
 /* Uzun so'zlar (Английский, Противопоставление, Англисче...) tor kartochkada so'z o'rtasidan emas, bo'g'in bo'yicha ko'chadi; juda uzunlari esa o'ralib sig'adi */
-.course h3, .course p, .ls-tile b, .lang-main h3, .lang-main p, .zn-label, .card h3, .card p, .tag, .chip { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; word-break: normal; }
+.course h3, .lang-main h3, .card h3 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; word-break: normal; }
+.course p, .ls-tile b, .lang-main p, .zn-label, .card p, .tag, .chip { hyphens: manual; overflow-wrap: break-word; word-break: normal; }
 .course h3 { font-size: clamp(16px, 5vw, 19px); }
 @media (max-width: 400px) { .course .tag { font-size: 11px; padding: 3px 9px; } }
+
+/* Tor ekranda uch ustunli ko'rsatkichlar va uzun tugmalar: matn o'ralib sig'adi, tugma oval emas, yumshoq to'rtburchak */
+@media (max-width: 400px) { .stat-pills span { font-size: 11px; text-align: center; overflow-wrap: anywhere; hyphens: auto; } }
+.btn { max-width: 100%; }
+.card.ref-link .btn { height: auto; min-height: 44px; padding-top: 10px; padding-bottom: 10px; border-radius: 22px; white-space: normal; text-align: center; line-height: 1.25; }
