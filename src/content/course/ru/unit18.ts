@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT18: LangModule = {
-  id: 'ru.u18', titleUz: '18-unit: Ob-havo va fasllar', descUz: 'Ob-havo haqida gapiring, fasl va oylarni ayting, havoga qarab kiyim tanlang.', level: 'A2',
+  id: 'ru.u18', titleUz: '23-unit: Ob-havo va fasllar', descUz: 'Ob-havo haqida gapiring, fasl va oylarni ayting, havoga qarab kiyim tanlang.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u18l1', titleUz: 'Ob-havo', canDoUz: 'bugungi va ertangi ob-havoni so‘ray va ayta olasiz',
