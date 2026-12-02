@@ -11,6 +11,11 @@ export const acc = (s: string): string => s.replace(/([аеиоуыэюяАЕИ�
 export const READ_FIX: Record<string, string> = {
   'здравствуйте': 'zdrastvuyte', 'здравствуй': 'zdrastvuy', 'пожалуйста': 'pajalusta', 'что': 'shto', 'чтобы': 'shtobi', 'сегодня': 'sivodnya', 'конечно': 'kaneshna', 'скучно': 'skushna',
   'солнце': 'sontse', 'сейчас': 'sichas', 'тебя': 'tibya', 'себя': 'sibya', 'меня': 'minya', 'чувствуете': 'chustvuyete', 'ничего': 'nichivo', 'чувствую': 'chustvuyu', 'чувствуешь': 'chustvuyesh',
+  'пятьдесят': 'pidisyat',
+  'шестьдесят': 'shizdisyat',
+  'семьдесят': 'semdisit',
+  'восемьдесят': 'vosimdisit',
+  'яйцо': 'yaytso',
 };
 const fixWord = (w: string): string => READ_FIX[plainRu(w).toLowerCase()] ?? pronounceRu(w);
 export const rd = (tx: string): string => tx.replace(/[А-Яа-яЁё́]+/g, (w) => fixWord(w)).toLowerCase();

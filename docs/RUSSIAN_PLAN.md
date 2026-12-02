@@ -25,3 +25,9 @@ Lekin kurs dasturi shunday tuzilganki, A1–A2 ni tugatgan o'quvchiga rus tili b
 - Hamma darslar «Beta»; rus tilini ona tili sifatida biladigan korrektor kontentning 15–20% ini ko'rib chiqishi kerak.
 - Audio: ElevenLabs (ikki ona tilida so'zlashuvchi ovoz: A va B rollari), `NODE_USE_ENV_PROXY=1 npx tsx scripts/lang/audio.ts ru --verify` — har bir klip qayta matnga o'girilib tekshiriladi. Urg'u belgisi TTS ga yuborilmaydi.
 - Gapirish mashqi: tanish tizimi sizni tushundimi (so'z darajasida solishtirish) — talaffuzning akustik bahosi emas.
+
+## A1 va A2 to'ldirildi (2026-12-02, egasi talabi: «A1 va A2 to'liq, hatosiz, sifatli»)
+- **A1 (+5 modul):** 11-unit raqamlar 11–1000 va pul, 12-unit egalik (мой/твой/наш/ваш/его/её/их) va почему/какой, 13-unit buyruq va iltimos (-йте, «Можно…?», «Не…!»), 14-unit mahsulotlar/taomlar/ta'm, 15-unit ranglar va kundalik narsalar (Чей? Чья?), `ru.r1` o'qish va tinglash (A1).
+- **A2 (+10 modul):** 26-unit sifat kelishiklari (новый дом / в новом доме / новую машину), 27-unit murakkab gap (что, потому что, если, когда, чтобы), 28-unit tezlik va vaqt (всегда…никогда не, через/назад, Во сколько?), 29-unit qaytma fe'llar (-ся, находится, называется), 30-unit ish qidirish va ish joyi, 31-unit ijara va uy nosozliklari, 32-unit tartib sonlar va sanalar, 33-unit do'konda (o'lcham, qaytarish, shikoyat), 34-unit fikr bildirish va tushuntirish so'rash, 35-unit sayohat (chegara, aeroport, bojxona), `ru.r2` o'qish va tinglash (A2).
+- Hozirgi hajm: 116 dars, 1264 karta; yangi so'z va iboralar A1 ≈ 520, A2 jami ≈ 1 200+ (rasmiy A2 minimumi ≈ 1 300 ga yaqin). Id'lar o'zgarmagan: eski o'quvchilarning progressi saqlanadi, unit sarlavhalari qayta raqamlangan.
+- Audio: hammasi ElevenLabs bilan yaratilgan (1 794 klip). **Hali qilinmagan:** ona tilida so'zlashuvchi korrektor (15–20% kontent), B1.

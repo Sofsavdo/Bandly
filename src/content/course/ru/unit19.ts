@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT19: LangModule = {
-  id: 'ru.u19', titleUz: '19-unit: Sayohat', descUz: 'Chipta oling, mehmonxonaga joylashing va qiyin vaziyatda yordam so‘rang.', level: 'A2',
+  id: 'ru.u19', titleUz: '24-unit: Sayohat', descUz: 'Chipta oling, mehmonxonaga joylashing va qiyin vaziyatda yordam so‘rang.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u19l1', titleUz: 'Vokzalda: chipta va poyezd', canDoUz: 'chipta sotib ola olasiz va poyezd qachon jo‘nashini so‘ray olasiz',
