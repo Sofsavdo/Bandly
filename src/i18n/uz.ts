@@ -3,6 +3,7 @@
 export const uz = {
   'nav.home': 'Bosh sahifa',
   'nav.home.short': 'Asosiy',
+  'nav.learn.short': 'Ingliz',
   'nav.learn': 'Ingliz tili',
   'nav.coach': 'Sellzen',
   'nav.exam': 'Imtihon',

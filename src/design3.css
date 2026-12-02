@@ -1378,7 +1378,7 @@ details.card[open] > summary { margin-bottom: 12px; }
 /* Taklif havolasi: to'liq ko'rinadi (kichik shrift, so'z ichida bo'linadi) */
 .invite-link code { white-space: normal; overflow: visible; text-overflow: clip; word-break: break-all; font-size: 12.5px; }
 /* Darslar xaritasi va kurs kartochkalari: nomlar 3 qatorgacha, kengroq yorliq */
-.zn-label { max-width: 168px; -webkit-line-clamp: 3; line-clamp: 3; }
+.zn-label { max-width: 176px; -webkit-line-clamp: 4; line-clamp: 4; }
 .lcard p { -webkit-line-clamp: 4; line-clamp: 4; }
 /* Ichki menyu (uzun tillar: ru, kk): ustunlar kontentga moslashib qisqaradi, kerak bo'lsa matn 2 qatorga o'tadi — ekrandan chiqmaydi */
 @media (max-width: 640px) {
@@ -1918,6 +1918,9 @@ main.container.fit .idle-call { margin-block: 0; }
 .plans-pill:hover { filter: brightness(1.05); }
 @media (min-width: 980px) { .app-header .plans-pill { width: 100%; justify-content: center; padding: 11px 14px; border-radius: 14px; } }
 @media (max-width: 979px) { .app-header .header-right { gap: 6px; } .app-header .plans-pill { padding: 7px 10px; font-size: 13px; gap: 4px; } .app-header .plans-pill svg { width: 15px; height: 15px; } }
+/* Uzbekchadan boshqa tillarda «Obuna» yorlig'i uzunroq (Подписка, Subscription): menyu tugmasi ekrandan chiqib ketmasin — logotip yozuvi va til kodi yashiriladi */
+@media (max-width: 460px) { html:not([lang="uz"]) .app-header .logo-word { display: none; } }
+@media (max-width: 400px) { html:not([lang="uz"]) .app-header .lang-pick.compact .lang-btn b { display: none; } html:not([lang="uz"]) .app-header .plans-pill { padding: 7px 10px; } }
 /* Tor telefon (≤400px): sarlavhaga «Obuna» sig'ishi uchun */
 @media (max-width: 400px) {
   .app-header .logo { padding: 0 2px; gap: 6px; }
@@ -2020,6 +2023,48 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .ls-exams a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 99px; background: var(--surface-2, rgba(120,120,160,.08)); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px; }
 .ls-exams a:hover { box-shadow: var(--shadow-2); }
 .w-hero .lang-strip { margin: 18px 0 4px; }
+@media (max-width: 480px) {
+  .ls-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ls-tile { grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 8px; padding: 8px; min-height: 46px; text-align: left; }
+  .ls-tile .cflag { width: 32px; height: 22px; }
+  .ls-tile b { font-size: 13px; hyphens: manual; min-width: 0; }
+}
+.course .tag { max-width: 100%; line-height: 1.25; border-radius: 14px; }
 .cflag { width: 48px; height: 32px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(20,22,43,.14); flex: 0 0 auto; display: block; }
 
 @media (prefers-color-scheme: dark) { .lp-flag, .ls-head a { color: var(--lilac); } }
+
+/* Uzun so'zlar (Английский, Противопоставление, Англисче...) tor kartochkada so'z o'rtasidan emas, bo'g'in bo'yicha ko'chadi; juda uzunlari esa o'ralib sig'adi */
+.course h3, .lang-main h3, .card h3 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; word-break: normal; }
+.course p, .ls-tile b, .lang-main p, .zn-label, .card p, .tag, .chip { hyphens: manual; overflow-wrap: break-word; word-break: normal; }
+.course h3 { font-size: clamp(16px, 5vw, 19px); }
+@media (max-width: 400px) { .course .tag { font-size: 11px; padding: 3px 9px; } }
+
+/* Tor ekranda uch ustunli ko'rsatkichlar va uzun tugmalar: matn o'ralib sig'adi, tugma oval emas, yumshoq to'rtburchak */
+@media (max-width: 400px) { .stat-pills span { font-size: 11px; text-align: center; overflow-wrap: anywhere; hyphens: auto; } }
+.btn { max-width: 100%; }
+.card.ref-link .btn { height: auto; min-height: 44px; padding-top: 10px; padding-bottom: 10px; border-radius: 22px; white-space: normal; text-align: center; line-height: 1.25; }
+
+/* Eng tor telefon (≤340px, masalan 320): sarlavhada logotip yozuvi barcha tillarda yashiriladi — menyu tugmasi ekranga sig'sin */
+@media (max-width: 340px) { .app-header .logo-word { display: none; } }
+/* Ichki menyu (SubNav) telefonda: har bir yorliq bitta qatorda, sig'masa yonga aylantiriladi (avval uzun tarjimalar 2 qatorga tushardi) */
+@media (max-width: 719px) {
+  .subnav { display: flex; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav a { flex: 1 0 auto; white-space: nowrap; padding: 0 12px; }
+  .subnav a span { overflow: visible; text-overflow: clip; white-space: nowrap; }
+}
+/* Murabbiy sozlamasi: tor ekranda ustunlar kontentga qarab kengayib ketmaydi, uzun yorliqlar o'raladi */
+.tsetup-voices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tsetup-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tsetup-voice, .tsetup-card { min-width: 0; overflow-wrap: anywhere; }
+.tsetup-voice b, .tsetup-card b { min-width: 0; font-size: 13px; line-height: 1.2; text-align: center; }
+
+/* Tor ekranda to'rt/uch ustunli ko'rsatkich yorliqlari: uzun so'z (Ёдгирифташуда, силсилаи) bo'laklanmasin — shrift ekran kengligiga qarab kichrayadi */
+@media (max-width: 400px) {
+  .stat-pills span { font-size: clamp(9.5px, 2.9vw, 11px); overflow-wrap: normal; hyphens: manual; }
+  .prog-stats > * > span { font-size: clamp(9.5px, 2.9vw, 12px); overflow-wrap: normal; hyphens: manual; }
+}
+
+/* Yon menyu (drawer) tepasidagi ko'rsatkichlar tor ekranda sig'sin */
+@media (max-width: 360px) { .drawer .stats .mini { display: none; } }

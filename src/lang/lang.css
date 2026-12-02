@@ -25,9 +25,9 @@
 .lesson-row.locked { opacity: .55; cursor: not-allowed; }
 .lr-ico { color: var(--brand-700); display: grid; place-items: center; }
 .lesson-row.done .lr-ico { color: var(--green); }
-.lr-main { display: grid; gap: 2px; }
+.lr-main { display: grid; gap: 2px; min-width: 0; }
 .lr-main small { color: var(--ink-2); }
-.lr-meta { color: var(--muted); font-weight: 650; font-size: 13px; }
+.lr-meta { color: var(--muted); font-weight: 650; font-size: 13px; white-space: nowrap; flex: none; }
 
 .canDo { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; margin: 8px 0 16px; }
 .canDo svg { color: var(--green); flex: 0 0 auto; margin-top: 3px; }
@@ -228,3 +228,9 @@
 .cyr-key { max-width: 40px; height: 46px; font-size: 19px; min-width: 0; }
 .cyr-space { max-width: 220px; flex: 1 1 auto; }
 .cyr-toggle { justify-self: center; display: inline-flex; gap: 6px; align-items: center; }
+
+/* «Bugungi dars» tugmasi: uzun dars nomi 2 qatordan oshmaydi, tugma ovalga aylanib qolmaydi */
+.lang-today { height: auto; min-height: 56px; padding: 10px 18px; border-radius: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; text-align: left; max-width: 100%; }
+.lang-today .lt-txt { display: grid; gap: 1px; min-width: 0; }
+.lang-today small { font-size: 12px; font-weight: 700; opacity: .8; }
+.lang-today b { font-size: 16px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }

@@ -667,7 +667,7 @@ html[data-tg='1'] .site-footer, html[data-tg='1'] .header-cta { display: none; }
 .btn.danger { color: #c0262d; border-color: color-mix(in srgb, #c0262d 35%, transparent); }
 .btn.danger:hover { background: color-mix(in srgb, #c0262d 8%, transparent); }
 .drawer .dacct { margin-top: auto; border-top: 1px solid var(--line); padding: 12px 4px 4px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.drawer .dacct span { font-size: 14px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer .dacct span { font-size: 14px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 .so-actions { gap: 10px; margin-top: 6px; }
 .so-actions .btn { width: 100%; justify-content: flex-start; white-space: normal; text-align: left; padding-top: 10px; padding-bottom: 10px; }
 .so-actions .btn span { display: flex; flex-direction: column; }
