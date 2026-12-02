@@ -89,7 +89,8 @@
 .fb-ans { font: 700 30px var(--display); }
 .fb-card { color: var(--ink-2); }
 .fb-ko { font: 700 20px var(--display); color: var(--ink); }
-.fb .btn { min-width: 220px; }
+.fb .btn { min-width: 220px; margin-top: 8px; }
+.fb-card { line-height: 1.5; }
 
 .lang-done { text-align: center; display: grid; gap: 12px; justify-items: center; max-width: 560px; margin: 24px auto; }
 .done-ring { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; font: 800 30px var(--display); border: 8px solid var(--line); }
@@ -165,3 +166,9 @@
 .ex-pass { white-space: pre-line; font-size: 22px; line-height: 1.6; font-weight: 600; padding: 16px 18px; border-radius: var(--r); background: var(--surface-2); border: 1.5px solid var(--line); display: grid; gap: 8px; text-align: left; }
 .ex-ques { font-weight: 700; margin: 4px 0; }
 .ex-trans { padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); margin-top: 10px; }
+
+/* Dars boshi: tushuntirish avval, "Boshlash" keyin */
+.intro-hint { margin: 6px 0 0; }
+.intro-start { position: sticky; bottom: 78px; z-index: 5; display: grid; justify-items: center; }
+.intro-details > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: var(--brand-700); }
+.intro-details[open] > summary { margin-bottom: 8px; }
