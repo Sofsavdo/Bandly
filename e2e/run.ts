@@ -954,6 +954,49 @@ try {
     await c.ctx.close();
   });
 
+  await step('RU-1. Rus kursi (ichki ko‘rik): hub’da «Tez kunda» (migrant so‘zisiz); alifbo darsi → mashqlar (ekrandagi kirill klaviaturasi) → natija; audio 404 emas', async () => {
+    const c = await uaPage(UA.android);
+    const bad: string[] = []; const audio: string[] = []; c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/ru/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
+    await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: /Rus tili/ }).first().waitFor({ timeout: 10000 });
+    const hub = await c.p.locator('.lang-hub').innerText();
+    assert.match(hub, /Erkin gapirish va tushunish/, 'rus kartasi: erkin gapirish va tushunish'); assert.doesNotMatch(hub, /migrant/i, 'hub’da «migrant» so‘zi yo‘q');
+    await c.p.goto(`${base}/#/til/ru`); await c.p.getByText('Kirill alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
+    await c.p.goto(`${base}/#/til/ru/ru.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().click();
+    let typed = 0, guard = 0;
+    while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
+      if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+      if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
+      if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
+      if (await c.p.locator('.cyr-in').count()) {
+        typed++; assert.equal(await c.p.locator('.cyr-in .cyr-key[lang="ru"]').count(), 33, 'ekranda 33 ta rus harfi');
+        await c.p.locator('.cyr-in .latin-field').fill('ко'); await c.p.locator('.cyr-in .cyr-key', { hasText: /^т$/ }).click();
+        assert.equal(await c.p.locator('.cyr-in .latin-field').inputValue(), 'кот', 'ekrandagi tugma matnga harf qo‘shadi');
+        await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue;
+      }
+      if (await c.p.locator('.match').count()) {
+        for (let k = 0; k < 8 && !(await c.p.locator('.fb').count()); k++) {
+          const l = c.p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click();
+          const rs = c.p.locator('.match-col').nth(1).locator('.opt:not(.ok)'); const n = await rs.count();
+          for (let j = 0; j < n; j++) { await rs.nth(j).click(); if (!(await c.p.locator('.match-col').first().locator('.opt.sel').count())) break; }
+        }
+        continue;
+      }
+      if (await c.p.locator('.ex-talk').count()) {
+        const o = c.p.locator('.ex-talk .opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); await c.p.waitForTimeout(60); continue; }
+        const b = c.p.locator('.ex-talk .btn'); if (await b.count()) { await b.first().click(); continue; }
+      }
+      if (await c.p.locator('.tiles').count()) { const ts = c.p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
+      await c.p.waitForTimeout(80);
+    }
+    await c.p.locator('.lang-done').waitFor({ timeout: 5000 });
+    assert.ok(typed >= 1, 'kirill yozuvida yozish mashqi bor');
+    assert.ok(audio.length >= 5, `rus audio fayllari yuklandi (${audio.length})`); assert.deepEqual(bad, [], 'rus audio 404 emas');
+    const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ru?: { done: Record<string, unknown> } };
+    assert.ok(saved.ru?.done['ru.a1'], 'dars o‘tilgan deb saqlandi (2-qismdan keyin)');
+    await c.ctx.close();
+  });
+
   await step('K. Admin paneli: hamkor mukofot qoidasi — so‘mda yaratish, tahrirlash, yoqish; kredit rejimi «Limitlar»da', async () => {
     const a = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: adminToken, nickname: 'E2E Admin' }) });
     await a.goto(`${base}/#/admin`);

@@ -66,9 +66,15 @@ export const LOW_CONFIDENCE = -0.2;
  *  avval inglizcha (ko'p hollarda bitta so'rov yetadi — jurnal 2026-11-25: ko'p navbatda ikki marta tanilardi), ishonch past bo'lsa ona tili. */
 /** Ikkinchi til so'rovini kutmasdan boshlash muddati (ms): birinchi so'rov shundan uzoq cho'zilsa, ikkinchisi parallel ketadi. */
 export const HEDGE_MS = 1200;
-export async function transcribeLearner(cfg: SttConfig, audio: Buffer, mime: string, native = 'uzb', expect: 'en' | 'ko' | 'any' | 'en-first' = 'any', hedgeMs = HEDGE_MS): Promise<SttResult & { forced: boolean; billedSeconds: number }> {
-  // Til kursi mashqlari (koreys): til aniq ma'lum — bitta so'rov, majburan koreyscha tanish
-  if (expect === 'ko') { const r = await transcribe(cfg, audio, mime, 'kor'); return { ...r, forced: false, billedSeconds: r.seconds }; }
+/** Til kursi mashqlari: til aniq ma'lum (koreys, nemis, rus) — ElevenLabs til kodi. */
+export const COURSE_STT: Record<string, string> = { ko: 'kor', de: 'deu', ru: 'rus' };
+export type SttExpect = 'en' | 'ko' | 'de' | 'ru' | 'any' | 'en-first';
+/** `x-expect` sarlavhasi → tanish tili: en (ingliz mashqlari), ko/de/ru (til kurslari), qolgani — any (ustoz bilan suhbat). */
+export const expectOf = (h: unknown): 'en' | 'ko' | 'de' | 'ru' | 'any' => (h === 'en' || h === 'ko' || h === 'de' || h === 'ru' ? h : 'any');
+export async function transcribeLearner(cfg: SttConfig, audio: Buffer, mime: string, native = 'uzb', expect: SttExpect = 'any', hedgeMs = HEDGE_MS): Promise<SttResult & { forced: boolean; billedSeconds: number }> {
+  // Til kursi mashqlari: til aniq ma'lum — bitta so'rov, majburan shu tilda tanish
+  const course = COURSE_STT[expect];
+  if (course) { const r = await transcribe(cfg, audio, mime, course); return { ...r, forced: false, billedSeconds: r.seconds }; }
   if (expect === 'en' || native === 'eng') { const r = await transcribe(cfg, audio, mime, 'eng'); return { ...r, forced: false, billedSeconds: r.seconds }; }
   const firstEn = expect === 'en-first';
   const sure = (r: SttResult) => !!r.text && (r.score === null || r.score === undefined || r.score >= LOW_CONFIDENCE) && !(firstEn && /[\u0400-\u04FF]/.test(r.text));

@@ -60,7 +60,7 @@ import { runNudges } from './nudges';
 import { runWallOffers } from './wallOffers';
 import { assertCanSend, audienceOf, parseInput as parseBroadcast, recent as recentBroadcasts, runBroadcast } from './broadcast';
 import { runLeagueNotices } from './leagueNotify';
-import { MAX_AUDIO, NATIVE_STT_CODE, recordStt, sttAllowed, sttConfigFromEnv, transcribeLearner } from './stt';
+import { expectOf, MAX_AUDIO, NATIVE_STT_CODE, recordStt, sttAllowed, sttConfigFromEnv, transcribeLearner } from './stt';
 import { analytics } from './analytics';
 import { ensureEventsTable, recordEvent } from './events';
 import { cohortReport, DEFINITIONS, ensureUserEventsTable, recordUserEvent } from './userEvents';
@@ -792,13 +792,13 @@ const httpServer = createServer(async (req, res) => {
       sttAllowed(db, stt, p.id);
       const audio = await readRaw(req, MAX_AUDIO + 1024);
       const xl = String(req.headers['x-lang'] ?? 'uz').slice(0, 2);
-      const r = await transcribeLearner(stt, audio, String(req.headers['content-type'] ?? ''), NATIVE_STT_CODE[xl] ?? 'uzb', req.headers['x-expect'] === 'en' ? 'en' : req.headers['x-expect'] === 'ko' ? 'ko' : 'any');
+      const r = await transcribeLearner(stt, audio, String(req.headers['content-type'] ?? ''), NATIVE_STT_CODE[xl] ?? 'uzb', expectOf(req.headers['x-expect']));
       const secs = r.seconds || audio.length / 4000; // so'z vaqti bo'lmasa — hajmdan taxmin
       recordStt(db, p.id, secs);
       console.log(`[stt] ${secs.toFixed(1)}s til=${r.lang ?? '?'}${r.forced ? ' (inglizcha qayta tanildi)' : ''} ishonch=${r.score === null || r.score === undefined ? '?' : r.score.toFixed(2)} belgi=${r.text.length}`); // matnning o'zi yozilmaydi
       // Tarifdagi «ovozli suhbat daqiqalari» — Sellzen ustoz bilan suhbat uchun. Inglizcha mashqlar (x-expect: en: dars «Gapir», Shadow, Speaking imtihoni, Challenge)
       // bu daqiqalardan AYIRILMAYDI: ular uchun alohida kunlik tanish limiti (STT_DAILY_MINUTES) bor.
-      if (req.headers['x-expect'] !== 'en' && req.headers['x-expect'] !== 'ko') addCall(db, p.id, secs); // til kursi mashqlari ham ustoz daqiqalaridan ayirilmaydi
+      if (expectOf(req.headers['x-expect']) === 'any') addCall(db, p.id, secs); // til kursi mashqlari ham ustoz daqiqalaridan ayirilmaydi
       recordAiCost(db, { playerId: p.id, feature: 'stt', provider: 'elevenlabs', model: stt.model, units: Math.round(secs), unitKind: 'seconds', costUsd: (secs / 3600) * stt.pricePerHour, estimated: true });
       return send(res, 200, { text: r.text, lang: r.lang, score: r.score ?? null, weak: r.weak ?? [] });
     }

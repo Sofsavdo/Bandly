@@ -59,8 +59,12 @@ const MODES: Record<Card['kind'], PickMode[]> = {
 };
 const modesOf = (c: Card): PickMode[] => (c.pic && c.kind === 'word' ? [...MODES[c.kind], 'pic'] : MODES[c.kind]);
 const isHangulOnly = (s: string): boolean => [...s.replace(/\s/g, '')].every((c) => !!decompose(c));
-/** Yozish mashqi uchun mos so'zmi: koreys — faqat Hangul bo'g'inlari (≤5); nemis — harflar (ä ö ü ß bilan, ≤12). */
-const isTypable = (lang: string, s: string): boolean => (lang === 'ko' ? isHangulOnly(s) && [...s].length <= 5 : /^[A-Za-zäöüÄÖÜß]+$/.test(s) && s.length <= 12);
+/** Yozish mashqi uchun mos so'zmi: koreys — faqat Hangul bo'g'inlari (≤5); nemis — harflar (ä ö ü ß bilan, ≤12); rus — kirill harflari (urg'u belgisi hisobga olinmaydi, ≤12). */
+const isTypable = (lang: string, s: string): boolean => {
+  if (lang === 'ko') return isHangulOnly(s) && [...s].length <= 5;
+  if (lang === 'ru') { const p = s.normalize('NFD').replace(/\u0301/g, '').normalize('NFC'); return /^[А-Яа-яЁё]+$/.test(p) && p.length <= 12; }
+  return /^[A-Za-zäöüÄÖÜß]+$/.test(s) && s.length <= 12;
+};
 
 /** Matnni tushunish savoli: variantlar aralashtiriladi; listenOnly — matn ko'rsatilmaydi, faqat eshitiladi. */
 export function passageItem(ps: Passage, rnd: Rnd, listenOnly = false): Exercise {
@@ -86,7 +90,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   const earlierCards = new Set(earlier.flatMap((l) => l.cards).map((c) => c.id));
   const shown: Card[] = [];
   const hangulLesson = lesson.id.startsWith('ko.h');
-  const soundLesson = hangulLesson || lesson.id.startsWith('de.s'); // o'qish asoslari darslari: so'z ko'rsatilganda o'qilishi ham ko'rsatiladi
+  const soundLesson = hangulLesson || lesson.id.startsWith('de.s') || lesson.id.startsWith('ru.a'); // o'qish asoslari darslari: so'z ko'rsatilganda o'qilishi ham ko'rsatiladi
   const introduce = (cards: Card[]): void => {
     for (let i = 0; i < cards.length; i += 3) {
       const g = cards.slice(i, i + 3);

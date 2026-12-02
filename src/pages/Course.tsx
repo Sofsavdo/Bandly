@@ -10,6 +10,7 @@ import { recorderSupported } from '../lib/voiceTurn';
 import { Placement } from '../lang/ui/Placement';
 import { Annotated, readAnn, writeAnn } from '../lang/ui/Annotated';
 import { Reference } from '../lang/ui/Reference';
+import { LANG_TEXT } from '../lang/ui/langText';
 import { defaultSession, partKey, Player, type FinishResult } from '../lang/ui/Player';
 import { playAudio, preloadAudio, unlockAudio } from '../lang/audio';
 import type { Exercise, LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
@@ -19,12 +20,15 @@ import '../lang/lang.css';
 
 const KO = COURSES.ko;
 const DE = COURSES.de;
+const RU = COURSES.ru;
 const go = (h: string) => { window.location.hash = h; };
 /** Til yo'li: til('ko') → #/til/ko, til('de', 'review') → #/til/de/review */
 const til = (id: string, sub?: string): string => '#/til/' + id + (sub ? '/' + sub : '');
 const HCHECK_PCT = 85;
 /** Nemis kursi hamma uchun ochiq (Beta): A1 — tovushlar va 10 unit. */
 const DE_LIVE = true;
+/** Rus kursi: ichki ko'rik (#/til/ru to'g'ridan-to'g'ri ochiladi); hub'da hozircha «Tez kunda». A1 ning birinchi qismi tayyor bo'lgach true. */
+const RU_LIVE = false;
 
 /** #/til — tillar markazi; #/til/ko — kurs xaritasi; #/til/ko/<dars> — dars. */
 export default function Course({ hash }: { hash: string }) {
@@ -34,7 +38,7 @@ export default function Course({ hash }: { hash: string }) {
 function Screens({ hash }: { hash: string }) {
   const m = hash.match(/^#\/til(?:\/([a-z]{2}))?(?:\/([\w.-]+))?$/);
   const lang = m?.[1]; const lessonId = m?.[2];
-  const course = lang === 'ko' ? KO : lang === 'de' && DE_LIVE ? DE : null;
+  const course = lang === 'ko' ? KO : lang === 'de' && DE_LIVE ? DE : lang === 'ru' ? RU : null;
   if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={KO} />;
   if (course && lessonId === 'review') return <ReviewScreen course={course} />;
   if (lang === 'ko' && lessonId === 'placement') return <Placement course={KO} onDone={go} />;
@@ -51,7 +55,7 @@ const pctOf = (c: LangCourse): number => { const p = loadProgress(c.id); const l
 
 /** Tez kunda chiqadigan tillar. Nemis tili ochiq (Beta); rus, turk, arab — tez kunda. «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
 const SOON = [
-  { code: 'ru', flag: 'РУ', lang: 'ru', title: () => L('Rus tili'), desc: () => L('Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.'), chip: () => L('Tez kunda') },
+  { code: 'ru', flag: 'РУ', lang: 'ru', title: () => L('Rus tili'), desc: () => L('Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha, grammatika va xatosiz yozish bilan. Tez kunda.'), chip: () => L('Tez kunda') },
   { code: 'tr', flag: 'TR', lang: 'tr', title: () => L('Turk tili'), desc: () => L('Kundalik gaplashuv, o‘qish va sertifikat imtihoniga tayyorgarlik. Tez kunda.'), chip: () => L('Tez kunda') },
   { code: 'ar', flag: 'ع', lang: 'ar', title: () => L('Arab tili'), desc: () => L('Harflar va o‘qish, ish va safar uchun kundalik iboralar. Tez kunda.'), chip: () => L('Tez kunda') },
 ] as const;
@@ -96,7 +100,18 @@ function Hub() {
           <button type="button" className="btn primary" onClick={() => { track('lang_view_de'); go('#/til/de'); }}>{pctOf(DE) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
         </section>
       )}
-      {SOON.map((t) => <SoonCard key={t.code} {...t} />)}
+      {RU_LIVE && (
+        <section className="card lang-card" aria-labelledby="ru-t">
+          <div className="lang-flag" lang="ru" aria-hidden="true">{'РУ'}</div>
+          <div className="lang-main">
+            <h3 id="ru-t">{L('Rus tili')} <span className="chip">{L('Beta')}</span></h3>
+            <p className="muted">{L('Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha ({0} ta dars). Grammatika va xatosiz yozish ham bor.', [lessonsOf(RU).length])}</p>
+            <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(RU)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(RU)}%` }} /></div>
+          </div>
+          <button type="button" className="btn primary" onClick={() => { track('lang_view_ru'); go('#/til/ru'); }}>{pctOf(RU) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
+        </section>
+      )}
+      {SOON.filter((t) => !(RU_LIVE && t.code === 'ru')).map((t) => <SoonCard key={t.code} {...t} />)}
     </div>
   );
 }
@@ -108,7 +123,7 @@ function CourseMap({ course }: { course: LangCourse }) {
   return (
     <div className="lang-map">
       <section className="card page-head">
-        <h2 lang={course.id}>{course.nativeName} <span className="muted">· {course.id === 'ko' ? L('Koreys tili') : L('Nemis tili')}</span></h2>
+        <h2 lang={course.id}>{course.nativeName} <span className="muted">· {LANG_TEXT[course.id].name()}</span></h2>
         <p className="muted">{L('Har dars 6–10 daqiqa: yangi so‘zlar, eshitish, o‘qish va yozish. Mashqlar har safar yangicha tuziladi.')}</p>
         {next && <button type="button" className="btn primary lg" onClick={() => go(til(course.id, next.id))}>{isDone(p, next.id) ? L('Takrorlash') : L('Bugungi dars')}: {next.titleUz} <ArrowRight size={18} aria-hidden="true" /></button>}
         {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go(til(course.id, 'check'))}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
@@ -201,7 +216,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
     </section>
   ));
   const annToggle = (
-    <label className="ann-toggle"><input type="checkbox" checked={ann} onChange={(e) => { setAnn(e.target.checked); writeAnn(e.target.checked); }} /> {course.id === 'ko' ? L('Koreyscha so‘zlar yonida o‘qilishini ko‘rsatish') : L('Nemischa so‘zlar yonida o‘qilishini ko‘rsatish')}</label>
+    <label className="ann-toggle"><input type="checkbox" checked={ann} onChange={(e) => { setAnn(e.target.checked); writeAnn(e.target.checked); }} /> {LANG_TEXT[course.id].ann()}</label>
   );
   const start = <button type="button" className="btn primary lg" onClick={begin}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>;
   return (

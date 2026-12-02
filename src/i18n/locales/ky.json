@@ -16641,7 +16641,6 @@
  "Kutish: nemis": "Күтүү: немис",
  "Kutish: rus": "Күтүү: орус",
  "Kutish: turk": "Күтүү: түрк",
- "Rossiyaga borish va migrant imtihoniga tayyorgarlik: til, tarix, qonun. Tez kunda.": "Орусияга баруу жана мигрант экзаменине даярдык: тил, тарых, мыйзам. Жакында.",
  "Rus tili": "Орус тили",
  "Tez kunda": "Жакында",
  "Turk tili": "Түрк тили",
@@ -16654,5 +16653,17 @@
  "Nemis: dars boshladi": "Немис: сабак баштады",
  "Nemis: dars tugatdi": "Немис: сабакты аяктады",
  "Nemis: kursni ochdi": "Немис: курсту ачты",
- "A1 va A2 to‘liq: tovushlar va o‘qish, tanishuv, kundalik hayot, o‘tgan zamon, ish va idoralar ({0} ta dars). Davomi (B1) tayyorlanmoqda.": "A1 жана A2 толук: үндөр жана окуу, таанышуу, күнүмдүк жашоо, өткөн чак, жумуш жана мекемелер ({0} сабак). Уландысы (B1) даярдалууда."
+ "A1 va A2 to‘liq: tovushlar va o‘qish, tanishuv, kundalik hayot, o‘tgan zamon, ish va idoralar ({0} ta dars). Davomi (B1) tayyorlanmoqda.": "A1 жана A2 толук: үндөр жана окуу, таанышуу, күнүмдүк жашоо, өткөн чак, жумуш жана мекемелер ({0} сабак). Уландысы (B1) даярдалууда.",
+ "Ekrandagi rus klaviaturasi": "Экрандагы орус баскычтобу",
+ "Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha ({0} ta dars). Grammatika va xatosiz yozish ham bor.": "Эркин сүйлөө жана түшүнүү: кирилл алфавитинен күнүмдүк баарлашууга чейин ({0} сабак). Грамматика жана катасыз жазуу да бар.",
+ "Erkin gapirish va tushunish: kirill alifbosidan boshlab kundalik suhbatgacha, grammatika va xatosiz yozish bilan. Tez kunda.": "Эркин сүйлөө жана түшүнүү: кирилл алфавитинен күнүмдүк баарлашууга чейин, грамматика жана катасыз жазуу менен. Жакында.",
+ "Gapni ruscha tuzing": "Сүйлөмдү орусча түзүңүз",
+ "Rus harflari": "Орус тамгалары",
+ "Rus: dars boshladi": "Орус тили: сабакты баштады",
+ "Rus: dars tugatdi": "Орус тили: сабакты бүтүрдү",
+ "Rus: kursni ochdi": "Орус тили: курсту ачты",
+ "Ruscha qaysi?": "Орусчасы кайсы?",
+ "Ruscha so‘zlar yonida o‘qilishini ko‘rsatish": "Орус сөздөрүнүн жанында окулушун көрсөтүү",
+ "Ruscha yozing": "Орусча жазыңыз",
+ "Telefon klaviaturasi": "Телефон баскычтобу"
 }

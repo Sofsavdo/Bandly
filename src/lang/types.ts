@@ -1,5 +1,5 @@
-// Til kurslari (koreys, keyinroq nemis): ingliz tili kursidan mustaqil, lekin takrorlash, XP, audio va progress sinxronini qayta ishlatadi.
-export type LangId = 'ko' | 'de';
+// Til kurslari (koreys, nemis, rus): ingliz tili kursidan mustaqil, lekin takrorlash, XP, audio va progress sinxronini qayta ishlatadi.
+export type LangId = 'ko' | 'de' | 'ru';
 export type CardKind = 'letter' | 'syllable' | 'word' | 'phrase';
 
 /** O'rganiladigan birlik (so'z, ibora, harf). `read` — o'zbekcha o'qilishi (sxema src/lang/hangul.ts da), `uz` — ma'nosi. */

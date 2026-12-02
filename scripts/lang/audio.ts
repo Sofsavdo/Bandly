@@ -14,7 +14,9 @@ const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i 
 const DRY = process.argv.includes('--dry'), VERIFY = process.argv.includes('--verify');
 const RESERVE = Number(arg('reserve') ?? 5000);
 const KEY = process.env.ELEVENLABS_API_KEY || 'proxy-injected';
-const ISO: Record<LangId, { tts: string; stt: string }> = { ko: { tts: 'ko', stt: 'kor' }, de: { tts: 'de', stt: 'deu' } };
+const ISO: Record<LangId, { tts: string; stt: string }> = { ko: { tts: 'ko', stt: 'kor' }, de: { tts: 'de', stt: 'deu' }, ru: { tts: 'ru', stt: 'rus' } };
+/** Rus urg'u belgisi (´) TTS ga yuborilmaydi (ba'zan alohida belgi deb o'qiladi); fayl kaliti asl matndan. */
+const ttsText = (t: string): string => t.normalize('NFD').replace(/\u0301/g, '').normalize('NFC');
 const DIR = join(new URL('../../', import.meta.url).pathname, 'public/audio', lang);
 mkdirSync(DIR, { recursive: true });
 const manPath = join(DIR, 'manifest.json');
@@ -43,7 +45,7 @@ let done = 0; const bad: string[] = [];
 for (const x of todo) {
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${course.voices[x.voice]}?output_format=mp3_44100_64`, {
     method: 'POST', headers: { 'xi-api-key': KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ text: x.text, model_id: 'eleven_v4_turbo', language_code: ISO[lang].tts }),
+    body: JSON.stringify({ text: ttsText(x.text), model_id: 'eleven_v4_turbo', language_code: ISO[lang].tts }),
   });
   if (!r.ok) { console.error(`✗ ${x.text}: HTTP ${r.status}`); bad.push(x.text); if (r.status === 429 || r.status === 401) break; continue; }
   const buf = Buffer.from(await r.arrayBuffer());
@@ -53,7 +55,7 @@ for (const x of todo) {
   if (VERIFY) {
     const fd = new FormData(); fd.append('model_id', 'scribe_v1'); fd.append('language_code', ISO[lang].stt); fd.append('file', new Blob([buf], { type: 'audio/mpeg' }), 'a.mp3');
     const s = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': KEY }, body: fd }).then((q) => q.json() as Promise<{ text?: string }>).catch(() => ({ text: '' }));
-    const norm = (t: string) => t.normalize('NFC').replace(/[\s.,!?]/g, '');
+    const norm = (t: string) => ttsText(t).toLowerCase().replace(/ё/g, 'е').replace(/[\s.,!?«»—-]/g, '');
     if (norm(s.text ?? '') !== norm(x.text)) console.log(`  ⚠ farq: «${x.text}» → «${s.text}»`);
   }
 }
