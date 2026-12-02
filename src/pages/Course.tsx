@@ -359,7 +359,7 @@ function MockScreen({ course, full = false }: { course: LangCourse; full?: boole
   if (stage === 'listen') return <Player key="listen" course={course} lesson={listenLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'listen', Math.random, N)} onExit={() => go('#/til/ko')} onFinished={(r) => { setPcts((x) => ({ ...x, listen: r.pct })); setStage('read'); }} />;
   if (stage === 'read') return <Player key="read" course={course} lesson={readLesson} quiet passPct={0} build={() => mockItems(course, loadProgress(course.id), 'read', Math.random, N)} onExit={() => go('#/til/ko')} onFinished={(r) => {
     const total = mockScore(pcts.listen, r.pct); const avg = (pcts.listen + r.pct) / 2;
-    saveProgress(course.id, markDone(loadProgress(course.id), [MOCK_ID], avg, Date.now())); track('lang_mock_ko');
+    saveProgress(course.id, markDone(loadProgress(course.id), [ID], avg, Date.now())); track('lang_mock_ko');
     setPcts((x) => ({ ...x, read: r.pct })); void total; setStage('done');
   }} />;
   const total = mockScore(pcts.listen, pcts.read);
