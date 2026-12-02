@@ -279,9 +279,9 @@ console.log('session.test (tanishtirilmagan variantlar yo‘q): OK');
     let firstTestAt = -1;
     ses.forEach((e, i) => {
       if (e.kind === 'learn') { if (e.card.kind === 'syllable') sylSeen.set(e.card.id, e.card); else shown.set(e.card.id, e.card); return; }
-      if (e.kind !== 'pick' && e.kind !== 'match' && e.kind !== 'type' && e.kind !== 'speak') return;
+      if (e.kind !== 'pick' && e.kind !== 'match' && e.kind !== 'type' && e.kind !== 'speak' && e.kind !== 'trace') return;
       if (firstTestAt < 0) firstTestAt = i;
-      const ids = e.kind === 'pick' || e.kind === 'type' || e.kind === 'speak' ? [e.cardId] : e.pairs.map((p) => p.id);
+      const ids = e.kind === 'pick' || e.kind === 'type' || e.kind === 'speak' || e.kind === 'trace' ? [e.cardId] : e.pairs.map((p) => p.id);
       for (const id of ids) {
         if (e.kind === 'pick' && e.mode === 'comp') continue;
         const known = shown.has(id) || sylSeen.has(id) || id.startsWith('ko.syl.');
@@ -301,3 +301,36 @@ console.log('session.test (tanishtirilmagan variantlar yo‘q): OK');
   }
 }
 console.log('session.test (tanishtirilmasdan savol yo‘q — hamma darslar): OK');
+
+// Qo'lda yozish: Hangul darslarida bor (ustidan chizish + xotiradan), faqat shu darsda o'rgatilgan harflar, unit darslarida yo'q
+{
+  for (const l of lessons) {
+    const ses = buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(5) });
+    const tr = ses.filter((e) => e.kind === 'trace');
+    if (l.id.startsWith('ko.h') && l.cards.some((c) => c.kind === 'letter' && c.tx !== 'ㅇ')) {
+      assert.ok(tr.length >= 2 && tr.some((e) => e.kind === 'trace' && e.memory) && tr.some((e) => e.kind === 'trace' && !e.memory), `${l.id}: qo‘lda yozish (ustidan + xotiradan)`);
+      const own = new Set(l.cards.filter((c) => c.kind === 'letter').map((c) => c.tx));
+      assert.ok(tr.every((e) => e.kind === 'trace' && own.has(e.glyph)), `${l.id}: faqat shu darsdagi harflar`);
+      assert.ok(tr.every((e) => skillOf(e) === 'write'));
+    } else assert.equal(tr.length, 0, `${l.id}: unit darslarida yozish tracing yo‘q`);
+  }
+}
+console.log('session.test (qo‘lda yozish): OK');
+
+// Rasmli so'zlar: pic rejimi — variantlar rasmlar, noyob, to'g'ri javob so'zga mos; tanishtirilgan rasmlardan
+{
+  const { PICS } = await import('../content/course/ko/pics');
+  const used = new Set(lessons.flatMap((l) => l.cards).filter((c) => c.pic).map((c) => c.tx));
+  for (const k of Object.keys(PICS)) assert.ok(lessons.flatMap((l) => l.cards).some((c) => c.tx === k && c.kind !== 'letter'), `pics.ts: «${k}» kursda yo‘q (keraksiz yozuv)`);
+  assert.ok(used.size >= 60, `rasmli so‘zlar: ${used.size}`);
+  let picCount = 0;
+  for (const l of lessons) for (let sd = 1; sd <= 3; sd++) for (const e of buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd) })) {
+    if (e.kind !== 'pick' || e.mode !== 'pic') continue; picCount++;
+    assert.equal(new Set(e.options).size, e.options.length, `${l.id}: rasm variantlari noyob`);
+    const card = lessons.flatMap((x) => x.cards).find((c) => c.id === e.cardId)!;
+    assert.equal(e.options[e.answer], card.pic, `${l.id}: to‘g‘ri rasm`); assert.equal(e.prompt, card.tx);
+    assert.ok(e.options.length >= 2, `${l.id}: rasmli savolda kamida 2 variant`);
+  }
+  assert.ok(picCount > 100, `rasmli savollar: ${picCount}`);
+}
+console.log('session.test (rasmli so‘zlar): OK');

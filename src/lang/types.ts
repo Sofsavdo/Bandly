@@ -7,6 +7,7 @@ export interface Card {
   id: string;
   tx: string;          // maqsad tilidagi yozuv (한국어)
   read: string;        // o'zbekcha o'qilishi
+  pic?: string;        // rasm (emoji): konkret otlar uchun
   uz: string;          // o'zbekcha ma'nosi
   kind: CardKind;
   say?: string;        // ovozlashtiriladigan matn (harf uchun: 가 kabi bo'g'in); bo'lmasa tx
@@ -41,9 +42,10 @@ export interface LangModule { id: string; titleUz: string; descUz: string; lesso
 export interface LangCourse { id: LangId; titleUz: string; nativeName: string; status: 'beta'; modules: LangModule[]; voices: { a: string; b: string } }
 
 /** Mashqlar: hammasi deterministik tekshiriladi (AI kerak emas), takrorlanganda yangi variantlar hosil bo'ladi. */
-export type PickMode = 'hear' | 'see' | 'back' | 'read' | 'comp';
+export type PickMode = 'hear' | 'see' | 'back' | 'read' | 'comp' | 'pic';
 export type Exercise =
   | { kind: 'learn'; card: Card }
+  | { kind: 'trace'; cardId: string; glyph: string; cue: string; memory: boolean; say?: string }
   | { kind: 'pick'; mode: PickMode; cardId: string; prompt: string; say?: string; options: string[]; answer: number; /** matn bo'yicha savol (comp) */ question?: string; /** to'liq tarjima (javobdan keyin) */ translation?: string; /** faqat tinglash: matn ko'rsatilmaydi */ listenOnly?: boolean; /** o'qishni endi o'rganayotganlar uchun: so'zning o'qilishi (faqat Hangul darslarida, 'see' savollarida) */ hint?: string }
   | { kind: 'build'; id: string; promptUz: string; tiles: string[]; answer: string; say?: string }
   | { kind: 'type'; cardId: string; promptUz: string; answer: string; say?: string }

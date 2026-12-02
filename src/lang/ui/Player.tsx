@@ -15,6 +15,7 @@ import { compareKo, type SpeakResult } from '../speakCheck';
 import { applyResults, loadProgress, saveProgress } from '../store';
 import type { Card, Exercise, LangCourse, LangLesson, Skill } from '../types';
 import { JamoKeyboard } from './Keyboard';
+import { TraceView } from './TraceView';
 
 const LANG = 'ko' as const;
 
@@ -35,6 +36,7 @@ function LearnView({ card, onNext, decode }: { card: Card; onNext: () => void; d
   return (
     <div className="ex ex-learn">
       <div className="ex-tag">{L('Yangi')}</div>
+      {card.pic && <div className="pic-big" aria-hidden="true">{card.pic}</div>}
       <div className="big-tx" lang="ko">{card.tx}</div>
       {jamo.length > 1 && <div className="compose" lang="ko" aria-label={L('Bo‘g‘in harflardan yig‘iladi')}>{jamo.join(' + ')} = {card.tx}</div>}
       {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang="ko">{p.syl}</b> = {p.read}</span>)}</div>}
@@ -53,19 +55,20 @@ function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' 
   const audioOnly = ex.mode === 'hear' || !!ex.listenOnly;
   useEffect(() => { setChosen(null); if (audioOnly && ex.say) void playAudio(LANG, ex.say); }, [ex]); // eslint-disable-line react-hooks/exhaustive-deps
   const hearToTx = ex.options.some((o) => /[ᄀ-ᇿ㄰-㆏가-힣]/.test(o));
-  const q = comp ? (ex.listenOnly ? L('Eshiting va savolga javob bering') : L('Matnni o‘qing va savolga javob bering')) : ex.mode === 'hear' ? L('Nimani eshitdingiz?') : ex.mode === 'back' ? L('Koreyscha qaysi?') : ex.mode === 'read' ? L('Qanday o‘qiladi?') : L('Bu nima?');
+  const pic = ex.mode === 'pic';
+  const q = pic ? L('Qaysi rasm?') : comp ? (ex.listenOnly ? L('Eshiting va savolga javob bering') : L('Matnni o‘qing va savolga javob bering')) : ex.mode === 'hear' ? L('Nimani eshitdingiz?') : ex.mode === 'back' ? L('Koreyscha qaysi?') : ex.mode === 'read' ? L('Qanday o‘qiladi?') : L('Bu nima?');
   return (
     <div className="ex">
       <div className="ex-q">{q}</div>
       {audioOnly ? <div className="ex-hear"><Speak text={ex.say ?? ''} /></div>
         : comp ? <div className="ex-pass" lang="ko">{ex.prompt}{ex.say && <Speak text={ex.say} />}</div>
         : <div className={ex.mode === 'back' ? 'uz-big' : 'big-tx'} lang={ex.mode === 'back' ? undefined : 'ko'}>{ex.prompt}{ex.mode !== 'back' && ex.say && <Speak text={ex.say} />}</div>}
-      {ex.hint && ex.mode === 'see' && <div className="read-line hint-line">{ex.hint}</div>}
+      {ex.hint && (ex.mode === 'see' || pic) && <div className="read-line hint-line">{ex.hint}</div>}
       {comp && ex.question && <div className="ex-ques">{ex.question}</div>}
-      <div className="opts" role="group" aria-label={L('Javob variantlari')}>
+      <div className={`opts${pic ? ' pic-opts' : ''}`} role="group" aria-label={L('Javob variantlari')}>
         {ex.options.map((o, i) => {
           const state = chosen === null ? '' : quiet ? (i === chosen ? ' sel' : '') : i === ex.answer ? ' ok' : i === chosen ? ' bad' : '';
-          return <button key={o} type="button" className={`opt${state}${hearToTx && ex.mode !== 'back' ? ' ko' : ''}${ex.mode === 'back' ? ' ko' : ''}`} disabled={chosen !== null} lang={ex.mode === 'back' || (ex.mode === 'hear' && hearToTx) ? 'ko' : undefined}
+          return <button key={o} type="button" className={`opt${state}${pic ? ' pic' : ''}${hearToTx && ex.mode !== 'back' && !pic ? ' ko' : ''}${ex.mode === 'back' ? ' ko' : ''}`} disabled={chosen !== null} lang={ex.mode === 'back' || (ex.mode === 'hear' && hearToTx) ? 'ko' : undefined}
             onClick={() => { setChosen(i); onDone(i === ex.answer, ex.options[ex.answer]!); }}>{o}</button>;
         })}
       </div>
@@ -290,7 +293,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
     if (quiet) { next(); return; }
     sfx(ok ? 'ok' : 'bad');
     if (silent) { next(); return; } // gapirish: o'z natija paneli bor
-    const card = ex.kind === 'pick' || ex.kind === 'type' ? cardOf(course, ex.cardId) : undefined;
+    const card = ex.kind === 'pick' || ex.kind === 'type' || ex.kind === 'trace' ? cardOf(course, ex.cardId) : undefined;
     setFb({ ok, correct, card });
   };
 
@@ -324,6 +327,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
         <div className="pbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctBar} aria-label={L('Dars bo‘yicha')}><i style={{ width: `${pctBar}%` }} /></div>
       </div>
       <div className="player-body">
+        {ex.kind === 'trace' && <TraceView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'learn' && <LearnView key={i} card={ex.card} onNext={next} decode={lesson.id.startsWith('ko.h')} />}
         {ex.kind === 'pick' && <PickView key={i} ex={ex} onDone={answered} quiet={quiet} />}
         {ex.kind === 'build' && <BuildView key={i} ex={ex} onDone={answered} />}

@@ -11,7 +11,7 @@ export const UNIT5: LangModule = {
         { title: 'Birinchi so‘zlar', body: ['밥 — pishgan guruch, shu bilan birga umuman “ovqat”: 밥 먹었어요? — “Ovqat yedingizmi?” (koreyscha salomlashishga o‘xshash muloyim savol).', 'Ichimliklar: 물 (suv), 차 (choy), 커피 (kofe), 우유 (sut). Yeguliklar: 빵 (non, bulka), 고기 (go‘sht), 과일 (meva), 김치 (kimchi).'] },
         { title: 'Mazali!', body: ['맛있어요 — “mazali”. Yolg‘iz so‘z emas, shunday yig‘ilgan: 맛 (maza) + 있어요 (bor) — “mazasi bor”. Teskarisi — 맛없어요 (“mazasiz”).', 'Taom haqida bir marta shuni aytsangiz, koreyslar juda xursand bo‘ladi.'] },
       ],
-      cards: [['밥', 'guruch, ovqat'], ['물', 'suv'], ['빵', 'non'], ['고기', 'go‘sht'], ['차', 'choy'], ['커피', 'kofe'], ['우유', 'sut'], ['과일', 'meva'], ['김치', 'kimchi'], ['맛있어요', 'mazali']],
+      cards: [['밥', 'guruch, ovqat'], ['물', 'suv'], ['빵', 'non'], ['고기', 'go‘sht'], ['차', 'choy'], ['커피', 'kofe'], ['우유', 'sut'], ['과일', 'meva'], ['김치', 'kimchi'], ['맛있어요', 'mazali'], ['음식', 'taom, ovqat']],
       sentences: [['이것은 김치예요', ['이것은', '김치', '예요'], 'Bu — kimchi.'], ['물이 없어요', ['물이', '없어요'], 'Suv yo‘q.']],
       writing: [['Yozing: suv.', '물'], ['Yozing: Bu — kimchi.', ['이것은 김치예요'], '김치 + 예요'], ['Yozing: Mazali.', '맛있어요']],
     }),

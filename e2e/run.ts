@@ -338,11 +338,18 @@ try {
     const firstOpts = (await c.p.locator('.opts .opt').allInnerTexts()).map((t) => t.trim());
     assert.ok(firstOpts.length >= 2 && firstOpts.length <= 3 && firstOpts.every((o) => learned.includes(o)), `birinchi savol variantlari faqat ko‘rilgan harflardan: ${JSON.stringify(firstOpts)} / ${JSON.stringify(learned)}`);
     // pleyer: har qadamda ko'rinadigan elementga qarab javob beramiz (to'g'riligi ahamiyatsiz — oqim tugashi tekshiriladi)
-    let guard = 0;
+    let guard = 0, traced = 0, memory = 0;
     while (guard++ < 140) {
       if (await c.p.locator('.lang-done').count()) break;
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
+      if (await c.p.locator('.ex-trace').count()) { // qo'lda yozish: kanvasda chizamiz, tekshiramiz
+        traced++; if ((await c.p.locator('.ex-trace .ex-q').innerText()).includes('xotiradan')) memory++;
+        assert.ok(await c.p.getByRole('button', { name: 'Tekshirish' }).isDisabled(), 'iz bo‘lmaguncha Tekshirish yopiq');
+        const box = (await c.p.locator('.trace-canvas').boundingBox())!;
+        await c.p.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.2); await c.p.mouse.down(); await c.p.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.8, { steps: 8 }); await c.p.mouse.up();
+        await c.p.getByRole('button', { name: 'Tekshirish' }).click(); await c.p.locator('.fb').waitFor({ timeout: 4000 }); continue;
+      }
       if (await c.p.locator('.match').count()) {
         for (let k = 0; k < 8 && !(await c.p.locator('.fb').count()); k++) {
           const l = c.p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click();
@@ -357,6 +364,7 @@ try {
       await c.p.waitForTimeout(100);
     }
     await c.p.locator('.lang-done').waitFor({ timeout: 5000 });
+    assert.ok(traced >= 3 && memory >= 1, `Hangul darsida qo‘lda yozish bor: ${traced} ta, shundan xotiradan ${memory}`);
     assert.ok(audio.length > 0, 'audio fayllari so‘ralgan'); assert.deepEqual(bad, [], 'audio fayllari topilgan');
     // progress saqlangan (urinish yozilgan)
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { done: Record<string, { n: number }> } };
