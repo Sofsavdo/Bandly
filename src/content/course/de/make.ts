@@ -8,6 +8,11 @@ export const READ_FIX: Record<string, string> = {
   entschuldigung: 'entshuldigung', familie: 'familiye', 'auf wiedersehen': 'auf vidazeen', wiedersehen: 'vidazeen',
   frühstück: 'früshtük', tschüss: 'chüs', woher: 'voher', verstehe: 'fershtee', verstehen: 'fershteen', telefonnummer: 'telefonnuma', der: 'der', er: 'er', cent: 'sent', aufstehen: 'aufshteen', 
   lkw: 'el-ka-ve', patient: 'patsient', patientin: 'patsientin', station: 'shtatsion', rezeption: 'retseptsion', route: 'rute', reservieren: 'rezerviren', reserviert: 'rezervirt', handy: 'hendi', wer: 'ver', sehr: 'zer', mehr: 'mer', buchstabe: 'buxshtabe', buchstabieren: 'buxshtabiren', toilette: 'toalete', chef: 'shef', restaurant: 'restoran', haltestelle: 'halteshtele', frühstücken: 'früshtüken', frühstücke: 'früshtüke',
+  kaution: 'kautsion',
+  job: 'dzhop',
+  idee: 'idee',
+  funktionieren: 'funktsioniren',
+  funktioniert: 'funktsionirt',
 };
 /** Ibora ichida so'zma-so'z tuzatish */
 const fixWords = (tx: string): string => tx.toLowerCase().replace(/[a-zäöüß]+/g, (w) => READ_FIX[w] ?? pronounceDe(w));

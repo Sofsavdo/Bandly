@@ -970,7 +970,7 @@ try {
       const fresh = await uaPage(UA.android, { seed: { 'bandly.account.v1': seed['bandly.account.v1'] } });
       await fresh.p.goto(`${base}/#/til/ru`); await fresh.p.getByText('Kirill alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
       const mapTxt = await fresh.p.locator('.lang-map').innerText();
-      assert.doesNotMatch(mapTxt, /so‘m|to‘lov|Pro\b|tarif/i, 'xaritada pul va shart haqida hech narsa yo‘q');
+      assert.doesNotMatch(mapTxt, /faol do‘st|Pro\b|tarif|obuna|15\s?000|49\s?000|bir martalik/i, 'xaritada ochish sharti va narx haqida hech narsa yo‘q'); // dars matnidagi «so‘m», «to‘lov» kabi so‘zlar (pul mavzusidagi darslar) shart emas
       await fresh.p.goto(`${base}/#/til/ru/ru.a1`); await fresh.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 8000 });
       await fresh.p.goto(`${base}/#/til/ru/ru.u2l1`); await fresh.p.getByText('Bu dars oldingi darsdan keyin ochiladi.').waitFor({ timeout: 8000 });
       assert.equal(await fresh.p.locator('.lang-unlock').count(), 0, 'navbati kelmagan darsda shart ko‘rsatilmaydi');
