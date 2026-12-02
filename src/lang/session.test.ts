@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { COURSES, lessonsOf } from '../content/course';
 import { mergeSnapshot } from '../lib/progressMerge';
 import { decompose, readSyllable } from './hangul';
-import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, crossedMilestones, lessonsDone, passageItem, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockPool, mockScore } from './session';
+import { buildSession, cardIdsOf, emptyProgress, grade, isDone, isUnlocked, nextLesson, seeded, examDone, examId, examItems, examOpen, hasExam, readiness, MOCK_FULL_MIN_LESSONS, MOCK_FULL_N, answerOf, crossedMilestones, lessonsDone, passageItem, MOCK_MIN_LESSONS, mockFullOpen, mockItems, mockOpen, mockPool, mockScore } from './session';
 import { applyResults, markDone } from './store';
-import type { Exercise } from './types';
+import type { Card, Exercise } from './types';
 
 const ko = COURSES.ko;
 const lessons = lessonsOf(ko);
@@ -14,7 +14,7 @@ let p = emptyProgress();
 // 1) Har bir dars uchun sessiya tuziladi: o'rgatish bilan boshlanadi, hajmi chegarada, har bir pick'da to'g'ri javob variantlar ichida va takrorlanmaydi
 for (const l of lessons) {
   const s = buildSession({ course: ko, lesson: l, progress: p, now: 1e12, rnd: rnd0() });
-  assert.ok(s.length >= 8 && s.length <= 30, `${l.id}: hajm ${s.length}`);
+  assert.ok(s.length >= 8 && s.length <= 60, `${l.id}: hajm ${s.length}`);
   assert.equal(s[0]!.kind, 'learn', `${l.id}: yangi dars o'rgatishdan boshlanadi`);
   for (const e of s) {
     if (e.kind === 'pick') {
@@ -264,3 +264,40 @@ console.log('session.test (bosqichlar): OK');
   }
 }
 console.log('session.test (tanishtirilmagan variantlar yo‘q): OK');
+
+// ENG MUHIM QOIDA: hech narsa tanishtirilmasdan savol bo'lmaydi (hamma darslar, bir nechta urug')
+{
+  const allCards = (): Card[] => lessons.flatMap((l) => l.cards);
+  for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
+    const idx = lessons.findIndex((x) => x.id === l.id);
+    const earlierIds = new Set(lessons.slice(0, idx).flatMap((x) => x.cards).map((c) => c.id));
+    const byId = new Map<string, Card>(allCards().map((c) => [c.id, c]));
+    const shown = new Map<string, Card>(); // ko'rsatilgan kartalar (oldingi darslar + shu sessiyada learn bilan)
+    for (const id of earlierIds) shown.set(id, byId.get(id)!);
+    const sylSeen = new Map<string, Card>();
+    const ses = buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd), speak: true });
+    let firstTestAt = -1;
+    ses.forEach((e, i) => {
+      if (e.kind === 'learn') { if (e.card.kind === 'syllable') sylSeen.set(e.card.id, e.card); else shown.set(e.card.id, e.card); return; }
+      if (e.kind !== 'pick' && e.kind !== 'match' && e.kind !== 'type' && e.kind !== 'speak') return;
+      if (firstTestAt < 0) firstTestAt = i;
+      const ids = e.kind === 'pick' || e.kind === 'type' || e.kind === 'speak' ? [e.cardId] : e.pairs.map((p) => p.id);
+      for (const id of ids) {
+        if (e.kind === 'pick' && e.mode === 'comp') continue;
+        const known = shown.has(id) || sylSeen.has(id) || id.startsWith('ko.syl.');
+        assert.ok(known, `${l.id} (urug‘ ${sd}): «${id}» tanishtirilmasdan savol bo‘ldi (${i}-qadam, ${e.kind})`);
+      }
+      if (e.kind === 'pick' && (e.mode === 'hear' || e.mode === 'see') && !e.cardId.startsWith('ko.syl.') && [...shown.values()].some((c) => c.id === e.cardId && (c.kind === 'word' || c.kind === 'phrase'))) {
+        assert.ok(e.options.every((o) => !/^[ㄱ-ㆎ가-힣]+$/.test(o)), `${l.id} (urug‘ ${sd}): ${i}-qadam: so‘z savolida harf/bo‘g‘in variant aralashgan ${JSON.stringify(e.options)}`);
+      }
+      if (e.kind === 'pick' && e.mode !== 'comp' && i < 40) {
+        // variantlar faqat ko'rilgan kartalardan (oldingi darslar + shu sessiyada o'rgatilganlar + ko'rilgan bo'g'inlar)
+        const ok = new Set<string>(); for (const c of [...shown.values(), ...sylSeen.values()]) ok.add(answerOf(e.mode, c));
+        // bo'g'in savollari — o'qish (decoding) mashqi: bo'g'inlar o'rgatilgan harflardan yig'iladi, shuning uchun tekshirilmaydi
+        if (!e.cardId.startsWith('ko.syl.')) assert.ok(e.options.every((o) => ok.has(o)), `${l.id} (urug‘ ${sd}): ${i}-qadamda tanishtirilmagan variant: ${JSON.stringify(e.options.filter((o) => !ok.has(o)))}`);
+      }
+    });
+    assert.ok(ses[0]!.kind === 'learn' || earlierIds.size > 0 || lessons.indexOf(l) > 0, `${l.id}: birinchi dars o‘rgatishdan boshlanishi kerak`);
+  }
+}
+console.log('session.test (tanishtirilmasdan savol yo‘q — hamma darslar): OK');

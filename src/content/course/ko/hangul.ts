@@ -12,6 +12,7 @@ const syl = (cons: string, vowels: string): string[] => [...cons].flatMap((c) =>
 const H1: LangLesson = {
   id: 'ko.h1', titleUz: 'Birinchi unlilar', canDoUz: '6 ta asosiy unlini o‘qiy olasiz va eshitib ajrata olasiz', minutes: 6, typing: false,
   blocks: [
+    { title: 'Bu dars qanday o‘tadi', body: ['1) Harfni ko‘rasiz va eshitasiz. 2) Darhol 2–3 ta javob orasidan topasiz — xato qilsangiz hech narsa bo‘lmaydi, to‘g‘risini ko‘rsatamiz. 3) Keyin harflardan bo‘g‘in yig‘amiz. 4) Oxirida shu harflardan tuzilgan oddiy so‘zlar: har biri avval ko‘rsatiladi va bo‘g‘inma-bo‘g‘in o‘qib beriladi, keyin so‘raladi.', 'Hech narsa oldin ko‘rsatilmasdan so‘ralmaydi.'] },
     { title: 'Hangul qanday ishlaydi', body: ['Koreys yozuvi 1443 yilda maxsus yaratilgan va juda mantiqiy: har bir harf bitta tovushni bildiradi.', 'Harflar bo‘g‘inga to‘planadi: undosh + unli (+ oxirgi undosh). Masalan, ㅏ unlisi ㅇ bilan birga 아 bo‘ladi.', 'ㅇ — so‘z boshida jim harf: u faqat bo‘g‘in “bo‘sh joyi”ni to‘ldiradi. Shuning uchun 아 = “a”.'] },
     { title: 'Oltita asosiy unli', body: ['ㅏ — “ota”dagi a. ㅓ — a va o orasidagi ochiq tovush, lablar yumaloqlanmaydi.', 'ㅗ — “o‘q”dagi o‘, lablar yumaloq. ㅜ — “uy”dagi u.', 'ㅡ — o‘zbekcha “bir”dagi i ga yaqin: lablar cho‘zilgan, til orqada. ㅣ — “ip”dagi i.', 'Bizning yozuvdagi ï belgisi — ㅡ tovushi.', 'Shaklni eslab qolish: chiziq qaysi tomonda bo‘lsa, belgi shu tomonga “qaraydi”: ㅏ — o‘ngda, ㅓ — chapda, ㅗ — tepada, ㅜ — pastda. ㅡ yotiq, ㅣ tik chiziq.'] },
   ],
@@ -46,8 +47,7 @@ const H3: LangLesson = {
     letter('h3.g', 'ㄱ', 'g / k', '가', 'so‘z boshida g va k orasida'), letter('h3.d', 'ㄷ', 'd / t', '다', 'so‘z boshida d va t orasida'), letter('h3.b', 'ㅂ', 'b / p', '바', 'so‘z boshida b va p orasida'),
     letter('h3.s', 'ㅅ', 's (ㅣ bilan “sh”)', '사', '시 = shi'), letter('h3.j', 'ㅈ', 'j', '자', '“jon”dagi j'),
     word('h3.aboji', '아버지', 'ota'), word('h3.jido', '지도', 'xarita'), word('h3.baji', '바지', 'shim'), word('h3.saja', '사자', 'sher'), word('h3.dosi', '도시', 'shahar'),
-    word('h3.gasu', '가수', 'qo‘shiqchi'), word('h3.dari', '다리', 'oyoq; ko‘prik'), word('h3.bada', '바다', 'dengiz'), word('h3.gogi', '고기', 'go‘sht'), word('h3.radio', '라디오', 'radio'),
-    word('h3.moja', '모자', 'shlyapa'), word('h3.gudu', '구두', 'poyabzal'),
+    word('h3.gasu', '가수', 'qo‘shiqchi'), word('h3.dari', '다리', 'oyoq; ko‘prik'), word('h3.bada', '바다', 'dengiz'),
   ],
   syllables: syl('ㄱㄷㅂㅅㅈ', 'ㅏㅓㅗㅜㅡㅣ'),
 };
@@ -60,8 +60,7 @@ const H4: LangLesson = {
   cards: [
     letter('h4.ch', 'ㅊ', 'ch', '차', 'nafasli ch'), letter('h4.k', 'ㅋ', 'k', '카', 'nafasli k'), letter('h4.t', 'ㅌ', 't', '타', 'nafasli t'), letter('h4.p', 'ㅍ', 'p', '파', 'nafasli p'), letter('h4.h', 'ㅎ', 'h', '하', '“hayot”dagi h'),
     word('h4.kopi', '커피', 'kofe'), word('h4.ko', '코', 'burun'), word('h4.chima', '치마', 'yubka'), word('h4.tomato', '토마토', 'pomidor'), word('h4.hana', '하나', 'bir (1)'),
-    word('h4.hori', '허리', 'bel'), word('h4.apateu', '아파트', 'kvartira'), word('h4.podo', '포도', 'uzum'), word('h4.hodu', '호두', 'yong‘oq'), word('h4.cha', '차', 'choy; mashina'),
-    word('h4.gicha', '기차', 'poyezd'), word('h4.pati', '파티', 'ziyofat'),
+    word('h4.hori', '허리', 'bel'), word('h4.apateu', '아파트', 'kvartira'), word('h4.cha', '차', 'choy; mashina'),
   ],
   syllables: syl('ㅊㅋㅌㅍㅎ', 'ㅏㅓㅗㅜㅣ'),
 };
@@ -88,7 +87,7 @@ const H6: LangLesson = {
     letter('h6.ya', 'ㅑ', 'ya', '야', 'ㅏ + chiziq'), letter('h6.yeo', 'ㅕ', 'yo', '여', 'ㅓ + chiziq'), letter('h6.yo', 'ㅛ', 'yo‘', '요', 'ㅗ + chiziq'), letter('h6.yu', 'ㅠ', 'yu', '유', 'ㅜ + chiziq'),
     letter('h6.ae', 'ㅐ', 'e', '애', '“el”dagi e'), letter('h6.e', 'ㅔ', 'e', '에', '“el”dagi e'),
     word('h6.yagu', '야구', 'beysbol'), word('h6.yoja', '여자', 'ayol'), word('h6.yori', '요리', 'pazandalik'), word('h6.uyu', '우유', 'sut'), word('h6.ge', '개', 'it'),
-    word('h6.se', '새', 'qush'), word('h6.norae', '노래', 'qo‘shiq'), word('h6.more', '모레', 'indinga'), word('h6.nabi', '나비', 'kapalak'),
+    word('h6.se', '새', 'qush'), word('h6.norae', '노래', 'qo‘shiq'), word('h6.more', '모레', 'indinga'),
   ],
   syllables: [...syl('ㅇ', 'ㅑㅕㅛㅠㅐㅔ'), ...syl('ㄴㅁㄱㅅ', 'ㅐㅔ'), '냐', '녀', '뇨', '뉴', '며', '묘', '뮤', '랴', '려', '료', '류', '겨', '교', '규'],
 };

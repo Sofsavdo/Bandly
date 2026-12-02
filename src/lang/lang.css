@@ -176,3 +176,10 @@
 /* Koreyscha so'z yonidagi o'qilishi */
 .ann { font-size: .82em; font-weight: 500; color: var(--ink-2); overflow-wrap: anywhere; }
 .ann-toggle { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-size: 14px; color: var(--ink-2); }
+
+/* O'rgatish: bo'g'in yig'ilishi va so'zni bo'g'inma-bo'g'in o'qish */
+.compose { font-size: 22px; font-weight: 700; color: var(--brand-700); margin: 4px 0; }
+.decode { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px 0; }
+.decode-chip { padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--line); font-size: 16px; }
+.decode-chip b { font-size: 20px; margin-right: 2px; }
+.hint-line { margin-top: -6px; }

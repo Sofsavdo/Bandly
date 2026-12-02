@@ -44,7 +44,7 @@ export interface LangCourse { id: LangId; titleUz: string; nativeName: string; s
 export type PickMode = 'hear' | 'see' | 'back' | 'read' | 'comp';
 export type Exercise =
   | { kind: 'learn'; card: Card }
-  | { kind: 'pick'; mode: PickMode; cardId: string; prompt: string; say?: string; options: string[]; answer: number; /** matn bo'yicha savol (comp) */ question?: string; /** to'liq tarjima (javobdan keyin) */ translation?: string; /** faqat tinglash: matn ko'rsatilmaydi */ listenOnly?: boolean }
+  | { kind: 'pick'; mode: PickMode; cardId: string; prompt: string; say?: string; options: string[]; answer: number; /** matn bo'yicha savol (comp) */ question?: string; /** to'liq tarjima (javobdan keyin) */ translation?: string; /** faqat tinglash: matn ko'rsatilmaydi */ listenOnly?: boolean; /** o'qishni endi o'rganayotganlar uchun: so'zning o'qilishi (faqat Hangul darslarida, 'see' savollarida) */ hint?: string }
   | { kind: 'build'; id: string; promptUz: string; tiles: string[]; answer: string; say?: string }
   | { kind: 'type'; cardId: string; promptUz: string; answer: string; say?: string }
   | { kind: 'talk'; id: string; introUz: string; turns: TalkTurn[] }

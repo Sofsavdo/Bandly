@@ -9,7 +9,7 @@ import { SpeechError } from '../../lib/speech';
 import { track } from '../../lib/track';
 import { L } from '../../i18n';
 import { playAudio, preloadAudio, stopAudio } from '../audio';
-import { composeJamo } from '../hangul';
+import { breakdown, composeJamo, jamoOf } from '../hangul';
 import { buildSession, crossedMilestones, grade, lessonsDone, PASS_PCT, shuffle, skillOf, type Answer } from '../session';
 import { compareKo, type SpeakResult } from '../speakCheck';
 import { applyResults, loadProgress, saveProgress } from '../store';
@@ -27,15 +27,19 @@ function Speak({ text, label }: { text: string; label?: string }) {
   );
 }
 
-function LearnView({ card, onNext }: { card: Card; onNext: () => void }) {
+function LearnView({ card, onNext, decode }: { card: Card; onNext: () => void; decode?: boolean }) {
   const say = card.say ?? card.tx;
   useEffect(() => { void playAudio(LANG, say); }, [say]);
+  const parts = decode && (card.kind === 'word' || card.kind === 'phrase') ? breakdown(card.tx) : [];
+  const jamo = card.kind === 'syllable' ? jamoOf(card.tx) : [];
   return (
     <div className="ex ex-learn">
       <div className="ex-tag">{L('Yangi')}</div>
       <div className="big-tx" lang="ko">{card.tx}</div>
+      {jamo.length > 1 && <div className="compose" lang="ko" aria-label={L('Bo‘g‘in harflardan yig‘iladi')}>{jamo.join(' + ')} = {card.tx}</div>}
+      {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang="ko">{p.syl}</b> = {p.read}</span>)}</div>}
       <div className="read-line">{card.read}</div>
-      {!(card.kind === 'letter' && card.uz.startsWith(card.read)) && <div className="uz-line">{card.uz}</div>}
+      {!((card.kind === 'letter' || card.kind === 'syllable') && card.uz.startsWith(card.read)) && <div className="uz-line">{card.uz}</div>}
       {card.note && <p className="note-line">{card.note}</p>}
       <Speak text={say} />
       <button type="button" className="btn primary lg ex-next" onClick={onNext}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
@@ -56,6 +60,7 @@ function PickView({ ex, onDone, quiet }: { ex: Extract<Exercise, { kind: 'pick' 
       {audioOnly ? <div className="ex-hear"><Speak text={ex.say ?? ''} /></div>
         : comp ? <div className="ex-pass" lang="ko">{ex.prompt}{ex.say && <Speak text={ex.say} />}</div>
         : <div className={ex.mode === 'back' ? 'uz-big' : 'big-tx'} lang={ex.mode === 'back' ? undefined : 'ko'}>{ex.prompt}{ex.mode !== 'back' && ex.say && <Speak text={ex.say} />}</div>}
+      {ex.hint && ex.mode === 'see' && <div className="read-line hint-line">{ex.hint}</div>}
       {comp && ex.question && <div className="ex-ques">{ex.question}</div>}
       <div className="opts" role="group" aria-label={L('Javob variantlari')}>
         {ex.options.map((o, i) => {
@@ -319,7 +324,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
         <div className="pbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctBar} aria-label={L('Dars bo‘yicha')}><i style={{ width: `${pctBar}%` }} /></div>
       </div>
       <div className="player-body">
-        {ex.kind === 'learn' && <LearnView key={i} card={ex.card} onNext={next} />}
+        {ex.kind === 'learn' && <LearnView key={i} card={ex.card} onNext={next} decode={lesson.id.startsWith('ko.h')} />}
         {ex.kind === 'pick' && <PickView key={i} ex={ex} onDone={answered} quiet={quiet} />}
         {ex.kind === 'build' && <BuildView key={i} ex={ex} onDone={answered} />}
         {ex.kind === 'type' && <TypeView key={i} ex={ex} onDone={answered} />}

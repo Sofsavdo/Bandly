@@ -328,6 +328,15 @@ try {
     assert.equal(await c.p.evaluate(() => localStorage.getItem('bandly.ko.ann')), '0', 'tanlov eslab qolinadi');
     await c.p.getByLabel('Koreyscha so‘zlar yonida o‘qilishini ko‘rsatish').check();
     await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    // O'rgatish tartibi: avval harflar ko'rsatiladi; birinchi savolda variantlar faqat ko'rilgan harflardan (xatosiz o'rganish)
+    const learned: string[] = [];
+    for (let g = 0; g < 8; g++) {
+      if (await c.p.locator('.ex-learn').count()) { learned.push((await c.p.locator('.ex-learn .big-tx').innerText()).trim()); await c.p.locator('.ex-next').click(); await c.p.waitForTimeout(60); continue; }
+      break;
+    }
+    assert.ok(learned.length >= 2 && learned.length <= 3, `savoldan oldin 2–3 harf ko‘rsatildi: ${JSON.stringify(learned)}`);
+    const firstOpts = (await c.p.locator('.opts .opt').allInnerTexts()).map((t) => t.trim());
+    assert.ok(firstOpts.length >= 2 && firstOpts.length <= 3 && firstOpts.every((o) => learned.includes(o)), `birinchi savol variantlari faqat ko‘rilgan harflardan: ${JSON.stringify(firstOpts)} / ${JSON.stringify(learned)}`);
     // pleyer: har qadamda ko'rinadigan elementga qarab javob beramiz (to'g'riligi ahamiyatsiz — oqim tugashi tekshiriladi)
     let guard = 0;
     while (guard++ < 140) {
