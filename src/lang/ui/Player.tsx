@@ -332,7 +332,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
         <div className={`fb ${fb.ok ? 'ok' : 'bad'}`} role="status">
           <div className="fb-head">{fb.ok ? <><Check size={20} aria-hidden="true" /> {L('To‘g‘ri!')}</> : <><X size={20} aria-hidden="true" /> {L('Aniq javob')}</>}</div>
           {!fb.ok && fb.correct && <div className="fb-ans" lang="ko">{fb.correct}</div>}
-          {fb.card && <div className="fb-card"><span lang="ko" className="fb-ko">{fb.card.tx}</span> · {fb.card.read} · {fb.card.uz}</div>}
+          {fb.card && <div className="fb-card"><span lang="ko" className="fb-ko">{fb.card.tx}</span>{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
           <button type="button" className="btn primary lg" autoFocus onClick={next}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
         </div>
       )}

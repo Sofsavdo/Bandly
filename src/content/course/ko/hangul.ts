@@ -13,11 +13,11 @@ const H1: LangLesson = {
   id: 'ko.h1', titleUz: 'Birinchi unlilar', canDoUz: '6 ta asosiy unlini o‘qiy olasiz va eshitib ajrata olasiz', minutes: 6, typing: false,
   blocks: [
     { title: 'Hangul qanday ishlaydi', body: ['Koreys yozuvi 1443 yilda maxsus yaratilgan va juda mantiqiy: har bir harf bitta tovushni bildiradi.', 'Harflar bo‘g‘inga to‘planadi: undosh + unli (+ oxirgi undosh). Masalan, ㅏ unlisi ㅇ bilan birga 아 bo‘ladi.', 'ㅇ — so‘z boshida jim harf: u faqat bo‘g‘in “bo‘sh joyi”ni to‘ldiradi. Shuning uchun 아 = “a”.'] },
-    { title: 'Oltita asosiy unli', body: ['ㅏ — “ota”dagi a. ㅓ — a va o orasidagi ochiq tovush, lablar yumaloqlanmaydi.', 'ㅗ — “o‘q”dagi o‘, lablar yumaloq. ㅜ — “uy”dagi u.', 'ㅡ — o‘zbekcha “bir”dagi i ga yaqin: lablar cho‘zilgan, til orqada. ㅣ — “ip”dagi i.', 'Bizning yozuvdagi ï belgisi — ㅡ tovushi.'] },
+    { title: 'Oltita asosiy unli', body: ['ㅏ — “ota”dagi a. ㅓ — a va o orasidagi ochiq tovush, lablar yumaloqlanmaydi.', 'ㅗ — “o‘q”dagi o‘, lablar yumaloq. ㅜ — “uy”dagi u.', 'ㅡ — o‘zbekcha “bir”dagi i ga yaqin: lablar cho‘zilgan, til orqada. ㅣ — “ip”dagi i.', 'Bizning yozuvdagi ï belgisi — ㅡ tovushi.', 'Shaklni eslab qolish: chiziq qaysi tomonda bo‘lsa, belgi shu tomonga “qaraydi”: ㅏ — o‘ngda, ㅓ — chapda, ㅗ — tepada, ㅜ — pastda. ㅡ yotiq, ㅣ tik chiziq.'] },
   ],
   cards: [
-    letter('h1.a', 'ㅏ', 'a', '아', '“ota”dagi a'), letter('h1.eo', 'ㅓ', 'o (ochiq)', '어', 'a va o orasida, lablar yumaloq emas'), letter('h1.o', 'ㅗ', 'o‘', '오', '“o‘q”dagi o‘, lablar yumaloq'),
-    letter('h1.u', 'ㅜ', 'u', '우', '“uy”dagi u'), letter('h1.eu', 'ㅡ', 'ï (i ga yaqin)', '으', 'lablar cho‘zilgan, til orqada'), letter('h1.i', 'ㅣ', 'i', '이', '“ip”dagi i'),
+    letter('h1.a', 'ㅏ', 'a', '아', '“ota”dagi a · chiziq o‘ng tomonda'), letter('h1.eo', 'ㅓ', 'o (ochiq)', '어', 'a va o orasida, lablar yumaloq emas · chiziq chap tomonda'), letter('h1.o', 'ㅗ', 'o‘', '오', '“o‘q”dagi o‘, lablar yumaloq · chiziq tepada'),
+    letter('h1.u', 'ㅜ', 'u', '우', '“uy”dagi u · chiziq pastda'), letter('h1.eu', 'ㅡ', 'ï (i ga yaqin)', '으', 'lablar cho‘zilgan, til orqada · yotiq chiziq'), letter('h1.i', 'ㅣ', 'i', '이', '“ip”dagi i · tik chiziq'),
     letter('h1.ieung', 'ㅇ', 'boshida jim; oxirida “ng”', '앙', 'so‘z boshida o‘qilmaydi, oxirida “ng”'),
     word('h1.ai', '아이', 'bola'), word('h1.oi', '오이', 'bodring'),
   ],

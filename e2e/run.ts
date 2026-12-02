@@ -316,6 +316,11 @@ try {
     await c.p.locator('.lesson-row').first().waitFor({ timeout: 10000 });
     assert.ok(await c.p.locator('.lesson-row.locked').count() >= 1, 'keyingi darslar qulf');
     await c.p.locator('.lesson-row:not(.locked)').first().click(); await c.p.waitForURL(/#\/til\/ko\/ko\.h1$/);
+    // yangi o'quvchi: tushuntirish "Boshlash" tugmasidan OLDIN turadi (avval o'qiydi, keyin mashq)
+    await c.p.getByRole('heading', { name: 'Hangul qanday ishlaydi' }).waitFor({ timeout: 8000 });
+    const yExplain = (await c.p.getByRole('heading', { name: 'Hangul qanday ishlaydi' }).boundingBox())!.y, yStart = (await c.p.getByRole('button', { name: /^Boshlash/ }).boundingBox())!.y;
+    assert.ok(yExplain < yStart || (await c.p.locator('.intro-start').count()) === 1, `tushuntirish tugmadan oldin: ${yExplain} < ${yStart}`);
+    assert.match(await c.p.locator('.intro-hint').innerText(), /Avval pastdagi qisqa tushuntirishni o‘qing/);
     await c.p.getByRole('button', { name: /^Boshlash/ }).click();
     // pleyer: har qadamda ko'rinadigan elementga qarab javob beramiz (to'g'riligi ahamiyatsiz — oqim tugashi tekshiriladi)
     let guard = 0;

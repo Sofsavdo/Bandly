@@ -250,3 +250,17 @@ console.log('session.test (matnni tushunish): OK');
   assert.equal(lessonsDone(ko, a), 5); assert.equal(lessonsDone(ko, markDone(a, [examId('ko.u1'), 'mock.eps'], 90, 2)), 5, 'nazorat va mashq testi darslar sonini oshirmaydi');
 }
 console.log('session.test (bosqichlar): OK');
+
+// Birinchi savollar: hali tanishtirilmagan harf javob varianti bo'lib chiqmaydi
+{
+  const h1 = lessons.find((l) => l.id === 'ko.h1')!;
+  for (let sd = 1; sd <= 8; sd++) {
+    const ses = buildSession({ course: ko, lesson: h1, progress: emptyProgress(), now: 1, rnd: seeded(sd) });
+    const seen = new Set<string>(); // ko'rsatilgan (o'rgatilgan) harflar
+    for (const e of ses.slice(0, 12)) {
+      if (e.kind === 'learn') { seen.add(e.card.tx); continue; }
+      if (e.kind === 'pick') assert.ok(e.options.every((o) => seen.has(o)), `seed ${sd}: o‘rgatilmagan variant ${JSON.stringify(e.options.filter((o) => !seen.has(o)))}`);
+    }
+  }
+}
+console.log('session.test (tanishtirilmagan variantlar yo‘q): OK');

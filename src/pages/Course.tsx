@@ -134,25 +134,29 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
       </div>
     );
   }
+  const learned = isDone(p, lesson.id); // qayta kirganlarga tushuntirish yig'iq turadi
+  const explain = lesson.blocks.map((b, k) => (
+    <section className="card" key={k}>
+      {b.title && <h3>{b.title}</h3>}
+      {b.body.map((t, j) => <p key={j}>{t}</p>)}
+    </section>
+  ));
+  const start = <button type="button" className="btn primary lg" onClick={() => setStage('play')}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>;
   return (
     <div className="lang-intro">
       <section className="card">
         <p className="eyebrow">{L('Dars')} {idx + 1} · {lesson.minutes} {L('daq')}</p>
         <h2>{lesson.titleUz}</h2>
         <p className="canDo"><Check size={18} aria-hidden="true" /> {L('Dars oxirida')}: {lesson.canDoUz}</p>
-        <button type="button" className="btn primary lg" onClick={() => setStage('play')}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>
+        {learned ? start : <p className="muted intro-hint">{L('Avval pastdagi qisqa tushuntirishni o‘qing (1–2 daqiqa), so‘ng mashqni boshlang.')}</p>}
       </section>
-      {lesson.blocks.map((b, k) => (
-        <section className="card" key={k}>
-          {b.title && <h3>{b.title}</h3>}
-          {b.body.map((t, j) => <p key={j}>{t}</p>)}
-        </section>
-      ))}
+      {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}
       {lesson.dialog && (
         <section className="card"><h3>{L('Suhbat namunasi')}</h3>
           <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang="ko" className="d-ko">{d.tx}</span><small>{d.read}</small><small className="muted">{d.uz}</small></li>)}</ul>
         </section>
       )}
+      {!learned && <section className="card intro-start">{start}</section>}
     </div>
   );
 }

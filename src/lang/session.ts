@@ -72,10 +72,15 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
 
   // 1) O'rgatish: yangi kartalar 3 tadan: ko'rsatish → darhol eslash
   const teach: Exercise[] = [];
+  // Variantlar faqat o'quvchi shu paytgacha ko'rgan kartalardan (oldingi darslar + hozirgacha o'rgatilganlar): hali tanishtirilmagan harf javob variantida chiqmaydi
+  const earlierCards = new Set(allLessons.slice(0, Math.max(0, idx)).flatMap((l) => l.cards).map((c) => c.id));
+  const taught: Card[] = [];
   for (let i = 0; i < Math.min(unseen.length, 6); i += 3) {
     const g = unseen.slice(i, i + 3);
     for (const c of g) teach.push({ kind: 'learn', card: c });
-    for (const c of shuffle(g, rnd)) { const p = makePick(c, c.kind === 'letter' ? 'hear' : 'see', pool, rnd); if (p) teach.push(p); }
+    taught.push(...g);
+    const seenPool = pool.filter((c) => earlierCards.has(c.id) || taught.some((t) => t.id === c.id));
+    for (const c of shuffle(g, rnd)) { const p = makePick(c, c.kind === 'letter' ? 'hear' : 'see', seenPool, rnd); if (p) teach.push(p); }
   }
 
   // 2) Aralash mashq: har kartaga 2 xil turdagi savol
