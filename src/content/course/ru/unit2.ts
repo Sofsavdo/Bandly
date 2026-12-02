@@ -22,10 +22,10 @@ export const UNIT2: LangModule = {
           table: [{ a: 'undosh: стол, дом, телефо́н', b: 'он (erkak jinsi)' }, { a: '-а, -я: кни́га, ма́ма, семья́', b: 'она́ (ayol jinsi)' }, { a: '-о, -е: окно́, молоко́, мо́ре', b: 'оно́ (o‘rta jins)' }] },
         { title: '«Mening» ham jinsga moslashadi', body: ['мой дом, моя́ кни́га, моё окно́. Yozganda shunga e’tibor bering: «моя дом» — xato, «мой дом» — to‘g‘ri.', 'Istisnolar ham bor: па́па (-a bilan tugaydi, lekin erkak — он). -ь bilan tugagan so‘zlarni lug‘at bilan yodlaymiz.'] },
       ],
-      cards: [['он', 'u (erkak; erkak jinsidagi narsa)'], ["она'", 'u (ayol; ayol jinsidagi narsa)'], ["оно'", 'u (o‘rta jinsdagi narsa)'], ['мой', 'mening (он so‘zlar bilan)'], ["моя'", 'mening (она so‘zlar bilan)'], ['моё', 'mening (оно so‘zlar bilan)'], ["окно'", 'deraza'], ["мо'ре", 'dengiz'], ["ма'шина", 'mashina'], ['Где он?', 'U qayerda?'], ['Он тут.', 'U shu yerda.'], ["Она' там.", 'U u yerda.']],
-      sentences: [["Э'то моя' ма'шина.", ["Э'то", "моя'", "ма'шина."], 'Bu mening mashinam.'], ['Мой дом там.', ['Мой', 'дом', 'там.'], 'Mening uyim u yerda.']],
+      cards: [['он', 'u (erkak; erkak jinsidagi narsa)'], ["она'", 'u (ayol; ayol jinsidagi narsa)'], ["оно'", 'u (o‘rta jinsdagi narsa)'], ['мой', 'mening (он so‘zlar bilan)'], ["моя'", 'mening (она so‘zlar bilan)'], ['моё', 'mening (оно so‘zlar bilan)'], ["окно'", 'deraza'], ["мо'ре", 'dengiz'], ["маши'на", 'mashina'], ['Где он?', 'U qayerda?'], ['Он тут.', 'U shu yerda.'], ["Она' там.", 'U u yerda.']],
+      sentences: [["Э'то моя' маши'на.", ["Э'то", "моя'", "маши'на."], 'Bu mening mashinam.'], ['Мой дом там.', ['Мой', 'дом', 'там.'], 'Mening uyim u yerda.']],
       dialog: [['A', "Где мой телефо'н?", 'Telefonim qayerda?'], ['B', 'Он там.', 'U yerda.'], ['A', "А где моя' кни'га?", 'Kitobim-chi?'], ['B', "Она' тут.", 'U shu yerda.'], ['A', "Спаси'бо!", 'Rahmat!']],
-      writing: [['Ruscha «Bu mening mashinam» deb yozing (jinsga e’tibor bering)', "Э'то моя' ма'шина"], ['Ruscha «Mening uyim u yerda» deb yozing', 'Мой дом там'], ['Ruscha «mening derazam» deb yozing (окно́ — qaysi jins?)', 'моё окно', 'окно́ -о bilan tugaydi — оно́']],
+      writing: [['Ruscha «Bu mening mashinam» deb yozing (jinsga e’tibor bering)', "Э'то моя' маши'на"], ['Ruscha «Mening uyim u yerda» deb yozing', 'Мой дом там'], ['Ruscha «mening derazam» deb yozing (окно́ — qaysi jins?)', 'моё окно', 'окно́ -о bilan tugaydi — оно́']],
     }),
     mk({
       id: 'ru.u2l3', titleUz: 'Raqamlar 0–10', canDoUz: '0 dan 10 gacha sanay olasiz, «nechta?» deb so‘ray va telefon raqamini ayta olasiz',
