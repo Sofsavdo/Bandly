@@ -5,7 +5,7 @@
 //     Har safar yangi `new Audio()` yaratilsa, Safari uni bosishsiz chalishni rad etardi.
 //  2) Sessiyadagi fayllar oldindan yuklanadi (prefetchAudio) va xotirada (blob) turadi: sekin internetda ham mashq paytida kechikish bo'lmaydi.
 //  3) Holat (yuklanmoqda / yuklanmadi / brauzer to'sdi) foydalanuvchiga ko'rsatiladi va «Qayta urinish» bor: jim qolmaydi.
-import { clipKey } from '../lib/clipHash';
+import { voiceKey, type Voice } from '../lib/clipHash';
 import type { LangId } from './types';
 
 export type AudioState = 'idle' | 'loading' | 'failed' | 'blocked';
@@ -19,7 +19,7 @@ const load = (lang: LangId): Promise<Set<string> | null> => (manifest ??= fetch(
 
 export const preloadAudio = (lang: LangId): void => { void load(lang); };
 /** Matn uchun fayl bormi: manifest hali yuklanmagan bo'lsa null (tugma ko'rsatishda kutmaymiz). */
-export const hasAudio = (lang: LangId, text: string): boolean | null => (loaded && loaded.lang === lang ? loaded.set.has(clipKey(text)) : null);
+export const hasAudio = (lang: LangId, text: string, voice: Voice = 'a'): boolean | null => (loaded && loaded.lang === lang ? loaded.set.has(voiceKey(text, voice)) : null);
 
 // ---- holat (React tashqarisida; interfeys obuna bo'ladi) ----
 let state: AudioState = 'idle';
@@ -45,12 +45,12 @@ export function unlockAudio(): void {
 }
 
 // ---- xotira (blob) ----
-const urlOf = (lang: LangId, text: string): string => `/audio/${lang}/${clipKey(text)}.mp3`;
+const urlOf = (lang: LangId, text: string, voice: Voice = 'a'): string => `/audio/${lang}/${voiceKey(text, voice)}.mp3`;
 const blobs = new Map<string, string>();
 const inflight = new Map<string, Promise<string | null>>();
 /** Faylni yuklab xotiraga qo'yadi: 2 marta urinadi; kontent turi audio bo'lmasa (SPA 200 qaytargan HTML) — xato. */
-function fetchClip(lang: LangId, text: string): Promise<string | null> {
-  const u = urlOf(lang, text);
+function fetchClip(lang: LangId, text: string, voice: Voice = 'a'): Promise<string | null> {
+  const u = urlOf(lang, text, voice);
   const have = blobs.get(u); if (have) return Promise.resolve(have);
   const run = inflight.get(u);
   if (run) return run;
@@ -69,32 +69,35 @@ function fetchClip(lang: LangId, text: string): Promise<string | null> {
 }
 
 /** Sessiya matnlarini oldindan yuklaydi (tartib bilan, 3 tadan): birinchi mashqlar tayyor bo'ladi. Manifestda yo'qlari o'tkazib yuboriladi. */
-export function prefetchAudio(lang: LangId, texts: string[]): void {
+export interface Clip { text: string; voice: Voice }
+export function prefetchAudio(lang: LangId, clips: (string | Clip)[]): void {
   void load(lang).then((set) => {
-    const todo = [...new Set(texts.map((t) => t.trim()).filter(Boolean))].filter((t) => !set || set.has(clipKey(t)));
+    const norm = clips.map((c) => (typeof c === 'string' ? { text: c, voice: 'a' as Voice } : c)).map((c) => ({ ...c, text: c.text.trim() })).filter((c) => c.text);
+    const uniq = new Map(norm.map((c) => [voiceKey(c.text, c.voice), c]));
+    const todo = [...uniq.entries()].filter(([key]) => !set || set.has(key)).map(([, c]) => c);
     let k = 0;
-    const worker = async (): Promise<void> => { while (k < todo.length) { const t = todo[k++]!; await fetchClip(lang, t); } };
+    const worker = async (): Promise<void> => { while (k < todo.length) { const c = todo[k++]!; await fetchClip(lang, c.text, c.voice); } };
     for (let w = 0; w < 3; w++) void worker();
   });
 }
 
 let token = 0;
-let last: { lang: LangId; text: string; rate: number } | null = null;
+let last: { lang: LangId; text: string; rate: number; voice: Voice } | null = null;
 export const stopAudio = (): void => { token++; if (el) { try { el.pause(); } catch { /* element yo'q */ } } };
 
 /** Chalish. Natija: true — chalindi; false — fayl yo'q yoki chalinmadi (holat audioState orqali ko'rsatiladi). */
-export async function playAudio(lang: LangId, text: string, rate = 1): Promise<boolean> {
+export async function playAudio(lang: LangId, text: string, rate = 1, voice: Voice = 'a'): Promise<boolean> {
   stopAudio();
   const my = token;
-  last = { lang, text, rate };
+  last = { lang, text, rate, voice };
   const set = loaded && loaded.lang === lang ? loaded.set : null;
-  if (set && !set.has(clipKey(text))) { setState('idle'); return false; } // bu matn ovozlashtirilmagan: jim (interfeys buni tugma bilan yashirishi mumkin)
+  if (set && !set.has(voiceKey(text, voice))) { setState('idle'); return false; } // bu matn ovozlashtirilmagan: jim (interfeys buni tugma bilan yashirishi mumkin)
   const a = shared();
-  const direct = urlOf(lang, text);
+  const direct = urlOf(lang, text, voice);
   let src = blobs.get(direct) ?? null;
   if (!src) {
     const slow = setTimeout(() => { if (my === token) setState('loading'); }, 350); // tez kelsa «yuklanmoqda» ko'rinmaydi
-    src = await fetchClip(lang, text);
+    src = await fetchClip(lang, text, voice);
     clearTimeout(slow);
     if (my !== token) return false; // boshqa narsa chalinayotgan: bu eskirgan
     if (!src) { setState('failed'); return false; }
@@ -114,5 +117,5 @@ export async function playAudio(lang: LangId, text: string, rate = 1): Promise<b
 /** «Qayta urinish» tugmasi (bosish ichida): oxirgi so'ralgan ovozni yana chaladi. */
 export function retryAudio(): void {
   unlocked = false; unlockAudio();
-  if (last) void playAudio(last.lang, last.text, last.rate);
+  if (last) void playAudio(last.lang, last.text, last.rate, last.voice);
 }

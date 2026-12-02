@@ -193,12 +193,12 @@ function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onD
   const [bad, setBad] = useState<number[]>([]); // shu navbatda noto'g'ri tanlanganlar: o'chiq qoladi
   const endRef = useRef<HTMLDivElement>(null);
   const turn = ex.turns[step];
-  useEffect(() => { if (turn && turn.who === 'A') { void playAudio(LANG, turn.say); } }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (turn && turn.who === 'A') { void playAudio(LANG, turn.say, 1, 'a'); } }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [step, bad]);
   const finished = step >= ex.turns.length;
   const choose = (i: number) => {
     if (!turn || turn.answer === undefined) return;
-    if (i === turn.answer) { setBad([]); void playAudio(LANG, turn.say); sfx('ok'); setStep(step + 1); } else { setBad((b) => (b.includes(i) ? b : [...b, i])); setMistakes((m) => m + 1); sfx('bad'); }
+    if (i === turn.answer) { setBad([]); void playAudio(LANG, turn.say, 1, 'b'); sfx('ok'); setStep(step + 1); } else { setBad((b) => (b.includes(i) ? b : [...b, i])); setMistakes((m) => m + 1); sfx('bad'); }
   };
   return (
     <div className="ex ex-talk">
@@ -211,7 +211,7 @@ function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onD
           return (
             <div key={k} className={`bubble ${t.who === 'A' ? 'them' : 'me'}`}>
               <span lang={LANG} className="b-ko">{t.tx}</span><small>{t.read}</small><small className="muted">{t.uz}</small>
-              {t.who === 'A' && <button type="button" className="speak-btn mini" onClick={() => void playAudio(LANG, t.say)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>}
+              {t.who === 'A' && <button type="button" className="speak-btn mini" onClick={() => void playAudio(LANG, t.say, 1, t.who === 'B' ? 'b' : 'a')} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>}
             </div>
           );
         })}

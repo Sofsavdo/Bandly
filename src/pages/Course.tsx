@@ -216,7 +216,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
       {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}
       {lesson.dialog && (
         <section className="card"><h3>{L('Suhbat namunasi')}</h3>
-          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang={course.id} className="d-ko">{d.tx}<button type="button" className="speak-btn ref-play" onClick={() => void playAudio(course.id, d.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button></span>{d.read.toLowerCase() !== d.tx.toLowerCase() && <small>{d.read}</small>}<small className="muted">{d.uz}</small></li>)}</ul>
+          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang={course.id} className="d-ko">{d.tx}<button type="button" className="speak-btn ref-play" onClick={() => void playAudio(course.id, d.tx, 1, d.who === 'B' ? 'b' : 'a')} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button></span>{d.read.toLowerCase() !== d.tx.toLowerCase() && <small>{d.read}</small>}<small className="muted">{d.uz}</small></li>)}</ul>
         </section>
       )}
       {!learned && <section className="card intro-start">{start}</section>}

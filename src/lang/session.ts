@@ -174,16 +174,15 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
 }
 
 
-/** Mashq ishlatadigan ovoz matnlari (oldindan yuklash va «hammasi ovozlashtirilganmi» tekshiruvi uchun). */
-export function audioOf(ex: Exercise): string[] {
+/** Mashq ishlatadigan ovoz fayllari (oldindan yuklash va «hammasi ovozlashtirilganmi» tekshiruvi uchun). Suhbatdagi B rol — ikkinchi ovoz. */
+export function audioOf(ex: Exercise): { text: string; voice: 'a' | 'b' }[] {
+  const a = (text: string | undefined, voice: 'a' | 'b' = 'a'): { text: string; voice: 'a' | 'b' }[] => (text ? [{ text, voice }] : []);
   switch (ex.kind) {
-    case 'learn': return [ex.card.say ?? ex.card.tx];
-    case 'trace': return ex.say ? [ex.say] : [];
-    case 'pick': return ex.say ? [ex.say] : [];
-    case 'build': case 'type': return ex.say ? [ex.say] : [];
-    case 'speak': return [ex.say];
-    case 'match': return ex.pairs.flatMap((p) => (p.say ? [p.say] : []));
-    case 'talk': return ex.turns.map((t) => t.say);
+    case 'learn': return a(ex.card.say ?? ex.card.tx);
+    case 'trace': case 'pick': case 'build': case 'type': return a(ex.say);
+    case 'speak': return a(ex.say);
+    case 'match': return ex.pairs.flatMap((p) => a(p.say));
+    case 'talk': return ex.turns.flatMap((t) => a(t.say, t.who === 'B' ? 'b' : 'a'));
     case 'write': return [];
   }
 }

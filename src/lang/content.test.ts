@@ -53,9 +53,9 @@ console.log(`content.test: OK (${lessons.length} dars, ${lessons.flatMap((l) => 
 
 // Mashq dvigateli ovozlashtirishni faqat kursdagi matnlar bilan so'raydi (aks holda 404): har bir sessiyadagi barcha `say` ro'yxatda
 import { audioOf, buildSession, seeded, emptyProgress } from './session';
-const keys = new Set(audioTexts(ko).map((x) => x.text));
+const keys = new Set(audioTexts(ko).map((x) => `${x.voice}:${x.text}`));
 for (const l of lessons) for (let sd = 1; sd <= 6; sd++) for (const e of buildSession({ course: ko, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd), speak: true })) {
-  for (const t of audioOf(e)) if (t) assert.ok(keys.has(t), `${l.id}: «${t}» uchun audio yo'q (${e.kind})`);
+  for (const t of audioOf(e)) assert.ok(keys.has(`${t.voice}:${t.text}`), `${l.id}: «${t.text}» (${t.voice}) uchun audio yo'q (${e.kind})`);
 }
 console.log('content.test (audio qamrovi): OK');
 
@@ -124,3 +124,11 @@ console.log('content.test (lug‘at qamrovi): OK');
   for (const f of files) assert.ok(slugs.includes(f), `public/pics/ko/${f}.svg hech bir so‘zga ulanmagan (keraksiz fayl)`);
 }
 console.log('content.test (rasmlar): OK');
+
+// Suhbat ovozlari: A rol — birinchi ovoz, B rol — ikkinchi ovoz (matn kartada ham bo'lsa ham alohida fayl)
+{
+  const items = audioTexts(ko);
+  for (const l of lessonsOf(ko)) for (const d of l.dialog ?? []) assert.ok(items.some((x) => x.text === d.tx.trim() && x.voice === (d.who === 'B' ? 'b' : 'a')), `${l.id}: «${d.tx}» ${d.who}-ovozi yo'q`);
+  assert.ok(items.filter((x) => x.voice === 'b').length >= 20, 'ikkinchi ovoz qatorlari bor');
+}
+console.log('ko.test (suhbat ovozlari): OK');

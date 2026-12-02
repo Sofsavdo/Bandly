@@ -9,3 +9,7 @@ export function clipKey(text: string): string {
   }
   return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
 }
+
+export type Voice = 'a' | 'b';
+/** Ovoz bo'yicha kalit: 'a' (asosiy) ovoz — matn kaliti; 'b' (suhbatdagi ikkinchi rol) — alohida fayl, shuning uchun bir xil matn ikki rolda ham o'z ovozida eshitiladi. */
+export const voiceKey = (text: string, voice: Voice = 'a'): string => (voice === 'b' ? clipKey(`${text}\u2063b`) : clipKey(text));
