@@ -21,7 +21,7 @@ for (const l of lessons) {
   for (const c of l.cards) { assert.ok(!ids.has(c.id), `id takror ${c.id}`); ids.add(c.id); assert.equal(c.read, rd(c.tx), `${c.id}: o'qilishi`); assert.ok(c.tx && c.uz && c.read, `${c.id}: to'liq emas`); }
   for (const s of l.sentences!) { assert.equal(s.parts.join(' '), s.tx, `${s.id}: bo'laklar gapga teng emas`); assert.ok(!ids.has(s.id)); ids.add(s.id); }
   for (const d of l.dialog!) assert.equal(d.read, rd(d.tx), `${l.id}: suhbat o'qilishi`);
-  for (const w of l.writing!) for (const a of w.accept) assert.ok(/^[A-Za-zäöüÄÖÜß ,]+$/.test(a), `${w.id}: «${a}»`);
+  for (const w of l.writing!) for (const a of w.accept) assert.ok(/^[A-Za-zäöüÄÖÜß ,-]+$/.test(a), `${w.id}: «${a}»`);
 }
 
 // 2) Lug'at auditi: gaplar, suhbatlar va yozish javoblaridagi har bir so'z shu yoki oldingi darslardagi kartalarda uchragan
@@ -34,6 +34,7 @@ for (const l of lessons) {
   for (const s of l.sentences!) assert.deepEqual(unknown(s.tx), [], `${l.id}: gapda tanishtirilmagan so'z «${s.tx}»`);
   for (const d of l.dialog!) assert.deepEqual(unknown(d.tx), [], `${l.id}: suhbatda tanishtirilmagan so'z «${d.tx}»`);
   for (const w of l.writing!) for (const a of w.accept) assert.deepEqual(unknown(a), [], `${l.id}: yozish javobida tanishtirilmagan so'z «${a}»`);
+  for (const ps of l.passages ?? []) { assert.deepEqual(unknown(ps.tx), [], `${l.id}: matnda tanishtirilmagan so'z «${ps.tx}»`); assert.equal(ps.options.length, 4); assert.ok(ps.answer >= 0 && ps.answer < 4 && new Set(ps.options).size === 4, `${ps.id}: variantlar`); }
 }
 
 // 3) Nemis G2P: asosiy qoidalar
@@ -55,7 +56,7 @@ for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
   assert.equal(ses[0]!.kind, idx === 0 ? 'learn' : ses[0]!.kind);
   ses.forEach((e, i) => {
     if (e.kind === 'learn') { shown.set(e.card.id, e.card); return; }
-    if (e.kind === 'pick' || e.kind === 'type' || e.kind === 'speak') { const id = e.cardId; assert.ok(shown.has(id), `${l.id} (urug' ${sd}): «${id}» tanishtirilmasdan savol (${i}-qadam)`); }
+    if ((e.kind === 'pick' && e.mode !== 'comp') || e.kind === 'type' || e.kind === 'speak') { const id = e.cardId; assert.ok(shown.has(id), `${l.id} (urug' ${sd}): «${id}» tanishtirilmasdan savol (${i}-qadam)`); }
     if (e.kind === 'match') for (const pr of e.pairs) assert.ok(shown.has(pr.id), `${l.id}: juftlashda tanishtirilmagan ${pr.id}`);
     if (e.kind === 'pick' && e.mode !== 'comp') {
       assert.equal(new Set(e.options).size, e.options.length, `${l.id}: variantlar noyob`);
