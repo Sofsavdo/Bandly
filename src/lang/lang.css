@@ -172,3 +172,7 @@
 .intro-start { position: sticky; bottom: 78px; z-index: 5; display: grid; justify-items: center; }
 .intro-details > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: var(--brand-700); }
 .intro-details[open] > summary { margin-bottom: 8px; }
+
+/* Koreyscha so'z yonidagi o'qilishi */
+.ann { font-size: .82em; font-weight: 500; color: var(--ink-2); overflow-wrap: anywhere; }
+.ann-toggle { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-size: 14px; color: var(--ink-2); }

@@ -8,6 +8,7 @@ import { getProfile } from '../lib/store';
 import { getAccount } from '../lib/account';
 import { recorderSupported } from '../lib/voiceTurn';
 import { Placement } from '../lang/ui/Placement';
+import { Annotated, readAnn, writeAnn } from '../lang/ui/Annotated';
 import { Reference } from '../lang/ui/Reference';
 import { Player } from '../lang/ui/Player';
 import type { LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
@@ -112,6 +113,7 @@ function CourseMap({ course }: { course: LangCourse }) {
 
 function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLesson }) {
   const [stage, setStage] = useState<'intro' | 'play' | 'done'>('intro');
+  const [ann, setAnn] = useState(readAnn);
   const [res, setRes] = useState<{ pct: number; passed: boolean; xp: number } | null>(null);
   const p = loadProgress(course.id);
   const open = isUnlocked(course, p, lesson.id);
@@ -137,10 +139,13 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const learned = isDone(p, lesson.id); // qayta kirganlarga tushuntirish yig'iq turadi
   const explain = lesson.blocks.map((b, k) => (
     <section className="card" key={k}>
-      {b.title && <h3>{b.title}</h3>}
-      {b.body.map((t, j) => <p key={j}>{t}</p>)}
+      {b.title && <h3><Annotated text={b.title} show={ann} /></h3>}
+      {b.body.map((t, j) => <p key={j}><Annotated text={t} show={ann} /></p>)}
     </section>
   ));
+  const annToggle = (
+    <label className="ann-toggle"><input type="checkbox" checked={ann} onChange={(e) => { setAnn(e.target.checked); writeAnn(e.target.checked); }} /> {L('Koreyscha so‘zlar yonida o‘qilishini ko‘rsatish')}</label>
+  );
   const start = <button type="button" className="btn primary lg" onClick={() => setStage('play')}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>;
   return (
     <div className="lang-intro">
@@ -150,6 +155,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
         <p className="canDo"><Check size={18} aria-hidden="true" /> {L('Dars oxirida')}: {lesson.canDoUz}</p>
         {learned ? start : <p className="muted intro-hint">{L('Avval pastdagi qisqa tushuntirishni o‘qing (1–2 daqiqa), so‘ng mashqni boshlang.')}</p>}
       </section>
+      {lesson.blocks.length > 0 && annToggle}
       {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}
       {lesson.dialog && (
         <section className="card"><h3>{L('Suhbat namunasi')}</h3>
