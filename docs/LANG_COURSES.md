@@ -80,3 +80,16 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
   - **Yoqish tartibi (Admin → Narxlar):** `LANG_PAYWALL` — `0` hammasi bepul (standart, Beta); `1` oldindan e'lon (qulf yo'q, xaritada «tez orada pullik» yozuvi); `2` A2+ va kasb modullari qulf. Narx: `PLAN_PRICE_LANG`.
   - Qoidalar: A1 doim bepul; to'lov yoqilishidan oldin o'tilgan darslar takrorlash uchun ochiq qoladi; admin `lang` ni «Obuna berish»da bera oladi.
   - Testlar: `src/lang/access.test.ts`, `server/{payments,entitle,settings}.test.ts`, `src/lib/entitlement.test.ts`, e2e `LANG-2`.
+
+## Til ochish: do'st yoki to'lov (egasi qarori, 2026-12-02 — yuqoridagi «A1 doim bepul» qoidasini almashtiradi)
+Har til **alohida**. Qulf faqat `LANG_PAYWALL = 2` da ishlaydi (standart 0 — hammasi bepul).
+| Daraja | Qanday ochiladi | Sozlama (Admin → Narxlar) |
+|---|---|---|
+| Boshlanish (birinchi 2 modul: alifbo/tovushlar + 1-unit) | shartsiz bepul | `LANG_FREE_MODULES` (2) |
+| A1 ning qolgani | **2 faol do'st** (doimiy) yoki **15 000 so'm bir marta** (doimiy, obuna emas) | `LANG_A1_FRIENDS`, `LANG_A1_PRICE` |
+| A2 va undan yuqori, kasb modullari | **5 faol do'st** (doimiy) yoki **49 000 so'm / oy** (30 kun) | `LANG_A2_FRIENDS`, `LANG_A2_PRICE` |
+| Hamma tillar, hamma darajalar | «Tillar» tarifi (79 000/oy), All Access, Premium — shartsiz | `PLAN_PRICE_LANG` |
+- **Faol do'st:** shaxsiy havola orqali kelgan, birinchi darsni tugatgan va Telegram yoki telefon bilan bog'langan hisob (`referral.qualifiedFriends`, soxta hisoblarga qarshi). Do'stlar **sarflanadi**: rus A1 (2) + nemis A1 (2) = 4 faol do'st; A2 alohida 5 ta.
+- **Qulf ekrani** (`src/lang/ui/Unlock.tsx`): progress (masalan 1/2), shaxsiy havola (`/?ref=KOD#/til/<til>` — do'st to'g'ri shu kursga tushadi), «Nusxalash», «Telegram'da yuborish», «Ulashish», kutilayotgan do'stlar soni; yetarli bo'lsa «Do'stlar bilan ochish». Yonida bitta tilni to'lash va «Tillar» tarifi. Holat har 8 soniyada yangilanadi.
+- **Server:** `server/langUnlock.ts` (`lang_unlocks` jadvali), `GET /api/lang/status`, `POST /api/lang/unlock`, to'lov turlari `lang_a1_<til>` (days 0 — doimiy) va `lang_a2_<til>` (30 kun) — `payments.createPayment/applyResult` (narx faqat serverda; «Tillar» bo'lsa — 409).
+- O'tilgan darslar har doim ochiq qoladi. Testlar: `server/langUnlock.test.ts`, `src/lang/access.test.ts`, e2e `LANG-2`, `LANG-3`.

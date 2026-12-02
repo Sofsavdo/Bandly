@@ -57,10 +57,11 @@ export const SALE_PLANS: SalePlan[] = [
 export type PayPlanId = PlanId | 'lang';
 export interface LangPlan { id: 'lang'; title: string; short: string; monthlyUzs: number; usd: string; tracks: TrackId[]; features: string[] }
 export const LANG_PLAN: LangPlan = {
-  id: 'lang', title: 'Tillar', short: L('Nemis, koreys va rus tillari: A2 va undan yuqori darslar, kasb modullari.'), monthlyUzs: 79_000, usd: '$6.99', tracks: ['lang'],
-  get features() { return [L('A2 va undan yuqori darslar: nemis, koreys, rus'), L('Kasb modullari: qurilish, haydovchi va ombor, oshxona va mehmonxona, hamshiralik'), L('Gapirish mashqlari va nazorat testlari'), L('Barcha tillarning A1 darajasi — bepul, tarifsiz'), L('All Access va Premium ichida ham bor')]; },
+  id: 'lang', title: 'Tillar', short: L('Nemis, koreys va rus tillari: barcha darajalar va kasb modullari — shartsiz.'), monthlyUzs: 79_000, usd: '$6.99', tracks: ['lang'],
+  get features() { return [L('Barcha darslar: nemis, koreys, rus (A1, A2 va undan yuqori)'), L('Kasb modullari: qurilish, haydovchi va ombor, oshxona va mehmonxona, hamshiralik'), L('Gapirish mashqlari va nazorat testlari'), L('Tarifsiz ham: boshlanish bepul, qolgani — do‘st taklif qilib yoki bitta tilni to‘lab'), L('All Access va Premium ichida ham bor')]; },
 };
-export const LANG_INFO = { paywall: 0 as 0 | 1 | 2 };
+/** Til ochish shartlari (server: admin panel, publicLimits.lang): paywall, bepul boshlanish (modul), A1 va A2+ uchun do'stlar va narx (bitta til). */
+export const LANG_INFO = { paywall: 0 as 0 | 1 | 2, freeModules: 2, a1Friends: 2, a1Price: 15_000, a2Friends: 5, a2Price: 49_000 };
 /** A2+ pullikmi (admin yoqqan). */
 export const langPaywallOn = (): boolean => LANG_INFO.paywall === 2;
 
@@ -73,7 +74,7 @@ export interface ServerLimits {
   /** Aksiya: Kun/Hafta pass (narx 0 — o'chiq) */
   passes?: Record<'day' | 'week', { price: number; voiceMin: number }>;
   /** «Tillar»: paywall holati (0 — hammasi bepul, 1 — oldindan e'lon, 2 — A2+ pullik) */
-  lang?: { paywall: number };
+  lang?: { paywall: number; freeModules?: number; a1Friends?: number; a1Price?: number; a2Friends?: number; a2Price?: number };
 }
 /** Serverdagi (admin paneldagi) limitlar va 30 kunlik narxlarni tariflarga yozadi. */
 export function applyServerLimits(limits: ServerLimits | undefined, monthly?: Partial<Record<PayPlanId, number>>): void {
@@ -85,7 +86,11 @@ export function applyServerLimits(limits: ServerLimits | undefined, monthly?: Pa
   }
   if (limits?.free) Object.assign(FREE_INFO, limits.free);
   const lm = monthly?.lang; if (typeof lm === 'number' && lm > 0) LANG_PLAN.monthlyUzs = lm;
-  if (limits?.lang) LANG_INFO.paywall = limits.lang.paywall === 2 ? 2 : limits.lang.paywall === 1 ? 1 : 0;
+  if (limits?.lang) {
+    const g = limits.lang;
+    LANG_INFO.paywall = g.paywall === 2 ? 2 : g.paywall === 1 ? 1 : 0;
+    for (const k of ['freeModules', 'a1Friends', 'a1Price', 'a2Friends', 'a2Price'] as const) { const v = g[k]; if (typeof v === 'number' && v >= 0) LANG_INFO[k] = v; }
+  }
 }
 export interface PeriodDef { days: number; label: string; note?: string }
 export const SALE_PERIODS: PeriodDef[] = [{ days: 30, label: L('1 oy') }, { days: 90, label: L('3 oy'), note: '−10%' }, { days: 365, label: L('12 oy'), note: L('2 oy bepul') }];

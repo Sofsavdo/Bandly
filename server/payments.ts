@@ -4,6 +4,8 @@ import type { TrackId } from '../src/lib/types';
 import { ApiError, byToken, tx } from './db';
 import { HamyonError, type HamyonApi } from './hamyon';
 import { PERIODS, isPlan, priceFor, tracksOf } from './pricing';
+import { grantUnlockPayment, parseUnlockTrack, unlockDays, unlockPrice } from './langUnlock';
+import { hasLangAccess } from './entitle';
 import { PASS_DAYS, promoOpen, grantPass, hasActivePass, hasMonthlySub, isPassTrack, passInfo, passKindOf } from './passes';
 
 export const OPEN = ['pending', 'prepared'] as const;
@@ -46,7 +48,14 @@ export function entitlements(db: DatabaseSync, token: string, now = Date.now()):
 export async function createPayment(db: DatabaseSync, api: HamyonApi, token: string, track: string, days: number, now = Date.now(), env: NodeJS.ProcessEnv = process.env) {
   const p = byToken(db, token);
   const passKind = passKindOf(track);
-  if (passKind) {
+  const unlock = parseUnlockTrack(track);
+  if (unlock) {
+    // Til ochish (bitta til): A1 — bir martalik, A2+ — 30 kun. Narx 0 — bu yo'l o'chiq. «Tillar»/All Access bo'lsa — kerak emas.
+    if (unlockPrice(unlock.level, env) <= 0) throw new ApiError(400, 'Noma’lum tarif');
+    if (hasLangAccess(db, p.id, now)) throw new ApiError(409, 'Sizda barcha tillar allaqachon ochiq.');
+    if (unlock.level === 'a1' && db.prepare('SELECT 1 FROM lang_unlocks WHERE player_id = ? AND lang = ? AND level = ? AND until IS NULL').get(p.id, unlock.lang, 'a1')) throw new ApiError(409, 'Bu til allaqachon ochiq.');
+    days = unlockDays(unlock.level);
+  } else if (passKind) {
     if (passInfo(passKind, env).price <= 0 || !promoOpen(db, now)) throw new ApiError(400, 'Noma’lum tarif');
     days = PASS_DAYS[passKind];
     if (hasMonthlySub(db, p.id, now) || hasActivePass(db, p.id, now) || (db.prepare('SELECT 1 FROM subscriptions WHERE player_id = ? AND until > ? LIMIT 1').get(p.id, now))) throw new ApiError(409, 'Sizda faol obuna yoki pass bor.');
@@ -58,7 +67,7 @@ export async function createPayment(db: DatabaseSync, api: HamyonApi, token: str
   if (open >= MAX_OPEN_PER_PLAYER) throw new ApiError(429, 'Ochiq to‘lovlaringiz ko‘p. Avval bittasini yakunlang yoki bekor qiling.');
   const hour = (db.prepare('SELECT COUNT(*) AS n FROM payments WHERE player_id = ? AND created_at > ?').get(p.id, now - 3_600_000) as { n: number }).n;
   if (hour >= MAX_PER_HOUR) throw new ApiError(429, 'Juda ko‘p urinish. Bir ozdan keyin qayta urinib ko‘ring.');
-  const amount = passKind ? passInfo(passKind, env).price : priceFor(track as Parameters<typeof priceFor>[0], days, env);
+  const amount = unlock ? unlockPrice(unlock.level, env) : passKind ? passInfo(passKind, env).price : priceFor(track as Parameters<typeof priceFor>[0], days, env);
   const id = randomBytes(12).toString('hex');
   // Avval yozib olamiz: Hamyonning prepare chaqiruvi create javobidan oldin kelib qolishi mumkin
   db.prepare('INSERT INTO payments (id, player_id, track, days, amount, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, p.id, track, days, amount, 'pending', now);
@@ -92,6 +101,7 @@ export function applyResult(db: DatabaseSync, id: string, status: 'paid' | 'canc
       const r = db.prepare(`UPDATE payments SET status = 'success', paid_at = ? WHERE id = ? AND status IN (${OPEN_SQL}, 'cancelled', 'expired')`).run(now, id);
       if (Number(r.changes) === 0) return 'already' as const;
       for (const t of tracksOf(p.track)) extend(db, p.player_id, t, p.days, now); // tarif bir nechta bo'limni ochadi
+      grantUnlockPayment(db, p.player_id, p.track, now); // til ochish (lang_a1_ru, lang_a2_ru …)
       const pk = isPassTrack(p.track) ? passKindOf(p.track) : null;
       if (pk) grantPass(db, p.player_id, pk, p.id, now); // pass: cheklangan ovoz daqiqasi
       return 'delivered' as const;
