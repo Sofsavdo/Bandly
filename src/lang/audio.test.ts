@@ -1,6 +1,6 @@
 // Ovoz qatlami: sekin internet, uzilish, brauzer to'sishi, xotira (bir fayl bir marta yuklanadi), manifestda yo'q matn
 import assert from 'node:assert/strict';
-import { clipKey } from '../lib/clipHash';
+import { clipKey, voiceKey } from '../lib/clipHash';
 
 const T = { ok: '일', slow: '삼', down: '육', html: '칠', block: '십', pre: '영' };
 let fetches: string[] = [];
@@ -20,7 +20,7 @@ Object.assign(globalThis, {
   Audio: FakeAudio,
   fetch: async (u: string) => {
     fetches.push(u);
-    if (u.endsWith('manifest.json')) return new Response(JSON.stringify({ clips: Object.values(T).map((c) => clipKey(c)) }), { status: 200 });
+    if (u.endsWith('manifest.json')) return new Response(JSON.stringify({ clips: [...Object.values(T).map((c) => clipKey(c)), voiceKey(T.ok, 'b')] }), { status: 200 });
     if (mode === 'down') throw new Error('offline');
     if (mode === 'slow') await new Promise((r) => setTimeout(r, 480));
     if (mode === 'html') return new Response('<html>', { status: 200, headers: { 'content-type': 'text/html' } });
@@ -48,6 +48,13 @@ assert.equal(await a.playAudio('ko', 'yo‘q matn'), false); assert.equal(a.audi
 assert.equal(await a.playAudio('ko', T.ok), true); assert.equal(await a.playAudio('ko', T.ok), true);
 assert.equal(mp3(), 1, 'fayl bir marta yuklanadi'); assert.equal(FakeAudio.all.length, 1);
 assert.ok(FakeAudio.all[0]!.played.filter((s) => s.startsWith('blob:')).length === 2, 'xotiradagi nusxadan chalinadi');
+
+// 2b) suhbatdagi ikkinchi rol (B) — alohida fayl, ya'ni o'z ovozi
+fetches = [];
+assert.equal(await a.playAudio('ko', T.ok, 1, 'b'), true);
+assert.ok(fetches.some((u) => u.includes(voiceKey(T.ok, 'b'))) && !fetches.some((u) => u.includes(clipKey(T.ok) + '.mp3')), 'B ovozi alohida fayldan');
+assert.notEqual(voiceKey(T.ok, 'b'), clipKey(T.ok));
+assert.equal(a.hasAudio('ko', T.ok, 'b'), true); assert.equal(a.hasAudio('ko', T.pre, 'b'), false);
 
 // 3) oldindan yuklash: keyin chalish tarmoqsiz
 a.prefetchAudio('ko', [T.pre, T.pre, 'yo‘q matn']); await wait(40);

@@ -351,7 +351,7 @@ console.log('session.test (rasmli so‘zlar): OK');
     }
     sizes.push(Math.max(a.length, b.length));
     // har bir qismdagi har bir ovoz matni kursda bor (ovozsiz mashq yo'q)
-    for (const e of full) for (const t of audioOf(e)) assert.ok(t.length > 0);
+    for (const e of full) for (const t of audioOf(e)) assert.ok(t.text.length > 0);
   }
   assert.ok(Math.max(...sizes) <= 26, `eng uzun qism: ${Math.max(...sizes)}`);
   assert.deepEqual(splitSession([]), [[], []]);

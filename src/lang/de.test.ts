@@ -45,7 +45,7 @@ assert.equal(normalizeAnswer('Schön!'), normalizeAnswer('schoen')); assert.equa
 assert.equal(normalizeAnswer('Ich heiße Anna.'), normalizeAnswer('ich heisse anna')); assert.notEqual(normalizeAnswer('müde'), normalizeAnswer('mude'));
 
 // 5) Sessiyalar: ENG MUHIM QOIDA (tanishtirilmasdan savol yo'q), variantlar noyob, hajm, ikkiga bo'linish, audio matnlari kursdan
-const audioKeys = new Set(audioTexts(de).map((x) => x.text));
+const audioKeys = new Set(audioTexts(de).map((x) => `${x.voice}:${x.text}`));
 for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
   const idx = lessons.findIndex((x) => x.id === l.id);
   const byId = new Map<string, Card>(lessons.flatMap((x) => x.cards).map((c) => [c.id, c]));
@@ -66,7 +66,7 @@ for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
     }
     if (e.kind === 'type') { assert.equal(grade(e, { text: e.answer }), true); assert.equal(grade(e, { text: e.answer.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue') }), true); assert.match(e.answer, /^[A-Za-zäöüÄÖÜß]+$/); }
     if (e.kind === 'trace') assert.fail('nemis darsida qo‘lda chizish yo‘q');
-    for (const t of audioOf(e)) assert.ok(audioKeys.has(t), `${l.id}: «${t}» audio ro'yxatida yo'q`);
+    for (const t of audioOf(e)) assert.ok(audioKeys.has(`${t.voice}:${t.text}`), `${l.id}: «${t.text}» (${t.voice}) audio ro'yxatida yo'q`);
   });
   const [a, b] = splitSession(ses);
   assert.deepEqual([...a, ...b], ses); assert.ok(a.length >= 8 && b.length >= 8, `${l.id}: qismlar (${a.length}/${b.length})`);
@@ -79,3 +79,11 @@ const have = new Set(man.clips);
 const miss = audioTexts(de).filter((x) => !have.has(x.key) || !existsSync(`public/audio/de/${x.key}.mp3`));
 assert.deepEqual(miss.map((m) => m.text), [], 'audio yo‘q: NODE_USE_ENV_PROXY=1 npx tsx scripts/lang/audio.ts de');
 console.log(`de.test: OK (${lessons.length} dars, ${lessons.flatMap((l) => l.cards).length} karta, ${audioTexts(de).length} audio)`);
+
+// Suhbat ovozlari: A rol — birinchi ovoz, B rol — ikkinchi ovoz (matn kartada ham bo'lsa ham alohida fayl)
+{
+  const items = audioTexts(de);
+  for (const l of lessonsOf(de)) for (const d of l.dialog ?? []) assert.ok(items.some((x) => x.text === d.tx.trim() && x.voice === (d.who === 'B' ? 'b' : 'a')), `${l.id}: «${d.tx}» ${d.who}-ovozi yo'q`);
+  assert.ok(items.filter((x) => x.voice === 'b').length >= 20, 'ikkinchi ovoz qatorlari bor');
+}
+console.log('de.test (suhbat ovozlari): OK');
