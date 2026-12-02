@@ -2020,6 +2020,13 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .ls-exams a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 99px; background: var(--surface-2, rgba(120,120,160,.08)); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px; }
 .ls-exams a:hover { box-shadow: var(--shadow-2); }
 .w-hero .lang-strip { margin: 18px 0 4px; }
+@media (max-width: 480px) {
+  .ls-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ls-tile { grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 10px; padding: 9px 10px; min-height: 52px; text-align: left; }
+  .ls-tile .cflag { width: 40px; height: 27px; }
+  .ls-tile b { font-size: 13.5px; overflow-wrap: break-word; hyphens: manual; min-width: 0; }
+}
+.course .tag { max-width: 100%; line-height: 1.25; border-radius: 14px; }
 .cflag { width: 48px; height: 32px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(20,22,43,.14); flex: 0 0 auto; display: block; }
 
 @media (prefers-color-scheme: dark) { .lp-flag, .ls-head a { color: var(--lilac); } }

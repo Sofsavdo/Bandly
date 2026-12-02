@@ -133,7 +133,7 @@ function CourseMap({ course }: { course: LangCourse }) {
       <section className="card page-head">
         <h2 lang={course.id}>{course.nativeName} <span className="muted">· {LANG_TEXT[course.id].name()}</span></h2>
         <p className="muted">{L('Har dars 6–10 daqiqa: yangi so‘zlar, eshitish, o‘qish va yozish. Mashqlar har safar yangicha tuziladi.')}</p>
-        {next && <button type="button" className="btn primary lg" onClick={() => go(til(course.id, next.id))}>{isDone(p, next.id) ? L('Takrorlash') : L('Bugungi dars')}: {next.titleUz} <ArrowRight size={18} aria-hidden="true" /></button>}
+        {next && <button type="button" className="btn primary lg lang-today" onClick={() => go(til(course.id, next.id))}><span className="lt-txt"><small>{isDone(p, next.id) ? L('Takrorlash') : L('Bugungi dars')}</small><b>{next.titleUz}</b></span> <ArrowRight size={18} aria-hidden="true" /></button>}
         {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go(til(course.id, 'check'))}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
       </section>
       {course.id === 'ko' && <PlanCard course={course} />}
