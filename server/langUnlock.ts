@@ -10,7 +10,7 @@ import { ApiError, tx } from './db';
 import { qualifiedFriends } from './referral';
 import { settingValue } from './settings';
 
-export const UNLOCK_LANGS = ['ko', 'de', 'ru'] as const;
+export const UNLOCK_LANGS = ['ko', 'de', 'ru', 'tr'] as const;
 export type UnlockLang = (typeof UNLOCK_LANGS)[number];
 export type UnlockLevel = 'a1' | 'a2';
 const DAY = 86_400_000;

@@ -3,6 +3,7 @@
 import { isDue } from '../lib/srs';
 import { normalizeAnswer } from './answer';
 import { decompose, readSyllable } from './hangul';
+import { isSilent, isSilentId } from './silent';
 import type { Card, CefrLevel, Exercise, Passage, LangCourse, LangLesson, LangModule, LangProgress, PickMode, Skill, TalkTurn } from './types';
 
 export type Rnd = () => number;
@@ -51,6 +52,7 @@ function distractors(card: Card, mode: PickMode, pool: Card[], rnd: Rnd, n: numb
 const optionText = (t: string): string => t.replace(/[.!?…]+$/u, '') || t;
 
 export function makePick(card: Card, mode: PickMode, pool: Card[], rnd: Rnd): Exercise | null {
+  if (mode === 'hear' && isSilentId(card.id)) mode = 'see'; // ovozsiz kurs: eshitish o'rniga yozuvni o'qib ma'nosini tanlash
   if (mode === 'pic' && !card.pic) return null;
   const wrong = distractors(card, mode, pool, rnd, 3);
   if (wrong.length < 1) return null;
@@ -73,6 +75,7 @@ const isHangulOnly = (s: string): boolean => [...s.replace(/\s/g, '')].every((c)
 const isTypable = (lang: string, s: string): boolean => {
   if (lang === 'ko') return isHangulOnly(s) && [...s].length <= 5;
   if (lang === 'ru') { const p = s.normalize('NFD').replace(/\u0301/g, '').normalize('NFC'); return /^[А-Яа-яЁё]+$/.test(p) && p.length <= 12; }
+  if (lang === 'tr') return /^[A-Za-zÇĞİÖŞÜçğıöşü]+$/.test(s) && s.length <= 12;
   return /^[A-Za-zäöüÄÖÜß]+$/.test(s) && s.length <= 12;
 };
 
@@ -82,13 +85,14 @@ const tileText = (t: string): string => t.replace(/[.!?…]+$/u, '');
 /** Matnni tushunish savoli: variantlar aralashtiriladi; listenOnly — matn ko'rsatilmaydi, faqat eshitiladi. */
 export function passageItem(ps: Passage, rnd: Rnd, listenOnly = false): Exercise {
   const options = shuffle(ps.options, rnd); const correct = ps.options[ps.answer]!;
-  return { kind: 'pick', mode: 'comp', cardId: ps.id, prompt: ps.tx, say: ps.tx, options, answer: options.indexOf(correct), question: ps.q, translation: ps.uz, ...(listenOnly ? { listenOnly: true } : {}) };
+  return { kind: 'pick', mode: 'comp', cardId: ps.id, prompt: ps.tx, say: ps.tx, options, answer: options.indexOf(correct), question: ps.q, translation: ps.uz, ...(listenOnly && !isSilentId(ps.id) ? { listenOnly: true } : {}) };
 }
 
 export interface BuildOptions { course: LangCourse; lesson: LangLesson; progress: LangProgress; now: number; rnd: Rnd; max?: number; /** Gapirish mashqlari (hisob + mikrofon + server tanishi kerak) */ speak?: boolean }
 
 /** Darsga mos mashqlar ketma-ketligi: o'rgatish (yangi kartalar) → aralash mashq + takrorlash → juftlash → ishlab chiqarish (yozish/gap tuzish). */
-export function buildSession({ course, lesson, progress, now, rnd, max = SESSION_MAX, speak = false }: BuildOptions): Exercise[] {
+export function buildSession({ course, lesson, progress, now, rnd, max = SESSION_MAX, speak: speakIn = false }: BuildOptions): Exercise[] {
+  const speak = speakIn && !isSilent(course.id); // ovozsiz kurs: namuna ovozi yo'q — gapirish mashqi yo'q
   const srs = progress.srs;
   const known = course.modules.some((m) => m.lessons.some((l) => l.id === lesson.id));
   const earlier = priorLessons(course, lesson.id);
@@ -102,7 +106,7 @@ export function buildSession({ course, lesson, progress, now, rnd, max = SESSION
   const earlierCards = new Set(earlier.flatMap((l) => l.cards).map((c) => c.id));
   const shown: Card[] = [];
   const hangulLesson = lesson.id.startsWith('ko.h');
-  const soundLesson = hangulLesson || lesson.id.startsWith('de.s') || lesson.id.startsWith('ru.a'); // o'qish asoslari darslari: so'z ko'rsatilganda o'qilishi ham ko'rsatiladi
+  const soundLesson = hangulLesson || lesson.id.startsWith('de.s') || lesson.id.startsWith('ru.a') || lesson.id.startsWith('tr.a'); // o'qish asoslari darslari: so'z ko'rsatilganda o'qilishi ham ko'rsatiladi
   const introduce = (cards: Card[]): void => {
     for (let i = 0; i < cards.length; i += 3) {
       const g = cards.slice(i, i + 3);
@@ -326,7 +330,7 @@ export function buildReview({ course, progress, now, rnd, n = 14, speak = false 
   for (const c of picked) { const p = makePick(c, shuffle(modesOf(c), rnd)[0]!, pool, rnd); if (p) out.push(p); }
   const matchable = shuffle(picked.filter((c) => c.kind !== 'phrase'), rnd).slice(0, 4);
   if (matchable.length >= 3) out.push({ kind: 'match', pairs: matchable.map((c) => ({ id: c.id, a: c.tx, b: c.kind === 'letter' ? c.read : c.uz, say: c.say ?? c.tx })) });
-  if (speak) for (const c of shuffle(picked.filter((x) => (x.kind === 'word' || x.kind === 'phrase') && [...x.tx.replace(/\s/g, '')].length >= 2), rnd).slice(0, 1)) out.push({ kind: 'speak', cardId: c.id, tx: c.tx, read: c.read, uz: c.uz, say: c.say ?? c.tx });
+  if (speak && !isSilent(course.id)) for (const c of shuffle(picked.filter((x) => (x.kind === 'word' || x.kind === 'phrase') && [...x.tx.replace(/\s/g, '')].length >= 2), rnd).slice(0, 1)) out.push({ kind: 'speak', cardId: c.id, tx: c.tx, read: c.read, uz: c.uz, say: c.say ?? c.tx });
   return out;
 }
 

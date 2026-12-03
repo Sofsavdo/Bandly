@@ -360,7 +360,7 @@ console.log('session.test (2 qismli dars): OK');
 
 // Gap tuzish (build) bo'laklari — barcha tillar: oxirgi tinish belgisi ko'rinmaydi (aks holda nuqta oxirgi so'zni oshkor qiladi),
 // bo'laklar to'g'ri tartibda javobni beradi, ortiqcha (chalg'ituvchi) so'z javobga kirmaydi
-for (const lang of ['ko', 'de', 'ru'] as const) {
+for (const lang of ['ko', 'de', 'ru', 'tr'] as const) {
   const course = COURSES[lang];
   for (const lesson of lessonsOf(course)) for (const sd of [1, 2]) {
     for (const ex of buildSession({ course, lesson, progress: emptyProgress(), now: 1, rnd: seeded(sd) })) {
@@ -371,4 +371,4 @@ for (const lang of ['ko', 'de', 'ru'] as const) {
     }
   }
 }
-console.log('session.test (gap tuzish bo‘laklari, ko/de/ru): OK');
+console.log('session.test (gap tuzish bo‘laklari, ko/de/ru/tr): OK');

@@ -74,6 +74,24 @@ import { UNIT16 as DE_U16 } from './de/unit16';
 import { UNIT17 as DE_U17 } from './de/unit17';
 import { READ1 as DE_R1 } from './de/reading1';
 import { ALPHABET as RU_ABC } from './ru/alphabet';
+import { ALPHABET as TR_ALPHABET } from './tr/alphabet';
+import { UNIT1 as TR_UNIT1 } from './tr/unit1';
+import { UNIT2 as TR_UNIT2 } from './tr/unit2';
+import { UNIT3 as TR_UNIT3 } from './tr/unit3';
+import { UNIT4 as TR_UNIT4 } from './tr/unit4';
+import { UNIT5 as TR_UNIT5 } from './tr/unit5';
+import { UNIT6 as TR_UNIT6 } from './tr/unit6';
+import { UNIT7 as TR_UNIT7 } from './tr/unit7';
+import { UNIT8 as TR_UNIT8 } from './tr/unit8';
+import { UNIT9 as TR_UNIT9 } from './tr/unit9';
+import { UNIT10 as TR_UNIT10 } from './tr/unit10';
+import { UNIT11 as TR_UNIT11 } from './tr/unit11';
+import { UNIT12 as TR_UNIT12 } from './tr/unit12';
+import { UNIT13 as TR_UNIT13 } from './tr/unit13';
+import { UNIT14 as TR_UNIT14 } from './tr/unit14';
+import { UNIT15 as TR_UNIT15 } from './tr/unit15';
+import { UNIT16 as TR_UNIT16 } from './tr/unit16';
+import { READ1 as TR_READ1 } from './tr/reading1';
 import { UNIT1 as RU_U1 } from './ru/unit1';
 import { UNIT2 as RU_U2 } from './ru/unit2';
 import { UNIT3 as RU_U3 } from './ru/unit3';
@@ -154,6 +172,8 @@ export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'De
 /** Sarlavhalarda urg'u belgisi (U+0301) sarlavha shriftida harfdan siljib chiqadi — nomlardan olib tashlanadi; kartalar va tushuntirishlarda qoladi. */
 const plainTitles = (m: LangModule): LangModule => ({ ...m, titleUz: m.titleUz.replace(/\u0301/g, ''), lessons: m.lessons.map((l) => ({ ...l, titleUz: l.titleUz.replace(/\u0301/g, '') })) });
 export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'beta', modules: [...[RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10, RU_U21, RU_U22, RU_U23, RU_U24, RU_U34, RU_U37, RU_U38, RU_U39, RU_U40, RU_U41, RU_U42, RU_U43, RU_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[RU_U11, RU_U12, RU_U13, RU_U14, RU_U15, RU_U16, RU_U17, RU_U18, RU_U19, RU_U20, RU_U25, RU_U26, RU_U27, RU_U28, RU_U29, RU_U30, RU_U31, RU_U32, RU_U35, RU_U36, RU_R2].map((m) => ({ ...m, level: 'A2' as const }))].map(plainTitles), voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
-export const COURSES: Record<LangId, LangCourse> = { ko: KO, de: DE, ru: RU };
+/** Turk tili (Beta): ovoz hali yaratilmagan — ovozsiz rejim (src/lang/silent.ts). voices — ovoz yaratilganda to'ldiriladi. */
+export const TR: LangCourse = { id: 'tr', titleUz: 'Turk tili', nativeName: 'Türkçe', status: 'beta', modules: [...[TR_ALPHABET, TR_UNIT1, TR_UNIT2, TR_UNIT3, TR_UNIT4, TR_UNIT5, TR_UNIT6, TR_UNIT7, TR_UNIT8, TR_UNIT9, TR_UNIT10, TR_UNIT11, TR_UNIT12, TR_UNIT13, TR_UNIT14, TR_UNIT15, TR_UNIT16, TR_READ1].map((m) => ({ ...m, level: 'A1' as const }))], voices: { a: '', b: '' } };
+export const COURSES: Record<LangId, LangCourse> = { ko: KO, de: DE, ru: RU, tr: TR };
 export const lessonsOf = (c: LangCourse): LangLesson[] => c.modules.flatMap((m) => m.lessons);
 export const lessonById = (c: LangCourse, id: string): LangLesson | undefined => lessonsOf(c).find((l) => l.id === id);

@@ -9,7 +9,7 @@ export interface PayConfig { enabled: boolean; demo: boolean; promo?: { startsAt
 export interface PayView { id: string; status: 'pending' | 'prepared' | 'success' | 'cancelled' | 'failed' | 'expired'; track: string; days: number; amount: number; pay_amount: number | null; card: string | null; expire_at: number; expires_in: number }
 
 /** lang_a1_ru — bitta tilning A1 qismi (bir martalik), lang_a2_ru — A2+ (30 kun). */
-export type PayTrack = PayPlanId | 'pass_day' | 'pass_week' | `lang_${'a1' | 'a2'}_${'ko' | 'de' | 'ru'}`;
+export type PayTrack = PayPlanId | 'pass_day' | 'pass_week' | `lang_${'a1' | 'a2'}_${'ko' | 'de' | 'ru' | 'tr'}`;
 export const PAY_EVENT = 'sellzen:pay';
 const OPEN_KEY = 'bandly.pay.open';
 
