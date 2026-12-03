@@ -48,6 +48,8 @@ export async function refreshEntitlements(): Promise<void> {
 export const createPayment = (track: PayTrack, days: number): Promise<PayView> =>
   api<PayView>('/api/pay/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: getAccount()?.token ?? '', track, days }) });
 export const payStatus = (id: string): Promise<PayView> => api<PayView>(`/api/pay/status/${id}`, { headers: hdr() });
+/** «Men o'tkazdim»: serverda belgilanadi (diagnostika va qo'lda tekshirish uchun); xato bo'lsa ham to'lov oqimi davom etadi. */
+export const payClaim = (id: string): Promise<unknown> => api(`/api/pay/claim/${id}`, { method: 'POST', headers: hdr() }).catch(() => undefined);
 export const payCancel = (id: string, why?: string): Promise<PayView> => api<PayView>(`/api/pay/cancel/${id}`, { method: 'POST', headers: { ...hdr(), 'content-type': 'application/json' }, body: JSON.stringify({ why }) });
 
 export const rememberOpen = (id: string | null): void => { try { if (id) localStorage.setItem(OPEN_KEY, id); else localStorage.removeItem(OPEN_KEY); } catch { /* */ } };

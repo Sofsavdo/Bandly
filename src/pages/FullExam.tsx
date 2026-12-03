@@ -12,7 +12,7 @@ import { getAccount } from '../lib/account';
 import { L } from '../i18n';
 
 const KEY = 'bandly.fullexam.v1';
-interface State { startedAt: number; listeningId: string; readingId: string; writingDone: boolean }
+interface State { startedAt: number; listeningId: string; readingId: string; writingDone: boolean; /** serverdagi imtihon sessiyasi (natija faqat shu sessiyadan yig'iladi) */ sessionId?: string }
 
 export const loadFull = (): State | null => { try { const j = localStorage.getItem(KEY); return j ? (JSON.parse(j) as State) : null; } catch { return null; } };
 const saveFull = (s: State | null) => { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* saqlash yo'q */ } };
@@ -36,10 +36,10 @@ function FullCert({ st }: { st: State }) {
   const [r, setR] = useState<{ issued: { id: string; type: string }[]; missing: string[] } | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
-    void fetch('/api/exam/full', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': getAccount()?.token ?? '' }, body: JSON.stringify({ startedAt: st.startedAt, listeningId: st.listeningId, readingId: st.readingId }) })
+    void fetch('/api/exam/full', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': getAccount()?.token ?? '' }, body: JSON.stringify(st.sessionId ? { sessionId: st.sessionId } : { startedAt: st.startedAt, listeningId: st.listeningId, readingId: st.readingId }) })
       .then(async (x) => { const j = await x.json().catch(() => ({})) as { certificates?: { id: string; type: string }[]; certMissing?: string[]; error?: string }; if (!x.ok) throw new Error(j.error ?? String(x.status)); setR({ issued: j.certificates ?? [], missing: j.certMissing ?? [] }); })
       .catch((e: Error) => setErr(e.message));
-  }, [st.startedAt, st.listeningId, st.readingId]);
+  }, [st.startedAt, st.listeningId, st.readingId, st.sessionId]);
   if (err) return <p className="notice">{err}</p>;
   return r ? <CertNotice issued={r.issued} missing={r.missing} /> : null;
 }
@@ -58,6 +58,10 @@ export default function FullExam() {
     };
     const s: State = { startedAt: Date.now(), listeningId: (pick(listeningTests, 'listening') ?? nearest(listeningTests, p.level ?? 'B1')).id, readingId: (pick(readingTests, 'reading') ?? nearest(readingTests, p.level ?? 'B1')).id, writingDone: false };
     saveFull(s); setSt(s);
+    // Serverda sessiya ochiladi (boshlanish vaqti serverniki); tarmoq bo'lmasa — eski usulda davom etadi
+    const tok = getAccount()?.token;
+    if (tok) void fetch('/api/exam/full/start', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': tok }, body: JSON.stringify({ listeningId: s.listeningId, readingId: s.readingId }) })
+      .then((x) => (x.ok ? x.json() as Promise<{ id: string; startedAt: number }> : null)).then((j) => { if (j?.id) { const n = { ...s, sessionId: j.id, startedAt: Math.min(s.startedAt, j.startedAt) }; saveFull(n); setSt(n); } }).catch(() => undefined);
   };
   const reset = () => { saveFull(null); setSt(null); };
 

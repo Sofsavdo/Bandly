@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { ApiError, createDb, join } from './db';
 import { HamyonError, hamyonApi, hamyonConfigFromEnv, hamyonSign, verifySign, type Created, type HamyonApi, type HamyonStatus } from './hamyon';
-import { MAX_OPEN_PER_PLAYER, approveManually, applyResult, cancelPayment, createPayment, entitlements, extend, findByCallback, grant, markPrepared, reconcile, statusFor } from './payments';
+import { MAX_OPEN_PER_PLAYER, approveManually, applyResult, cancelPayment, createPayment, entitlements, extend, findByCallback, grant, markPrepared, reconcile, statusFor, markClaimed, claimedUnpaid } from './payments';
 import { monthlyPrice, priceFor, tracksOf } from './pricing';
 
 const DAY = 86_400_000;
@@ -229,5 +229,20 @@ assert.equal(extend(db, 1, 'exam', 1, T0) > T0, true);
   assert.ok(entitlements(d9, u9j.token, T0 + 3000).subs.grammar! > T0);
   assert.equal(approveManually(d9, w.id, T0 + 4000), 'already', 'ikkinchi marta berilmaydi');
   assert.equal(approveManually(d9, 'ffffffffffffffff'), 'missing');
+}
+// «Men o'tkazdim» belgisi: faqat o'z to'lovi, bir marta (birinchi vaqt saqlanadi); tushmagan to'lovlar ro'yxatida ko'rinadi; diagnostikada alohida sabab
+{
+  const dc = createDb(':memory:'); const uc = join(dc, 'Claimer', T0); const ux = join(dc, 'Begona', T0);
+  const w = await createPayment(dc, f.api, uc.token, 'general', 30, T0, {});
+  assert.equal(markClaimed(dc, uc.token, w.id, T0 + 100), true);
+  markClaimed(dc, uc.token, w.id, T0 + 999);
+  assert.equal((dc.prepare('SELECT claimed_at FROM payments WHERE id = ?').get(w.id) as { claimed_at: number }).claimed_at, T0 + 100, 'birinchi bosish vaqti');
+  assert.throws(() => markClaimed(dc, ux.token, w.id), ApiError, 'begona to‘lovni belgilab bo‘lmaydi');
+  applyResult(dc, w.id, 'cancel', { reason: 'timeout' }, T0 + 400_000);
+  assert.equal((claimedUnpaid(dc, T0 + 500_000) as { id: string }[]).map((x) => x.id).join(), w.id, 'to‘ladim degan, lekin tushmagan');
+  const r = (dc.prepare("SELECT CASE WHEN claimed_at IS NOT NULL AND status <> 'success' THEN 'claimed:' || note ELSE note END AS reason FROM payments WHERE id = ?").get(w.id) as { reason: string }).reason;
+  assert.equal(r, 'claimed:timeout');
+  applyResult(dc, w.id, 'paid', {}, T0 + 700_000); // kech kelgan to'lov ham yetkaziladi
+  assert.equal((claimedUnpaid(dc, T0 + 800_000) as unknown[]).length, 0, 'yetkazilgach ro‘yxatdan chiqadi');
 }
 console.log('payments.test: OK');

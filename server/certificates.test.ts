@@ -7,7 +7,7 @@ import { listeningTests } from '../src/content/listeningTests';
 import { ApiError, byToken, createDb, join as joinPlayer } from './db';
 import { gradeRequest } from './mockGrade';
 import {
-  CERT_ID_RE, VALID_MS, auditLog, claimAll, composeFull, imageKind, issueFor, myCertificates, newCertId, publicCertificate, recordResult,
+  CERT_ID_RE, VALID_MS, auditLog, claimAll, composeFull, composeFullSession, startFullSession, FULL_SESSION_MS, imageKind, issueFor, myCertificates, newCertId, publicCertificate, recordResult,
   revokeCertificate, rules, savePhoto, searchCertificates, setFullName, setRule, setSettings, settings,
 } from './certificates';
 
@@ -114,6 +114,32 @@ setSettings(db, pb, { signerName: 'Sellzen Board' }); assert.equal(settings(db).
 
 // Migratsiya qayta ishga tushganda xato yo'q
 const { ensureCertTables } = await import('./certificates');
+// Server sessiyasi: boshlanish vaqti serverniki; sessiyadan oldingi yoki 24 soatdan keyingi bo'lim kirmaydi; begona sessiya — 404
+{
+  const tS = joinPlayer(db, 'SessiyaTest', 0); const pS = byToken(db, tS.token).id;
+  const T = Date.UTC(2026, 11, 3, 9);
+  fullExam(tS.token, pS, T - 10_000, 7, 7, all(rt.questions), 'old'); // sessiyadan OLDIN topshirilgan bo'limlar
+  const ses = startFullSession(db, pS, lt.id, rt.id, T);
+  fails(() => composeFullSession(db, pS, ses.id, T + 500), 409, 'sessiyadan oldingi bo‘limlar kirmaydi');
+  // Sessiya oynasidan keyin (24 soatdan ortiq) topshirilganlar ham kirmaydi
+  const late = T + FULL_SESSION_MS + 1000;
+  gradeRequest(db, tS.token, { kind: 'listening', testId: lt.id, answers: all(lt.questions), attemptId: 'att-l-late' }, [], late, media);
+  gradeRequest(db, tS.token, { kind: 'reading', testId: rt.id, answers: all(rt.questions), attemptId: 'att-r-late' }, [], late + 1, media);
+  recordResult(db, pS, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: 'ai:writing:late', band: 7 }, late + 2);
+  recordResult(db, pS, { module: 'ai', kind: 'speaking', testId: 'ai-speaking', title: 'Speaking', attemptKey: 'ai:speaking:late', band: 7 }, late + 3);
+  fails(() => composeFullSession(db, pS, ses.id, late + 10), 409, '24 soatdan keyingi bo‘limlar kirmaydi');
+  // To'g'ri: sessiya ichida topshirilgan
+  const ses2 = startFullSession(db, pS, lt.id, rt.id, late + 100);
+  gradeRequest(db, tS.token, { kind: 'listening', testId: lt.id, answers: all(lt.questions), attemptId: 'att-l-s2' }, [], late + 200, media);
+  gradeRequest(db, tS.token, { kind: 'reading', testId: rt.id, answers: all(rt.questions), attemptId: 'att-r-s2' }, [], late + 300, media);
+  recordResult(db, pS, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: 'ai:writing:s2', band: 6.5 }, late + 400);
+  recordResult(db, pS, { module: 'ai', kind: 'speaking', testId: 'ai-speaking', title: 'Speaking', attemptKey: 'ai:speaking:s2', band: 6.5 }, late + 500);
+  const r2 = composeFullSession(db, pS, ses2.id, late + 600);
+  assert.equal(r2.skills.writing, 6.5, 'sessiya ichidagi natija');
+  const other = joinPlayer(db, 'BoshqaTest', 0);
+  fails(() => composeFullSession(db, byToken(db, other.token).id, ses2.id, late + 700), 404, 'begona sessiya');
+  fails(() => startFullSession(db, pS, '../x', rt.id), 400, 'noto‘g‘ri test id');
+}
 ensureCertTables(db); ensureCertTables(db);
 rmSync(media, { recursive: true, force: true });
 console.log('certificates.test: OK');

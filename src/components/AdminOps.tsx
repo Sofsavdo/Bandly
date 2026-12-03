@@ -76,7 +76,7 @@ export function UsersPanel() {
   );
 }
 
-interface Payment { id: string; nickname: string; track: string; days: number; amount: number; hamyon_amount: number | null; status: string; note: string | null; error: string | null; created_at: number; paid_at: number | null }
+interface Payment { id: string; nickname: string; track: string; days: number; amount: number; hamyon_amount: number | null; status: string; note: string | null; error: string | null; created_at: number; paid_at: number | null; claimed_at?: number | null }
 
 /** So'nggi 100 ta to'lov: holati, summasi, xatosi — to'lov bilan bog'liq murojaatlarni tez tekshirish uchun. */
 export function PaymentsPanel() {
@@ -84,6 +84,8 @@ export function PaymentsPanel() {
   const [msg, setMsg] = useState('');
   useEffect(() => { void call<{ payments: Payment[] }>('/api/staff/payments').then((j) => setList(j.payments)).catch((e: Error) => setMsg(e.message)); }, []);
   const paid = (list ?? []).filter((p) => p.status === 'success');
+  // «Men o'tkazdim» bosilgan, lekin yetkazilmagan: pul tushganini bank ilovasida tekshirib, qo'lda tasdiqlash kerak bo'lishi mumkin
+  const claimed = (list ?? []).filter((p) => p.claimed_at && p.status !== 'success');
   /** Pul haqiqatan tushganini ko'rgach (bank ilovasi / karta xabari) obunani qo'lda yoqish. */
   const approve = async (id: string): Promise<void> => {
     if (!window.confirm(L('Pul tushganiga ishonchingiz komilmi? Obuna darhol yoqiladi.'))) return;
@@ -94,9 +96,10 @@ export function PaymentsPanel() {
       <h3 style={{ marginTop: 0 }}>{L('To‘lovlar (so‘nggi 100)')}</h3>
       {msg && <p className="notice">{msg}</p>}
       {list && <p className="muted">{L('To‘langan: {0} ta · {1} so‘m', [paid.length, fmtSum(paid.reduce((s, p) => s + (p.hamyon_amount ?? p.amount), 0))])}</p>}
+      {claimed.length > 0 && <p className="notice">{L('«Men o‘tkazdim» deb bosilgan, lekin tushmagan: {0} ta. Bank ilovasida summani tekshiring va pul tushgan bo‘lsa «Qo‘lda tasdiqlash»ni bosing.', [claimed.length])}</p>}
       {list && (list.length === 0 ? <p className="muted">{L('Hali to‘lov yo‘q.')}</p> : (
         <div className="table-scroll"><table className="data"><thead><tr><th>{L('Sana')}</th><th>{L('Laqab')}</th><th>{L('Tarif')}</th><th>{L('Summa')}</th><th>{L('Holat')}</th><th /></tr></thead>
-          <tbody>{list.map((p) => <tr key={p.id}><td><small>{fmtDate(p.created_at)}</small></td><td>{p.nickname}</td><td>{TRACK_UZ[p.track] ?? p.track} · {p.days} {L('kun')}</td><td>{fmtSum(p.hamyon_amount ?? p.amount)}</td><td><span className={`badge${p.status === 'success' ? ' on' : ''}`}>{STATUS_UZ[p.status] ?? p.status}</span>{p.error && <><br /><small className="muted">{p.error}</small></>}</td><td>{['pending', 'prepared', 'cancelled', 'expired'].includes(p.status) && <button className="btn sm" onClick={() => void approve(p.id)}>{L('Qo‘lda tasdiqlash')}</button>}</td></tr>)}</tbody></table></div>
+          <tbody>{list.map((p) => <tr key={p.id}><td><small>{fmtDate(p.created_at)}</small></td><td>{p.nickname}</td><td>{TRACK_UZ[p.track] ?? p.track} · {p.days} {L('kun')}</td><td>{fmtSum(p.hamyon_amount ?? p.amount)}</td><td><span className={`badge${p.status === 'success' ? ' on' : ''}`}>{STATUS_UZ[p.status] ?? p.status}</span>{p.claimed_at && p.status !== 'success' && <><br /><span className="badge warn">{L('To‘ladim dedi')}</span></>}{p.error && <><br /><small className="muted">{p.error}</small></>}</td><td>{['pending', 'prepared', 'cancelled', 'expired'].includes(p.status) && <button className="btn sm" onClick={() => void approve(p.id)}>{L('Qo‘lda tasdiqlash')}</button>}</td></tr>)}</tbody></table></div>
       ))}
     </section>
   );

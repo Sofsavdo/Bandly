@@ -68,6 +68,7 @@ void initI18n().then(async () => {
   void import('./lib/freeQuota').then((m) => m.syncFree());
   startCloud();
   void initPay();
+  void import('./lib/acquisition').then((m) => m.initAcquisition()).catch(() => undefined); // UTM / referrer: birinchi va oxirgi teginish (alohida bo'lak — boot bo'lagi app'ni statik import qilmasin)
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LANG_PLAN, SALE_PLANS, TRACK_NAME, type PlanId } from '../config';
 import { getAccount, type Account } from '../lib/account';
 import { confetti, sfx } from '../lib/fx';
-import { PAY_EVENT, type PayTrack, createPayment, fmtSum, openPaymentId, payCancel, payConfig, payStatus, refreshEntitlements, rememberOpen, type PayView } from '../lib/pay';
+import { PAY_EVENT, type PayTrack, createPayment, fmtSum, openPaymentId, payCancel, payClaim, payConfig, payStatus, refreshEntitlements, rememberOpen, type PayView } from '../lib/pay';
 import { BRAND } from '../brand';
 import { JoinForm } from './JoinForm';
 import { L } from '../i18n';
@@ -106,6 +106,7 @@ export function PaySheet() {
   /** «Men o'tkazdim»: holatni darhol so'raydi (server Hamyon'dan o'zi tekshiradi) va natijani aytadi. */
   const checkNow = async (): Promise<void> => {
     if (!pay) return;
+    void payClaim(pay.id);
     setNote(L('To‘lov kutilmoqda…'));
     try {
       const v = await payStatus(pay.id);

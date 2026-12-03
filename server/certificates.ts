@@ -37,6 +37,8 @@ export function ensureCertTables(db: DatabaseSync): void {
     band REAL, level TEXT, skills TEXT NOT NULL DEFAULT '{}', overall REAL, at INTEGER NOT NULL)`);
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS exam_results_attempt ON exam_results (player_id, attempt_key)');
   db.exec('CREATE INDEX IF NOT EXISTS exam_results_player ON exam_results (player_id, at)');
+  // To'liq imtihon sessiyasi: boshlanish vaqti va testlar SERVERDA — natija faqat shu sessiyaning oynasidagi bo'limlardan yig'iladi
+  db.exec('CREATE TABLE IF NOT EXISTS exam_sessions (id TEXT PRIMARY KEY, player_id INTEGER NOT NULL, listening_id TEXT NOT NULL, reading_id TEXT NOT NULL, started_at INTEGER NOT NULL, result_id INTEGER)');
   db.exec(`CREATE TABLE IF NOT EXISTS certificates (
     id TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), result_id INTEGER NOT NULL REFERENCES exam_results(id),
     type TEXT NOT NULL, data TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'valid', revoked_at INTEGER, revoke_reason TEXT, created_at INTEGER NOT NULL)`);
@@ -123,10 +125,28 @@ export function recordResult(db: DatabaseSync, playerId: number, r: { module: Ce
 
 const roundOverall = (xs: number[]): number => Math.floor((xs.reduce((a, b) => a + b, 0) / xs.length) * 2 + 0.5) / 2;
 /** To'liq imtihon: shu o'quvchining imtihon boshlanganidan keyingi server natijalaridan (L, R, W, S) yig'iladi. To'rttasi ham bo'lishi shart. */
-export function composeFull(db: DatabaseSync, playerId: number, startedAt: number, listeningId: string, readingId: string, now = Date.now()): ExamResult {
+/** Bitta o'tirishda topshirish oynasi (sessiya): shu vaqt ichidagi bo'limlargina to'liq imtihonga kiradi. */
+export const FULL_SESSION_MS = 24 * 3_600_000;
+export function startFullSession(db: DatabaseSync, playerId: number, listeningId: string, readingId: string, now = Date.now()): { id: string; startedAt: number } {
+  if (!/^[\w-]{1,60}$/.test(listeningId) || !/^[\w-]{1,60}$/.test(readingId)) throw new ApiError(400, 'Test noto‘g‘ri');
+  const id = randomBytes(12).toString('hex');
+  db.prepare('INSERT INTO exam_sessions (id, player_id, listening_id, reading_id, started_at) VALUES (?, ?, ?, ?, ?)').run(id, playerId, listeningId, readingId, now);
+  return { id, startedAt: now };
+}
+/** Sessiya bo'yicha yig'ish: vaqt va testlar serverdagi yozuvdan (mijoz yuborgan vaqt ishlatilmaydi). */
+export function composeFullSession(db: DatabaseSync, playerId: number, sessionId: string, now = Date.now()): ExamResult {
+  const ss = db.prepare('SELECT * FROM exam_sessions WHERE id = ? AND player_id = ?').get(sessionId, playerId) as { started_at: number; listening_id: string; reading_id: string } | undefined;
+  if (!ss) throw new ApiError(404, 'Imtihon sessiyasi topilmadi');
+  const r = composeFull(db, playerId, ss.started_at, ss.listening_id, ss.reading_id, now, ss.started_at + FULL_SESSION_MS);
+  db.prepare('UPDATE exam_sessions SET result_id = COALESCE(result_id, ?) WHERE id = ?').run(r.id, sessionId);
+  return r;
+}
+
+/** until — bo'limlar shu vaqtgacha topshirilgan bo'lishi kerak (sessiya oynasi); eski (sessiyasiz) yo'lda — 3 kun. */
+export function composeFull(db: DatabaseSync, playerId: number, startedAt: number, listeningId: string, readingId: string, now = Date.now(), until = startedAt + 3 * 86_400_000): ExamResult {
   if (!Number.isFinite(startedAt) || startedAt > now || now - startedAt > 3 * 86_400_000) throw new ApiError(400, 'Imtihon vaqti noto‘g‘ri');
-  const pick = (kind: ResultKind, testId?: string) => db.prepare(`SELECT * FROM exam_results WHERE player_id = ? AND kind = ? AND at >= ? ${testId ? 'AND test_id = ?' : ''} ORDER BY at ASC LIMIT 1`)
-    .get(...([playerId, kind, startedAt, ...(testId ? [testId] : [])] as [number, string, number])) as Record<string, unknown> | undefined;
+  const pick = (kind: ResultKind, testId?: string) => db.prepare(`SELECT * FROM exam_results WHERE player_id = ? AND kind = ? AND at >= ? AND at <= ? ${testId ? 'AND test_id = ?' : ''} ORDER BY at ASC LIMIT 1`)
+    .get(...([playerId, kind, startedAt, until, ...(testId ? [testId] : [])] as [number, string, number, number])) as Record<string, unknown> | undefined;
   const l = pick('listening', listeningId), r = pick('reading', readingId), w = pick('writing'), s = pick('speaking');
   if (!l || !r || !w || !s) throw new ApiError(409, 'To‘liq imtihonning 4 bo‘limi ham topshirilishi kerak');
   const skills: Skills = { listening: Number(l.band), reading: Number(r.band), writing: Number(w.band), speaking: Number(s.band) };
