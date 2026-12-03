@@ -656,7 +656,8 @@ try {
     await c.p.goto(`${base}/`).catch(() => undefined);
     await c.p.getByText('Internet aloqasi yo‘q').waitFor({ timeout: 8000 });
     assert.equal(await c.p.evaluate(() => fetch('/api/health').then(() => 'ok', () => 'xato')), 'xato', 'offlaynda API eskirgan javob bermaydi');
-    await c.ctx.setOffline(false);
+    // internet qaytganda offlayn sahifa o'zini qayta yuklaydi ('online' hodisasi) — shu yuklanish tugashini kutamiz, aks holda keyingi o'tish bilan to'qnashadi
+    await Promise.all([c.p.waitForEvent('load', { timeout: 5000 }).catch(() => undefined), c.ctx.setOffline(false)]);
     // xavfsizlik klapani: ?nosw=1 service worker va keshni o'chiradi
     await c.p.goto(`${base}/?nosw=1`); await c.p.waitForTimeout(1200);
     assert.equal(await c.p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0, '?nosw=1 service worker’ni o‘chirdi');
@@ -1018,7 +1019,7 @@ try {
     } finally { await setPaywall(0); }
   });
 
-  await step('DE-1. Nemis kursi (ichki ko‘rik): tovushlar darsi → mashqlar (lotin yozuvi, ä ö ü ß tugmalari) → natija; audio 404 emas; keyingi dars ochiladi; hub’da ochiq (Beta)', async () => {
+  await step('DE-1. Nemis kursi (ichki ko‘rik): tovushlar darsi → mashqlar (lotin yozuvi, ä ö ü ß tugmalari) → natija; audio 404 emas; keyingi dars ochiladi; hub’da ochiq', async () => {
     const c = await uaPage(UA.android, { seed: { 'bandly.de.preview': '1' } });
     const bad: string[] = []; const audio: string[] = []; c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/de/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: 'Nemis tili' }).first().waitFor({ timeout: 10000 });
@@ -1069,7 +1070,7 @@ try {
     await c.ctx.close();
   });
 
-  await step('RU-1. Rus kursi (Beta): hub’da ochiq (migrant so‘zisiz); alifbo darsi → mashqlar (ekrandagi kirill klaviaturasi) → natija; audio 404 emas', async () => {
+  await step('RU-1. Rus kursi: hub’da ochiq (migrant so‘zisiz); alifbo darsi → mashqlar (ekrandagi kirill klaviaturasi) → natija; audio 404 emas', async () => {
     const c = await uaPage(UA.android);
     const bad: string[] = []; const audio: string[] = []; c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/ru/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: /Rus tili/ }).first().waitFor({ timeout: 10000 });
@@ -1113,7 +1114,7 @@ try {
     await c.ctx.close();
   });
 
-  await step('TR-1. Turk kursi (Beta, ovozli): hub’da ochiq; alifbo darsi → mashqlar (ç ğ ı ö ş ü tugmalari) → natija; tinglash tugmasi bor, audio fayllar 404 emas', async () => {
+  await step('TR-1. Turk kursi (ovozli): hub’da ochiq; alifbo darsi → mashqlar (ç ğ ı ö ş ü tugmalari) → natija; tinglash tugmasi bor, audio fayllar 404 emas', async () => {
     const c = await uaPage(UA.android);
     const audio: string[] = [], audioBad: string[] = []; c.p.on('response', (r) => { if (r.url().includes('/audio/tr/')) { audio.push(r.url()); if (r.status() >= 400) audioBad.push(`${r.status()} ${r.url()}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: /Turk tili/ }).first().waitFor({ timeout: 10000 });

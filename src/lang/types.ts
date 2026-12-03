@@ -40,7 +40,7 @@ export interface LangLesson {
 export type CefrLevel = 'A1' | 'A2' | 'B1';
 /** optional — kasb bo'yicha ixtiyoriy modul: asosiy kurs tugagach ochiladi, bir-biridan mustaqil, daraja tayyorligiga kirmaydi. */
 export interface LangModule { id: string; titleUz: string; descUz: string; lessons: LangLesson[]; level?: CefrLevel; optional?: boolean }
-export interface LangCourse { id: LangId; titleUz: string; nativeName: string; status: 'beta'; modules: LangModule[]; voices: { a: string; b: string } }
+export interface LangCourse { id: LangId; titleUz: string; nativeName: string; status: 'live'; modules: LangModule[]; voices: { a: string; b: string } }
 
 /** Mashqlar: hammasi deterministik tekshiriladi (AI kerak emas), takrorlanganda yangi variantlar hosil bo'ladi. */
 export type PickMode = 'hear' | 'see' | 'back' | 'read' | 'comp' | 'pic';
