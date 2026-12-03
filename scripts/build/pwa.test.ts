@@ -20,9 +20,13 @@ const sw = readFileSync('public/sw.js', 'utf8');
 new vm.Script(sw); // sintaksis to'g'ri
 assert.ok(!/cache\.put\([^)]*api/i.test(sw), 'API keshlanmaydi');
 assert.match(sw, /req\.mode === 'navigate'/, 'sahifa so‘rovi alohida ishlanadi');
-assert.match(sw, /fetch\(req\)\.catch/, 'sahifa avval tarmoqdan (yangi versiya darhol keladi), tarmoq yo‘q bo‘lsa offlayn sahifa');
+assert.match(sw, /const net = fetch\(req\)/, 'sahifa avval tarmoqdan (yangi versiya darhol keladi)');
+assert.match(sw, /SLOW_MS = \d+/, 'sekin tarmoqda — saqlangan nusxa (kutish chegarasi)');
+assert.match(sw, /usableShell/, 'saqlangan nusxa faqat uning /assets/ fayllari keshda bo‘lsa (oq ekran bo‘lmaydi)');
+assert.match(sw, /offline\.html/, 'tarmoq ham, nusxa ham yo‘q — offlayn sahifa');
 assert.match(sw, /startsWith\('\/assets\/'\)/, 'faqat xeshli /assets/ fayllari keshlanadi');
-assert.ok(!/\/audio\/|\/api\//.test(sw.replace(/\/\*[\s\S]*?\*\//g, '')), 'audio va API ga (kodda) tegilmaydi');
+assert.ok(!/\/audio\//.test(sw.replace(/\/\*[\s\S]*?\*\//g, '')), 'audio ga (kodda) tegilmaydi');
+assert.ok(!/respondWith[^;]*api/i.test(sw) && /startsWith\('\/api\/'\)[^\n]*return;/.test(sw), 'API so‘rovlariga SW javob bermaydi');
 assert.match(sw, /req\.method !== 'GET'/, 'faqat GET');
 assert.match(sw, /skipWaiting/); assert.match(sw, /clients\.claim/);
 
