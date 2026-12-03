@@ -129,6 +129,17 @@ import { UNIT37 as TR_UNIT37 } from './tr/unit37';
 import { UNIT38 as TR_UNIT38 } from './tr/unit38';
 import { UNIT39 as TR_UNIT39 } from './tr/unit39';
 import { READ2 as TR_READ2 } from './tr/reading2';
+import { UNIT40 as TR_UNIT40 } from './tr/unit40';
+import { UNIT41 as TR_UNIT41 } from './tr/unit41';
+import { UNIT42 as TR_UNIT42 } from './tr/unit42';
+import { UNIT43 as TR_UNIT43 } from './tr/unit43';
+import { UNIT44 as TR_UNIT44 } from './tr/unit44';
+import { UNIT45 as TR_UNIT45 } from './tr/unit45';
+import { UNIT46 as TR_UNIT46 } from './tr/unit46';
+import { UNIT47 as TR_UNIT47 } from './tr/unit47';
+import { UNIT48 as TR_UNIT48 } from './tr/unit48';
+import { UNIT49 as TR_UNIT49 } from './tr/unit49';
+import { READ3 as TR_READ3 } from './tr/reading3';
 import { UNIT1 as RU_U1 } from './ru/unit1';
 import { UNIT2 as RU_U2 } from './ru/unit2';
 import { UNIT3 as RU_U3 } from './ru/unit3';
@@ -225,7 +236,7 @@ export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'De
 const plainTitles = (m: LangModule): LangModule => ({ ...m, titleUz: m.titleUz.replace(/\u0301/g, ''), lessons: m.lessons.map((l) => ({ ...l, titleUz: l.titleUz.replace(/\u0301/g, '') })) });
 export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'live', modules: [...[RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10, RU_U21, RU_U22, RU_U23, RU_U24, RU_U34, RU_U37, RU_U38, RU_U39, RU_U40, RU_U41, RU_U42, RU_U43, RU_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[RU_U11, RU_U12, RU_U13, RU_U14, RU_U15, RU_U16, RU_U17, RU_U18, RU_U19, RU_U20, RU_U25, RU_U26, RU_U27, RU_U28, RU_U29, RU_U30, RU_U31, RU_U32, RU_U35, RU_U36, RU_R2].map((m) => ({ ...m, level: 'A2' as const }))].map(plainTitles), voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
 /** Turk tili: voices — ona tilida so'zlashuvchi ovozlar (Gökçe Deniz, Adam; Istanbul talaffuzi). */
-export const TR: LangCourse = { id: 'tr', titleUz: 'Turk tili', nativeName: 'Türkçe', status: 'live', modules: [...[TR_ALPHABET, TR_UNIT1, TR_UNIT2, TR_UNIT3, TR_UNIT4, TR_UNIT5, TR_UNIT6, TR_UNIT7, TR_UNIT8, TR_UNIT9, TR_UNIT10, TR_UNIT11, TR_UNIT12, TR_UNIT13, TR_UNIT14, TR_UNIT15, TR_UNIT16, TR_READ1].map((m) => ({ ...m, level: 'A1' as const })), ...[TR_UNIT17, TR_UNIT18, TR_UNIT19, TR_UNIT20, TR_UNIT21, TR_UNIT22, TR_UNIT23, TR_UNIT24, TR_UNIT25, TR_UNIT26, TR_UNIT27, TR_UNIT28, TR_UNIT29, TR_UNIT30, TR_UNIT31, TR_UNIT32, TR_UNIT33, TR_UNIT34, TR_UNIT35, TR_UNIT36, TR_UNIT37, TR_UNIT38, TR_UNIT39, TR_READ2].map((m) => ({ ...m, level: 'A2' as const }))].map(withTrPics), voices: { a: 'oPC5I9GKjMReiaM29gjY', b: 'J17lijyP1BHYcM7ld0Rg' } };
+export const TR: LangCourse = { id: 'tr', titleUz: 'Turk tili', nativeName: 'Türkçe', status: 'live', modules: [...[TR_ALPHABET, TR_UNIT1, TR_UNIT2, TR_UNIT3, TR_UNIT4, TR_UNIT5, TR_UNIT6, TR_UNIT7, TR_UNIT8, TR_UNIT9, TR_UNIT10, TR_UNIT11, TR_UNIT12, TR_UNIT13, TR_UNIT14, TR_UNIT15, TR_UNIT16, TR_READ1].map((m) => ({ ...m, level: 'A1' as const })), ...[TR_UNIT17, TR_UNIT18, TR_UNIT19, TR_UNIT20, TR_UNIT21, TR_UNIT22, TR_UNIT23, TR_UNIT24, TR_UNIT25, TR_UNIT26, TR_UNIT27, TR_UNIT28, TR_UNIT29, TR_UNIT30, TR_UNIT31, TR_UNIT32, TR_UNIT33, TR_UNIT34, TR_UNIT35, TR_UNIT36, TR_UNIT37, TR_UNIT38, TR_UNIT39, TR_READ2].map((m) => ({ ...m, level: 'A2' as const })), ...[TR_UNIT40, TR_UNIT41, TR_UNIT42, TR_UNIT43, TR_UNIT44, TR_UNIT45, TR_UNIT46, TR_UNIT47, TR_UNIT48, TR_UNIT49, TR_READ3].map((m) => ({ ...m, level: 'B1' as const }))].map(withTrPics), voices: { a: 'oPC5I9GKjMReiaM29gjY', b: 'J17lijyP1BHYcM7ld0Rg' } };
 export const COURSES: Record<LangId, LangCourse> = { ko: KO, de: DE, ru: RU, tr: TR };
 export const lessonsOf = (c: LangCourse): LangLesson[] => c.modules.flatMap((m) => m.lessons);
 export const lessonById = (c: LangCourse, id: string): LangLesson | undefined => lessonsOf(c).find((l) => l.id === id);
