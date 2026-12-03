@@ -1118,7 +1118,7 @@ try {
     const c = await uaPage(UA.android);
     const audio: string[] = [], audioBad: string[] = []; c.p.on('response', (r) => { if (r.url().includes('/audio/tr/')) { audio.push(r.url()); if (r.status() >= 400) audioBad.push(`${r.status()} ${r.url()}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: /Turk tili/ }).first().waitFor({ timeout: 10000 });
-    assert.match(await c.p.locator('section[aria-labelledby="tr-t"]').innerText(), /Alifbodan · \d+ ta dars/);
+    assert.match(await c.p.locator('section[aria-labelledby="tr-t"]').innerText(), /Alifbodan B1 gacha · \d+ ta dars/);
     assert.doesNotMatch(await c.p.locator('section[aria-labelledby="tr-t"]').innerText(), /ovoz tez orada/);
     await c.p.locator('section[aria-labelledby="tr-t"]').getByRole('button', { name: /Boshlash/ }).click(); await c.p.waitForURL(/#\/til\/tr$/);
     await c.p.getByText('Turk alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
