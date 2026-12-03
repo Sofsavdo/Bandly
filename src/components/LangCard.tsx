@@ -23,13 +23,16 @@ export function LangCard() {
   return (
     <section className="card lang-strip" aria-labelledby="ls-h">
       <div className="ls-head"><h3 id="ls-h">{L('Tillar')}</h3><a href="#/til">{L('Hammasi')} <ArrowRight size={14} aria-hidden="true" /></a></div>
-      <div className="ls-row">
-        {TILES.map((t) => (
-          <a key={t.code} className="ls-tile" href={t.href}>
-            <Flag code={t.code} />
-            <b>{t.name()}</b>
-          </a>
-        ))}
+      {/* Bitta qator, sekin aylanib turadi (ikki nusxa — uzluksiz halqa); bosilganda yoki sichqoncha ustida to'xtaydi */}
+      <div className="ls-marquee">
+        <div className="ls-track">
+          {[0, 1].map((copy) => TILES.map((t) => (
+            <a key={`${copy}-${t.code}`} className="ls-tile" href={t.href} aria-hidden={copy === 1 || undefined} tabIndex={copy === 1 ? -1 : undefined}>
+              <Flag code={t.code} />
+              <b>{t.name()}</b>
+            </a>
+          )))}
+        </div>
       </div>
       <div className="ls-exams" role="group" aria-label={L('Imtihon')}>
         <span>{L('Imtihon')}</span>
