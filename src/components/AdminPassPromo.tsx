@@ -22,8 +22,8 @@ export function PassPromoPanel() {
   };
   const input = { padding: 8, borderRadius: 10, border: '1.5px solid var(--line)' } as const;
   return (
-    <section className="card" style={{ marginTop: 14 }}>
-      <h3 style={{ marginTop: 0 }}>{L('Aksiya sanasi')}</h3>
+    <div className="pass-promo-admin">
+      <h4 className="limit-sub">{L('Aksiya sanasi')}</h4>
       <p className="muted" style={{ fontSize: 13 }}>{L('Bo‘sh qoldirsangiz aksiya doim yoqiq turadi. Tugash vaqtigacha mijozga taymer ko‘rinadi.')}</p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
         <label>{L('Boshlanish')}<br /><input type="datetime-local" style={input} value={w.s} onChange={(e) => setW({ ...w, s: e.target.value })} /></label>
@@ -32,6 +32,6 @@ export function PassPromoPanel() {
         <button className="btn" onClick={() => void save(true)}>{L('Tozalash')}</button>
       </div>
       {msg && <p className="notice" role="status">{msg}</p>}
-    </section>
+    </div>
   );
 }

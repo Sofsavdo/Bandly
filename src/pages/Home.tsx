@@ -1,3 +1,4 @@
+import { PromoBar } from '../components/PromoBar';
 import { Accent, Rich } from '../components/Accent';
 import { InstallBanner } from '../components/InstallBanner';
 import { LangCard } from '../components/LangCard';
@@ -167,6 +168,7 @@ export default function Home({ preview = false }: { preview?: boolean }) {
           <small>{lvl ? L('Daraja {0}', [lvl]) : L('Daraja aniqlanmagan')} · {Math.round(lp.pct * 100)}{L('% keyingi bosqichgacha')}</small>
         </div>
       </div>
+      <PromoBar />
 
       <LangCard />
 

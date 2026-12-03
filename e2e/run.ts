@@ -1151,6 +1151,33 @@ try {
     await a.context().close();
   });
 
+  await step('K2. Admin «Limitlar»: Tariflar jadvali (Starter · Premium · VIP, eski tariflarsiz); Kun/Hafta pass bo‘limida aksiya taymeri → o‘quvchi bosh sahifasida taymerli pass banneri', async () => {
+    const a = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: adminToken, nickname: 'E2E Admin' }) });
+    await a.goto(`${base}/#/admin`);
+    await a.getByRole('tab', { name: 'Limitlar' }).click();
+    await a.locator('.tariff-matrix').waitFor({ timeout: 8000 });
+    const rows = await a.locator('.tariff-matrix tbody tr td:first-child b').allInnerTexts();
+    assert.deepEqual(rows, ['Starter', 'Premium', 'VIP'], 'tariflar jadvali: faqat sotiladigan tariflar');
+    assert.equal(await a.locator('#lim-PLAN_PRICE_ALL').inputValue(), '129000', 'Premium narxi jadvalda');
+    assert.doesNotMatch(await a.locator('.limits').innerText(), /eski|sotilmaydi|Exam Preparation|All Access/, 'eski tariflar ko‘rinmaydi');
+    await a.locator('.limit-tabs').getByRole('tab', { name: 'Kun/Hafta pass va aksiya' }).click();
+    await a.getByText('Aksiya sanasi').waitFor({ timeout: 8000 });
+    assert.ok(await a.locator('#lim-PASS_DAY_PRICE').count(), 'kunlik pass narxi shu bo‘limda');
+    await a.context().close();
+    // Aksiya: hozirdan 2 kun — o'quvchi bosh sahifasida banner va taymer
+    assert.equal((await api('/api/admin/pass-promo', { method: 'PUT', token: adminToken, body: JSON.stringify({ startsAt: Date.now() - 60_000, endsAt: Date.now() + 2 * 86_400_000 }) })).status, 200);
+    const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Promo Viewer' }) })).json.token);
+    const p = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: tk, nickname: 'Promo Viewer' }), 'bandly.onboard.v1': JSON.stringify({ goal: 'general', minutes: 20 }), 'bandly.profile.v1': JSON.stringify({ level: 'A2', xp: 30 }) });
+    await p.goto(`${base}/#/`);
+    await p.locator('.promo-bar').waitFor({ timeout: 10000 });
+    const bar = await p.locator('.promo-bar').innerText();
+    assert.match(bar, /Tugashiga: 1 kun \d\d:\d\d:\d\d/, `taymer ko‘rinadi: ${bar}`);
+    assert.match(bar, /1 kun — 9\s900 so‘m[\s\S]*7 kun — 29\s900 so‘m/, 'ikkala pass narxi');
+    await p.goto(`${base}/#/learn`); await p.locator('.promo-bar').waitFor({ timeout: 8000 });
+    await p.context().close();
+    await api('/api/admin/pass-promo', { method: 'PUT', token: adminToken, body: JSON.stringify({ startsAt: null, endsAt: null }) });
+  });
+
   await step('M. O‘z karta-to‘lov: admin paneldan karta qo‘shish, «Yoqilgan» rejim, karta almashtirish va limit', async () => {
     const a = await page(() => undefined, { 'bandly.account.v1': JSON.stringify({ token: adminToken, nickname: 'E2E Admin' }) });
     await a.goto(`${base}/#/admin`);

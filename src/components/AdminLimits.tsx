@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { getAccount } from '../lib/account';
 import { fmtDate } from '../lib/pay';
 import { L } from '../i18n';
+import { PassPromoPanel } from './AdminPassPromo';
 
 type Group = 'free' | 'plans' | 'coach' | 'referral' | 'prices' | 'safety' | 'bot' | 'creator';
-interface Item { key: string; group: Group; label: string; hint?: string; def: number; min: number; max: number; unit?: string; value: number; source: 'admin' | 'env' | 'default'; updatedAt: number | null }
+interface Item { key: string; group: Group; label: string; hint?: string; def: number; min: number; max: number; unit?: string; value: number; source: 'admin' | 'env' | 'default'; updatedAt: number | null; legacy?: boolean }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, { ...init, headers: { 'x-token': getAccount()?.token ?? '', 'content-type': 'application/json' } });
@@ -16,21 +17,28 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return j as T;
 }
 
-/** Bo'limlar: bir vaqtda bittasi ko'rinadi. "Bonuslar" — referal va creator qoidalari birga. */
-const SECTIONS: { id: string; title: string; note: string; groups: Group[] }[] = [
+/** Bo'limlar: bir vaqtda bittasi ko'rinadi. `keys` — guruhdan faqat shu prefiksli kalitlar (narxlar guruhi uch bo'limga bo'lingan). */
+interface Section { id: string; title: string; note: string; groups: Group[]; keys?: RegExp }
+const SECTIONS: Section[] = [
+  { id: 'plans', title: L('Tariflar'), note: L('Starter · Premium · VIP. Tariflar sahifasidagi narx va raqamlar shu qiymatlardan avtomatik yangilanadi. 3 oylik (−10%) va 12 oylik (10 oy narxi) oylik narxdan hisoblanadi.'), groups: ['plans', 'prices'], keys: /^(PLAN_|COACH_CALL_MONTH|PREMIUM_DAILY)/ },
+  { id: 'passes', title: L('Kun/Hafta pass va aksiya'), note: L('Obunasiz qisqa muddatga ochish (o‘zi yangilanmaydi). Narx 0 — o‘chiq. Aksiya tugash vaqti qo‘yilsa, mijozga orqaga sanovchi taymer ko‘rinadi.'), groups: ['prices'], keys: /^PASS_/ },
   { id: 'free', title: L('Bepul tarif'), note: L('Obunasiz o‘quvchilar uchun kunlik va haftalik chegaralar.'), groups: ['free'] },
-  { id: 'plans', title: L('Obuna tariflari'), note: L('Tariflar sahifasidagi raqamlar shu qiymatlardan avtomatik yangilanadi.'), groups: ['plans'] },
-  { id: 'prices', title: L('Narxlar'), note: L('Oylik narx; 3 oylik (−10%) va 12 oylik (10 oy narxi) shundan hisoblanadi. Yangi to‘lovlarga qo‘llanadi.'), groups: ['prices'] },
+  { id: 'lang', title: L('Tillar'), note: L('Nemis, koreys, rus: tarifsiz o‘quvchilar uchun ochish shartlari. Starter va undan yuqori tariflarda hammasi ochiq.'), groups: ['prices'], keys: /^LANG_/ },
   { id: 'coach', title: L('Sellzen'), note: L('Hamma o‘quvchilar uchun.'), groups: ['coach'] },
   { id: 'bonus', title: L('Bonuslar'), note: L('Taklif qilingan o‘quvchi birinchi dars yoki daraja testini tugatganda ikkala tomonga beriladi.'), groups: ['referral', 'creator'] },
   { id: 'bot', title: L('Telegram bot'), note: L('O‘chiq bo‘lsa, /start bosilganda darhol xush kelibsiz xabari keladi (reklama tarmoqlari talabi uchun).'), groups: ['bot'] },
   { id: 'safety', title: L('Xarajat himoyasi'), note: L('AI xarajati keskin oshib ketmasligi uchun umumiy chegaralar.'), groups: ['safety'] },
 ];
+/** Tariflar jadvali: har qator — bitta tarif, ustunlar — narx, ovozli suhbat, AI baholash. */
+const TARIFFS: { name: string; price: string; voice: string; voiceDaily?: boolean; writing: string; speaking: string }[] = [
+  { name: 'Starter', price: 'PLAN_PRICE_GENERAL', voice: 'COACH_CALL_MONTH_MINUTES', writing: 'PLAN_GENERAL_WRITING', speaking: 'PLAN_GENERAL_SPEAKING' },
+  { name: 'Premium', price: 'PLAN_PRICE_ALL', voice: 'PLAN_ALL_VOICE_MINUTES', writing: 'PLAN_ALL_WRITING', speaking: 'PLAN_ALL_SPEAKING' },
+  { name: 'VIP', price: 'PLAN_PRICE_PREMIUM', voice: 'PREMIUM_DAILY_MINUTES', voiceDaily: true, writing: 'PLAN_PREMIUM_WRITING', speaking: 'PLAN_PREMIUM_SPEAKING' },
+];
+const TARIFF_KEYS = new Set(TARIFFS.flatMap((t) => [t.price, t.voice, t.writing, t.speaking]));
 const UNIT: Record<string, string> = { min: L('daqiqa'), day: L('kun'), uzs: L('so‘m') };
 /** Ikki holatli, lekin "yoqilgan/o'chiq" emas — tanlov. */
 const CHOICE: Record<string, [string, string]> = { CREATOR_CREDIT_FIRST: [L('Oxirgi bosilgan havola'), L('Birinchi bosilgan havola')] };
-const PLAN_ROWS = [['GENERAL', 'Starter'], ['EXAM', 'Exam'], ['ALL', 'Premium']] as const;
-const isPlanCell = (k: string) => /^PLAN_(GENERAL|EXAM|ALL)_(WRITING|SPEAKING)$/.test(k);
 const fmtN = (n: number) => n.toLocaleString('ru-RU');
 
 export function LimitsPanel() {
@@ -56,8 +64,9 @@ export function LimitsPanel() {
 
   if (!items) return <section className="card">{msg ? <p className="notice">{msg.text}</p> : <p className="muted">{L('Yuklanmoqda…')}</p>}</section>;
   const cur = SECTIONS.find((s) => s.id === sec)!;
-  const inSec = (s: (typeof SECTIONS)[number]) => items.filter((x) => s.groups.includes(x.group));
-  const dirtyIn = (s: (typeof SECTIONS)[number]) => changed.filter(([k]) => s.groups.includes(byKey.get(k)!.group)).length;
+  const inSecIt = (s: Section, x: Item) => !x.legacy && s.groups.includes(x.group) && (!s.keys || s.keys.test(x.key));
+  const inSec = (s: Section) => items.filter((x) => inSecIt(s, x));
+  const dirtyIn = (s: Section) => changed.filter(([k]) => inSecIt(s, byKey.get(k)!)).length;
   const aiOff = byKey.get('AI_GLOBAL_DAILY_CALLS')?.value === 0;
 
   const meta = (it: Item) => (
@@ -90,7 +99,7 @@ export function LimitsPanel() {
     );
   };
   const list = inSec(cur);
-  const plan = list.filter((x) => isPlanCell(x.key));
+  const cell = (key: string) => { const it = byKey.get(key); if (!it) return <td key={key} />; const v = draft[it.key] ?? String(it.value); return <td key={key} className={!isBad(it, v) && Number(v) !== it.value ? 'dirty' : ''}><div className="limit-input">{field(it, true)}{reset(it)}</div></td>; };
 
   return (
     <div className="limits">
@@ -106,22 +115,23 @@ export function LimitsPanel() {
       <section className="card">
         <h3 style={{ marginTop: 0, marginBottom: 2 }}>{cur.title}</h3>
         <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>{cur.note}</p>
-        {plan.length > 0 && (
+        {cur.id === 'plans' && (
           <div className="table-scroll">
-            <table className="data plan-matrix">
-              <thead><tr><th>{L('AI baholash, oyiga')}</th><th>{L('Writing')}</th><th>{L('Speaking')}</th></tr></thead>
-              <tbody>{PLAN_ROWS.map(([id, name]) => (
-                <tr key={id}><td><b>{name}</b></td>{(['WRITING', 'SPEAKING'] as const).map((k) => { const it = byKey.get(`PLAN_${id}_${k}`); if (!it) return <td key={k} />; const v = draft[it.key] ?? String(it.value); return <td key={k} className={!isBad(it, v) && Number(v) !== it.value ? 'dirty' : ''}><div className="limit-input">{field(it, true)}{reset(it)}</div></td>; })}</tr>
+            <table className="data plan-matrix tariff-matrix">
+              <thead><tr><th>{L('Tarif')}</th><th>{L('Narx, so‘m/oy')}</th><th>{L('Ovozli suhbat, daqiqa')}</th><th>{L('AI Writing, oyiga')}</th><th>{L('AI Speaking, oyiga')}</th></tr></thead>
+              <tbody>{TARIFFS.map((t) => (
+                <tr key={t.name}><td><b>{t.name}</b><small className="muted">{t.voiceDaily ? L('ovoz: kuniga') : L('ovoz: oyiga')}</small></td>{cell(t.price)}{cell(t.voice)}{cell(t.writing)}{cell(t.speaking)}</tr>
               ))}</tbody>
             </table>
           </div>
         )}
         <div className="limit-rows">
           {cur.groups.map((g, gi) => {
-            const rows = list.filter((x) => x.group === g && !isPlanCell(x.key));
+            const rows = list.filter((x) => x.group === g && !TARIFF_KEYS.has(x.key));
             return [gi > 0 && rows.length ? <h4 key={`h-${g}`} className="limit-sub">{L('Creator (hamkor) dasturi')}</h4> : null, ...rows.map(row)];
           })}
         </div>
+        {cur.id === 'passes' && <PassPromoPanel />}
       </section>
       {(changed.length > 0 || invalid.length > 0) && (
         <div className="limit-savebar" role="region" aria-label={L('Saqlash')}>

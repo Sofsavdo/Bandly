@@ -22,7 +22,7 @@ const dir = mkdtempSync(join(tmpdir(), 'sz-audit-'));
 const PORT = 36000 + Math.floor(Math.random() * 2000);
 const env: NodeJS.ProcessEnv = {};
 for (const [k, v] of Object.entries(process.env)) if (!/KEY|TOKEN|SECRET|HAMYON|TELEGRAM|^AI_|GEMINI|ELEVEN|S3|ADMIN|PUBLIC_URL|PRICE|PAY_DEMO/i.test(k)) env[k] = v;
-Object.assign(env, { PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: join(dir, 'a.sqlite'), BACKUP_DISABLED: '1', NODE_ENV: 'test', API_RATE_PER_MIN: '100000', ADMIN_NICKNAMES: 'Audit Admin' });
+Object.assign(env, { PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: join(dir, 'a.sqlite'), BACKUP_DISABLED: '1', NODE_ENV: 'test', API_RATE_PER_MIN: '100000', ADMIN_NICKNAMES: 'Audit Admin', ...(process.env.AUDIT_PAY ? { HAMYON_SHOP_ID: '77', HAMYON_SHOP_KEY: 'audit-key', HAMYON_BASE_URL: 'http://127.0.0.1:9' } : {}) });
 const srv = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = ''; srv.stdout.on('data', (c) => (log += c)); srv.stderr.on('data', (c) => (log += c));
 const base = `http://127.0.0.1:${PORT}`;
@@ -40,6 +40,8 @@ const admin = String((await api('/api/join', { nickname: 'Audit Admin' })).token
 const learner = String((await api('/api/join', { nickname: 'Audit Learner' })).token);
 const vip = String((await api('/api/join', { nickname: 'Audit Vip' })).token);
 await api('/api/staff/grant', { nickname: 'Audit Vip', track: 'premium', days: 30, reason: 'audit' }, admin);
+// AUDIT_PAY=1: to'lov yoqilgan (soxta Hamyon) + 2 kunlik aksiya oynasi — pass banneri va taymer ko'rinishi uchun
+if (process.env.AUDIT_PAY) await fetch(base + '/api/admin/pass-promo', { method: 'PUT', headers: { 'content-type': 'application/json', 'x-token': admin }, body: JSON.stringify({ startsAt: Date.now() - 60_000, endsAt: Date.now() + 2 * 86_400_000 }) });
 
 const ROUTES = [
   '#/', '#/welcome', '#/learn', '#/grammar', '#/games', '#/games/rush', '#/games/pairs', '#/games/spell', '#/coach', '#/exam', '#/ielts', '#/sat', '#/cefr',
