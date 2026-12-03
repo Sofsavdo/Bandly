@@ -6,7 +6,7 @@ export const UNIT4: LangModule = {
   lessons: [
     mk({
       id: 'tr.u4l1', titleUz: 'Bu nima?', canDoUz: 'atrofdagi narsalarni nomlay olasiz: Bu bir kalem, Bu kitap değil', minutes: 9,
-      blocks: [{ title: 'Bu ne? — Bu bir …', body: ['Bu ne? — Bu nima? Bu bir kalem — Bu ruchka (bir — «bitta», ko‘pincha aytiladi).', 'Inkor: değil — emas. Bu kitap değil — Bu kitob emas.', 'Savol: Bu kitap mı? — Bu kitobmi?'] }],
+      blocks: [{ title: 'Bu ne? — Bu bir …', body: ['Bu ne? — Bu nima? Bu bir kalem — Bu ruchka (bir — «bitta», ko‘pincha aytiladi).', 'Inkor: değil — emas. Bu kitap değil — Bu kitob emas.', 'Savol: Bu kitap mı? — Bu kitobmi?'] }, { title: 'Bilasizmi?', body: ['Turkcha va o‘zbekchada yuzlab umumiy so‘z bor: kitap — kitob, kalem — qalam, defter — daftar, hesap — hisob. Ko‘pi ikki tilga ham arab va fors tillaridan kirgan.'] }],
       cards: [['Bu ne?', 'Bu nima?'], ['kalem', 'ruchka, qalam'], ['defter', 'daftar'], ['masa', 'stol'], ['sandalye', 'stul'], ['çanta', 'sumka'], ['anahtar', 'kalit'], ['kapı', 'eshik'], ['pencere', 'deraza'], ['değil', 'emas'], ['Bu bir kalem.', 'Bu ruchka.'], ['Bu kitap mı?', 'Bu kitobmi?'], ['Bu kitap değil.', 'Bu kitob emas.']],
       sentences: [['Bu bir kalem.', ['Bu', 'bir', 'kalem.'], 'Bu ruchka.'], ['Bu kitap değil.', ['Bu', 'kitap', 'değil.'], 'Bu kitob emas.']],
       dialog: [['A', 'Bu ne?', 'Bu nima?'], ['B', 'Bu bir çanta.', 'Bu sumka.'], ['A', 'Bu kitap mı?', 'Bu kitobmi?'], ['B', 'Hayır, bu kitap değil. Bu defter.', 'Yo‘q, bu kitob emas. Bu daftar.']],

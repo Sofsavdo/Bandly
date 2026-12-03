@@ -50,7 +50,7 @@ assert.throws(() => unlockWithFriends(db, host.id, 'ru', 'b9', T, {}), /Noma’l
 
 // To'lov turi nomlari
 assert.equal(unlockTrack('ko', 'a2'), 'lang_a2_ko'); assert.deepEqual(parseUnlockTrack('lang_a1_ru'), { lang: 'ru', level: 'a1' });
-assert.equal(parseUnlockTrack('lang_a1_xx'), null); assert.equal(parseUnlockTrack('lang'), null);
+assert.deepEqual(parseUnlockTrack('lang_a2_tr'), { lang: 'tr', level: 'a2' }, 'turk tili: boshqa tillar kabi'); assert.equal(parseUnlockTrack('lang_a1_xx'), null); assert.equal(parseUnlockTrack('lang'), null);
 
 // To'lov: A1 — doimiy, A2 — 30 kun, qayta to'lov muddatni uzaytiradi
 const buyer = byToken(db, join(db, 'Xaridor', T).token);

@@ -326,10 +326,8 @@ try {
     const audio: string[] = []; const bad: string[] = [];
     c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/ko/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: 'Koreys tili' }).first().waitFor({ timeout: 10000 });
-    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 1, 'arab: kutish ro‘yxati (rus va turk kursi ochiq)');
-    await c.p.getByRole('button', { name: /Xabar bering/ }).first().click(); // arab
-    await c.p.getByRole('button', { name: /Qayd etildi/ }).waitFor({ timeout: 3000 });
-    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 0, 'bosilgani qayd etildi');
+    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 0, 'kutish kartalari yo‘q: rus va turk ochiq, arab vaqtincha rejadan chiqarilgan');
+    assert.doesNotMatch(await c.p.locator('.lang-hub').innerText(), /Arab/, 'hub’da arab tili ko‘rinmaydi');
     await c.p.locator('section[aria-labelledby="ko-t"]').getByRole('button', { name: /Boshlash/ }).click(); await c.p.waitForURL(/#\/til\/ko$/);
     // 2-dars qulf, 1-dars ochiq
     await c.p.locator('.lesson-row').first().waitFor({ timeout: 10000 });
@@ -1161,6 +1159,43 @@ try {
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { tr?: { done: Record<string, unknown> } };
     assert.ok(saved.tr?.done['tr.a1'], 'dars o‘tilgan deb saqlandi');
     await c.ctx.close();
+  });
+
+  await step('TR-2. Turk tili sharti (boshqa tillar kabi): alifbo + 1-unit bepul → 2-unitda shaxsiy havola (#/til/tr) va bir martalik to‘lov → 2 faol do‘st bilan ochiladi; A2 — alohida shart (do‘st yoki oylik to‘lov), to‘lov turi lang_a2_tr qabul qilinadi', async () => {
+    const setPaywall = async (v: number) => assert.equal((await api('/api/admin/settings', { method: 'PUT', token: adminToken, body: JSON.stringify({ values: { LANG_PAYWALL: v } }) })).status, 200);
+    const tk = String((await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: 'Turk Host' }) })).json.token);
+    const free: Record<string, { n: number; best: number; at: number }> = {}; for (const m of COURSES.tr.modules.slice(0, 2)) for (const l of m.lessons) free[l.id] = { n: 1, best: 90, at: 1 };
+    const acc = JSON.stringify({ token: tk, nickname: 'Turk Host' });
+    try {
+      await setPaywall(2);
+      const c = await uaPage(UA.android, { seed: { 'bandly.account.v1': acc, 'bandly.course.v1': JSON.stringify({ tr: { srs: {}, done: free } }) } });
+      await c.p.goto(`${base}/#/til/tr/tr.u1l1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 10000 });
+      await c.p.goto(`${base}/#/til/tr/tr.u2l1`); await c.p.locator('.unlock-way.invite .invite-link code').waitFor({ timeout: 10000 });
+      assert.match(await c.p.locator('.unlock-way.invite .invite-link code').innerText(), /\?ref=[a-z2-9]{6,10}#\/til\/tr$/, 'havola turk kursiga olib boradi');
+      assert.match(await c.p.locator('.lang-paywall').innerText(), /2 ta do‘st/);
+      assert.match(await c.p.locator('.unlock-way.pay').innerText(), /15\s000/, 'A1: bir martalik to‘lov');
+      assert.equal(await c.p.getByRole('button', { name: /^Boshlash/ }).count(), 0, 'qulflangan dars boshlanmaydi');
+      const raw = new DatabaseSync(DB);
+      const host = (raw.prepare("SELECT id FROM players WHERE nickname = 'Turk Host'").get() as { id: number }).id;
+      for (const [i, nick] of ['Turk Friend 1', 'Turk Friend 2'].entries()) {
+        await api('/api/join', { method: 'POST', body: JSON.stringify({ nickname: nick }) });
+        raw.prepare('UPDATE players SET referred_by = ?, ref_rewarded = 1, tg_id = ? WHERE nickname = ?').run(host, 710001 + i, nick);
+      }
+      raw.close();
+      await c.p.reload(); await c.p.getByRole('button', { name: /^Boshlash/ }).first().waitFor({ timeout: 15000 });
+      const st = (await api('/api/lang/status', { token: tk })).json;
+      assert.equal(st.unlocks.tr.a1, null, 'turk A1 doimiy ochildi'); assert.equal(st.unlocks.ru.a1, false, 'boshqa til alohida');
+      await c.ctx.close();
+      // A1 tugagach A2 sharti: do'st yoki oylik to'lov
+      const a1: Record<string, { n: number; best: number; at: number }> = {}; for (const m of COURSES.tr.modules) if (m.level === 'A1') for (const l of m.lessons) a1[l.id] = { n: 1, best: 90, at: 1 };
+      const a2 = COURSES.tr.modules.find((m) => m.level === 'A2')!.lessons[0]!.id;
+      const c2 = await uaPage(UA.android, { seed: { 'bandly.account.v1': acc, 'bandly.course.v1': JSON.stringify({ tr: { srs: {}, done: a1 } }) } });
+      await c2.p.goto(`${base}/#/til/tr/${a2}`); await c2.p.locator('.lang-paywall').waitFor({ timeout: 10000 });
+      assert.match(await c2.p.locator('.lang-paywall').innerText(), /A1 tugadi/);
+      assert.match(await c2.p.locator('.unlock-way.pay').innerText(), /49\s000/, 'A2: oylik to‘lov');
+      await c2.ctx.close();
+      assert.equal((await api('/api/pay/create', { method: 'POST', token: tk, body: JSON.stringify({ token: tk, track: 'lang_a2_tr', days: 30 }) })).status, 200, 'lang_a2_tr to‘lovi yaratiladi');
+    } finally { await setPaywall(0); }
   });
 
   await step('K. Admin paneli: hamkor mukofot qoidasi — so‘mda yaratish, tahrirlash, yoqish; kredit rejimi «Limitlar»da', async () => {

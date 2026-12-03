@@ -112,6 +112,14 @@ for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
   for (const m of tr.modules.filter((x) => hasExam(tr, x))) for (const e of examItems(tr, m, seeded(2))) assert.ok(!(e.kind === 'pick' && (e.mode === 'hear' || e.listenOnly)), `${m.id}: nazoratda eshitish savoli`);
 }
 
+// Qiziqarlilik: har unitning birinchi darsida «Bilasizmi?» bloki, aniq otlarda rasm va rasmli mashq
+for (const m of tr.modules.filter((x) => !x.id.startsWith('tr.r'))) assert.ok(m.lessons[0]!.blocks.some((b) => b.title === 'Bilasizmi?' && b.body[0]!.length > 60), `${m.id}: «Bilasizmi?» bloki`);
+{
+  const withPic = lessons.flatMap((l) => l.cards).filter((c) => c.pic);
+  assert.ok(withPic.length >= 50, `rasmli kartalar: ${withPic.length}`);
+  const picEx = lessons.flatMap((l) => [1, 2, 3].flatMap((sd) => buildSession({ course: tr, lesson: l, progress: emptyProgress(), now: 1, rnd: seeded(sd) }))).filter((e) => e.kind === 'pick' && e.mode === 'pic');
+  assert.ok(picEx.length >= 20, `«Qaysi rasm?» mashqlari: ${picEx.length}`);
+}
 // 6) Darajalar: alifbo + 1-unit bepul, qolgan A1 — a1, A2 — a2
 assert.equal(tierOf(tr, tr.modules[0]!, 2), 'free'); assert.equal(tierOf(tr, tr.modules[1]!, 2), 'free'); assert.equal(tierOf(tr, tr.modules[2]!, 2), 'a1');
 for (const m of tr.modules) if (m.level === 'A2') assert.equal(tierOf(tr, m, 2), 'a2');

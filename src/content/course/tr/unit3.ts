@@ -6,7 +6,7 @@ export const UNIT3: LangModule = {
   lessons: [
     mk({
       id: 'tr.u3l1', titleUz: 'Oila a’zolari', canDoUz: 'oila a’zolarini nomlay olasiz va oilangizni tanishtira olasiz', minutes: 9,
-      blocks: [{ title: 'Aile — oila', body: ['kardeş — aka-uka yoki opa-singil (yoshidan qat’i nazar); abla — opa; abi (ağabey) — aka; eş — turmush o‘rtog‘i; çocuk — bola.', 'Egalik: oğlum — o‘g‘lim, kızım — qizim, ailem — oilam (-m — «mening»).', 'büyük — katta, küçük — kichik: küçük kardeşim — ukam (singlim). çok güzel — juda chiroyli.'] }],
+      blocks: [{ title: 'Aile — oila', body: ['kardeş — aka-uka yoki opa-singil (yoshidan qat’i nazar); abla — opa; abi (ağabey) — aka; eş — turmush o‘rtog‘i; çocuk — bola.', 'Egalik: oğlum — o‘g‘lim, kızım — qizim, ailem — oilam (-m — «mening»).', 'büyük — katta, küçük — kichik: küçük kardeşim — ukam (singlim). çok güzel — juda chiroyli.'] }, { title: 'Bilasizmi?', body: ['Turkiyada yoshi kattaroq ayolni «abla» (opa), erkakni «abi» (aka) deb chaqirish odat — hatto begona odamga ham. Bu hurmat belgisi.'] }],
       cards: [['aile', 'oila'], ['kardeş', 'aka-uka, opa-singil'], ['abla', 'opa'], ['abi', 'aka'], ['eş', 'turmush o‘rtog‘i'], ['çocuk', 'bola'], ['oğlum', 'o‘g‘lim'], ['kızım', 'qizim'], ['büyük', 'katta'], ['küçük', 'kichik'], ['çok', 'juda; ko‘p'], ['güzel', 'chiroyli, yaxshi'], ['Bu benim ailem.', 'Bu mening oilam.']],
       sentences: [['Bu benim ailem.', ['Bu', 'benim', 'ailem.'], 'Bu mening oilam.'], ['Bu benim küçük kardeşim.', ['Bu', 'benim', 'küçük', 'kardeşim.'], 'Bu mening ukam.']],
       dialog: [['A', 'Bu benim ailem.', 'Bu mening oilam.'], ['B', 'Bu kim?', 'Bu kim?'], ['A', 'Bu benim eşim. Bu benim oğlum.', 'Bu mening turmush o‘rtog‘im. Bu mening o‘g‘lim.'], ['B', 'Çok güzel!', 'Juda chiroyli!']],

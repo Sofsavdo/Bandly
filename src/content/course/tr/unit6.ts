@@ -6,7 +6,7 @@ export const UNIT6: LangModule = {
   lessons: [
     mk({
       id: 'tr.u6l1', titleUz: 'Bu qancha?', canDoUz: 'narx so‘ray olasiz, «qimmat/arzon» deya olasiz va to‘lov usulini so‘ray olasiz', minutes: 9,
-      blocks: [{ title: 'Ne kadar?', body: ['Bu ne kadar? — Bu qancha? Javob: Yüz lira — Yuz lira.', 'ucuz — arzon, pahalı — qimmat. Çok pahalı — Juda qimmat. İndirim var mı? — Chegirma bormi?', 'Kartla ödeyebilir miyim? — Karta bilan to‘lasam bo‘ladimi? nakit — naqd pul, kasa — kassa.'] }],
+      blocks: [{ title: 'Ne kadar?', body: ['Bu ne kadar? — Bu qancha? Javob: Yüz lira — Yuz lira.', 'ucuz — arzon, pahalı — qimmat. Çok pahalı — Juda qimmat. İndirim var mı? — Chegirma bormi?', 'Kartla ödeyebilir miyim? — Karta bilan to‘lasam bo‘ladimi? nakit — naqd pul, kasa — kassa.'] }, { title: 'Bilasizmi?', body: ['Istanbuldagi Katta bozor (Kapalıçarşı) — dunyodagi eng qadimgi va eng katta yopiq bozorlardan biri: unda 4 000 dan ortiq do‘kon bor. Bozorda narx kelishish odatiy hol.'] }],
       cards: [['Ne kadar?', 'Qancha?'], ['Bu ne kadar?', 'Bu qancha?'], ['fiyat', 'narx'], ['ucuz', 'arzon'], ['pahalı', 'qimmat'], ['Çok pahalı.', 'Juda qimmat.'], ['indirim', 'chegirma'], ['market', 'market, do‘kon'], ['mağaza', 'do‘kon'], ['kasa', 'kassa'], ['nakit', 'naqd pul'], ['Kartla ödeyebilir miyim?', 'Karta bilan to‘lasam bo‘ladimi?']],
       sentences: [['Bu ne kadar?', ['Bu', 'ne', 'kadar?'], 'Bu qancha?'], ['Çok pahalı.', ['Çok', 'pahalı.'], 'Juda qimmat.']],
       dialog: [['A', 'Bu ne kadar?', 'Bu qancha?'], ['B', 'Yüz lira.', 'Yuz lira.'], ['A', 'Çok pahalı! İndirim var mı?', 'Juda qimmat! Chegirma bormi?'], ['B', 'Evet, seksen lira.', 'Ha, sakson lira.']],

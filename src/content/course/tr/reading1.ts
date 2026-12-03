@@ -16,7 +16,7 @@ export const READ1: LangModule = {
     mk({
       id: 'tr.r1l2', titleUz: 'E’lonlar va jadval', canDoUz: 'e’lon va jadvaldan vaqt, kun va joyni topa olasiz', minutes: 9,
       blocks: [{ title: 'Duyuru — e’lon', body: ['duyuru — e’lon, toplantı — yig‘ilish, ders — dars, sınav — imtihon, tatil — ta’til.', 'Vokzalda: kalkış — jo‘nash, varış — yetib kelish, peron — platforma, gecikme — kechikish, iptal — bekor qilindi.', 'Diqqat: jadvalda soat raqam bilan yoziladi (09.30), lekin o‘qilganda: dokuz buçuk.'] }],
-      cards: [['duyuru', 'e’lon'], ['toplantı', 'yig‘ilish'], ['ders', 'dars'], ['sınav', 'imtihon'], ['tatil', 'ta’til'], ['kalkış', 'jo‘nash'], ['varış', 'yetib kelish'], ['peron', 'platforma'], ['gecikme', 'kechikish'], ['iptal', 'bekor qilindi'], ['treni', 'poyezdi'], ['otobüsü', 'avtobusi']],
+      cards: [['duyuru', 'e’lon'], ['toplantı', 'yig‘ilish'], ['ders', 'dars'], ['sınav', 'imtihon'], ['tatil', 'ta’til'], ['kalkış', 'jo‘nash'], ['varış', 'yetib kelish'], ['peron', 'platforma'], ['gecikme', 'kechikish'], ['iptal', 'bekor qilingan'], ['treni', 'poyezdi'], ['otobüsü', 'avtobusi']],
       sentences: [['Yarın toplantı var.', ['Yarın', 'toplantı', 'var.'], 'Ertaga yig‘ilish bor.'], ['Sınav cuma günü.', ['Sınav', 'cuma', 'günü.'], 'Imtihon juma kuni.']],
       dialog: [['A', 'Toplantı ne zaman?', 'Yig‘ilish qachon?'], ['B', 'Yarın saat onda.', 'Ertaga soat o‘nda.'], ['A', 'Nerede?', 'Qayerda?'], ['B', 'Ofiste.', 'Ofisda.']],
       writing: [['Turkcha «Ertaga yig‘ilish bor» deb yozing', 'Yarın toplantı var'], ['Turkcha «Imtihon juma kuni» deb yozing', 'Sınav cuma günü']],
