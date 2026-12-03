@@ -3,7 +3,7 @@
       const W = document.documentElement.clientWidth; const res = [];
       const name = (el) => { const c = (el.className && typeof el.className === 'string') ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''; return el.tagName.toLowerCase() + c; };
       const path = (el) => { const a = []; let e = el; for (let i = 0; e && i < 3; i++, e = e.parentElement) a.unshift(name(e)); return a.join(' > '); };
-      const scroller = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; };
+      const scroller = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip') return true; } return false; };
       const own = (el) => Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
       if (document.documentElement.scrollWidth > W + 1) res.push(['hscroll', `sahifa ${document.documentElement.scrollWidth}px > ${W}px`]);
       for (const el of Array.from(document.querySelectorAll('body *'))) {
