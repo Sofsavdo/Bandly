@@ -20,6 +20,7 @@ import { AudioStatus } from './AudioStatus';
 import { LangCtx, useLang } from './langCtx';
 import { ArtText } from './ArtText';
 import { LatinInput } from './LatinInput';
+import { isSilent } from '../silent';
 import { CyrInput } from './CyrInput';
 import { LANG_TEXT } from './langText';
 import { JamoKeyboard } from './Keyboard';
@@ -33,6 +34,7 @@ function PicImg({ slug }: { slug: string }) {
 
 function Speak({ text, label }: { text: string; label?: string }) {
   const LANG = useLang();
+  if (isSilent(LANG)) return null; // ovozsiz kurs: tinglash tugmasi yo'q
   return (
     <span className="speak-row">
       <button type="button" className="speak-btn" onClick={() => void playAudio(LANG, text)} aria-label={label ?? L('Tinglash')}><Volume2 size={22} aria-hidden="true" /></button>
@@ -145,7 +147,7 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
       const rec = await recordTurn({ silenceMs: 1300, maxMs: 12_000, noSpeechMs: 6000, endRef, signal: sig.current, onLevel: setLvl });
       if (!rec.blob) { setErr(rec.heard === false ? L('Mikrofondan ovoz kelmadi. Telefonni og‘izga yaqinroq tuting, mikrofon ruxsatini tekshiring va yana bosing.') : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
       setPhase('proc');
-      const t = await transcribeTurn(rec, LANG);
+      const t = await transcribeTurn(rec, LANG === 'tr' ? 'any' : LANG); // turk: server tanishi hali sozlanmagan (kurs ovozsiz, gapirish mashqi berilmaydi)
       if (!t.text.trim()) { setErr(L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
       const r = LANG === 'ko' ? compareKo(ex.tx, t.text) : compareWords(ex.tx, t.text, normalizeAnswer);
       setRes(r); setBest((b) => (!b || r.pct > b.pct ? r : b)); setTries((n) => n + 1); setPhase('res'); track(`lang_speak_${LANG}`);
@@ -213,7 +215,7 @@ function TalkView({ ex, onDone }: { ex: Extract<Exercise, { kind: 'talk' }>; onD
           return (
             <div key={k} className={`bubble ${t.who === 'A' ? 'them' : 'me'}`}>
               <span lang={LANG} className="b-ko">{t.tx}</span><small>{t.read}</small><small className="muted">{t.uz}</small>
-              {t.who === 'A' && <button type="button" className="speak-btn mini" onClick={() => void playAudio(LANG, t.say, 1, t.who === 'B' ? 'b' : 'a')} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>}
+              {t.who === 'A' && !isSilent(LANG) && <button type="button" className="speak-btn mini" onClick={() => void playAudio(LANG, t.say, 1, t.who === 'B' ? 'b' : 'a')} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>}
             </div>
           );
         })}
@@ -377,7 +379,7 @@ export function Player({ course, lesson, build, passPct = PASS_PCT, quiet = fals
         <div className={`fb ${fb.ok ? 'ok' : 'bad'}`} role="status">
           <div className="fb-head">{fb.ok ? <><Check size={20} aria-hidden="true" /> {L('To‘g‘ri!')}</> : <><X size={20} aria-hidden="true" /> {L('Aniq javob')}</>}</div>
           {!fb.ok && fb.correct && <div className="fb-ans" lang={LANG}>{fb.correct}</div>}
-          {fb.card && <div className="fb-card"><span lang={LANG} className="fb-ko"><ArtText text={fb.card.tx} /></span> <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, fb.card!.say ?? fb.card!.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
+          {fb.card && <div className="fb-card"><span lang={LANG} className="fb-ko"><ArtText text={fb.card.tx} /></span> {!isSilent(LANG) && <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, fb.card!.say ?? fb.card!.tx)} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>}{[...new Set([fb.card.read, fb.card.uz])].filter(Boolean).map((t) => <span key={t}> · {t}</span>)}</div>}
           <button type="button" className="btn primary lg" autoFocus onClick={next}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>
         </div>
       )}

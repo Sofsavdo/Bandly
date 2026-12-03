@@ -17,6 +17,7 @@ import { Reference } from '../lang/ui/Reference';
 import { LANG_TEXT } from '../lang/ui/langText';
 import { defaultSession, partKey, Player, type FinishResult } from '../lang/ui/Player';
 import { playAudio, preloadAudio, unlockAudio } from '../lang/audio';
+import { isSilent } from '../lang/silent';
 import type { Exercise, LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
 import { track } from '../lib/track';
 import { L } from '../i18n';
@@ -26,6 +27,7 @@ import '../lang/lang.css';
 const KO = COURSES.ko;
 const DE = COURSES.de;
 const RU = COURSES.ru;
+const TR = COURSES.tr;
 const go = (h: string) => { window.location.hash = h; };
 /** Til yo'li: til('ko') → #/til/ko, til('de', 'review') → #/til/de/review */
 /** «1) … 2) … 3) …» bitta paragrafda bo'lsa — tartibli ro'yxat (aks holda null). */
@@ -45,6 +47,8 @@ const useLangAccess = (course: LangCourse): LangAccess => {
 const DE_LIVE = true;
 /** Rus kursi hamma uchun ochiq (Beta): kirill alifbosi va A1 (10 unit). */
 const RU_LIVE = true;
+/** Turk kursi ochiq (Beta): alifbo va A1. Ovoz hali yaratilmagan (ovozsiz rejim, src/lang/silent.ts): o'qish, yozish va suhbat mashqlari. */
+const TR_LIVE = true;
 
 /** #/til — tillar markazi; #/til/ko — kurs xaritasi; #/til/ko/<dars> — dars. */
 export default function Course({ hash }: { hash: string }) {
@@ -54,7 +58,7 @@ export default function Course({ hash }: { hash: string }) {
 function Screens({ hash }: { hash: string }) {
   const m = hash.match(/^#\/til(?:\/([a-z]{2}))?(?:\/([\w.-]+))?$/);
   const lang = m?.[1]; const lessonId = m?.[2];
-  const course = lang === 'ko' ? KO : lang === 'de' && DE_LIVE ? DE : lang === 'ru' ? RU : null;
+  const course = lang === 'ko' ? KO : lang === 'de' && DE_LIVE ? DE : lang === 'ru' ? RU : lang === 'tr' && TR_LIVE ? TR : null;
   if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={KO} />;
   if (course && lessonId === 'review') return <ReviewScreen course={course} />;
   if (lang === 'ko' && lessonId === 'placement') return <Placement course={KO} onDone={go} />;
@@ -69,7 +73,7 @@ function Screens({ hash }: { hash: string }) {
 
 const pctOf = (c: LangCourse): number => { const p = loadProgress(c.id); const ls = lessonsOf(c); return Math.round((100 * ls.filter((l) => isDone(p, l.id)).length) / ls.length); };
 
-/** Tez kunda chiqadigan tillar. Nemis tili ochiq (Beta); rus, turk, arab — tez kunda. «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
+/** Tez kunda chiqadigan tillar. Nemis, rus, turk tillari ochiq (Beta); arab — tez kunda. «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
 const SOON = [
   { code: 'ru', lang: 'ru', title: () => L('Rus tili'), chip: () => L('Tez kunda') },
   { code: 'tr', lang: 'tr', title: () => L('Turk tili'), chip: () => L('Tez kunda') },
@@ -134,7 +138,18 @@ function Hub() {
           <button type="button" className="btn primary" onClick={() => { track('lang_view_ru'); go('#/til/ru'); }}>{pctOf(RU) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
         </section>
       )}
-      {SOON.filter((t) => !(RU_LIVE && t.code === 'ru')).map((t) => <SoonCard key={t.code} {...t} />)}
+      {TR_LIVE && (
+        <section className="card lang-card" aria-labelledby="tr-t">
+          <Flag code="tr" className="lang-flagimg" />
+          <div className="lang-main">
+            <h3 id="tr-t">{L('Turk tili')} <span className="chip">{L('Beta')}</span></h3>
+            <p className="muted">{L('Alifbodan · {0} ta dars · ovoz tez orada', [lessonsOf(TR).length])}</p>
+            <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(TR)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(TR)}%` }} /></div>
+          </div>
+          <button type="button" className="btn primary" onClick={() => { track('lang_view_tr'); go('#/til/tr'); }}>{pctOf(TR) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
+        </section>
+      )}
+      {SOON.filter((t) => !(RU_LIVE && t.code === 'ru') && !(TR_LIVE && t.code === 'tr')).map((t) => <SoonCard key={t.code} {...t} />)}
     </div>
   );
 }
@@ -150,6 +165,7 @@ function CourseMap({ course }: { course: LangCourse }) {
         <h2 lang={course.id}>{course.nativeName} <span className="muted">· {LANG_TEXT[course.id].name()}</span></h2>
         <p className="muted">{L('Har dars 6–10 daqiqa: yangi so‘zlar, eshitish, o‘qish va yozish. Mashqlar har safar yangicha tuziladi.')}</p>
         {next && <button type="button" className="btn primary lg lang-today" onClick={() => go(til(course.id, next.id))}><span className="lt-txt"><small>{isDone(p, next.id) ? L('Takrorlash') : L('Bugungi dars')}</small><b>{next.titleUz}</b></span> <ArrowRight size={18} aria-hidden="true" /></button>}
+        {isSilent(course.id) && <p className="muted silent-note">{L('Bu kursda ovoz hali qo‘shilmagan: hozircha o‘qish, yozish va suhbat mashqlari. Ovoz tez orada qo‘shiladi.')}</p>}
         {!hangulDone && <p className="muted skip-line">{L('Hangul’ni bilasizmi?')} <button type="button" className="link-btn" onClick={() => go(til(course.id, 'check'))}>{L('Qisqa tekshiruvdan o‘ting')}</button></p>}
       </section>
       {course.id === 'ko' && <PlanCard course={course} />}
@@ -263,7 +279,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
       {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}
       {lesson.dialog && (
         <section className="card"><h3>{L('Suhbat namunasi')}</h3>
-          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang={course.id} className="d-ko">{d.tx}<button type="button" className="speak-btn ref-play" onClick={() => void playAudio(course.id, d.tx, 1, d.who === 'B' ? 'b' : 'a')} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button></span>{d.read.toLowerCase() !== d.tx.toLowerCase() && <small>{d.read}</small>}<small className="muted">{d.uz}</small></li>)}</ul>
+          <ul className="dialog">{lesson.dialog.map((d, k) => <li key={k} className={d.who === 'B' ? 'b' : ''}><span lang={course.id} className="d-ko">{d.tx}{!isSilent(course.id) && <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(course.id, d.tx, 1, d.who === 'B' ? 'b' : 'a')} aria-label={L('Tinglash')}><Volume2 size={16} aria-hidden="true" /></button>}</span>{d.read.toLowerCase() !== d.tx.toLowerCase() && <small>{d.read}</small>}<small className="muted">{d.uz}</small></li>)}</ul>
         </section>
       )}
       {!learned && <section className="card intro-start">{start}</section>}

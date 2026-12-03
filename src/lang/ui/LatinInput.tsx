@@ -1,8 +1,10 @@
 import { useRef } from 'react';
 import { L } from '../../i18n';
 
-/** Lotin yozuvli tillar (nemis) uchun kiritish: oddiy klaviatura + telefonda yo'q harflar (ä ö ü ß) tugmalari. */
-export function LatinInput({ value, onChange, disabled, extra = ['ä', 'ö', 'ü', 'ß'], lang, onEnter }: { value: string; onChange: (v: string) => void; disabled?: boolean; extra?: string[]; lang: string; onEnter?: () => void }) {
+/** Lotin yozuvli tillar (nemis, turk) uchun kiritish: oddiy klaviatura + telefonda yo'q harflar tugmalari (nemis: ä ö ü ß; turk: ç ğ ı ö ş ü). */
+const KEYS: Record<string, string[]> = { de: ['ä', 'ö', 'ü', 'ß'], tr: ['ç', 'ğ', 'ı', 'ö', 'ş', 'ü'] };
+export function LatinInput({ value, onChange, disabled, extra: extraIn, lang, onEnter }: { value: string; onChange: (v: string) => void; disabled?: boolean; extra?: string[]; lang: string; onEnter?: () => void }) {
+  const extra = extraIn ?? KEYS[lang] ?? KEYS.de!;
   const ref = useRef<HTMLInputElement>(null);
   const add = (ch: string) => {
     const el = ref.current; const a = el?.selectionStart ?? value.length; const b = el?.selectionEnd ?? value.length;

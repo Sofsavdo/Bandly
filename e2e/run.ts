@@ -326,10 +326,10 @@ try {
     const audio: string[] = []; const bad: string[] = [];
     c.p.on('response', (r) => { const u = r.url(); if (u.includes('/audio/ko/') && u.endsWith('.mp3')) { audio.push(u); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: 'Koreys tili' }).first().waitFor({ timeout: 10000 });
-    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 2, 'turk, arab: kutish ro‘yxati (rus kursi ochiq)');
-    await c.p.getByRole('button', { name: /Xabar bering/ }).first().click(); // turk
+    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 1, 'arab: kutish ro‘yxati (rus va turk kursi ochiq)');
+    await c.p.getByRole('button', { name: /Xabar bering/ }).first().click(); // arab
     await c.p.getByRole('button', { name: /Qayd etildi/ }).waitFor({ timeout: 3000 });
-    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 1, 'bosilgani qayd etildi');
+    assert.equal(await c.p.getByRole('button', { name: /Xabar bering/ }).count(), 0, 'bosilgani qayd etildi');
     await c.p.locator('section[aria-labelledby="ko-t"]').getByRole('button', { name: /Boshlash/ }).click(); await c.p.waitForURL(/#\/til\/ko$/);
     // 2-dars qulf, 1-dars ochiq
     await c.p.locator('.lesson-row').first().waitFor({ timeout: 10000 });
@@ -1112,6 +1112,54 @@ try {
     assert.ok(audio.length >= 5, `rus audio fayllari yuklandi (${audio.length})`); assert.deepEqual(bad, [], 'rus audio 404 emas');
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ru?: { done: Record<string, unknown> } };
     assert.ok(saved.ru?.done['ru.a1'], 'dars o‘tilgan deb saqlandi (2-qismdan keyin)');
+    await c.ctx.close();
+  });
+
+  await step('TR-1. Turk kursi (Beta, ovozsiz): hub’da ochiq; xaritada «ovoz tez orada»; alifbo darsi → mashqlar (ç ğ ı ö ş ü tugmalari) → natija; eshitish savoli, tinglash tugmasi va audio so‘rovi yo‘q', async () => {
+    const c = await uaPage(UA.android);
+    const audio: string[] = []; c.p.on('request', (r) => { if (r.url().includes('/audio/tr/')) audio.push(r.url()); });
+    await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: /Turk tili/ }).first().waitFor({ timeout: 10000 });
+    assert.match(await c.p.locator('section[aria-labelledby="tr-t"]').innerText(), /Alifbodan · \d+ ta dars · ovoz tez orada/);
+    await c.p.locator('section[aria-labelledby="tr-t"]').getByRole('button', { name: /Boshlash/ }).click(); await c.p.waitForURL(/#\/til\/tr$/);
+    await c.p.getByText('Turk alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
+    await c.p.locator('.silent-note').waitFor({ timeout: 5000 });
+    await c.p.goto(`${base}/#/til/tr/tr.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().click();
+    let typed = 0, guard = 0, talk = 0;
+    while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
+      assert.equal(await c.p.locator('.ex .speak-btn, .fb .speak-btn, .ex-talk .speak-btn').count(), 0, 'ovozsiz kursda tinglash tugmasi yo‘q');
+      if (await c.p.locator('.ex-q').count()) assert.doesNotMatch(await c.p.locator('.ex-q').first().innerText(), /Nimani eshitdingiz|Eshiting/, 'eshitish savoli yo‘q');
+      if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
+      if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
+      if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
+      if (await c.p.locator('.latin-in').count()) {
+        typed++; const keys = await c.p.locator('.latin-in .jamo-key').allInnerTexts();
+        assert.deepEqual(keys, ['ç', 'ğ', 'ı', 'ö', 'ş', 'ü'], 'turkcha harflar tugmalari');
+        await c.p.locator('.latin-in .latin-field').fill(''); await c.p.locator('.latin-in .jamo-key', { hasText: /^ç$/ }).click();
+        assert.equal(await c.p.locator('.latin-in .latin-field').inputValue(), 'ç', 'tugma matnga harf qo‘shadi');
+        await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue;
+      }
+      if (await c.p.locator('.match').count()) {
+        for (let k = 0; k < 8 && !(await c.p.locator('.fb').count()); k++) {
+          const l = c.p.locator('.match-col').first().locator('.opt:not(.ok)').first(); if (!(await l.count())) break; await l.click();
+          const rs = c.p.locator('.match-col').nth(1).locator('.opt:not(.ok)'); const n = await rs.count();
+          for (let j = 0; j < n; j++) { await rs.nth(j).click(); if (!(await c.p.locator('.match-col').first().locator('.opt.sel').count())) break; }
+        }
+        continue;
+      }
+      if (await c.p.locator('.ex-talk').count()) {
+        talk++; await checkTalkLayout(c.p);
+        const o = c.p.locator('.ex-talk .opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); await c.p.waitForTimeout(60); continue; }
+        const b = c.p.locator('.ex-talk .btn'); if (await b.count()) { await b.first().click(); continue; }
+      }
+      if (await c.p.locator('.tiles').count()) { const ts = c.p.locator('.tiles .tile'); const n = await ts.count(); for (let j = 0; j < n; j++) await ts.nth(j).click({ force: true }).catch(() => undefined); await c.p.getByRole('button', { name: 'Tekshirish' }).click(); continue; }
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); continue; }
+      await c.p.waitForTimeout(80);
+    }
+    await c.p.locator('.lang-done').waitFor({ timeout: 5000 });
+    assert.ok(typed >= 1, 'turkcha yozish mashqi bor'); assert.ok(talk >= 1, 'suhbat (missiya) matn bilan ishlaydi');
+    assert.deepEqual(audio, [], 'ovozsiz kurs audio so‘ramaydi (404 shovqini yo‘q)');
+    const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { tr?: { done: Record<string, unknown> } };
+    assert.ok(saved.tr?.done['tr.a1'], 'dars o‘tilgan deb saqlandi');
     await c.ctx.close();
   });
 

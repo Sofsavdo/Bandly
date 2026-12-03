@@ -4,7 +4,7 @@ import { COURSES } from '../content/course';
 import { isLangLocked, isModuleLocked, isPaidLesson, isPaidModule, NO_ACCESS, paidLessonCount, tierLessonCount, tierOf, tierOfLesson } from './access';
 import { emptyProgress } from './session';
 
-for (const id of ['ko', 'de', 'ru'] as const) {
+for (const id of ['ko', 'de', 'ru'] as const) { // turk: A2 qo'shilgach shu ro'yxatga kiradi (A1 darajalari tr.test.ts da)
   const c = COURSES[id];
   const first = c.modules[0]!.lessons[0]!.id;
   const unit1 = c.modules[1]!.lessons[0]!.id;

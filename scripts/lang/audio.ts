@@ -16,7 +16,7 @@ const RESERVE = Number(arg('reserve') ?? 5000);
 /** eleven_v4_turbo: 1 belgi ≈ 0,5 kredit (haqiqiy sarf ko'rib tasdiqlangan); boshqa model bo'lsa --rate=1 */
 const RATE = Number(arg('rate') ?? 0.5);
 const KEY = process.env.ELEVENLABS_API_KEY || 'proxy-injected';
-const ISO: Record<LangId, { tts: string; stt: string }> = { ko: { tts: 'ko', stt: 'kor' }, de: { tts: 'de', stt: 'deu' }, ru: { tts: 'ru', stt: 'rus' } };
+const ISO: Record<LangId, { tts: string; stt: string }> = { ko: { tts: 'ko', stt: 'kor' }, de: { tts: 'de', stt: 'deu' }, ru: { tts: 'ru', stt: 'rus' }, tr: { tts: 'tr', stt: 'tur' } };
 /** Rus urg'u belgisi (´) TTS ga yuborilmaydi (ba'zan alohida belgi deb o'qiladi); fayl kaliti asl matndan. */
 const ttsText = (t: string): string => t.normalize('NFD').replace(/\u0301/g, '').normalize('NFC');
 const DIR = join(new URL('../../', import.meta.url).pathname, 'public/audio', lang);
