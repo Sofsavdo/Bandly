@@ -11,7 +11,7 @@ import type { CefrLevel, LangCourse } from '../types';
 const LANG = 'ko' as const;
 const LIMIT = 60;
 type Tab = 'grammar' | 'words';
-const LEVELS: CefrLevel[] = ['A1', 'A2'];
+const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1'];
 
 const Play = ({ text }: { text: string }) => (
   <button type="button" className="speak-btn ref-play" onClick={() => void playAudio(LANG, text)} aria-label={L('Tinglash')}><Volume2 size={18} aria-hidden="true" /></button>
