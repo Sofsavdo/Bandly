@@ -244,5 +244,28 @@ assert.equal(extend(db, 1, 'exam', 1, T0) > T0, true);
   assert.equal(r, 'claimed:timeout');
   applyResult(dc, w.id, 'paid', {}, T0 + 700_000); // kech kelgan to'lov ham yetkaziladi
   assert.equal((claimedUnpaid(dc, T0 + 800_000) as unknown[]).length, 0, 'yetkazilgach ro‘yxatdan chiqadi');
+  assert.equal(markClaimed(dc, uc.token, w.id, T0 + 900_000), false, 'yetkazilgan to‘lovga belgi qo‘yilmaydi');
+  assert.equal(applyResult(dc, w.id, 'paid', {}, T0 + 950_000), 'already', 'callback takrori — ikki marta berilmaydi');
+  // Belgi holatni o'zgartirmaydi va obuna bermaydi: faqat da'vo
+  const w2 = await createPayment(dc, f.api, uc.token, 'general', 30, T0 + 1e6, {});
+  markClaimed(dc, uc.token, w2.id, T0 + 1e6 + 10);
+  const st2 = (dc.prepare('SELECT status, paid_at FROM payments WHERE id = ?').get(w2.id) as { status: string; paid_at: number | null });
+  assert.ok(st2.status !== 'success' && st2.paid_at === null, 'belgi to‘lov holatini o‘zgartirmaydi');
+  // Bekor qilingan + «to'ladim» → admin qo'lda tasdiqlaydi (audit izi note'da), ro'yxatdan chiqadi, takror tasdiq — 'already'
+  await cancelPayment(dc, f.api, uc.token, w2.id, T0 + 1e6 + 20);
+  assert.ok((claimedUnpaid(dc, T0 + 1e6 + 30) as { id: string }[]).some((x) => x.id === w2.id), 'bekor + to‘ladim — ro‘yxatda');
+  assert.equal(approveManually(dc, w2.id, T0 + 1e6 + 40), 'delivered');
+  assert.match(String((dc.prepare('SELECT note FROM payments WHERE id = ?').get(w2.id) as { note: string }).note), /qo‘lda tasdiqlandi/, 'qo‘lda tasdiq izi');
+  assert.equal(approveManually(dc, w2.id, T0 + 1e6 + 50), 'already');
+  assert.ok(!(claimedUnpaid(dc, T0 + 1e6 + 60) as { id: string }[]).some((x) => x.id === w2.id));
+  // Callback kechikishi: belgi qo'yilgan, oyna tugagan (expired) — kech kelgan to'lov baribir yetkaziladi
+  const w3 = await createPayment(dc, f.api, uc.token, 'general', 30, T0 + 2e6, {});
+  markClaimed(dc, uc.token, w3.id, T0 + 2e6 + 10);
+  dc.prepare("UPDATE payments SET status = 'expired' WHERE id = ?").run(w3.id);
+  assert.equal(applyResult(dc, w3.id, 'paid', {}, T0 + 2e6 + 3_600_000), 'delivered', 'kech callback');
+  // 15 kundan eski da'vo ro'yxatda ko'rinmaydi (shovqin emas)
+  const w4 = await createPayment(dc, f.api, uc.token, 'general', 30, T0 + 3e6, {});
+  markClaimed(dc, uc.token, w4.id, T0 + 3e6 + 10);
+  assert.ok(!(claimedUnpaid(dc, T0 + 3e6 + 15 * 86_400_000) as { id: string }[]).some((x) => x.id === w4.id), '14 kundan eski');
 }
 console.log('payments.test: OK');

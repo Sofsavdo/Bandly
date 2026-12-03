@@ -5,7 +5,9 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
-import { ApiError } from './db';
+import { ApiError, tx } from './db';
+import { listeningTests } from '../src/content/listeningTests';
+import { readingTests } from '../src/content/readingTests';
 
 export type CertType = 'participation' | 'achievement';
 export type ResultKind = 'reading' | 'listening' | 'writing' | 'speaking' | 'full';
@@ -39,6 +41,10 @@ export function ensureCertTables(db: DatabaseSync): void {
   db.exec('CREATE INDEX IF NOT EXISTS exam_results_player ON exam_results (player_id, at)');
   // To'liq imtihon sessiyasi: boshlanish vaqti va testlar SERVERDA — natija faqat shu sessiyaning oynasidagi bo'limlardan yig'iladi
   db.exec('CREATE TABLE IF NOT EXISTS exam_sessions (id TEXT PRIMARY KEY, player_id INTEGER NOT NULL, listening_id TEXT NOT NULL, reading_id TEXT NOT NULL, started_at INTEGER NOT NULL, result_id INTEGER)');
+  db.exec('CREATE INDEX IF NOT EXISTS exam_sessions_player ON exam_sessions (player_id, started_at)');
+  // Bo'lim natijasi qaysi to'liq imtihon sessiyasiga tegishli (null — oddiy mashq). Har sessiyada har bo'lim bir marta.
+  if (!(db.prepare('PRAGMA table_info(exam_results)').all() as { name: string }[]).some((c) => c.name === 'exam_session_id')) db.exec('ALTER TABLE exam_results ADD COLUMN exam_session_id TEXT');
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS exam_results_session_part ON exam_results (exam_session_id, kind) WHERE exam_session_id IS NOT NULL');
   db.exec(`CREATE TABLE IF NOT EXISTS certificates (
     id TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), result_id INTEGER NOT NULL REFERENCES exam_results(id),
     type TEXT NOT NULL, data TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'valid', revoked_at INTEGER, revoke_reason TEXT, created_at INTEGER NOT NULL)`);
@@ -114,46 +120,80 @@ const rowToResult = (r: Record<string, unknown>): ExamResult => ({ ...(r as unkn
 export const resultById = (db: DatabaseSync, id: number): ExamResult | null => { const r = db.prepare('SELECT * FROM exam_results WHERE id = ?').get(id) as Record<string, unknown> | undefined; return r ? rowToResult(r) : null; };
 
 /** Natijani yozadi; bir xil urinish (attemptKey) qayta yuborilsa — mavjud yozuv qaytariladi (takror natija yaratilmaydi). */
-export function recordResult(db: DatabaseSync, playerId: number, r: { module: CertModule | 'ai'; kind: ResultKind; testId: string; title: string; attemptKey: string; correct?: number; total?: number; answered?: number; band?: number | null; level?: string | null; skills?: Skills; overall?: number | null }, now = Date.now()): { result: ExamResult; created: boolean } {
+export function recordResult(db: DatabaseSync, playerId: number, r: { module: CertModule | 'ai'; kind: ResultKind; testId: string; title: string; attemptKey: string; correct?: number; total?: number; answered?: number; band?: number | null; level?: string | null; skills?: Skills; overall?: number | null; examSessionId?: string | null }, now = Date.now()): { result: ExamResult; created: boolean } {
   const ex = db.prepare('SELECT * FROM exam_results WHERE player_id = ? AND attempt_key = ?').get(playerId, r.attemptKey) as Record<string, unknown> | undefined;
   if (ex) return { result: rowToResult(ex), created: false };
-  const id = Number(db.prepare(`INSERT INTO exam_results (player_id, module, kind, test_id, title, attempt_key, correct, total, answered, band, level, skills, overall, at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(playerId, r.module, r.kind, r.testId, r.title.slice(0, 160), r.attemptKey, r.correct ?? null, r.total ?? null, r.answered ?? null,
-    r.band ?? null, r.level ?? null, JSON.stringify(r.skills ?? {}), r.overall ?? null, now).lastInsertRowid);
+  const ins = (sid: string | null) => Number(db.prepare(`INSERT INTO exam_results (player_id, module, kind, test_id, title, attempt_key, correct, total, answered, band, level, skills, overall, at, exam_session_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(playerId, r.module, r.kind, r.testId, r.title.slice(0, 160), r.attemptKey, r.correct ?? null, r.total ?? null, r.answered ?? null,
+    r.band ?? null, r.level ?? null, JSON.stringify(r.skills ?? {}), r.overall ?? null, now, sid).lastInsertRowid);
+  let id: number;
+  // Bir vaqtda ikki so'rov bitta sessiya bo'limini egallasa: ikkinchisi oddiy mashq sifatida yoziladi (baholash yo'qolmaydi)
+  try { id = ins(r.examSessionId ?? null); } catch (e) { if (!r.examSessionId || !/UNIQUE/i.test(String((e as Error).message))) throw e; id = ins(null); }
   return { result: resultById(db, id)!, created: true };
 }
 
 const roundOverall = (xs: number[]): number => Math.floor((xs.reduce((a, b) => a + b, 0) / xs.length) * 2 + 0.5) / 2;
-/** To'liq imtihon: shu o'quvchining imtihon boshlanganidan keyingi server natijalaridan (L, R, W, S) yig'iladi. To'rttasi ham bo'lishi shart. */
 /** Bitta o'tirishda topshirish oynasi (sessiya): shu vaqt ichidagi bo'limlargina to'liq imtihonga kiradi. */
 export const FULL_SESSION_MS = 24 * 3_600_000;
+/** Bir kunda bitta o'quvchi ochishi mumkin bo'lgan sessiyalar (spam/brute-force himoyasi). */
+export const FULL_SESSIONS_PER_DAY = 10;
+const FULL_KINDS = ['listening', 'reading', 'writing', 'speaking'] as const;
+type FullKind = (typeof FULL_KINDS)[number];
+interface SessionRow { id: string; player_id: number; listening_id: string; reading_id: string; started_at: number; result_id: number | null }
+
+/** To'liq imtihonga yaroqli testmi: mavjud, IELTS (CEFR emas) — server ro'yxatidan tekshiriladi. */
+const fullTestOk = (kind: 'listening' | 'reading', id: string): boolean => {
+  const list = (kind === 'listening' ? listeningTests : readingTests) as { id: string; exam?: string }[];
+  return list.some((t) => t.id === id && t.exam !== 'cefr');
+};
+
 export function startFullSession(db: DatabaseSync, playerId: number, listeningId: string, readingId: string, now = Date.now()): { id: string; startedAt: number } {
-  if (!/^[\w-]{1,60}$/.test(listeningId) || !/^[\w-]{1,60}$/.test(readingId)) throw new ApiError(400, 'Test noto‘g‘ri');
+  if (!fullTestOk('listening', listeningId) || !fullTestOk('reading', readingId)) throw new ApiError(400, 'Test noto‘g‘ri');
+  const today = (db.prepare('SELECT COUNT(*) AS n FROM exam_sessions WHERE player_id = ? AND started_at > ?').get(playerId, now - 86_400_000) as { n: number }).n;
+  if (today >= FULL_SESSIONS_PER_DAY) throw new ApiError(429, 'Bugun juda ko‘p imtihon boshlandi. Ertaga urinib ko‘ring');
   const id = randomBytes(12).toString('hex');
   db.prepare('INSERT INTO exam_sessions (id, player_id, listening_id, reading_id, started_at) VALUES (?, ?, ?, ?, ?)').run(id, playerId, listeningId, readingId, now);
   return { id, startedAt: now };
 }
-/** Sessiya bo'yicha yig'ish: vaqt va testlar serverdagi yozuvdan (mijoz yuborgan vaqt ishlatilmaydi). */
-export function composeFullSession(db: DatabaseSync, playerId: number, sessionId: string, now = Date.now()): ExamResult {
-  const ss = db.prepare('SELECT * FROM exam_sessions WHERE id = ? AND player_id = ?').get(sessionId, playerId) as { started_at: number; listening_id: string; reading_id: string } | undefined;
-  if (!ss) throw new ApiError(404, 'Imtihon sessiyasi topilmadi');
-  const r = composeFull(db, playerId, ss.started_at, ss.listening_id, ss.reading_id, now, ss.started_at + FULL_SESSION_MS);
-  db.prepare('UPDATE exam_sessions SET result_id = COALESCE(result_id, ?) WHERE id = ?').run(r.id, sessionId);
-  return r;
+
+/** Bo'lim natijasini sessiyaga bog'lash mumkinmi: o'quvchiniki, yakunlanmagan, oyna ichida, test va bo'lim turi sessiyaga mos, shu bo'lim hali yo'q.
+ *  Mos kelmasa — null (natija oddiy mashq sifatida yoziladi, to'liq imtihonga kirmaydi; baholash xato bermaydi). */
+export function sessionForPart(db: DatabaseSync, playerId: number, sessionId: unknown, kind: string, testId: string, now = Date.now()): string | null {
+  if (typeof sessionId !== 'string' || !/^[a-f0-9]{24}$/.test(sessionId) || !(FULL_KINDS as readonly string[]).includes(kind)) return null;
+  const ss = db.prepare('SELECT * FROM exam_sessions WHERE id = ? AND player_id = ?').get(sessionId, playerId) as SessionRow | undefined;
+  if (!ss || ss.result_id !== null || now < ss.started_at || now > ss.started_at + FULL_SESSION_MS) return null;
+  if (kind === 'listening' && testId !== ss.listening_id) return null;
+  if (kind === 'reading' && testId !== ss.reading_id) return null;
+  if ((kind === 'writing' && testId !== 'ai-writing') || (kind === 'speaking' && testId !== 'ai-speaking')) return null;
+  const dup = db.prepare('SELECT 1 FROM exam_results WHERE exam_session_id = ? AND kind = ?').get(sessionId, kind);
+  return dup ? null : sessionId;
 }
 
-/** until — bo'limlar shu vaqtgacha topshirilgan bo'lishi kerak (sessiya oynasi); eski (sessiyasiz) yo'lda — 3 kun. */
-export function composeFull(db: DatabaseSync, playerId: number, startedAt: number, listeningId: string, readingId: string, now = Date.now(), until = startedAt + 3 * 86_400_000): ExamResult {
-  if (!Number.isFinite(startedAt) || startedAt > now || now - startedAt > 3 * 86_400_000) throw new ApiError(400, 'Imtihon vaqti noto‘g‘ri');
-  const pick = (kind: ResultKind, testId?: string) => db.prepare(`SELECT * FROM exam_results WHERE player_id = ? AND kind = ? AND at >= ? AND at <= ? ${testId ? 'AND test_id = ?' : ''} ORDER BY at ASC LIMIT 1`)
-    .get(...([playerId, kind, startedAt, until, ...(testId ? [testId] : [])] as [number, string, number, number])) as Record<string, unknown> | undefined;
-  const l = pick('listening', listeningId), r = pick('reading', readingId), w = pick('writing'), s = pick('speaking');
+/** Sessiya holati (mijoz uchun): qaysi bo'limlar shu sessiyada server tomonidan qabul qilingan. */
+export function sessionStatus(db: DatabaseSync, playerId: number, sessionId: string): { id: string; startedAt: number; endsAt: number; done: FullKind[]; resultId: number | null } {
+  const ss = db.prepare('SELECT * FROM exam_sessions WHERE id = ? AND player_id = ?').get(sessionId, playerId) as SessionRow | undefined;
+  if (!ss) throw new ApiError(404, 'Imtihon sessiyasi topilmadi');
+  const done = (db.prepare('SELECT kind FROM exam_results WHERE exam_session_id = ?').all(sessionId) as { kind: FullKind }[]).map((r) => r.kind);
+  return { id: ss.id, startedAt: ss.started_at, endsAt: ss.started_at + FULL_SESSION_MS, done, resultId: ss.result_id };
+}
+
+/** Sessiya bo'yicha yakuniy natija: FAQAT shu sessiyaga bog'langan 4 ta bo'limdan. Bitta sessiya — bitta natija (qayta chaqirilsa o'shasi qaytadi). */
+export function composeFullSession(db: DatabaseSync, playerId: number, sessionId: string, now = Date.now()): ExamResult {
+  const ss = db.prepare('SELECT * FROM exam_sessions WHERE id = ? AND player_id = ?').get(sessionId, playerId) as SessionRow | undefined;
+  if (!ss) throw new ApiError(404, 'Imtihon sessiyasi topilmadi');
+  if (ss.result_id !== null) return resultById(db, ss.result_id)!;
+  const part = (kind: FullKind) => db.prepare('SELECT * FROM exam_results WHERE exam_session_id = ? AND player_id = ? AND kind = ?').get(sessionId, playerId, kind) as Record<string, unknown> | undefined;
+  const l = part('listening'), r = part('reading'), w = part('writing'), s = part('speaking');
   if (!l || !r || !w || !s) throw new ApiError(409, 'To‘liq imtihonning 4 bo‘limi ham topshirilishi kerak');
   const skills: Skills = { listening: Number(l.band), reading: Number(r.band), writing: Number(w.band), speaking: Number(s.band) };
   if (Object.values(skills).some((x) => !Number.isFinite(x))) throw new ApiError(409, 'Bo‘lim natijasi yetarli emas');
   const answered = Number(l.answered ?? 0) + Number(r.answered ?? 0), total = Number(l.total ?? 0) + Number(r.total ?? 0);
-  return recordResult(db, playerId, { module: 'ielts-full', kind: 'full', testId: `${listeningId}+${readingId}`, title: 'Listening · Reading · Writing · Speaking', attemptKey: `full:${startedAt}`,
-    answered, total, skills, overall: roundOverall(Object.values(skills) as number[]) }, now).result;
+  return tx(db, () => {
+    const res = recordResult(db, playerId, { module: 'ielts-full', kind: 'full', testId: `${ss.listening_id}+${ss.reading_id}`, title: 'Listening · Reading · Writing · Speaking', attemptKey: `full:s:${sessionId}`,
+      answered, total, skills, overall: roundOverall(Object.values(skills) as number[]) }, now).result;
+    db.prepare('UPDATE exam_sessions SET result_id = COALESCE(result_id, ?) WHERE id = ?').run(res.id, sessionId);
+    return res;
+  });
 }
 
 // ---------------- Sertifikat berish ----------------

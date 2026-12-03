@@ -42,7 +42,7 @@ import { backupStatus, startAutoBackup } from './autoBackup';
 import { AttemptLimiter, hashPassword, loginGoogle, normPhone, passwordProblem, phoneRecord, registerPhone, sessionFor, verifyPassword } from './credentials';
 import { GoogleAuthError, verifyGoogleIdToken } from './google';
 import { erasePlayer } from './erase';
-import { PHOTO_MAX, auditLog, audit, claimAll, composeFull, composeFullSession, startFullSession, issueFor, myCertificates, profileOf, publicCertificate, recordResult, revokeCertificate, rules as certRules, savePhoto, searchCertificates, setFullName, setRule, setSettings as setCertSettings, settings as certSettings } from './certificates';
+import { PHOTO_MAX, auditLog, audit, claimAll, composeFullSession, sessionForPart, sessionStatus, startFullSession, issueFor, myCertificates, profileOf, publicCertificate, recordResult, revokeCertificate, rules as certRules, savePhoto, searchCertificates, setFullName, setRule, setSettings as setCertSettings, settings as certSettings } from './certificates';
 import { gradeRequest } from './mockGrade';
 import { aiDraftLessons, extractText, isVideo, MAX_VIDEO, saveMedia } from './importer';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -362,8 +362,10 @@ const httpServer = createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/acq') {
       const me = byToken(db, String(req.headers['x-token'] ?? ''));
       const b = await readJson(req, 2048);
-      const last = sanitizeTouch(b.last), first = sanitizeTouch(b.first) ?? last;
-      if (last) recordTouch(db, { playerId: me.id }, last, Date.now(), first ?? undefined);
+      // Mijoz ma'lumoti: tozalanadi; birinchi teginish faqat yangi yozuvda qabul qilinadi (mavjudini o'zgartirib bo'lmaydi), takror — yozilmaydi
+      const last = sanitizeTouch(b.last), f = sanitizeTouch(b.first);
+      const first = f ? { ...f, ts: (b.first as { ts?: unknown } | null)?.ts } : undefined;
+      if (last) recordTouch(db, { playerId: me.id }, last, Date.now(), first);
       return send(res, 200, { ok: !!last });
     }
     if (req.method === 'POST' && url.pathname === '/api/join') {
@@ -472,7 +474,7 @@ const httpServer = createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/admin/analytics') {
       requireRole(db, String(req.headers['x-token'] ?? ''), []); // faqat admin
       const span = Math.min(90, Math.max(7, Number(url.searchParams.get('days')) || 30)), nowA = Date.now(), fromA = tzDayStart(nowA) - (span - 1) * 86_400_000;
-      return send(res, 200, { ...analytics(db, nowA, span), cohort2: cohortReport(db, fromA, nowA + 1, nowA), definitions: DEFINITIONS, bands: bandStats(db), walls: wallStats(db), backup: backupStatus(), sources: sourceFunnel(db, fromA, nowA + 1) });
+      return send(res, 200, { ...analytics(db, nowA, span), cohort2: cohortReport(db, fromA, nowA + 1, nowA), definitions: DEFINITIONS, bands: bandStats(db), walls: wallStats(db), backup: backupStatus(), sources: sourceFunnel(db, fromA, nowA + 1, 'first'), sourcesLast: sourceFunnel(db, fromA, nowA + 1, 'last') });
     }
     // ---- Limitlar va narxlar (faqat admin) ----
     if (url.pathname === '/api/admin/settings') {
@@ -736,14 +738,17 @@ const httpServer = createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/certificates/verify/') && req.method === 'GET') return send(res, 200, publicCertificate(db, decodeURIComponent(url.pathname.slice('/api/certificates/verify/'.length))));
     if (url.pathname === '/api/certificates' && req.method === 'GET') { const p = byToken(db, String(req.headers['x-token'] ?? '')); return send(res, 200, { certificates: myCertificates(db, p.id), profile: certProfile(p.id) }); }
     if (url.pathname === '/api/certificates/claim' && req.method === 'POST') { const p = byToken(db, String(req.headers['x-token'] ?? '')); return send(res, 200, { issued: claimAll(db, p.id, MEDIA_DIR), certificates: myCertificates(db, p.id) }); }
+    const fs = url.pathname.match(/^\/api\/exam\/full\/([a-f0-9]{24})$/);
+    if (fs && req.method === 'GET') { const p = byToken(db, String(req.headers['x-token'] ?? '')); return send(res, 200, sessionStatus(db, p.id, fs[1]!)); }
     if (url.pathname === '/api/exam/full/start' && req.method === 'POST') {
       const p = byToken(db, String(req.headers['x-token'] ?? '')); const b = await readJson(req, 512);
       return send(res, 200, startFullSession(db, p.id, String(b.listeningId ?? ''), String(b.readingId ?? '')));
     }
     if (url.pathname === '/api/exam/full' && req.method === 'POST') {
       const p = byToken(db, String(req.headers['x-token'] ?? '')); const b = await readJson(req);
-      // Yangi: serverdagi sessiya (b.sessionId); eski mijozlar uchun vaqtincha — mijoz yuborgan vaqt bilan (3 kun)
-      const r = b.sessionId ? composeFullSession(db, p.id, String(b.sessionId)) : composeFull(db, p.id, Number(b.startedAt), String(b.listeningId ?? ''), String(b.readingId ?? ''));
+      // Faqat server sessiyasi: mijoz yuborgan vaqt/testlar bilan yig'ish (eski yo'l) yopilgan — natijani turli urinishlardan yig'ib bo'lmaydi
+      if (typeof b.sessionId !== 'string' || !/^[a-f0-9]{24}$/.test(b.sessionId)) throw new ApiError(410, 'Imtihon yangilandi: to‘liq imtihonni qaytadan boshlang');
+      const r = composeFullSession(db, p.id, b.sessionId);
       const iss = issueFor(db, p.id, r.id, MEDIA_DIR);
       return send(res, 200, { resultId: r.id, overall: r.overall, skills: r.skills, certificates: iss.issued, certMissing: iss.missing });
     }
@@ -898,7 +903,9 @@ const httpServer = createServer(async (req, res) => {
           const r = await withAiCtx({ playerId: q.playerId, feature: `${kind}_eval` }, () => (kind === 'speaking' ? evaluateSpeaking(ai, turns, undefined, nat, audio) : evaluateWriting(ai, Number(b.task) === 1 ? 1 : 2, String(b.prompt ?? '').slice(0, 2000), text, undefined, nat)));
           // Server natijasi (to'liq imtihon va sertifikat uchun): band AI baholashdan, mijozdan emas
           const att = /^[\w:.-]{6,60}$/.test(String(b.attemptId ?? '')) ? String(b.attemptId) : randomUUID();
-          const rec = recordResult(db, q.playerId, { module: 'ai', kind, testId: `ai-${kind}`, title: kind === 'writing' ? 'Writing' : 'Speaking', attemptKey: `ai:${kind}:${att}`, band: r.overall }, now);
+          const rec = recordResult(db, q.playerId, { module: 'ai', kind, testId: `ai-${kind}`, title: kind === 'writing' ? 'Writing' : 'Speaking', attemptKey: `ai:${kind}:${att}`, band: r.overall,
+            // to'liq imtihonga faqat Writing Task 2 kiradi
+            examSessionId: kind === 'writing' && Number(b.task) === 1 ? null : sessionForPart(db, q.playerId, b.examSessionId, kind, `ai-${kind}`, now) }, now);
           return send(res, 200, { ...r, quota: { used: q.used, limit: q.limit }, resultId: rec.result.id });
         } catch (e) { refundAssessment(db, q.playerId, kind, now); refundGlobalAi(db, now); throw e; }
       }

@@ -205,10 +205,14 @@ export const recent = (db: DatabaseSync, limit = 100) => db.prepare('SELECT p.id
 
 /** «Men o'tkazdim» bosilgan vaqt (bir marta; ustun — db.ts migratsiyasida): muddati o'tgan bo'lsa ham, mijoz «to'ladim» degan to'lovlar diagnostikada alohida ko'rinadi —
  *  admin pul haqiqatan tushganini tekshirib, «qo'lda tasdiqlash» bilan obunani ochadi (yo'qolgan callback yoki summa xatosi holati). */
+/** «Men o'tkazdim» belgisi — faqat o'quvchining DA'VOSI (diagnostika uchun), to'lov holatini o'zgartirmaydi va obuna bermaydi.
+ *  Faqat o'z, hali yetkazilmagan to'lovi; birinchi bosish vaqti saqlanadi (takror bosish — o'zgarishsiz). Yetkazilgan to'lov — false (belgi kerak emas). */
 export function markClaimed(db: DatabaseSync, token: string, id: string, now = Date.now()): boolean {
   const pl = byToken(db, token);
-  const r = db.prepare('UPDATE payments SET claimed_at = COALESCE(claimed_at, ?) WHERE id = ? AND player_id = ?').run(now, id, pl.id);
-  if (!Number(r.changes)) throw new ApiError(404, 'To‘lov topilmadi');
+  const p = db.prepare('SELECT status FROM payments WHERE id = ? AND player_id = ?').get(id, pl.id) as { status: string } | undefined;
+  if (!p) throw new ApiError(404, 'To‘lov topilmadi');
+  if (p.status === 'success') return false;
+  db.prepare("UPDATE payments SET claimed_at = COALESCE(claimed_at, ?) WHERE id = ? AND player_id = ? AND status <> 'success'").run(now, id, pl.id);
   return true;
 }
 /** «To'ladim» deb aytilgan, lekin yetkazilmagan to'lovlar (oxirgi 14 kun): admin tekshiradi. */

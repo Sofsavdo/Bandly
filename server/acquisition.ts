@@ -32,35 +32,52 @@ export function sanitizeTouch(t: unknown): Touch | null {
   return { source, medium: clean(o.medium) || undefined, campaign: clean(o.campaign) || undefined, content: clean(o.content) || undefined };
 }
 
-/** Teginishni yozadi: birinchisi o'zgarmaydi, oxirgisi yangilanadi. */
-export function recordTouch(db: DatabaseSync, who: { playerId?: number; tgId?: number }, t: Touch, now = Date.now(), first?: Touch): void {
+/** Bir xil teginish qayta kelsa (sahifa yangilash, takror /start) shu vaqt ichida yozilmaydi — statistika shishmaydi. */
+export const TOUCH_DEDUP_MS = 30 * 60_000;
+/** Mijoz aytgan birinchi teginish vaqti qabul qilinadigan oraliq (kelajak yoki juda eski vaqt — server vaqti). */
+const FIRST_MAX_AGE = 90 * 86_400_000;
+
+/** Teginishni yozadi: birinchisi hech qachon o'zgarmaydi (faqat yozuv yaratilganda), oxirgisi yangilanadi.
+ *  Takror: oxirgisi bilan bir xil manba/kampaniya va 30 daqiqadan yangi bo'lsa — hech narsa o'zgarmaydi. */
+export function recordTouch(db: DatabaseSync, who: { playerId?: number; tgId?: number }, t: Touch, now = Date.now(), first?: Touch & { ts?: unknown }): void {
   const key = who.playerId ? `p:${who.playerId}` : who.tgId ? `t:${who.tgId}` : null;
   if (!key) return;
-  const f = first ?? t;
+  const f: Touch & { ts?: unknown } = first ?? t;
+  const fts = typeof f.ts === 'number' && Number.isFinite(f.ts) && f.ts <= now && f.ts >= now - FIRST_MAX_AGE ? Math.floor(f.ts) : now;
   db.prepare(`INSERT INTO acquisition (key, player_id, tg_id, first_source, first_medium, first_campaign, first_content, first_ts, last_source, last_medium, last_campaign, last_content, last_ts)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(key) DO UPDATE SET last_source = excluded.last_source, last_medium = excluded.last_medium, last_campaign = excluded.last_campaign, last_content = excluded.last_content, last_ts = excluded.last_ts,
-      player_id = COALESCE(acquisition.player_id, excluded.player_id), tg_id = COALESCE(acquisition.tg_id, excluded.tg_id)`)
-    .run(key, who.playerId ?? null, who.tgId ?? null, f.source, f.medium ?? null, f.campaign ?? null, f.content ?? null, now, t.source, t.medium ?? null, t.campaign ?? null, t.content ?? null, now);
+      player_id = COALESCE(acquisition.player_id, excluded.player_id), tg_id = COALESCE(acquisition.tg_id, excluded.tg_id)
+    WHERE NOT (acquisition.last_source IS excluded.last_source AND acquisition.last_medium IS excluded.last_medium AND acquisition.last_campaign IS excluded.last_campaign
+      AND acquisition.last_content IS excluded.last_content AND excluded.last_ts - acquisition.last_ts < ${TOUCH_DEDUP_MS})`)
+    .run(key, who.playerId ?? null, who.tgId ?? null, f.source, f.medium ?? null, f.campaign ?? null, f.content ?? null, fts, t.source, t.medium ?? null, t.campaign ?? null, t.content ?? null, now);
 }
 
+export type TouchModel = 'first' | 'last';
 export interface SourceRow { source: string; campaign: string | null; signups: number; leveled: number; lessoned: number; mocked: number; payers: number; revenue: number }
 
-/** Birinchi teginish manbasi bo'yicha voronka (davrda ro'yxatdan o'tganlar). Manbasiz hisoblar — «(unknown)». Bir hisob bitta qatorda. */
-export function sourceFunnel(db: DatabaseSync, from: number, to: number): SourceRow[] {
+/** Manba bo'yicha voronka (davrda ro'yxatdan o'tganlar). model: 'first' — birinchi teginish, 'last' — oxirgi teginish.
+ *  Hisobning ikkala yozuvi (sayt 'p:' va Telegram 't:') birlashtiriladi: birinchi — eng erta, oxirgi — eng kech.
+ *  Har hisob bitta qatorda (ikki marta sanalmaydi); manbasiz — «(unknown)». Daromad — muvaffaqiyatli to'lovlar (haqiqiy o'tkazma summasi), kohortaning barcha vaqtdagi to'lovi. */
+export function sourceFunnel(db: DatabaseSync, from: number, to: number, model: TouchModel = 'first'): SourceRow[] {
+  const pick = model === 'first'
+    ? `CASE WHEN b.key IS NULL OR (a.key IS NOT NULL AND a.first_ts <= b.first_ts) THEN a.first_source ELSE b.first_source END AS src,
+       CASE WHEN b.key IS NULL OR (a.key IS NOT NULL AND a.first_ts <= b.first_ts) THEN a.first_campaign ELSE b.first_campaign END AS camp`
+    : `CASE WHEN b.key IS NULL OR (a.key IS NOT NULL AND a.last_ts >= b.last_ts) THEN a.last_source ELSE b.last_source END AS src,
+       CASE WHEN b.key IS NULL OR (a.key IS NOT NULL AND a.last_ts >= b.last_ts) THEN a.last_campaign ELSE b.last_campaign END AS camp`;
   const rows = db.prepare(`
     WITH acq AS (
-      SELECT p.id AS pid, COALESCE(a.first_source, b.first_source) AS src, COALESCE(a.first_campaign, b.first_campaign) AS camp
+      SELECT p.id AS pid, ${pick}
       FROM players p
       LEFT JOIN acquisition a ON a.key = 'p:' || p.id
-      LEFT JOIN acquisition b ON a.key IS NULL AND p.tg_id IS NOT NULL AND b.key = 't:' || p.tg_id
+      LEFT JOIN acquisition b ON p.tg_id IS NOT NULL AND b.key = 't:' || p.tg_id
       WHERE p.created_at >= ? AND p.created_at < ?)
     SELECT COALESCE(src, '(unknown)') AS source, camp AS campaign, COUNT(*) AS signups,
       SUM(EXISTS (SELECT 1 FROM xp_events x WHERE x.player_id = acq.pid AND x.source = 'placement' AND x.accepted > 0)) AS leveled,
       SUM(EXISTS (SELECT 1 FROM xp_events x WHERE x.player_id = acq.pid AND x.source = 'lesson' AND x.accepted > 0)) AS lessoned,
       SUM(EXISTS (SELECT 1 FROM xp_events x WHERE x.player_id = acq.pid AND x.source = 'mock' AND x.accepted > 0)) AS mocked,
       SUM(EXISTS (SELECT 1 FROM payments y WHERE y.player_id = acq.pid AND y.status = 'success')) AS payers,
-      COALESCE(SUM((SELECT SUM(y.amount) FROM payments y WHERE y.player_id = acq.pid AND y.status = 'success')), 0) AS revenue
+      COALESCE(SUM((SELECT SUM(COALESCE(y.hamyon_amount, y.amount)) FROM payments y WHERE y.player_id = acq.pid AND y.status = 'success')), 0) AS revenue
     FROM acq GROUP BY source, campaign ORDER BY signups DESC LIMIT 50`).all(from, to) as unknown as SourceRow[];
   return rows.map((r) => ({ ...r, signups: Number(r.signups), leveled: Number(r.leveled), lessoned: Number(r.lessoned), mocked: Number(r.mocked), payers: Number(r.payers), revenue: Number(r.revenue) }));
 }

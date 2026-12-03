@@ -7,7 +7,7 @@ import { listeningTests } from '../src/content/listeningTests';
 import { ApiError, byToken, createDb, join as joinPlayer } from './db';
 import { gradeRequest } from './mockGrade';
 import {
-  CERT_ID_RE, VALID_MS, auditLog, claimAll, composeFull, composeFullSession, startFullSession, FULL_SESSION_MS, imageKind, issueFor, myCertificates, newCertId, publicCertificate, recordResult,
+  CERT_ID_RE, VALID_MS, auditLog, claimAll, composeFullSession, sessionForPart, sessionStatus, startFullSession, FULL_SESSION_MS, FULL_SESSIONS_PER_DAY, imageKind, issueFor, myCertificates, newCertId, publicCertificate, recordResult,
   revokeCertificate, rules, savePhoto, searchCertificates, setFullName, setRule, setSettings, settings,
 } from './certificates';
 
@@ -24,13 +24,17 @@ const lt = listeningTests.find((x) => x.exam !== 'cefr')!;
 const all = <Q extends { id: number; type: string }>(qs: Q[]) => Object.fromEntries(qs.map((q) => [q.id, key(q as never)]));
 const half = <Q extends { id: number; type: string }>(qs: Q[]) => Object.fromEntries(qs.slice(0, Math.ceil(qs.length / 2)).map((q) => [q.id, key(q as never)]));
 
-/** To'liq imtihon: L va R serverda baholanadi, W va S — AI natijasi (server yozadi), so'ng server to'rttasini yig'adi. */
+/** To'liq imtihon: server sessiyasi ochiladi, L va R serverda baholanadi, W va S — AI natijasi (server yozadi), hammasi sessiyaga bog'lanadi, so'ng server to'rttasini yig'adi. */
+const sessW = (pid: number, sid: string, at: number, band: number, tag: string) =>
+  recordResult(db, pid, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: `ai:writing:${tag}`, band, examSessionId: sessionForPart(db, pid, sid, 'writing', 'ai-writing', at) }, at);
+const sessS = (pid: number, sid: string, at: number, band: number, tag: string) =>
+  recordResult(db, pid, { module: 'ai', kind: 'speaking', testId: 'ai-speaking', title: 'Speaking', attemptKey: `ai:speaking:${tag}`, band, examSessionId: sessionForPart(db, pid, sid, 'speaking', 'ai-speaking', at) }, at);
 function fullExam(token: string, pid: number, start: number, w: number, s: number, rAnswers = all(rt.questions), tag = String(start)) {
-  gradeRequest(db, token, { kind: 'listening', testId: lt.id, answers: all(lt.questions), attemptId: `att-l-${tag}` }, [], start + 100, media);
-  gradeRequest(db, token, { kind: 'reading', testId: rt.id, answers: rAnswers, attemptId: `att-r-${tag}` }, [], start + 200, media);
-  recordResult(db, pid, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: `ai:writing:${tag}`, band: w }, start + 300);
-  recordResult(db, pid, { module: 'ai', kind: 'speaking', testId: 'ai-speaking', title: 'Speaking', attemptKey: `ai:speaking:${tag}`, band: s }, start + 400);
-  return composeFull(db, pid, start, lt.id, rt.id, start + 1000);
+  const sid = startFullSession(db, pid, lt.id, rt.id, start).id;
+  gradeRequest(db, token, { kind: 'listening', testId: lt.id, answers: all(lt.questions), attemptId: `att-l-${tag}`, examSessionId: sid }, [], start + 100, media);
+  gradeRequest(db, token, { kind: 'reading', testId: rt.id, answers: rAnswers, attemptId: `att-r-${tag}`, examSessionId: sid }, [], start + 200, media);
+  sessW(pid, sid, start + 300, w, tag); sessS(pid, sid, start + 400, s, tag);
+  return Object.assign(composeFullSession(db, pid, sid, start + 1000), { sid });
 }
 
 // ID: format, yagona, taxmin qilib bo'lmaydigan (60 bit)
@@ -60,10 +64,11 @@ assert.ok(claimAll(db, pb, media, T + 12_000).some((c) => c.type === 'participat
 
 // To'liq imtihon: 4 bo'lim ham server natijasi bo'lishi shart
 const start = T + 20_000;
-fails(() => composeFull(db, pa, start, lt.id, rt.id, start + 1000), 409, 'bo‘limlar yo‘q — to‘liq natija yo‘q');
+const empty = startFullSession(db, pa, lt.id, rt.id, start - 1);
+fails(() => composeFullSession(db, pa, empty.id, start), 409, 'bo‘limlar yo‘q — to‘liq natija yo‘q');
 const full = fullExam(a.token, pa, start, 7, 7.5);
 assert.deepEqual(Object.keys(full.skills).sort(), ['listening', 'reading', 'speaking', 'writing']);
-assert.equal(composeFull(db, pa, start, lt.id, rt.id, start + 2000).id, full.id, 'bir imtihon — bitta natija');
+assert.equal(composeFullSession(db, pa, full.sid, start + 2000).id, full.id, 'bir sessiya — bitta natija (qayta chaqirilsa o‘shasi)');
 const fi = issueFor(db, pa, full.id, media, start + 3000);
 assert.deepEqual(fi.issued.map((c) => c.type).sort(), ['achievement', 'participation'], 'yuqori natija — ikkala sertifikat');
 assert.deepEqual(issueFor(db, pa, full.id, media, start + 4000).issued, [], 'takror sertifikat yaratilmaydi');
@@ -87,7 +92,7 @@ assert.deepEqual(issueFor(db, pa, part.id, media, T + 61_000).issued, [], 'test 
 fails(() => issueFor(db, pb, full.id, media), 404, 'boshqa o‘quvchining natijasi bilan sertifikat olinmaydi');
 const ai = recordResult(db, pa, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: 'ai:writing:x1', band: 9 }, T);
 assert.deepEqual(issueFor(db, pa, ai.result.id, media).issued, [], 'alohida AI mashqi uchun sertifikat yo‘q');
-fails(() => composeFull(db, pb, start, lt.id, rt.id, start + 1000), 409, 'boshqa o‘quvchi birovning bo‘limlarini yig‘a olmaydi');
+fails(() => composeFullSession(db, pb, full.sid, start + 1000), 404, 'boshqa o‘quvchi birovning sessiyasini yig‘a olmaydi');
 
 // Ommaviy tekshirish: shaxsiy ma'lumotsiz; muddat; noto'g'ri ID — 404
 const pub = publicCertificate(db, ach.id.toLowerCase(), ach.issuedAt + 1000);
@@ -114,31 +119,63 @@ setSettings(db, pb, { signerName: 'Sellzen Board' }); assert.equal(settings(db).
 
 // Migratsiya qayta ishga tushganda xato yo'q
 const { ensureCertTables } = await import('./certificates');
-// Server sessiyasi: boshlanish vaqti serverniki; sessiyadan oldingi yoki 24 soatdan keyingi bo'lim kirmaydi; begona sessiya — 404
+// Server sessiyasi: bo'limlar FAQAT examSessionId bilan va mos test bilan bog'lanadi; mashq, eski, kech, takror — kirmaydi
 {
   const tS = joinPlayer(db, 'SessiyaTest', 0); const pS = byToken(db, tS.token).id;
   const T = Date.UTC(2026, 11, 3, 9);
-  fullExam(tS.token, pS, T - 10_000, 7, 7, all(rt.questions), 'old'); // sessiyadan OLDIN topshirilgan bo'limlar
   const ses = startFullSession(db, pS, lt.id, rt.id, T);
-  fails(() => composeFullSession(db, pS, ses.id, T + 500), 409, 'sessiyadan oldingi bo‘limlar kirmaydi');
-  // Sessiya oynasidan keyin (24 soatdan ortiq) topshirilganlar ham kirmaydi
+  // 1) sessiya ichida, lekin examSessionId'siz (oddiy mashq) — kirmaydi
+  gradeRequest(db, tS.token, { kind: 'listening', testId: lt.id, answers: all(lt.questions), attemptId: 'att-l-practice' }, [], T + 10, media);
+  recordResult(db, pS, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: 'ai:writing:practice', band: 9 }, T + 11);
+  assert.deepEqual(sessionStatus(db, pS, ses.id).done, [], 'mashq natijasi sessiyaga kirmaydi');
+  // 2) boshqa test ID bilan Listening — bog'lanmaydi (natija mashq bo'lib yoziladi)
+  const otherL = listeningTests.find((x) => x.exam !== 'cefr' && x.id !== lt.id)!;
+  const g = gradeRequest(db, tS.token, { kind: 'listening', testId: otherL.id, answers: all(otherL.questions), attemptId: 'att-l-wrong', examSessionId: ses.id }, [], T + 20, media);
+  assert.ok(g.resultId, 'noto‘g‘ri test — baholash baribir ishlaydi');
+  assert.deepEqual(sessionStatus(db, pS, ses.id).done, [], 'sessiyadagi testdan boshqa test kirmaydi');
+  // 3) bo'lim turi noto'g'ri (reading testini listening deb) — kirmaydi
+  assert.equal(sessionForPart(db, pS, ses.id, 'listening', rt.id, T + 30), null, 'test turi mos emas');
+  assert.equal(sessionForPart(db, pS, ses.id, 'full', 'x', T + 30), null, 'noma’lum bo‘lim');
+  assert.equal(sessionForPart(db, pS, 'zz', 'listening', lt.id, T + 30), null, 'yaroqsiz sessiya ID');
+  // 4) to'g'ri bog'lanish; takror Listening ikkinchi marta kirmaydi (birinchisi qoladi)
+  gradeRequest(db, tS.token, { kind: 'listening', testId: lt.id, answers: half(lt.questions), attemptId: 'att-l-s1', examSessionId: ses.id }, [], T + 100, media);
+  gradeRequest(db, tS.token, { kind: 'listening', testId: lt.id, answers: all(lt.questions), attemptId: 'att-l-s1b', examSessionId: ses.id }, [], T + 110, media);
+  gradeRequest(db, tS.token, { kind: 'reading', testId: rt.id, answers: all(rt.questions), attemptId: 'att-r-s1', examSessionId: ses.id }, [], T + 200, media);
+  sessW(pS, ses.id, T + 300, 6.5, 's1'); sessW(pS, ses.id, T + 310, 9, 's1-dup');
+  assert.deepEqual(sessionStatus(db, pS, ses.id).done.sort(), ['listening', 'reading', 'writing'], 'server tasdiqlagan bo‘limlar');
+  fails(() => composeFullSession(db, pS, ses.id, T + 350), 409, 'Speaking yo‘q — natija yo‘q');
+  sessS(pS, ses.id, T + 400, 6.5, 's1');
+  const r1 = composeFullSession(db, pS, ses.id, T + 600);
+  assert.equal(r1.skills.writing, 6.5, 'birinchi bog‘langan Writing (takror 9 emas)');
+  assert.ok((r1.skills.listening ?? 9) < 9, 'birinchi bog‘langan Listening (yarim javob)');
+  assert.equal(composeFullSession(db, pS, ses.id, T + 700).id, r1.id, 'bir sessiya — bitta natija');
+  assert.equal(sessionStatus(db, pS, ses.id).resultId, r1.id);
+  // 5) yakunlangan sessiyaga yangi bo'lim qo'shilmaydi
+  assert.equal(sessionForPart(db, pS, ses.id, 'speaking', 'ai-speaking', T + 800), null, 'yakunlangan sessiya');
+  // 6) 24 soatdan keyin — bog'lanmaydi
   const late = T + FULL_SESSION_MS + 1000;
-  gradeRequest(db, tS.token, { kind: 'listening', testId: lt.id, answers: all(lt.questions), attemptId: 'att-l-late' }, [], late, media);
-  gradeRequest(db, tS.token, { kind: 'reading', testId: rt.id, answers: all(rt.questions), attemptId: 'att-r-late' }, [], late + 1, media);
-  recordResult(db, pS, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: 'ai:writing:late', band: 7 }, late + 2);
-  recordResult(db, pS, { module: 'ai', kind: 'speaking', testId: 'ai-speaking', title: 'Speaking', attemptKey: 'ai:speaking:late', band: 7 }, late + 3);
-  fails(() => composeFullSession(db, pS, ses.id, late + 10), 409, '24 soatdan keyingi bo‘limlar kirmaydi');
-  // To'g'ri: sessiya ichida topshirilgan
-  const ses2 = startFullSession(db, pS, lt.id, rt.id, late + 100);
-  gradeRequest(db, tS.token, { kind: 'listening', testId: lt.id, answers: all(lt.questions), attemptId: 'att-l-s2' }, [], late + 200, media);
-  gradeRequest(db, tS.token, { kind: 'reading', testId: rt.id, answers: all(rt.questions), attemptId: 'att-r-s2' }, [], late + 300, media);
-  recordResult(db, pS, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: 'ai:writing:s2', band: 6.5 }, late + 400);
-  recordResult(db, pS, { module: 'ai', kind: 'speaking', testId: 'ai-speaking', title: 'Speaking', attemptKey: 'ai:speaking:s2', band: 6.5 }, late + 500);
-  const r2 = composeFullSession(db, pS, ses2.id, late + 600);
-  assert.equal(r2.skills.writing, 6.5, 'sessiya ichidagi natija');
-  const other = joinPlayer(db, 'BoshqaTest', 0);
-  fails(() => composeFullSession(db, byToken(db, other.token).id, ses2.id, late + 700), 404, 'begona sessiya');
+  const ses2 = startFullSession(db, pS, lt.id, rt.id, T + 1000);
+  assert.equal(sessionForPart(db, pS, ses2.id, 'listening', lt.id, late + 1000), null, '24 soatdan keyin kirmaydi');
+  assert.equal(sessionForPart(db, pS, ses2.id, 'listening', lt.id, T + 500), null, 'sessiyadan oldin kirmaydi');
+  // 7) begona sessiya
+  const other = joinPlayer(db, 'BoshqaTest', 0); const pO = byToken(db, other.token).id;
+  fails(() => composeFullSession(db, pO, ses2.id, late), 404, 'begona sessiya');
+  fails(() => sessionStatus(db, pO, ses2.id), 404, 'begona sessiya holati');
+  assert.equal(sessionForPart(db, pO, ses2.id, 'listening', lt.id, T + 2000), null, 'begona sessiyaga bo‘lim qo‘shib bo‘lmaydi');
+  // 8) test ID tekshiruvi va kunlik limit
   fails(() => startFullSession(db, pS, '../x', rt.id), 400, 'noto‘g‘ri test id');
+  const cefr = readingTests.find((x) => x.exam === 'cefr');
+  if (cefr) fails(() => startFullSession(db, pS, lt.id, cefr.id), 400, 'CEFR testi to‘liq IELTS imtihoniga yaroqsiz');
+  const tL = joinPlayer(db, 'LimitTest', 0); const pL = byToken(db, tL.token).id;
+  for (let i = 0; i < FULL_SESSIONS_PER_DAY; i++) startFullSession(db, pL, lt.id, rt.id, T + i);
+  fails(() => startFullSession(db, pL, lt.id, rt.id, T + 100), 429, 'kunlik sessiya limiti');
+  assert.ok(startFullSession(db, pL, lt.id, rt.id, T + 86_400_001).id, 'ertasi kuni yana mumkin');
+  // 9) bir vaqtdagi takror (poyga): unique indeks — ikkinchisi oddiy mashq bo'lib yoziladi, xato yo'q
+  const ses3 = startFullSession(db, pO, lt.id, rt.id, T);
+  recordResult(db, pO, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: 'ai:writing:race1', band: 6, examSessionId: ses3.id }, T + 1);
+  const race = recordResult(db, pO, { module: 'ai', kind: 'writing', testId: 'ai-writing', title: 'Writing', attemptKey: 'ai:writing:race2', band: 8, examSessionId: ses3.id }, T + 2);
+  assert.ok(race.created, 'ikkinchi baholash yo‘qolmaydi');
+  assert.deepEqual(sessionStatus(db, pO, ses3.id).done, ['writing'], 'sessiyada bitta Writing');
 }
 ensureCertTables(db); ensureCertTables(db);
 rmSync(media, { recursive: true, force: true });

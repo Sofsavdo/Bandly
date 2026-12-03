@@ -25,7 +25,8 @@ interface Data {
   backup?: { enabled: boolean; keepDays: number; newestLocalAt: number | null; localCount: number; lastError: string | null; offsite: 'not_configured' | 'misconfigured' | 'configured'; lastOffsiteAt: number | null; lastOffsiteError: string | null; stale: boolean };
   growth?: { events: Record<string, { total: number; unique: number }>; visitors: { landing: number; signupStart: number; pricing: number; checkout: number; landingToSignupStartPct: number | null }; cohort: { signups: number; placement: number; lesson: number; mock: number; paid: number; renewed: number; placementPct: number | null; lessonPct: number | null; mockPct: number | null; paidPct: number | null }; previous: { signups: number; placement: number; lesson: number; mock: number; paid: number; renewed: number }; referredSignups: number; referredActivated: number; referredSharePct: number | null };
   cohort2?: Cohort2; definitions?: Record<string, string>;
-  sources?: { source: string; campaign: string | null; signups: number; leveled: number; lessoned: number; mocked: number; payers: number; revenue: number }[];
+  sources?: SourceRow[];
+  sourcesLast?: SourceRow[];
   bands?: { learners: number; withBaseline: number; measured: number; avgGain: number | null; medianGain: number | null; shareHalf: number | null; shareOne: number | null; avgDays: number | null; officials: number; officialVsBaseline: number | null };
 }
 
@@ -83,6 +84,28 @@ const TABS = [
   ['stats', L('Analitika'), BarChart3], ['users', L('O‘quvchilar'), Users], ['payments', L('To‘lovlar'), CreditCard], ['leads', L('Lidlar'), Phone],
   ['limits', L('Limitlar'), SlidersHorizontal], ['certs', L('Sertifikatlar'), Award], ['creators', L('Hamkorlar'), Megaphone], ['staff', L('Xodimlar'), ShieldCheck],
 ] as const;
+
+type SourceRow = { source: string; campaign: string | null; signups: number; leveled: number; lessoned: number; mocked: number; payers: number; revenue: number };
+
+/** Manba voronkasi: birinchi teginish (qayerdan kelib qolgan) va oxirgi teginish (ro'yxatdan oldin oxirgi turtki) — alohida. Har modelda bir hisob — bitta qator. */
+function SourcesPanel({ first, last }: { first: SourceRow[]; last: SourceRow[] }) {
+  const [model, setModel] = useState<'first' | 'last'>('first');
+  const rows = model === 'first' ? first : last;
+  return (
+    <section className="card">
+      <h3 style={{ marginTop: 0 }}>{model === 'first' ? L('Manba bo‘yicha voronka (birinchi teginish)') : L('Manba bo‘yicha voronka (oxirgi teginish)')}</h3>
+      <div className="row" style={{ gap: 6, marginBottom: 8 }}>
+        <button className={`btn sm ${model === 'first' ? 'primary' : ''}`} onClick={() => setModel('first')}>{L('Birinchi teginish')}</button>
+        <button className={`btn sm ${model === 'last' ? 'primary' : ''}`} onClick={() => setModel('last')}>{L('Oxirgi teginish')}</button>
+      </div>
+      <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>{L('Bot havolasi: t.me/sellzenbot?start=src-instagram-reel01 · sayt: ?utm_source=instagram&utm_campaign=reel01. Bir hisob — bitta qator.')}</p>
+      <div className="table-scroll"><table className="data">
+        <thead><tr><th>{L('Manba')}</th><th>{L('Kampaniya')}</th><th>{L('Ro‘yxat')}</th><th>{L('Daraja testi')}</th><th>{L('Dars')}</th><th>{L('Mock')}</th><th>{L('To‘lagan')}</th><th>{L('Tushum')}</th></tr></thead>
+        <tbody>{rows.map((r) => <tr key={`${r.source}|${r.campaign ?? ''}`}><td><b>{r.source}</b></td><td>{r.campaign ?? '—'}</td><td>{num(r.signups)}</td><td>{num(r.leveled)}</td><td>{num(r.lessoned)}</td><td>{num(r.mocked)}</td><td>{num(r.payers)}</td><td>{num(r.revenue)}</td></tr>)}</tbody>
+      </table></div>
+    </section>
+  );
+}
 
 export default function Admin() {
   const [data, setData] = useState<Data | null>(null);
@@ -166,16 +189,7 @@ export default function Admin() {
 
       {sub === 'growth' && <>
         {data.cohort2 && <CohortPanel c={data.cohort2} />}
-        {data.sources && data.sources.length > 0 && (
-          <section className="card">
-            <h3 style={{ marginTop: 0 }}>{L('Manba bo‘yicha voronka (birinchi teginish)')}</h3>
-            <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>{L('Bot havolasi: t.me/sellzenbot?start=src-instagram-reel01 · sayt: ?utm_source=instagram&utm_campaign=reel01. Bir hisob — bitta qator.')}</p>
-            <div className="table-scroll"><table className="data">
-              <thead><tr><th>{L('Manba')}</th><th>{L('Kampaniya')}</th><th>{L('Ro‘yxat')}</th><th>{L('Daraja testi')}</th><th>{L('Dars')}</th><th>{L('Mock')}</th><th>{L('To‘lagan')}</th><th>{L('Tushum')}</th></tr></thead>
-              <tbody>{data.sources.map((r) => <tr key={`${r.source}|${r.campaign ?? ''}`}><td><b>{r.source}</b></td><td>{r.campaign ?? '—'}</td><td>{num(r.signups)}</td><td>{num(r.leveled)}</td><td>{num(r.lessoned)}</td><td>{num(r.mocked)}</td><td>{num(r.payers)}</td><td>{num(r.revenue)}</td></tr>)}</tbody>
-            </table></div>
-          </section>
-        )}
+        {data.sources && data.sources.length > 0 && <SourcesPanel first={data.sources} last={data.sourcesLast ?? []} />}
         {g && (
           <section className="card">
             <h3 style={{ marginTop: 0 }}>{L('Voronka: shu davrda ro‘yxatdan o‘tganlar')}</h3>
