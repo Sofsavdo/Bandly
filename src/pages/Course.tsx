@@ -132,7 +132,7 @@ function Hub() {
           <Flag code="ru" className="lang-flagimg" />
           <div className="lang-main">
             <h3 id="ru-t">{L('Rus tili')}</h3>
-            <p className="muted">{L('Kirill alifbosidan · {0} ta dars', [lessonsOf(RU).length])}</p>
+            <p className="muted">{L('Kirill alifbosidan B1 gacha · {0} ta dars', [lessonsOf(RU).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(RU)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(RU)}%` }} /></div>
           </div>
           <button type="button" className="btn primary" onClick={() => { track('lang_view_ru'); go('#/til/ru'); }}>{pctOf(RU) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>

@@ -173,6 +173,17 @@ import { UNIT30 as RU_U30 } from './ru/unit30';
 import { UNIT31 as RU_U31 } from './ru/unit31';
 import { UNIT32 as RU_U32 } from './ru/unit32';
 import { READ2 as RU_R2 } from './ru/reading2';
+import { UNIT44 as RU_U44 } from './ru/unit44';
+import { UNIT45 as RU_U45 } from './ru/unit45';
+import { UNIT46 as RU_U46 } from './ru/unit46';
+import { UNIT47 as RU_U47 } from './ru/unit47';
+import { UNIT48 as RU_U48 } from './ru/unit48';
+import { UNIT49 as RU_U49 } from './ru/unit49';
+import { UNIT50 as RU_U50 } from './ru/unit50';
+import { UNIT51 as RU_U51 } from './ru/unit51';
+import { UNIT52 as RU_U52 } from './ru/unit52';
+import { UNIT53 as RU_U53 } from './ru/unit53';
+import { READ3 as RU_R3 } from './ru/reading3';
 import { UNIT34 as RU_U34 } from './ru/unit34';
 import { UNIT37 as RU_U37 } from './ru/unit37';
 import { UNIT38 as RU_U38 } from './ru/unit38';
@@ -234,7 +245,7 @@ export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'De
 /** Rus tili (ichki ko'rik): erkin gapirish va tushunish; voices — ona tilida so'zlashuvchi ovozlar (Marina, Oleg). */
 /** Sarlavhalarda urg'u belgisi (U+0301) sarlavha shriftida harfdan siljib chiqadi — nomlardan olib tashlanadi; kartalar va tushuntirishlarda qoladi. */
 const plainTitles = (m: LangModule): LangModule => ({ ...m, titleUz: m.titleUz.replace(/\u0301/g, ''), lessons: m.lessons.map((l) => ({ ...l, titleUz: l.titleUz.replace(/\u0301/g, '') })) });
-export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'live', modules: [...[RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10, RU_U21, RU_U22, RU_U23, RU_U24, RU_U34, RU_U37, RU_U38, RU_U39, RU_U40, RU_U41, RU_U42, RU_U43, RU_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[RU_U11, RU_U12, RU_U13, RU_U14, RU_U15, RU_U16, RU_U17, RU_U18, RU_U19, RU_U20, RU_U25, RU_U26, RU_U27, RU_U28, RU_U29, RU_U30, RU_U31, RU_U32, RU_U35, RU_U36, RU_R2].map((m) => ({ ...m, level: 'A2' as const }))].map(plainTitles), voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
+export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'live', modules: [...[RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10, RU_U21, RU_U22, RU_U23, RU_U24, RU_U34, RU_U37, RU_U38, RU_U39, RU_U40, RU_U41, RU_U42, RU_U43, RU_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[RU_U11, RU_U12, RU_U13, RU_U14, RU_U15, RU_U16, RU_U17, RU_U18, RU_U19, RU_U20, RU_U25, RU_U26, RU_U27, RU_U28, RU_U29, RU_U30, RU_U31, RU_U32, RU_U35, RU_U36, RU_R2].map((m) => ({ ...m, level: 'A2' as const })), ...[RU_U44, RU_U45, RU_U46, RU_U47, RU_U48, RU_U49, RU_U50, RU_U51, RU_U52, RU_U53, RU_R3].map((m) => ({ ...m, level: 'B1' as const }))].map(plainTitles), voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
 /** Turk tili: voices — ona tilida so'zlashuvchi ovozlar (Gökçe Deniz, Adam; Istanbul talaffuzi). */
 export const TR: LangCourse = { id: 'tr', titleUz: 'Turk tili', nativeName: 'Türkçe', status: 'live', modules: [...[TR_ALPHABET, TR_UNIT1, TR_UNIT2, TR_UNIT3, TR_UNIT4, TR_UNIT5, TR_UNIT6, TR_UNIT7, TR_UNIT8, TR_UNIT9, TR_UNIT10, TR_UNIT11, TR_UNIT12, TR_UNIT13, TR_UNIT14, TR_UNIT15, TR_UNIT16, TR_READ1].map((m) => ({ ...m, level: 'A1' as const })), ...[TR_UNIT17, TR_UNIT18, TR_UNIT19, TR_UNIT20, TR_UNIT21, TR_UNIT22, TR_UNIT23, TR_UNIT24, TR_UNIT25, TR_UNIT26, TR_UNIT27, TR_UNIT28, TR_UNIT29, TR_UNIT30, TR_UNIT31, TR_UNIT32, TR_UNIT33, TR_UNIT34, TR_UNIT35, TR_UNIT36, TR_UNIT37, TR_UNIT38, TR_UNIT39, TR_READ2].map((m) => ({ ...m, level: 'A2' as const })), ...[TR_UNIT40, TR_UNIT41, TR_UNIT42, TR_UNIT43, TR_UNIT44, TR_UNIT45, TR_UNIT46, TR_UNIT47, TR_UNIT48, TR_UNIT49, TR_READ3].map((m) => ({ ...m, level: 'B1' as const }))].map(withTrPics), voices: { a: 'oPC5I9GKjMReiaM29gjY', b: 'J17lijyP1BHYcM7ld0Rg' } };
 export const COURSES: Record<LangId, LangCourse> = { ko: KO, de: DE, ru: RU, tr: TR };
