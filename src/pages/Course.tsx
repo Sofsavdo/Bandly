@@ -43,11 +43,11 @@ const useLangAccess = (course: LangCourse): LangAccess => {
   useEffect(() => { void import('../lib/pay').then((m) => m.payConfig()).then(() => tick((n) => n + 1)).catch(() => undefined); }, []);
   return { full: hasLangAccess(p) || !!s?.full, a1: isOpen(s, course.id, 'a1'), a2: isOpen(s, course.id, 'a2') };
 };
-/** Nemis kursi hamma uchun ochiq (Beta): A1 — tovushlar va 10 unit. */
+/** Nemis kursi hamma uchun ochiq. */
 const DE_LIVE = true;
-/** Rus kursi hamma uchun ochiq (Beta): kirill alifbosi va A1 (10 unit). */
+/** Rus kursi hamma uchun ochiq. */
 const RU_LIVE = true;
-/** Turk kursi ochiq (Beta): alifbo va A1. Ovoz hali yaratilmagan (ovozsiz rejim, src/lang/silent.ts): o'qish, yozish va suhbat mashqlari. */
+/** Turk kursi hamma uchun ochiq. */
 const TR_LIVE = true;
 
 /** #/til — tillar markazi; #/til/ko — kurs xaritasi; #/til/ko/<dars> — dars. */
@@ -73,7 +73,7 @@ function Screens({ hash }: { hash: string }) {
 
 const pctOf = (c: LangCourse): number => { const p = loadProgress(c.id); const ls = lessonsOf(c); return Math.round((100 * ls.filter((l) => isDone(p, l.id)).length) / ls.length); };
 
-/** Tez kunda chiqadigan tillar (hozir hammasi ochiq: nemis, rus, turk — Beta; arab vaqtincha rejadan chiqarilgan). «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
+/** Tez kunda chiqadigan tillar (hozir hammasi ochiq: nemis, rus, turk; arab vaqtincha rejadan chiqarilgan). «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
 const SOON = [
   { code: 'ru', lang: 'ru', title: () => L('Rus tili'), chip: () => L('Tez kunda') },
   { code: 'tr', lang: 'tr', title: () => L('Turk tili'), chip: () => L('Tez kunda') },
@@ -111,7 +111,7 @@ function Hub() {
         <section className="card lang-card" aria-labelledby="de-t">
           <Flag code="de" className="lang-flagimg" />
           <div className="lang-main">
-            <h3 id="de-t">{L('Nemis tili')} <span className="chip">{L('Beta')}</span></h3>
+            <h3 id="de-t">{L('Nemis tili')}</h3>
             <p className="muted">{L('Noldan A2 gacha · {0} ta dars · kasb modullari', [lessonsOf(DE).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(DE)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(DE)}%` }} /></div>
           </div>
@@ -121,7 +121,7 @@ function Hub() {
       <section className="card lang-card" aria-labelledby="ko-t">
         <Flag code="ko" className="lang-flagimg" />
         <div className="lang-main">
-          <h3 id="ko-t">{L('Koreys tili')} <span className="chip">{L('Beta')}</span></h3>
+          <h3 id="ko-t">{L('Koreys tili')}</h3>
           <p className="muted">{L('Hangul’dan A2 gacha · {0} ta dars', [lessonsOf(KO).length])}</p>
           <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pct}%` }} /></div>
         </div>
@@ -131,7 +131,7 @@ function Hub() {
         <section className="card lang-card" aria-labelledby="ru-t">
           <Flag code="ru" className="lang-flagimg" />
           <div className="lang-main">
-            <h3 id="ru-t">{L('Rus tili')} <span className="chip">{L('Beta')}</span></h3>
+            <h3 id="ru-t">{L('Rus tili')}</h3>
             <p className="muted">{L('Kirill alifbosidan · {0} ta dars', [lessonsOf(RU).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(RU)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(RU)}%` }} /></div>
           </div>
@@ -142,7 +142,7 @@ function Hub() {
         <section className="card lang-card" aria-labelledby="tr-t">
           <Flag code="tr" className="lang-flagimg" />
           <div className="lang-main">
-            <h3 id="tr-t">{L('Turk tili')} <span className="chip">{L('Beta')}</span></h3>
+            <h3 id="tr-t">{L('Turk tili')}</h3>
             <p className="muted">{L('Alifbodan · {0} ta dars', [lessonsOf(TR).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(TR)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(TR)}%` }} /></div>
           </div>

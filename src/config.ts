@@ -60,7 +60,7 @@ export const PLANS_ON_SALE: SalePlan[] = SALE_PLANS.filter((p) => !p.legacy);
 // ---------------- «Tillar» (eski alohida tarif, 2026-12-02 dan Starter ichida; sotilmaydi, ilgari olinganlari ishlaydi) ----------------
 // Tillar (nemis, koreys, rus) uchun ish vaqtidagi xarajat deyarli nol (tayyor kontent va audio), shuning uchun ovoz daqiqasi/AI kvotasi yo'q: sotiladigan narsa — kontent.
 // All Access va Premium (exam + grammar obunasi) «Tillar»ni ham ochadi: alohida yozuv kerak emas (hasLangAccess). Narx — admin panelda (PLAN_PRICE_LANG),
-// yoqish — LANG_PAYWALL: 0 = hammasi bepul (Beta), 1 = oldindan e'lon (hali bepul), 2 = A2+ pullik.
+// yoqish — LANG_PAYWALL: 0 = hammasi bepul, 1 = oldindan e'lon (hali bepul), 2 = A2+ pullik.
 export type PayPlanId = PlanId | 'lang';
 export interface LangPlan { id: 'lang'; title: string; short: string; monthlyUzs: number; usd: string; tracks: TrackId[]; features: string[] }
 export const LANG_PLAN: LangPlan = {
