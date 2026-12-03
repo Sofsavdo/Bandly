@@ -230,7 +230,7 @@ export default function Speaking() {
               <tr><td>{L('Javoblar soni')}</td><td>{summary.answers}</td></tr>
               <tr><td>{L('Jami so‘zlar / o‘rtacha javob')}</td><td>{summary.words} / {summary.avgWords.toFixed(1)}</td></tr>
               <tr><td>{L('Nutq tezligi')}</td><td>{timed && summary.wpm !== null ? L('{0} so‘z/daqiqa', [summary.wpm]) : L('yozma rejimda o‘lchanmaydi')}</td></tr>
-              <tr><td>{L('To‘ldiruvchilar (um, uh)')}</td><td>{L('har 100 so‘zga')} {summary.fillerPer100.toFixed(1)}</td></tr>
+              <tr><td>{L('To‘ldiruvchilar (um, uh)')}</td><td>{L('har 100 so‘zga {0}', [summary.fillerPer100.toFixed(1)])}</td></tr>
               <tr><td>{L('Javobdan oldin o‘ylash')}</td><td>{summary.avgLatencySec !== null ? `${summary.avgLatencySec.toFixed(1)} s` : '—'}</td></tr>
               <tr><td>{L('So‘z xilma-xilligi')}</td><td>{(summary.lexicalRatio * 100).toFixed(0)}%</td></tr>
             </tbody>
@@ -244,7 +244,7 @@ export default function Speaking() {
         </div>
         {reviewAll(turns).map((r, i) => (
           <div className="card review" key={i}>
-            <div className="row"><span className="pill">{L('Part')} {r.part}</span><b>{r.q}</b></div>
+            <div className="row"><span className="pill">{L('Part {0}', [r.part])}</span><b>{r.q}</b></div>
             <div className="fb-block"><small>{L('Sizning javobingiz')}</small><p>{r.text || L('(javob yo‘q)')}</p></div>
             {r.lengthNote && <p className="fb-line">• {r.lengthNote}</p>}
             {r.issues.map((x) => <div key={x.id} className="fb-line"><b><del>{x.wrong}</del> → <ins>{x.right}</ins></b><br /><span>{x.ruleUz}</span></div>)}

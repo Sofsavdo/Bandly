@@ -185,7 +185,7 @@ export function PaySheet() {
 
         {stage === 'ended' && (
           <div className="center">
-            <p>{L('To‘lov amalga oshmadi yoki muddati tugadi. Agar pulni o‘tkazgan bo‘lsangiz, bir necha daqiqa kuting: tizim uni avtomatik tekshiradi. Obuna yoqilmasa, yordam so‘rang:')} {BRAND.contact}</p>
+            <p>{L('To‘lov amalga oshmadi yoki muddati tugadi. Agar pulni o‘tkazgan bo‘lsangiz, bir necha daqiqa kuting: tizim uni avtomatik tekshiradi. Obuna yoqilmasa, yordam so‘rang: {0}', [BRAND.contact])}</p>
             <div className="row" style={{ justifyContent: 'center' }}>{want && <button className="btn primary" onClick={() => void begin(want)}>{L('Qayta to‘lash')}</button>}<button className="btn" onClick={() => setOpen(false)}>{L('Yopish')}</button></div>
           </div>
         )}

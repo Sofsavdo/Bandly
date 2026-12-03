@@ -85,7 +85,7 @@ export default function WordRush() {
     }, 700);
   }
 
-  if (locked) return <LockCard track="exam" reason="Bugungi bepul o‘yinlar tugadi. Istalgan obuna bilan o‘yinlar cheksiz." />;
+  if (locked) return <LockCard track="exam" reason={L('Bugungi bepul o‘yinlar tugadi. Istalgan tarifda o‘yinlar cheksiz.')} />;
 
   if (phase === 'intro') {
     return (
@@ -106,7 +106,7 @@ export default function WordRush() {
         <div style={{ display: 'flex', justifyContent: 'center' }}><Illo kind="star" size={96} /></div>
         <h2>{pickLine(set)}</h2>
         <p className="score">{score}  {L('ball')}</p>
-        <p>{L('To‘g‘ri:')} {stats.current.correct} / {stats.current.total} ({acc}%) · <b>+{earned}  {L('XP')}</b></p>
+        <p>{L('To‘g‘ri: {0}', [stats.current.correct])} / {stats.current.total} ({acc}%) · <b>+{earned}  {L('XP')}</b></p>
         {missed.length > 0 && (
           <div style={{ textAlign: 'left' }}>
             <h4>{L('Xato qilgan so‘zlaringiz')}</h4>

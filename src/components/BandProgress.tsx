@@ -20,7 +20,8 @@ function localData(): BandData {
   return { records, summary: { baseline, latest, official: null, gain: baseline && latest ? latest.overall - baseline.overall : null, nextMockAt: last ? Math.max(Date.now(), last.at + 14 * DAY) : Date.now() } };
 }
 
-export function BandProgress({ compact = false }: { compact?: boolean }) {
+/** hideStart — bo'sh «Natijalar» sahifasida: «To‘liq imtihon» tugmasi tepada bor, bu yerda takrorlanmaydi (faqat rasmiy natija kiritish qoladi). */
+export function BandProgress({ compact = false, hideStart = false }: { compact?: boolean; hideStart?: boolean }) {
   const acct = getAccount();
   const [data, setData] = useState<BandData | null>(() => readCache<BandData>('bands', acct?.token ?? '') ?? localData()); // darhol (kesh yoki qurilmadagi natijalar), keyin server
   const [err, setErr] = useState('');
@@ -54,8 +55,8 @@ export function BandProgress({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="card band-progress">
-      <h3 style={{ marginTop: 0 }}><TrendingUp size={18} />  {L('Band o‘sishi')}</h3>
-      {!baseline ? (
+      {!(hideStart && !baseline) && <h3 style={{ marginTop: 0 }}><TrendingUp size={18} />  {L('Band o‘sishi')}</h3>}
+      {!baseline ? (hideStart ? null :
         <>
           <p>{L('Boshlang‘ich bandingizni o‘lchang — o‘sish shundan hisoblanadi.')}</p>
           <a className="btn primary" href="#/mocks/full"><ClipboardCheck size={16} />  {L('To‘liq imtihon')}</a>

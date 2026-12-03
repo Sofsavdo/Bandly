@@ -75,14 +75,14 @@ export default function Boss({ unitId }: { unitId: string }) {
           <div className="boss-emblem" aria-hidden="true"><Swords size={34} /></div>
           <p className="row" style={{ justifyContent: 'center' }}><span className={`lvl-tag ${unit.level}`}>{unit.level}</span><span className="pill">{unit.titleUz}</span></p>
           <h2>{L('Boss sinovi')}</h2>
-          <p>{L('Bo‘lim bo‘yicha')} {BOSS_SIZE}  {L('ta savol: ko‘pi shu bo‘limdan, qolgani oldingi bo‘limlardan takror. Vaqt cheklovi yo‘q.')}</p>
+          <p>{L('Bo‘lim bo‘yicha {0} ta savol: ko‘pi shu bo‘limdan, qolgani oldingi bo‘limlardan takror. Vaqt cheklovi yo‘q.', [BOSS_SIZE])}</p>
           <ul className="boss-rules">
             <li><Heart size={15} /> {BOSS_HEARTS}  {L('ta jon — sinov davomida jon qaytmaydi')}</li>
-            <li><Trophy size={15} />  {L('O‘tish uchun kamida')} {Math.round(BOSS_PASS * 100)}{L('% to‘g‘ri javob')}</li>
-            <li><Flame size={15} />  {L('Birinchi g‘alaba +')}{BOSS_XP_FIRST}  {L('XP, keyingilari +')}{BOSS_XP_REPEAT}  {L('XP')}</li>
+            <li><Trophy size={15} />  {L('O‘tish uchun kamida {0}% to‘g‘ri javob', [Math.round(BOSS_PASS * 100)])}</li>
+            <li><Flame size={15} />  {L('Birinchi g‘alaba +{0} XP, keyingilari +{1} XP', [BOSS_XP_FIRST, BOSS_XP_REPEAT])}</li>
           </ul>
           <p className="muted" style={{ fontSize: 13 }}>{L('Ixtiyoriy sinov.')}</p>
-          {record && <p className="row" style={{ justifyContent: 'center' }}><span className="pill">{L('Urinishlar:')} {record.attempts}</span><span className="pill">{L('Eng yaxshi:')} {Math.round(record.best * 100)}%</span>{record.passedAt && <span className="pill boss-won"><Trophy size={13} />  {L('Yutilgan')}</span>}</p>}
+          {record && <p className="row" style={{ justifyContent: 'center' }}><span className="pill">{L('Urinishlar: {0}', [record.attempts])}</span><span className="pill">{L('Eng yaxshi:')} {Math.round(record.best * 100)}%</span>{record.passedAt && <span className="pill boss-won"><Trophy size={13} />  {L('Yutilgan')}</span>}</p>}
           <div className="row" style={{ justifyContent: 'center' }}>
             {resumable && <button className="btn primary" onClick={() => start(false)}>{L('Davom ettirish (')}{answered}/{resumable.refs.length}) <ArrowRight size={14} /></button>}
             <button className={`btn ${resumable ? '' : 'primary'}`} onClick={() => start(true)}>{resumable ? L('Yangidan boshlash') : L('Boshlash')} <Swords size={14} /></button>
@@ -110,7 +110,7 @@ export default function Boss({ unitId }: { unitId: string }) {
           <h2>{run.done === 'won' ? 'Boss yengildi!' : run.hearts === 0 ? L('Jonlar tugadi') : L('Bu safar yetmadi')}</h2>
           <p className="row" style={{ justifyContent: 'center' }}>
             <span className="pill">{correct}/{total}  {L('to‘g‘ri')}</span><span className="pill">{Math.round(rate * 100)}%</span>
-            {gained > 0 && <span className="pill">+{gained}  {L('XP')}</span>}{play.maxCombo >= 2 && <span className="pill"><Flame size={13} />  {L('combo ×')}{play.maxCombo}</span>}
+            {gained > 0 && <span className="pill">+{gained}  {L('XP')}</span>}{play.maxCombo >= 2 && <span className="pill"><Flame size={13} />  {L('combo ×{0}', [play.maxCombo])}</span>}
           </p>
           {run.suppressed > 0 && <p className="muted" style={{ fontSize: 13 }}>{run.suppressed}  {L('ta juda tez javob XP hisobiga kirmadi.')}</p>}
           <h3>{L('O‘zlashtirish o‘zgarishi')}</h3>
@@ -184,7 +184,7 @@ export default function Boss({ unitId }: { unitId: string }) {
         {play.combo >= 2 && <span className="hud-combo"><Flame size={16} /> ×{play.combo}</span>}
       </div>
       <section className="card boss-q" style={{ marginTop: 10 }} key={idx}>
-        <p className="row"><span className="pill"><Swords size={13} />  {L('Boss ·')} {unit.titleUz}</span><span className="pill">{idx + 1}/{total}</span>{!unit.lessons.some((l) => l.id === ref.lessonId) && <span className="pill">{L('Takror')}</span>}</p>
+        <p className="row"><span className="pill"><Swords size={13} />  {L('Boss · {0}', [unit.titleUz])}</span><span className="pill">{idx + 1}/{total}</span>{!unit.lessons.some((l) => l.id === ref.lessonId) && <span className="pill">{L('Takror')}</span>}</p>
         {slow && <p className="notice" role="status">{SLOW_DOWN_UZ}{L('. Juda tez berilgan javoblarga XP yozilmaydi.')}</p>}
         <ItemView item={item} value={value} revealed={revealed} onChange={(v) => { const answers = [...run.answers]; answers[idx] = v; setRun({ ...run, answers }); }} />
         {!revealed && <button className="btn primary" disabled={empty} onClick={reveal}>{L('Tekshirish')}</button>}

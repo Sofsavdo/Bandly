@@ -67,7 +67,7 @@ export function DiscoverDeck({ lesson, onDone, onAddWords, wordsMsg }: { lesson:
         </>)}
         {card.kind === 'rule' && (<>
           <h3>{card.n === 0 ? L('Qoida — topdingizmi?') : L('Yana bir sir')}</h3>
-          <p className="rule-text">{card.text}</p>
+          <RuleText text={card.text} />
         </>)}
         {card.kind === 'table' && (<>
           <h3>{L('Shpargalka')}</h3>
@@ -171,6 +171,30 @@ export function BossBar({ hp, label }: { hp: number; label: string }) {
     <div className="boss-bar" role="img" aria-label={L('Boss joni {0}%', [hp])}>
       <Swords size={18} /><span className="boss-name">{label}</span>
       <div className="boss-track"><i style={{ width: `${hp}%` }} /></div><b>{hp}%</b>
+    </div>
+  );
+}
+
+/** Qoida matni: har gap alohida qatorda, «Qisqartmalar:» kabi sarlavha qismi qalin — uzun paragraf o'rniga tartibli ro'yxat. */
+const NO_SPLIT = /\b(?:Mr|Mrs|Ms|Dr|St|e\.g|i\.e|etc|vs|No)\.$/i;
+export function splitRule(text: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  for (const piece of text.split(/(?<=[.!?…])\s+(?=[A-ZА-ЯЁЎҚҒҲӘӨҮҺІӢӮ“"«(])/u)) {
+    cur = cur ? `${cur} ${piece}` : piece;
+    if (!NO_SPLIT.test(cur)) { out.push(cur); cur = ''; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function RuleText({ text }: { text: string }) {
+  const lines = splitRule(text);
+  return (
+    <div className="rule-text">
+      {lines.map((ln, k) => {
+        const m = ln.match(/^([^:“"«]{2,32}):\s(.+)$/u);
+        return <p key={k}>{m ? <><b>{m[1]}:</b> {m[2]}</> : ln}</p>;
+      })}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Rich } from './Accent';
 import { Flag, NotebookPen, Eye, EyeOff, ChevronLeft, ChevronRight, Trophy } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Graded, PublicQuestion } from '../content/mockShared';
@@ -223,13 +224,13 @@ export function MockTest({ kind, testId, title, minutes, groups, questions, tabl
           {hasFull() && <p><a className="btn sm primary" href="#/mocks/full">{L('To‘liq imtihonga qaytish')}</a></p>}
           {!graded && !hasAcc && <MockGate answered={ids.length - missing.length} total={ids.length} />}
           {!graded && hasAcc && !gradeErr && <p className="muted" role="status">{L('Natija hisoblanmoqda…')}</p>}
-          {!graded && gradeErr && <p className="notice" role="alert">{L('Natijani olib bo‘lmadi:')} {gradeErr}{L('. Javoblaringiz saqlangan.')} <button className="btn sm" onClick={() => setGradeTry((n) => n + 1)}>{L('Qayta urinish')}</button></p>}
+          {!graded && gradeErr && <p className="notice" role="alert">{L('Natijani olib bo‘lmadi: {0}. Javoblaringiz saqlangan.', [gradeErr])} <button className="btn sm" onClick={() => setGradeTry((n) => n + 1)}>{L('Qayta urinish')}</button></p>}
           {graded && attempt.guest && <p className="notice" role="status"><Trophy size={15} />  {L('Natijangiz hisobingizga saqlandi.')}</p>}
           {graded && <><div className="score">{correct} / {questions.length}</div>
           {scoring === 'raw' ? <p>{L('To‘g‘ri javoblar:')} <b>{Math.round((correct / questions.length) * 100)}%</b>.</p> : <div>
             
             {L('Band:')} <b>{band.toFixed(1)}</b>
-            {level && rawBand > band && <p className="evidence">{L('Bu test')} {level}  {L('darajali, shuning uchun band')} {BAND_CAP[level].toFixed(1)}  {L('dan yuqori ko‘rsatilmaydi: yuqori ball uchun qiyinroq testlarni yeching.')}</p>}
+            {level && rawBand > band && <p className="evidence">{L('Bu test {0} darajali, shuning uchun band {1} dan yuqori ko‘rsatilmaydi: yuqori ball uchun qiyinroq testlarni yeching.', [level, BAND_CAP[level].toFixed(1)])}</p>}
           </div>}
           {scoring !== 'raw' && <p className="evidence" style={{ margin: '4px 0' }}>{L('Band IELTS jadvali bo‘yicha to‘g‘ri javoblaringiz sonidan hisoblandi.')}</p>}
           {correct > 0 && <p><button className="btn sm" onClick={() => void shareMock({ kind, correct, total: questions.length, band: scoring === 'raw' ? null : band })}>{L('Natijani ulashish')}</button></p>}
@@ -292,9 +293,9 @@ export function MockTest({ kind, testId, title, minutes, groups, questions, tabl
         <div className="exam-dialog-backdrop" role="presentation">
           <div className="card exam-dialog" role="dialog" aria-modal="true" aria-labelledby={`sub-${testId}`}>
             <h3 id={`sub-${testId}`}>{L('Testni topshirasizmi?')}</h3>
-            <p>{L('Javob berilgan:')} <b>{ids.length - missing.length} / {ids.length}</b>  {L('· Qolgan vaqt:')} <b>{fmt(left_)}</b></p>
-            {missing.length > 0 && <p className="evidence">{L('Javobsiz:')} {missing.join(', ')}</p>}
-            {attempt.flags.length > 0 && <p className="evidence">{L('Belgilangan:')} {attempt.flags.join(', ')}</p>}
+            <p><Rich text={L('Javob berilgan: *{0} / {1}* · Qolgan vaqt: *{2}*', [ids.length - missing.length, ids.length, fmt(left_)])} /></p>
+            {missing.length > 0 && <p className="evidence">{L('Javobsiz: {0}', [missing.join(', ')])}</p>}
+            {attempt.flags.length > 0 && <p className="evidence">{L('Belgilangan: {0}', [attempt.flags.join(', ')])}</p>}
             <p className="evidence">{L('Topshirgandan keyin javoblarni o‘zgartirib bo‘lmaydi.')}</p>
             <div className="row">
               <button type="button" className="btn" onClick={() => setConfirm(false)} autoFocus>{L('Qaytish')}</button>

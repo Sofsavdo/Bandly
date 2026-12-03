@@ -55,9 +55,9 @@ export function CefrPrep() {
       <div className="card">
         <h3>{L('Sizning holatingiz (yo‘naltiruvchi)')}</h3>
         <p className="row">
-          <span className="pill">{L('General English:')} {p.level ?? '—'}</span>
-          <span className="pill">{L('Reading:')} {s.reading?.level ?? '—'}</span>
-          <span className="pill">{L('Listening:')} {s.listening?.level ?? '—'}</span>
+          <span className="pill">{L('General English: {0}', [p.level ?? '—'])}</span>
+          <span className="pill">{L('Reading: {0}', [s.reading?.level ?? '—'])}</span>
+          <span className="pill">{L('Listening: {0}', [s.listening?.level ?? '—'])}</span>
         </p>
         {!s.reading && <a className="btn sm" href="#/skills">{L('Reading / Listening darajasini aniqlash')}</a>}
       </div>

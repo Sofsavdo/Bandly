@@ -273,7 +273,7 @@ export default function LessonPage({ id }: { id: string }) {
           </div>
           <ResultTiles stars={lessonStars(result.rate, result.passed)} xp={gained} accuracy={stats.accuracy} ms={stats.ms} lessonIds={unit.lessons.map((l) => l.id)} passed={(lid) => !!loadProgress()[lid]?.passedAt} currentId={result.passed ? lesson.id : ''} />
           {result.passed && getProfile().lastActiveDay === dayKey() && displayStreak(getProfile(), dayKey()) >= 1 && <StreakCard streak={displayStreak(getProfile(), dayKey())} lastActiveDay={getProfile().lastActiveDay} refCode={refCode} />}
-          {play.maxCombo >= 2 && <p className="row"><span className="pill"><Flame size={13} />  {L('eng uzun combo ×')}{play.maxCombo}</span></p>}
+          {play.maxCombo >= 2 && <p className="row"><span className="pill"><Flame size={13} />  {L('eng uzun combo ×{0}', [play.maxCombo])}</span></p>}
           {/* Esda tuting: darsning asosiy g'oyasi va 3 ta namuna gap — mustahkamlash uchun (takrorlash ro'yxatiga ham tushadi) */}
           <div className="takeaway">
             <b>{L('Esda tuting')}</b>
@@ -285,7 +285,7 @@ export default function LessonPage({ id }: { id: string }) {
           </details>
           <div className="row" style={{ marginTop: 14 }}>
             <button className="btn" onClick={retry}><RotateCcw size={14} />  {L('Qayta jang')}</button>
-            {result.passed && next && <a className="btn primary" href={`#/learn/${next.lesson.id}`}>{L('Keyingi dars:')} {next.lesson.titleUz} <ArrowRight size={14} /></a>}
+            {result.passed && next && <a className="btn primary" href={`#/learn/${next.lesson.id}`}>{L('Keyingi dars: {0}', [next.lesson.titleUz])} <ArrowRight size={14} /></a>}
             {result.passed && !next && ielts && <a className="btn primary" href="#/ielts">{L('IELTS kursiga qaytish')} <ArrowRight size={14} /></a>}
             {result.passed && !next && sat && <a className="btn primary" href="#/sat">{L('SAT kursiga qaytish')} <ArrowRight size={14} /></a>}
             {!result.passed && <button className="btn" onClick={() => setStep('learn')}>{L('Qoidani qayta ko‘rish')}</button>}

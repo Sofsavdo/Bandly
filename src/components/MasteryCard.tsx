@@ -13,7 +13,7 @@ function SkillLine() {
   const s = loadSkills();
   return (
     <p className="row">
-      <span className="pill">{L('Reading:')} {s.reading?.level ?? '—'}</span><span className="pill">{L('Listening:')} {s.listening?.level ?? '—'}</span>
+      <span className="pill">{L('Reading: {0}', [s.reading?.level ?? '—'])}</span><span className="pill">{L('Listening: {0}', [s.listening?.level ?? '—'])}</span>
       <a className="btn sm" style={{ whiteSpace: 'normal' }} href="#/skills">{s.reading || s.listening ? L('Qayta tekshirish') : L('Reading / Listening darajasini aniqlash')}</a>
     </p>
   );
@@ -58,7 +58,7 @@ export function MasteryCard() {
           </div>
           {topErrors.length > 0 && (
             <>
-              <h3 style={{ marginTop: 14 }}>{L('Ko‘p takrorlanayotgan xatolar (oxirgi')} {s.errors.length}  {L('ta xato ichida)')}</h3>
+              <h3 style={{ marginTop: 14 }}>{L('Ko‘p takrorlanayotgan xatolar (oxirgi {0} ta xato ichida)', [s.errors.length])}</h3>
               <p className="row">{topErrors.map(([t, c]) => <span key={t} className="pill">{TAXONOMY[t as TaxonomyId] ?? t} · {c}</span>)}</p>
             </>
           )}

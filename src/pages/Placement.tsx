@@ -1,3 +1,4 @@
+import { Rich } from '../components/Accent';
 import { ArrowRight, CalendarDays, CheckCircle2, Rocket, Target } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Illo } from '../components/Illo';
@@ -68,7 +69,7 @@ export default function Placement() {
             <span className="pill">{L('~3 daqiqa')}</span><span className="pill">{L('Istalgan payt qayta topshirish')}</span>
           </div>
           <button className="btn primary lg" onClick={() => { setStarted(true); track('placement_start'); }}>{L('Testni boshlash')} <ArrowRight size={18} /></button>
-          {p.level && <a className="evidence" href="#/">{L('Hozirgi daraja:')} {p.level}{L('. Bekor qilish')}</a>}
+          {p.level && <p className="evidence"><Rich text={L('Hozirgi daraja: {0}. [Bekor qilish](#/)', [p.level])} /></p>}
         </div>
       </div>
     );
@@ -80,7 +81,7 @@ export default function Placement() {
       <div className="stage placement">
         <div className="stage-top">
           <span className="pill">{q.kind === 'Grammar' ? L('Grammatika') : L('Lug‘at')}</span>
-          <span className="pill">{L('Savol')} {answeredN + 1}</span>
+          <span className="pill">{L('Savol {0}', [answeredN + 1])}</span>
         </div>
         <div className="level-steps" aria-label={L('Bosqichlar')}>
           {CEFR.map((l, i) => <i key={l} className={i < blockIdx ? 'done' : i === blockIdx ? 'now' : ''}><b>{l}</b></i>)}
@@ -129,11 +130,11 @@ export default function Placement() {
       </div>
 
       {prev && (
-        <div className="card"><b>{L('Oldingi natija:')} {prev}</b> → <b>{L('yangi:')} {lvl}</b>{LEVEL_BAND[lvl] > LEVEL_BAND[prev] ? <span className="ok"> · +{(LEVEL_BAND[lvl] - LEVEL_BAND[prev]).toFixed(1)}  {L('band o‘sdingiz')}</span> : null}</div>
+        <div className="card"><b>{L('Oldingi natija: {0}', [prev])}</b> → <b>{L('yangi: {0}', [lvl])}</b>{LEVEL_BAND[lvl] > LEVEL_BAND[prev] ? <span className="ok"> · +{(LEVEL_BAND[lvl] - LEVEL_BAND[prev]).toFixed(1)}  {L('band o‘sdingiz')}</span> : null}</div>
       )}
 
       <div className="card">
-        <h3><Target size={18} style={{ verticalAlign: -3 }} />  {L('Maqsadingiz: IELTS')} {t.toFixed(1)}</h3>
+        <h3><Target size={18} style={{ verticalAlign: -3 }} />  {L('Maqsadingiz: IELTS {0}', [t.toFixed(1)])}</h3>
         <p className="evidence">{L('Maqsadga qarab kunlik reja va tavsiyalar o‘zgaradi. Hozir tavsiya:')} {suggestedTarget(lvl).toFixed(1)}.</p>
         <div className="row" style={{ marginBottom: 12 }}>
           {TARGETS.map((x) => <button key={x} className={`chipbtn ${t === x ? 'on' : ''}`} onClick={() => { setTargetState(x); if (saved) setTarget(x, date || p.examDate); }}>{x.toFixed(1)}</button>)}

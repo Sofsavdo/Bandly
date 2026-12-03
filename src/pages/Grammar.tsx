@@ -78,7 +78,7 @@ export default function Grammar() {
             </select>
           </label>
         </div>
-        {!unlocked && <p className="evidence">{L('Bepul:')} {FREE_TOPICS.map((x) => `“${x}”`).join(L(' va '))}  {L('mavzulari. Qolganlari Grammar obunasi bilan ochiladi.')}</p>}
+        {!unlocked && <p className="evidence">{L('Bepul mavzular: {0}. Qolganlari Starter tarifida ochiladi.', [FREE_TOPICS.map((x) => `“${x}”`).join(', ')])}</p>}
       </div>
 
       {locked ? <LockCard track="grammar" /> : (

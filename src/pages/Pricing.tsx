@@ -1,3 +1,4 @@
+import { Accent } from '../components/Accent';
 import { Crown, Gift, Info, Sparkles, Target, Bot, Mic } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PLANS_ON_SALE, SALE_PERIODS, SALE_PLANS, periodPrice, type PlanId } from '../config';
@@ -36,10 +37,14 @@ export default function Pricing() {
     return us.every((u) => u > Date.now()) ? Math.min(...us) : null;
   };
   const demoOn = (id: PlanId) => planOf(id).tracks.every((t) => p.plan[t]);
+  // Faol belgisi faqat foydalanuvchining eng yuqori tarifida; undan pastdagilari «tarifingizga kiradi»
+  const order = PLANS_ON_SALE.map((x) => x.id);
+  const top = [...order].reverse().find((id) => activeUntil(id) !== null) ?? null;
+  const below = (id: PlanId) => top !== null && order.indexOf(id) < order.indexOf(top);
   return (
     <div>
       <div className="card page-head with-illo t-mint pricing-head">
-        <h2 style={{ margin: 0 }}>{L('Tarif')} <em className="it">{L('tanlang')}</em></h2>
+        <h2 style={{ margin: 0 }}><Accent text={L('Tarif *tanlang*')} /></h2>
         <p style={{ margin: '6px 0 12px' }}>{L('Mock testlar bepul. Obuna — cheksiz darslar, AI baho va Sellzen.')}</p>
         <div className="price-tabs" role="tablist" aria-label={L('Muddat')}>
           {SALE_PERIODS.map((x) => <button key={x.days} role="tab" aria-selected={x.days === days} className={x.days === days ? 'on' : ''} onClick={() => setDays(x.days)}>{x.label}{x.note && <small> {x.note}</small>}</button>)}
@@ -58,7 +63,8 @@ export default function Pricing() {
           const Icon = ICON[id];
           const pl = id === 'free' ? null : planOf(id);
           const price = pl ? priceOf(pl.id) : 0;
-          const until = pl ? activeUntil(pl.id) : null;
+          const until = pl && pl.id === top ? activeUntil(pl.id) : null;
+          const included = !!pl && below(pl.id);
           const monthlyEq = !pl || days === 30 ? null : Math.round(price / (days === 90 ? 3 : 12) / 100) * 100;
           const rec = !!pl?.recommended;
           return (
@@ -70,13 +76,14 @@ export default function Pricing() {
               </div>
               <div className="p5-price">
                 {pl ? <><b>{fmtSum(price)}</b> {L('so‘m')} <span>/ {per.label}</span></> : <><b>0</b> {L('so‘m')}</>}
-                {monthlyEq && <small>{L('oyiga ≈')} {fmtSum(monthlyEq)} {L('so‘m')}</small>}
-                {until && <span className="badge on">{L('Faol:')} {fmtDate(until)} {L('gacha')}</span>}
+                {monthlyEq && <small>{L('oyiga ≈ {0} so‘m', [fmtSum(monthlyEq)])}</small>}
+                {until && <span className="badge on">{L('Faol: {0} gacha', [fmtDate(until)])}</span>}
               </div>
               <ul className="p5-rows">
                 {planRows(id).map((r) => { const RI = r.icon; return <li key={r.key} className={`${r.up ? 'up' : ''}${r.weak ? ' weak' : ''}`}><RI size={16} aria-hidden="true" /><span>{r.label}</span><b>{r.value}</b></li>; })}
               </ul>
-              {!pl ? <a className="btn" href="#/placement">{L('Bepul boshlash')}</a>
+              {!pl ? (top ? <p className="muted p5-inc">{L('Tarifingizga kiradi')}</p> : <a className="btn" href="#/placement">{L('Bepul boshlash')}</a>)
+                : included ? <p className="muted p5-inc">{L('Tarifingizga kiradi')}</p>
                 : live ? <button className={`btn${rec ? ' primary' : ''}`} onClick={() => startPurchase(pl.id, days)}>{until ? L('Uzaytirish') : L('{0} ni tanlash', [pl.title])}</button>
                 : demo && <button className="btn" onClick={() => { const on = demoOn(pl.id); pl.tracks.forEach((t) => setPlan(t, !on)); }}>{demoOn(pl.id) ? L('Demo: o‘chirish') : L('Demo: yoqish')}</button>}
             </div>

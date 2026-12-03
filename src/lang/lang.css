@@ -170,7 +170,6 @@
 .ex-trans { padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); margin-top: 10px; }
 
 /* Dars boshi: tushuntirish avval, "Boshlash" keyin */
-.intro-hint { margin: 6px 0 0; }
 .intro-start { position: sticky; bottom: 78px; z-index: 5; display: grid; justify-items: center; }
 .intro-details > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; color: var(--brand-700); }
 .intro-details[open] > summary { margin-bottom: 8px; }
@@ -261,3 +260,4 @@
 .unlock-count { font-size: 15px; }
 .unlock-way .small { font-size: 13px; }
 .pro-tag.a1 { background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand); }
+.intro-steps { margin: 0 0 10px; padding-left: 22px; display: grid; gap: 6px; } .intro-steps li { line-height: 1.5; }

@@ -110,7 +110,7 @@ function PlanBody() {
     <section className="card plan-today">
       <div className="plan-head"><h3><CalendarCheck size={18} />  {L('Bugungi reja')} <span className="pill">{plan.reduce((s, t) => s + t.minutes, 0)}  {L('daqiqa')}</span></h3><button type="button" className="linkbtn" onClick={() => setEdit((e) => !e)}>{edit ? L('Yopish') : L('Sozlash')}</button></div>
       {runTasks.length > 0 && <button type="button" className="btn primary plan-go" onClick={begin}><Play size={16} />  {L('Rejani boshlash')} · {L('{0} ta vazifa', [runTasks.length])}</button>}
-      <p className="plan-line">{GOALS.find((g) => g.id === prefs.goal)!.labelUz} · {L('kuniga')} {prefs.minutes}  {L('daq')} · {L('bu hafta')} {weekDone}/{weekTarget}  {L('dars')}</p>
+      <p className="plan-line">{GOALS.find((g) => g.id === prefs.goal)!.labelUz} · {L('kuniga {0} daq', [prefs.minutes])} · {L('bu hafta')} {weekDone}/{weekTarget}  {L('dars')}</p>
       {edit && (
         <div className="q">
           <p><b>{L('Maqsadingiz')}</b></p>
@@ -120,17 +120,17 @@ function PlanBody() {
           {prefs.goal !== 'general' && (
             <p className="row"><label>{L('Imtihon sanasi:')} <input type="date" value={p.examDate ?? ''} onChange={(e) => setTarget(p.target, e.target.value || null)} /></label></p>
           )}
-          <p className="muted" style={{ fontSize: 13 }}>{L('Haftalik maqsad: kuniga')} {prefs.minutes}  {L('daqiqa × 5 kun ÷ ~12 daqiqalik dars =')} {weekTarget}  {L('ta dars.')}</p>
+          <p className="muted" style={{ fontSize: 13 }}>{L('Haftalik maqsad: kuniga {0} daqiqa × 5 kun ÷ ~12 daqiqalik dars = {1} ta dars.', [prefs.minutes, weekTarget])}</p>
         </div>
       )}
       {load.lowered && !full && <p className="plan-lowered" title={L('Oxirgi {0} kunda rejaning {1}% i bajarildi', [rv.days, Math.round((rv.rate ?? 0) * 100)])}>{L('Reja yengillashtirildi: {0} → {1} daq', [prefs.minutes, load.minutes])} <button type="button" onClick={() => setFull(true)}>{L('To‘liq reja')}</button></p>}
-      {load.suggestMore && <p className="muted" style={{ fontSize: 14 }}>{L('Oxirgi')} {rv.days}  {L('kunda rejaning')} {Math.round((rv.rate ?? 0) * 100)}{L('% ini bajardingiz — zo‘r! Xohlasangiz, “Rejani sozlash”da kunlik vaqtni oshiring.')}</p>}
+      {load.suggestMore && <p className="muted" style={{ fontSize: 14 }}>{L('Oxirgi {0} kunda rejaning {1}% ini bajardingiz — zo‘r! Xohlasangiz, “Rejani sozlash”da kunlik vaqtni oshiring.', [rv.days, Math.round((rv.rate ?? 0) * 100)])}</p>}
       {weak.length > 0 && <p className="muted" style={{ fontSize: 14 }}>{L('Ko‘nikmalar tekshiruvi bo‘yicha')} {weak.map((w) => (w === 'reading' ? 'Reading' : 'Listening')).join(L(' va '))}  {L('zaifroq — rejada ko‘proq beriladi.')}</p>}
       {ieRow && <a className="path-step" href={ieRow.href}><b>{ieRow.title}</b><span>{ieRow.minutes}  {L('daq')} · {L('IELTS kursi')}</span></a>}
       {saRow && <a className="path-step" href={saRow.href}><b>{saRow.title}</b><span>{saRow.minutes}  {L('daq')} · {L('SAT kursi')}</span></a>}
       {prefs.goal === 'sat' && <a className="path-step" href="#/exam" onClick={() => openExamTab('sat')}><b>{L('SAT mashqi')}</b><span>{L('Imtihon → SAT: Reading and Writing va Math savollari')}</span></a>}
       {prefs.goal === 'cefr' && <a className="path-step" href="#/cefr"><b>{L('CEFR Multilevel')}</b><span>{L('CEFR kursi')} · {L('Imtihon → CEFR: format va yozma ish mashqi')}</span></a>}
-      {mistakesDue > 0 && <a className="path-step" href="#/mistakes"><b>{L('Xatolar ustida ishlash ·')} {mistakesDue}  {L('ta')}</b><span>{L('5 daq')}</span></a>}
+      {mistakesDue > 0 && <a className="path-step" href="#/mistakes"><b>{L('Xatolar ustida ishlash · {0} ta', [mistakesDue])}</b><span>{L('5 daq')}</span></a>}
       {plan.length === 0 && <p className="muted">{L('Bugun uchun yangi vazifa topilmadi. Grammar bo‘limida mashq qilib ko‘ring.')}</p>}
       <div className="stack">
         {rows.map(({ t, title, href }) => (

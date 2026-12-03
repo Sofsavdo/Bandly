@@ -12,7 +12,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return j as T;
 }
 const ROLE_UZ: Record<string, string> = { admin: 'admin', methodologist: L('metodist'), creator: L('hamkor (bloger)'), teacher: L('o‘qituvchi'), sales: L('operator (sotuv)') };
-const TRACK_UZ: Record<string, string> = { exam: L('Imtihon'), grammar: 'General English', mocks: L('Mock'), general: 'General English', all: 'All Access', premium: 'Premium', voice: L('Ovozli ustoz'), lang: L('Tillar') };
+const TRACK_UZ: Record<string, string> = { exam: L('Imtihon'), grammar: 'General English', mocks: L('Mock'), general: 'Starter', all: 'Premium', premium: 'VIP', voice: L('Ovozli ustoz'), lang: L('Tillar') };
 const STATUS_UZ: Record<string, string> = { success: L('to‘langan'), pending: L('kutilmoqda'), prepared: L('kutilmoqda'), cancel: L('bekor'), cancelled: L('bekor'), expired: L('muddati o‘tgan'), error: L('xato') };
 /** All Access = barcha yo'llar bir xil muddatgacha: bitta qator bo'lib ko'rinadi. */
 function groupSubs(subs: { track: string; until: number }[]): { track: string; until: number }[] {

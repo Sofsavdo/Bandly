@@ -28,6 +28,8 @@ const DE = COURSES.de;
 const RU = COURSES.ru;
 const go = (h: string) => { window.location.hash = h; };
 /** Til yo'li: til('ko') → #/til/ko, til('de', 'review') → #/til/de/review */
+/** «1) … 2) … 3) …» bitta paragrafda bo'lsa — tartibli ro'yxat (aks holda null). */
+const numbered = (t: string): string[] | null => { const parts = t.split(/(?:^|\s)\d\)\s+/).map((x) => x.trim()).filter(Boolean); return parts.length >= 2 && /^\s*1\)\s/.test(t) ? parts : null; };
 const til = (id: string, sub?: string): string => '#/til/' + id + (sub ? '/' + sub : '');
 const HCHECK_PCT = 85;
 /** Shu tildagi huquq: full — «Tillar»/All Access/Premium (hamma tillar); a1/a2 — shu til do'stlar yoki to'lov bilan ochilgan. Qulf faqat admin LANG_PAYWALL=2 qilganda ishlaydi. */
@@ -171,7 +173,7 @@ function CourseMap({ course }: { course: LangCourse }) {
                   <button type="button" className={`lesson-row${done ? ' done' : ''}${open ? '' : ' locked'}${pro ? ' pro' : ''}`} disabled={!seq} onClick={() => go(til(course.id, l.id))}>
                     <span className="lr-ico" aria-hidden="true">{done ? <CheckCircle2 size={22} /> : pro ? <Gift size={19} /> : open ? <Sparkles size={20} /> : <Lock size={18} />}</span>
                     <span className="lr-main"><b>{l.titleUz}</b><small>{l.canDoUz}</small></span>
-                    <span className="lr-meta">{done ? `${best}%` : p.done[partKey(l.id)] ? `1/2 · ${L('davom eting')}` : `2 × 4 ${L('daq')}`}</span>
+                    <span className="lr-meta">{done ? `${best}%` : p.done[partKey(l.id)] ? `1/2 · ${L('davom eting')}` : `8 ${L('daq')}`}</span>
                   </button>
                 </li>
               );
@@ -242,7 +244,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const explain = lesson.blocks.map((b, k) => (
     <section className="card" key={k}>
       {b.title && <h3><Annotated text={b.title} show={ann && course.id === 'ko'} /></h3>}
-      {b.body.map((t, j) => <p key={j}><Annotated text={t} show={ann && course.id === 'ko'} /></p>)}
+      {b.body.map((t, j) => { const steps = numbered(t); return steps ? <ol key={j} className="intro-steps">{steps.map((x, n) => <li key={n}><Annotated text={x} show={ann && course.id === 'ko'} /></li>)}</ol> : <p key={j}><Annotated text={t} show={ann && course.id === 'ko'} /></p>; })}
     </section>
   ));
   const annToggle = (
@@ -252,10 +254,10 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   return (
     <div className="lang-intro">
       <section className="card">
-        <p className="eyebrow">{L('Dars')} {idx + 1} · 2 × 4 {L('daq')}</p>
+        <p className="eyebrow">{L('Dars {0}', [idx + 1])} · 8 {L('daq')}</p>
         <h2>{lesson.titleUz}</h2>
         <p className="canDo"><Check size={18} aria-hidden="true" /> {L('Dars oxirida')}: {lesson.canDoUz}</p>
-        {learned ? start : <p className="muted intro-hint">{L('Avval pastdagi qisqa tushuntirishni o‘qing (1–2 daqiqa), so‘ng mashqni boshlang.')}</p>}
+        {learned && start}
       </section>
       {lesson.blocks.length > 0 && course.id === 'ko' && annToggle}
       {learned ? <details className="intro-details"><summary>{L('Tushuntirishni qayta ko‘rish')}</summary>{explain}</details> : explain}

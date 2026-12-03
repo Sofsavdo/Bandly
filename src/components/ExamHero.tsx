@@ -62,7 +62,7 @@ export function ExamHero() {
   return (
     <section className="exam-hero">
       <div className="eh-main">
-        <span className="eh-eye"><Target size={15} /> {L('Maqsad:')} {targetLabel}</span>
+        <span className="eh-eye"><Target size={15} /> {L('Maqsad: {0}', [targetLabel])}</span>
         {days !== null && days > 0
           ? <p className="eh-days"><b>{days}</b> {L('kun qoldi')}</p>
           : <a className="eh-set" href="#/start"><CalendarDays size={16} /> {days !== null ? L('Imtihon sanasi o‘tdi — yangisini belgilang') : L('Imtihon sanasini belgilang')}</a>}

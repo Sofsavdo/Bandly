@@ -10,7 +10,7 @@ interface M { id: number; nickname: string; level: string | null; streak: number
 async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
   const r = await fetch(`/api/groups${path}`, { method, headers: { 'x-token': getAccount()?.token ?? '', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j as { error?: string }).error ?? L('Xato {0}', [r.status]));
+  if (!r.ok) throw Object.assign(new Error((j as { error?: string }).error ?? L('Xato {0}', [r.status])), { status: r.status });
   return j as T;
 }
 const ago = (t: number | null) => { if (!t) return '—'; const d = Math.floor((Date.now() - t) / 86_400_000); return d <= 0 ? L('bugun') : L('{0} kun oldin', [d]); };
@@ -20,10 +20,18 @@ export default function Groups() {
   const [open, setOpen] = useState<{ id: number; name: string; code: string; members: M[] } | null>(null);
   const [name, setName] = useState('');
   const [msg, setMsg] = useState('');
-  const load = useCallback(async () => { try { setGroups((await api<{ groups: G[] }>('GET', '')).groups); } catch (e) { setMsg((e as Error).message); } }, []);
+  const [denied, setDenied] = useState(false);
+  const load = useCallback(async () => { try { setGroups((await api<{ groups: G[] }>('GET', '')).groups); } catch (e) { if ((e as { status?: number }).status === 403) setDenied(true); else setMsg((e as Error).message); } }, []);
   useEffect(() => { void load(); }, [load]);
   const view = async (id: number) => { try { setOpen(await api('GET', `/${id}`)); } catch (e) { setMsg((e as Error).message); } };
 
+  // O'qituvchi bo'lmaganlarga ishlamaydigan forma ko'rsatilmaydi
+  if (denied) return (
+    <section className="card page-head t-mint">
+      <h2 style={{ margin: 0 }}><Users size={22} style={{ verticalAlign: -3 }} /> {L('Guruhlarim')}</h2>
+      <p style={{ margin: '6px 0 0' }}>{L('Bu sahifa o‘qituvchilar uchun.')}</p>
+    </section>
+  );
   if (open) return (
     <div>
       <button className="btn sm" onClick={() => { setOpen(null); void load(); }}><ArrowLeft size={14} /> {L('Guruhlar')}</button>

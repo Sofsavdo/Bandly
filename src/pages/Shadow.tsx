@@ -1,3 +1,4 @@
+import { Rich } from '../components/Accent';
 import { ArrowLeft, CheckCircle2, Circle, Clapperboard, Ear, Headphones, Mic, PenLine, Play, Repeat, Square, Subtitles, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { scenes, type Scene } from '../content/scenes';
@@ -165,7 +166,7 @@ function Shadow({ sc, onDone }: { sc: Scene; onDone: (pct: number) => void }) {
         {!rec.textMode && (rec.busy ? <button className="btn primary" onClick={rec.finish}><Square size={14} />  {L('Tugatdim')}</button> : <button className="btn primary" onClick={() => { pl.stop(); void rec.listen().then((t) => { if (t !== null) judge(t); }); }}><Mic size={15} />  {L('Takrorlang')}</button>)}
       </div>
       {rec.textMode && <div className="row" style={{ marginTop: 8 }}><input type="text" style={{ flex: 1, minWidth: 220 }} value={rec.text} placeholder={L('Eshitganingizni yozing...')} onChange={(e) => rec.setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && rec.text.trim()) judge(rec.text); }} /><button className="btn" disabled={!rec.text.trim()} onClick={() => judge(rec.text)}>{L('Tekshirish')}</button></div>}
-      {rec.busy && <p className="evidence">{L('Eshityapman…')} {rec.live}</p>}
+      {rec.busy && <p className="evidence">{L('Eshityapman… {0}', [rec.live])}</p>}
       {rec.err && <p className="notice">{rec.err}</p>}
       {res && (<><Result pct={res.pct} extra={res.missing.length ? L('Tushib qolgan/xato: {0}', [res.missing.join(', ')]) : L('Hamma so‘z to‘g‘ri!')} /><div className="fb-block"><small>{L('Siz aytdingiz')}</small><DiffView a={res} /></div></>)}
       <div className="row" style={{ marginTop: 10 }}>
@@ -208,14 +209,14 @@ function Retell({ sc, onDone }: { sc: Scene; onDone: (pct: number) => void }) {
       <div className="row"><button className="btn" onClick={() => void pl.all(sc.lines.map((l) => l.text), 1)}><Play size={15} />  {L('Tinglash')}</button><button className="btn" onClick={pl.stop}><Square size={14} />  {L('To‘xtatish')}</button><button className="btn sm" onClick={() => rec.setTextMode(!rec.textMode)}>{rec.textMode ? L('Mikrofon bilan') : L('Yozib aytish')}</button></div>
       {!rec.textMode ? (rec.busy ? <button className="btn primary" onClick={rec.finish}><Square size={14} />  {L('Tugatdim')}</button> : <button className="btn primary" disabled={!!res} onClick={() => { pl.stop(); void rec.listen(60_000, 3500).then((t) => { if (t !== null) submit(t); }); }}><Mic size={15} />  {L('Gapiring')}</button>)
         : <><textarea className="answer" rows={4} value={rec.text} disabled={!!res} placeholder={L('Sahnani o‘z so‘zlaringiz bilan qayta aytib bering (inglizcha)...')} onChange={(e) => rec.setText(e.target.value)} />{!res && <button className="btn primary" disabled={rec.text.trim().split(/\s+/).length < 5} onClick={() => submit(rec.text)}>{L('Tekshirish')}</button>}</>}
-      {rec.busy && <p className="evidence">{L('Eshityapman…')} {rec.live}</p>}
+      {rec.busy && <p className="evidence">{L('Eshityapman… {0}', [rec.live])}</p>}
       {rec.err && <p className="notice">{rec.err}</p>}
       {res && (
         <>
           <Result pct={res.pct} extra={`${res.hit.filter(Boolean).length} / ${sc.retell.points.length} g‘oya tilga olindi`} />
           {sc.retell.points.map((p, k) => <div key={p.label} className={`check ${res.hit[k] ? 'ok' : 'no'}`}>{res.hit[k] ? <CheckCircle2 size={18} /> : <Circle size={18} />}<div><b>{p.label}</b></div></div>)}
           <div className="fb-block up"><small>{L('Namuna (Senior Examiner varianti)')}</small><p>{sc.retell.model}</p></div>
-          <p className="fb-line">{L('Siz aytgan:')} {rec.text}</p>
+          <p className="fb-line">{L('Siz aytgan: {0}', [rec.text])}</p>
         </>
       )}
     </div>
@@ -266,7 +267,7 @@ export default function ShadowHub({ id }: { id?: string }) {
       <div className="card">
         <span className="eyebrow"><Clapperboard size={15} />  {L('Eshit va takrorla')}</span>
         <h2 style={{ margin: '4px 0' }}>{L('Senior Examiner studiyasi')}</h2>
-        <p>{L('Eng tez natija beradigan zamonaviy usullar bir joyda:')} <b>{L('subtitrli sahnalar, shadowing, dictant, bo‘shliqlarni to‘ldirish va eshitganini qayta aytish')}</b>{L('. Sahnalar film dialogi, podkast, akademik ma’ruza va hujjatli film uslubida yozilgan (original matnlar, ikki xil ovozda).')}</p>
+        <p><Rich text={L('Bir joyda: *subtitrli sahnalar, shadowing, diktant, bo‘shliqni to‘ldirish va qayta aytish*.')} /></p>
         <ol className="pay-steps"><li>{L('Subtitr bilan tinglang, so‘ng subtitrsiz.')}</li><li>{L('Gapni eshitib, aynan shu ritm bilan takrorlang (shadowing).')}</li><li>{L('Eshitganingizni yozing, keyin sahnani o‘z so‘zingiz bilan aytib bering.')}</li></ol>
         <p className="evidence">{L('Darajangizga mos sahnadan boshlang. Ovoz saqlanmaydi.')}</p>
       </div>

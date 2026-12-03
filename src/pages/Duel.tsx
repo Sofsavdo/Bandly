@@ -144,7 +144,7 @@ export function DuelRoom({ code }: { code: string }) {
         <div className="card hero">
           <div>
             <h2 style={{ margin: 0 }}>{host ? L('{0} sizni duelga chaqirdi!', [host.nickname]) : `${L('Duel')} ${info.code}`}</h2>
-            <p style={{ margin: '4px 0' }}>{L('10 ta so‘z, har biriga')} {SECONDS}  {L('soniya. Tez va to‘g‘ri javob ko‘proq ball beradi.')}</p>
+            <p style={{ margin: '4px 0' }}>{L('10 ta so‘z, har biriga {0} soniya. Tez va to‘g‘ri javob ko‘proq ball beradi.', [SECONDS])}</p>
             {info.expired && <span className="badge">{L('Muddati tugagan')}</span>}
           </div>
         </div>
@@ -159,8 +159,8 @@ export function DuelRoom({ code }: { code: string }) {
     <div>
       <div className="card hero">
         <div>
-          <h2 style={{ margin: 0 }}>{L('Duel')} {info.code}</h2>
-          <p style={{ margin: '4px 0' }}>{L('10 ta so‘z, har biriga')} {SECONDS}  {L('soniya. Tez va to‘g‘ri javob ko‘proq ball beradi.')}</p>
+          <h2 style={{ margin: 0 }}>{L('Duel {0}', [info.code])}</h2>
+          <p style={{ margin: '4px 0' }}>{L('10 ta so‘z, har biriga {0} soniya. Tez va to‘g‘ri javob ko‘proq ball beradi.', [SECONDS])}</p>
           {info.expired ? <span className="badge">{L('Muddati tugagan')}</span> : info.iFinished ? <span className="badge on">{L('Siz o‘ynadingiz')}</span> :
             info.full && !info.players.some((p) => p.me) ? <span className="badge">{L('Duel to‘lgan')}</span> :
               <button className="btn primary" onClick={() => setPlaying(true)}>{L('O‘ynash')}</button>}

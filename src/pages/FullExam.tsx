@@ -131,7 +131,7 @@ export default function FullExam() {
             <div className="score">{overall.toFixed(1)}</div>
             <p className="lead">{L('Umumiy band')}</p>
             {all && p.level && <p className="evidence">{L('Darajangiz shu natija bo‘yicha yangilandi: {0}', [p.level])}</p>}
-            {p.baselineBand !== null && <p>{overall > p.baselineBand ? <b className="ok">{L('Boshlang‘ich')} {p.baselineBand.toFixed(1)}  {L('dan +')}{(overall - p.baselineBand).toFixed(1)}  {L('yuqori.')}</b> : overall === p.baselineBand ? L('Boshlang‘ich natijangiz bilan teng.') : L('Boshlang‘ich bahodan past: yana mashq kerak.')}</p>}
+            {p.baselineBand !== null && <p>{overall > p.baselineBand ? <b className="ok">{L('Boshlang‘ich {0} dan +{1} yuqori.', [p.baselineBand.toFixed(1), (overall - p.baselineBand).toFixed(1)])}</b> : overall === p.baselineBand ? L('Boshlang‘ich natijangiz bilan teng.') : L('Boshlang‘ich bahodan past: yana mashq kerak.')}</p>}
           </div>
         </div>
       )}

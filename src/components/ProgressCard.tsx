@@ -1,3 +1,4 @@
+import { Rich } from './Accent';
 import { Clock, Target, TrendingUp } from 'lucide-react';
 import { gain, lastDays, skillBands, studyPlan } from '../lib/progress';
 import { loadResults } from '../lib/storage';
@@ -41,9 +42,9 @@ export function ProgressCard() {
         ))}
       </div>
       <div className="plan-note">
-        <p><Target size={15} style={{ verticalAlign: -2 }} />  {L('Maqsadgacha')} <b>{plan.hours}  {L('soat')}</b>  {L('mashq.')} {p.examDate && plan.daysLeft !== null ? <>{L('Imtihongacha')} <b>{plan.daysLeft}  {L('kun')}</b>{L(': kuniga')} <b>~{plan.minutesPerDay}  {L('daqiqa')}</b>.</> : <>{L('Kuniga')} <b>{plan.minutesPerDay}  {L('daqiqa')}</b>  {L('bilan ~')}<b>{plan.weeksNeeded}  {L('hafta')}</b>.</>}</p>
+        <p><Target size={15} style={{ verticalAlign: -2 }} />  <Rich text={L('Maqsadgacha *{0} soat* mashq.', [plan.hours])} /> {p.examDate && plan.daysLeft !== null ? <Rich text={L('Imtihongacha *{0} kun*: kuniga *~{1} daqiqa*.', [plan.daysLeft, plan.minutesPerDay])} /> : <Rich text={L('Kuniga *{0} daqiqa* bilan *~{1} hafta*.', [plan.minutesPerDay, plan.weeksNeeded])} />}</p>
         {!plan.realistic && <p className="warn">{L('Muddat qisqa — maqsad yoki sanani o‘zgartiring.')}</p>}
-        {plan.hours > 0 && <p><Clock size={15} style={{ verticalAlign: -2 }} />  {L('Birinchi navbatda:')} <b>{plan.focus.map((k) => SKILL[k]).join(' → ')}</b>  {L('(eng pasti birinchi).')}</p>}
+        {plan.hours > 0 && <p><Clock size={15} style={{ verticalAlign: -2 }} />  <Rich text={L('Birinchi navbatda: *{0}* (eng pasti birinchi).', [plan.focus.map((k) => SKILL[k]).join(' → ')])} /></p>}
       </div>
       <div className="spark" aria-label={L('Oxirgi 14 kun faolligi')}>
         {days.map((d) => <i key={d.day} title={`${d.day}: ${d.xp} XP`} style={{ height: `${Math.max(6, (d.xp / max) * 44)}px`, opacity: d.xp ? 1 : 0.25 }} />)}

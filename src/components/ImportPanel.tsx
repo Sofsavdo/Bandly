@@ -47,7 +47,7 @@ export function ImportPanel({ unit, onClose, onDone }: { unit: { id: string; lev
     <>
       <div className="drawer-back" style={{ zIndex: 70 }} onClick={onClose} />
       <div className="modal card import-panel" role="dialog" aria-modal="true" aria-labelledby="imp-title">
-        <div className="studio-row"><h3 id="imp-title" style={{ margin: 0 }}><Sparkles size={18} />  {L('Fayldan import ·')} {unit.level} · {unit.titleUz}</h3><button className="icon-btn" aria-label={L('Yopish')} onClick={onClose}><X size={18} /></button></div>
+        <div className="studio-row"><h3 id="imp-title" style={{ margin: 0 }}><Sparkles size={18} />  {L('Fayldan import · {0}', [unit.level])} · {unit.titleUz}</h3><button className="icon-btn" aria-label={L('Yopish')} onClick={onClose}><X size={18} /></button></div>
         {created ? (
           <div>
             <p className="ok">{created.length}  {L('ta dars qoralama sifatida yaratildi. Ularni ko‘rib chiqing, kerak bo‘lsa tahrirlang va e’lon qiling.')}</p>
