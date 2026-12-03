@@ -261,3 +261,5 @@
 .unlock-way .small { font-size: 13px; }
 .pro-tag.a1 { background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand); }
 .intro-steps { margin: 0 0 10px; padding-left: 22px; display: grid; gap: 6px; } .intro-steps li { line-height: 1.5; }
+/* Daraja sarlavhasi (A1, A2, B1): xaritada har daraja boshida */
+.lang-level-h { margin: 18px 4px 2px; font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; color: var(--muted, #5b6075); }

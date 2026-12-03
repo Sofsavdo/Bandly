@@ -184,6 +184,19 @@ import { UNIT40 as DE_U40 } from './de/unit40';
 import { UNIT39 as DE_U39 } from './de/unit39';
 import { UNIT38 as DE_U38 } from './de/unit38';
 import { READ2 as DE_R2 } from './de/reading2';
+import { UNIT41 as DE_U41 } from './de/unit41';
+import { UNIT42 as DE_U42 } from './de/unit42';
+import { UNIT43 as DE_U43 } from './de/unit43';
+import { UNIT44 as DE_U44 } from './de/unit44';
+import { UNIT45 as DE_U45 } from './de/unit45';
+import { UNIT46 as DE_U46 } from './de/unit46';
+import { UNIT47 as DE_U47 } from './de/unit47';
+import { UNIT48 as DE_U48 } from './de/unit48';
+import { UNIT49 as DE_U49 } from './de/unit49';
+import { UNIT50 as DE_U50 } from './de/unit50';
+import { UNIT51 as DE_U51 } from './de/unit51';
+import { UNIT52 as DE_U52 } from './de/unit52';
+import { READ3 as DE_R3 } from './de/reading3';
 import { KASB_PFLEGE } from './de/kasb1';
 import { KASB_BAU } from './de/kasb2';
 import { KASB_FAHRER } from './de/kasb3';
@@ -194,7 +207,7 @@ const withTrPics = (m: LangModule): LangModule => ({ ...m, lessons: m.lessons.ma
 const withPics = (m: LangModule): LangModule => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, cards: l.cards.map((c) => (PICS[c.tx] && c.kind !== 'letter' ? { ...c, pic: PICS[c.tx]! } : c)) })) });
 export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'live', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8, UNIT26, UNIT27, UNIT28, UNIT29, UNIT34, UNIT37, UNIT38, UNIT39, UNIT40, UNIT46, UNIT47, READ0].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12, UNIT13, UNIT14, UNIT15, UNIT16, UNIT17, UNIT18, UNIT19, UNIT20].map((m) => ({ ...m, level: 'A2' as const })), ...[UNIT21, UNIT22, UNIT23, UNIT24, UNIT25, UNIT30, UNIT31, UNIT32, UNIT33, UNIT35, UNIT36, UNIT41, UNIT42, UNIT43, UNIT44, UNIT45, UNIT48, UNIT49, UNIT50, UNIT51, READ1].map((m) => ({ ...m, level: 'A2' as const }))].map(withPics), voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
 /** Nemis tili: voices — ona tilida so'zlashuvchi ovozlar (Ela, Jonas Berger). */
-export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'Deutsch', status: 'live', modules: [...[SOUNDS, DE_U1, DE_U2, DE_U3, DE_U4, DE_U5, DE_U6, DE_U7, DE_U8, DE_U9, DE_U10, DE_U11, DE_U12, DE_U13, DE_U14, DE_U15, DE_U16, DE_U17, DE_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[DE_U19, DE_U20, DE_U21, DE_U22, DE_U23, DE_U24, DE_U25, DE_U26, DE_U27, DE_U28, DE_U29, DE_U30, DE_U31, DE_U32, DE_U33, DE_U34, DE_U35, DE_U36, DE_U37, DE_U38, DE_U39, DE_U40, DE_R2, KASB_BAU, KASB_FAHRER, KASB_GASTRO, KASB_PFLEGE].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'SJJe86Va82zRzg6zi2dX', b: 'K8bIZwDsGMHreGKTIVHN' } };
+export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'Deutsch', status: 'live', modules: [...[SOUNDS, DE_U1, DE_U2, DE_U3, DE_U4, DE_U5, DE_U6, DE_U7, DE_U8, DE_U9, DE_U10, DE_U11, DE_U12, DE_U13, DE_U14, DE_U15, DE_U16, DE_U17, DE_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[DE_U19, DE_U20, DE_U21, DE_U22, DE_U23, DE_U24, DE_U25, DE_U26, DE_U27, DE_U28, DE_U29, DE_U30, DE_U31, DE_U32, DE_U33, DE_U34, DE_U35, DE_U36, DE_U37, DE_U38, DE_U39, DE_U40, DE_R2].map((m) => ({ ...m, level: 'A2' as const })), ...[DE_U41, DE_U42, DE_U43, DE_U44, DE_U45, DE_U46, DE_U47, DE_U48, DE_U49, DE_U50, DE_U51, DE_U52, DE_R3].map((m) => ({ ...m, level: 'B1' as const })), ...[KASB_BAU, KASB_FAHRER, KASB_GASTRO, KASB_PFLEGE].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'SJJe86Va82zRzg6zi2dX', b: 'K8bIZwDsGMHreGKTIVHN' } };
 /** Rus tili (ichki ko'rik): erkin gapirish va tushunish; voices — ona tilida so'zlashuvchi ovozlar (Marina, Oleg). */
 /** Sarlavhalarda urg'u belgisi (U+0301) sarlavha shriftida harfdan siljib chiqadi — nomlardan olib tashlanadi; kartalar va tushuntirishlarda qoladi. */
 const plainTitles = (m: LangModule): LangModule => ({ ...m, titleUz: m.titleUz.replace(/\u0301/g, ''), lessons: m.lessons.map((l) => ({ ...l, titleUz: l.titleUz.replace(/\u0301/g, '') })) });
