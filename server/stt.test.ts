@@ -78,7 +78,7 @@ console.log('stt: OK');
   const r7r = await transcribeLearner({ ...base, fetchImpl: mk({ rus: { text: 'Привет', lp: -0.02 } }, c7r) }, audio, 'audio/wav', 'uzb', 'ru');
   assert.deepEqual(c7r, ['rus'], 'bitta so‘rov, rus tili majburiy'); assert.equal(r7r.text, 'Привет');
   const { expectOf } = await import('./stt');
-  assert.equal(expectOf('ru'), 'ru'); assert.equal(expectOf('de'), 'de'); assert.equal(expectOf('ko'), 'ko'); assert.equal(expectOf('en'), 'en'); assert.equal(expectOf('xx'), 'any'); assert.equal(expectOf(undefined), 'any');
+  assert.equal(expectOf('ru'), 'ru'); assert.equal(expectOf('de'), 'de'); assert.equal(expectOf('ko'), 'ko'); assert.equal(expectOf('tr'), 'tr'); assert.equal(expectOf('en'), 'en'); assert.equal(expectOf('xx'), 'any'); assert.equal(expectOf(undefined), 'any');
   // 7) Moslashuvchan tartib: o'quvchi inglizcha gapirayotgan bo'lsa avval inglizcha — ishonchli bo'lsa BITTA so'rov
   const c8: (string | null)[] = [];
   const r8 = await transcribeLearner({ ...base, fetchImpl: mk({ eng: { text: 'I went to the market', lp: -0.04 } }, c8) }, audio, 'audio/wav', 'uzb', 'en-first');

@@ -1113,19 +1113,19 @@ try {
     await c.ctx.close();
   });
 
-  await step('TR-1. Turk kursi (Beta, ovozsiz): hub’da ochiq; xaritada «ovoz tez orada»; alifbo darsi → mashqlar (ç ğ ı ö ş ü tugmalari) → natija; eshitish savoli, tinglash tugmasi va audio so‘rovi yo‘q', async () => {
+  await step('TR-1. Turk kursi (Beta, ovozli): hub’da ochiq; alifbo darsi → mashqlar (ç ğ ı ö ş ü tugmalari) → natija; tinglash tugmasi bor, audio fayllar 404 emas', async () => {
     const c = await uaPage(UA.android);
-    const audio: string[] = []; c.p.on('request', (r) => { if (r.url().includes('/audio/tr/')) audio.push(r.url()); });
+    const audio: string[] = [], audioBad: string[] = []; c.p.on('response', (r) => { if (r.url().includes('/audio/tr/')) { audio.push(r.url()); if (r.status() >= 400) audioBad.push(`${r.status()} ${r.url()}`); } });
     await c.p.goto(`${base}/#/til`); await c.p.getByRole('heading', { name: /Turk tili/ }).first().waitFor({ timeout: 10000 });
-    assert.match(await c.p.locator('section[aria-labelledby="tr-t"]').innerText(), /Alifbodan · \d+ ta dars · ovoz tez orada/);
+    assert.match(await c.p.locator('section[aria-labelledby="tr-t"]').innerText(), /Alifbodan · \d+ ta dars/);
+    assert.doesNotMatch(await c.p.locator('section[aria-labelledby="tr-t"]').innerText(), /ovoz tez orada/);
     await c.p.locator('section[aria-labelledby="tr-t"]').getByRole('button', { name: /Boshlash/ }).click(); await c.p.waitForURL(/#\/til\/tr$/);
     await c.p.getByText('Turk alifbosi va o‘qish').first().waitFor({ timeout: 10000 });
-    await c.p.locator('.silent-note').waitFor({ timeout: 5000 });
+    assert.equal(await c.p.locator('.silent-note').count(), 0, '«ovoz qo‘shilmagan» yozuvi yo‘q');
     await c.p.goto(`${base}/#/til/tr/tr.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().click();
-    let typed = 0, guard = 0, talk = 0;
+    let typed = 0, guard = 0, talk = 0, listenBtn = 0;
     while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
-      assert.equal(await c.p.locator('.ex .speak-btn, .fb .speak-btn, .ex-talk .speak-btn').count(), 0, 'ovozsiz kursda tinglash tugmasi yo‘q');
-      if (await c.p.locator('.ex-q').count()) assert.doesNotMatch(await c.p.locator('.ex-q').first().innerText(), /Nimani eshitdingiz|Eshiting/, 'eshitish savoli yo‘q');
+      listenBtn += await c.p.locator('.ex .speak-btn, .fb .speak-btn').count();
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
@@ -1155,7 +1155,8 @@ try {
     }
     await c.p.locator('.lang-done').waitFor({ timeout: 5000 });
     assert.ok(typed >= 1, 'turkcha yozish mashqi bor'); assert.ok(talk >= 1, 'suhbat (missiya) matn bilan ishlaydi');
-    assert.deepEqual(audio, [], 'ovozsiz kurs audio so‘ramaydi (404 shovqini yo‘q)');
+    assert.ok(listenBtn > 0, 'tinglash tugmalari bor');
+    assert.ok(audio.length > 0, 'turkcha audio yuklandi'); assert.deepEqual(audioBad, [], 'audio fayllar topildi (404 yo‘q)');
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { tr?: { done: Record<string, unknown> } };
     assert.ok(saved.tr?.done['tr.a1'], 'dars o‘tilgan deb saqlandi');
     await c.ctx.close();
