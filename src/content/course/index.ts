@@ -51,6 +51,18 @@ import { UNIT48 } from './ko/unit48';
 import { UNIT49 } from './ko/unit49';
 import { UNIT50 } from './ko/unit50';
 import { UNIT51 } from './ko/unit51';
+import { UNIT52 as KO_U52 } from './ko/unit52';
+import { UNIT53 as KO_U53 } from './ko/unit53';
+import { UNIT54 as KO_U54 } from './ko/unit54';
+import { UNIT55 as KO_U55 } from './ko/unit55';
+import { UNIT56 as KO_U56 } from './ko/unit56';
+import { UNIT57 as KO_U57 } from './ko/unit57';
+import { UNIT58 as KO_U58 } from './ko/unit58';
+import { UNIT59 as KO_U59 } from './ko/unit59';
+import { UNIT60 as KO_U60 } from './ko/unit60';
+import { UNIT61 as KO_U61 } from './ko/unit61';
+import { UNIT62 as KO_U62 } from './ko/unit62';
+import { READ2 as KO_R2 } from './ko/reading2';
 import { READ1 } from './ko/reading1';
 import { READ0 } from './ko/reading0';
 import { PICS } from './ko/pics';
@@ -205,7 +217,7 @@ import { KASB_GASTRO } from './de/kasb4';
 /** Turkcha so'zlarga rasm (koreys rasmlari to'plamidan). */
 const withTrPics = (m: LangModule): LangModule => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, cards: l.cards.map((c) => (TR_PICS[c.tx] && c.kind === 'word' ? { ...c, pic: TR_PICS[c.tx]! } : c)) })) });
 const withPics = (m: LangModule): LangModule => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, cards: l.cards.map((c) => (PICS[c.tx] && c.kind !== 'letter' ? { ...c, pic: PICS[c.tx]! } : c)) })) });
-export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'live', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8, UNIT26, UNIT27, UNIT28, UNIT29, UNIT34, UNIT37, UNIT38, UNIT39, UNIT40, UNIT46, UNIT47, READ0].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12, UNIT13, UNIT14, UNIT15, UNIT16, UNIT17, UNIT18, UNIT19, UNIT20].map((m) => ({ ...m, level: 'A2' as const })), ...[UNIT21, UNIT22, UNIT23, UNIT24, UNIT25, UNIT30, UNIT31, UNIT32, UNIT33, UNIT35, UNIT36, UNIT41, UNIT42, UNIT43, UNIT44, UNIT45, UNIT48, UNIT49, UNIT50, UNIT51, READ1].map((m) => ({ ...m, level: 'A2' as const }))].map(withPics), voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
+export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'live', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8, UNIT26, UNIT27, UNIT28, UNIT29, UNIT34, UNIT37, UNIT38, UNIT39, UNIT40, UNIT46, UNIT47, READ0].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12, UNIT13, UNIT14, UNIT15, UNIT16, UNIT17, UNIT18, UNIT19, UNIT20].map((m) => ({ ...m, level: 'A2' as const })), ...[UNIT21, UNIT22, UNIT23, UNIT24, UNIT25, UNIT30, UNIT31, UNIT32, UNIT33, UNIT35, UNIT36, UNIT41, UNIT42, UNIT43, UNIT44, UNIT45, UNIT48, UNIT49, UNIT50, UNIT51, READ1].map((m) => ({ ...m, level: 'A2' as const })), ...[KO_U52, KO_U53, KO_U54, KO_U55, KO_U56, KO_U57, KO_U58, KO_U59, KO_U60, KO_U61, KO_U62, KO_R2].map((m) => ({ ...m, level: 'B1' as const }))].map(withPics), voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
 /** Nemis tili: voices — ona tilida so'zlashuvchi ovozlar (Ela, Jonas Berger). */
 export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'Deutsch', status: 'live', modules: [...[SOUNDS, DE_U1, DE_U2, DE_U3, DE_U4, DE_U5, DE_U6, DE_U7, DE_U8, DE_U9, DE_U10, DE_U11, DE_U12, DE_U13, DE_U14, DE_U15, DE_U16, DE_U17, DE_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[DE_U19, DE_U20, DE_U21, DE_U22, DE_U23, DE_U24, DE_U25, DE_U26, DE_U27, DE_U28, DE_U29, DE_U30, DE_U31, DE_U32, DE_U33, DE_U34, DE_U35, DE_U36, DE_U37, DE_U38, DE_U39, DE_U40, DE_R2].map((m) => ({ ...m, level: 'A2' as const })), ...[DE_U41, DE_U42, DE_U43, DE_U44, DE_U45, DE_U46, DE_U47, DE_U48, DE_U49, DE_U50, DE_U51, DE_U52, DE_R3].map((m) => ({ ...m, level: 'B1' as const })), ...[KASB_BAU, KASB_FAHRER, KASB_GASTRO, KASB_PFLEGE].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: 'SJJe86Va82zRzg6zi2dX', b: 'K8bIZwDsGMHreGKTIVHN' } };
 /** Rus tili (ichki ko'rik): erkin gapirish va tushunish; voices — ona tilida so'zlashuvchi ovozlar (Marina, Oleg). */

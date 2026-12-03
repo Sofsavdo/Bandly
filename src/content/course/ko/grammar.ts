@@ -1,5 +1,5 @@
 // Grammatika ma'lumotnomasi: har qolip — qisqa formula, bitta misol (kursdagi audio bor matn) va dars havolasi.
-export interface GrammarPoint { id: string; level: 'A1' | 'A2'; titleUz: string; formulaUz: string; ex: string; exUz: string; lesson: string }
+export interface GrammarPoint { id: string; level: 'A1' | 'A2' | 'B1'; titleUz: string; formulaUz: string; ex: string; exUz: string; lesson: string }
 
 export const GRAMMAR: GrammarPoint[] = [
   { id: 'g-imnida', level: 'A1', titleUz: 'Rasmiy shakl: -입니다 / -입니까?', formulaUz: 'ot + 입니다 = “…man / …dir”; savol: ot + 입니까?', ex: '저는 학생입니다', exUz: 'Men talabaman.', lesson: 'ko.u1l2' },
@@ -70,4 +70,23 @@ export const GRAMMAR: GrammarPoint[] = [
   { id: 'g-aseo2', level: 'A2', titleUz: 'Sabab: -아/어서', formulaUz: '아프다 → 아파서; keyin buyruq kelmaydi', ex: '아파서 병원에 갔어요', exUz: 'Og‘riganim uchun kasalxonaga bordim.', lesson: 'ko.u35l1' },
   { id: 'g-neun-ge', level: 'A2', titleUz: 'Maslahat: -는 게 좋아요', formulaUz: 'fe’l + -는 게 좋아요 = “…gan yaxshi”', ex: '병원에 가는 게 좋아요', exUz: 'Kasalxonaga borgan yaxshi.', lesson: 'ko.u35l2' },
   { id: 'g-ji-dwae', level: 'A2', titleUz: 'O‘tgan vaqt: -(으)ㄴ 지 … 됐어요', formulaUz: '“…ganiga … bo‘ldi”', ex: '한국에 온 지 이 년 됐어요', exUz: 'Koreyaga kelganimga ikki yil bo‘ldi.', lesson: 'ko.u35l3' },
+  { id: 'g-gi-ttaemune', level: 'B1', titleUz: 'Sabab: -기 때문에', formulaUz: 'fe’l/sifat + -기 때문에 = “…gani uchun” (rasmiyroq)', ex: '비가 오기 때문에 못 가요', exUz: 'Yomg‘ir yog‘ayotgani uchun bora olmayman.', lesson: 'ko.u52l1' },
+  { id: 'g-ttaemune', level: 'B1', titleUz: 'Sabab: ot + 때문에', formulaUz: 'ot + 때문에 = “… tufayli”', ex: '눈 때문에 길이 막혀요', exUz: 'Qor tufayli yo‘l tiqilgan.', lesson: 'ko.u52l2' },
+  { id: 'g-dongan', level: 'B1', titleUz: 'Davomiylik: … 동안', formulaUz: 'vaqt + 동안 = “… davomida”', ex: '삼 년 동안 공장에서 일했어요', exUz: 'Uch yil davomida zavodda ishladim.', lesson: 'ko.u53l1' },
+  { id: 'g-myeonseo', level: 'B1', titleUz: 'Bir vaqtda: -(으)면서', formulaUz: 'fe’l + -(으)면서 = “…ib turib, …gan holda”', ex: '일하면서 공부해요', exUz: 'Ishlab turib o‘qiyman.', lesson: 'ko.u53l2' },
+  { id: 'g-jamaja', level: 'B1', titleUz: 'Darhol: -자마자', formulaUz: 'fe’l + -자마자 = “…ishi bilanoq”', ex: '집에 도착하자마자 잤어요', exUz: 'Uyga yetib kelishim bilanoq uxladim.', lesson: 'ko.u53l3' },
+  { id: 'g-dago', level: 'B1', titleUz: 'Ko‘chirma gap: -다고 해요', formulaUz: 'fe’l -ㄴ/는다고, sifat -다고, ot -(이)라고 해요 = “… deyapti”', ex: '민수 씨가 아프다고 해요', exUz: 'Minsu kasalman deyapti.', lesson: 'ko.u54l1' },
+  { id: 'g-nyago', level: 'B1', titleUz: 'Ko‘chirma savol: -냐고 해요', formulaUz: 'negiz + -냐고 해요/물어요 = “…mi deb so‘rayapti”', ex: '어디에 가냐고 물어요', exUz: 'Qayerga borasan deb so‘rayapti.', lesson: 'ko.u54l2' },
+  { id: 'g-jago', level: 'B1', titleUz: 'Ko‘chirma taklif/buyruq: -자고, -(으)라고', formulaUz: '-자고 해요 = “…aylik deyapti”, -(으)라고 해요 = “…gin deyapti”', ex: '같이 가자고 해요', exUz: 'Birga boraylik deyapti.', lesson: 'ko.u54l3' },
+  { id: 'g-geot-gata', level: 'B1', titleUz: 'Taxmin: -는 것 같아요', formulaUz: 'fe’l + -는 / -(으)ㄴ 것 같아요 = “…ga o‘xshaydi”', ex: '비가 오는 것 같아요', exUz: 'Yomg‘ir yog‘ayotganga o‘xshaydi.', lesson: 'ko.u55l1' },
+  { id: 'g-eojida', level: 'B1', titleUz: 'O‘zgarish: -아/어지다', formulaUz: 'sifat + -아/어졌어요 = “…lashdi”', ex: '날씨가 추워졌어요', exUz: 'Havo soviy boshladi.', lesson: 'ko.u56l1' },
+  { id: 'g-ge-hada', level: 'B1', titleUz: 'Undash: -게 하다', formulaUz: 'fe’l + -게 하다 = “…tirmoq”', ex: '사장님이 저에게 청소하게 했어요', exUz: 'Xo‘jayin menga tozalatdi.', lesson: 'ko.u56l3' },
+  { id: 'g-pyeon', level: 'B1', titleUz: 'Moyillik: -는 편이에요', formulaUz: 'fe’l + -는 편이에요, sifat + -(으)ㄴ 편이에요 = “odatda …roq”', ex: '저는 일찍 자는 편이에요', exUz: 'Men odatda ertaroq yotaman.', lesson: 'ko.u57l1' },
+  { id: 'g-gido', level: 'B1', titleUz: 'Qo‘shimcha: -기도 해요', formulaUz: 'fe’l + -기도 해요 = “… ham qilaman (ba’zan)”', ex: '주말에는 등산을 하기도 해요', exUz: 'Dam olish kunlari tog‘ga ham chiqaman.', lesson: 'ko.u57l2' },
+  { id: 'g-ppunman', level: 'B1', titleUz: 'Nafaqat: -(으)ㄹ 뿐만 아니라', formulaUz: 'fe’l/sifat + -(으)ㄹ 뿐만 아니라 = “nafaqat …, balki …”', ex: '이 식당은 맛있을 뿐만 아니라 싸요', exUz: 'Bu oshxona nafaqat mazali, balki arzon ham.', lesson: 'ko.u57l3' },
+  { id: 'g-wihaeseo', level: 'B1', titleUz: 'Maqsad: -기 위해서', formulaUz: 'fe’l + -기 위해서, ot + 을/를 위해서 = “… uchun”', ex: '돈을 벌기 위해서 한국에 왔어요', exUz: 'Pul topish uchun Koreyaga keldim.', lesson: 'ko.u58l1' },
+  { id: 'g-dorok', level: 'B1', titleUz: 'Natija uchun: -도록', formulaUz: 'fe’l + -도록 = “…sin deb, …maslik uchun”', ex: '늦지 않도록 일찍 출발하세요', exUz: 'Kechikmaslik uchun erta yo‘lga chiqing.', lesson: 'ko.u58l2' },
+  { id: 'g-sseumyeon', level: 'B1', titleUz: 'Istak: -았/었으면 좋겠어요', formulaUz: '“…sa yaxshi bo‘lardi / …sam edi”', ex: '빨리 고향에 갔으면 좋겠어요', exUz: 'Tezroq vatanimga borsam edi.', lesson: 'ko.u58l3' },
+  { id: 'g-saenggak', level: 'B1', titleUz: 'Fikr: -다고 생각해요', formulaUz: '-다고 생각해요 = “… deb o‘ylayman”', ex: '한국어가 중요하다고 생각해요', exUz: 'Koreys tili muhim deb o‘ylayman.', lesson: 'ko.u62l1' },
+  { id: 'g-gesseum', level: 'B1', titleUz: 'Bashorat (rasmiy): -겠습니다', formulaUz: 'negiz + -겠습니다 = “…adi (taxmin, yangilik tili)”', ex: '내일은 비가 오겠습니다', exUz: 'Ertaga yomg‘ir yog‘adi.', lesson: 'ko.u62l3' },
 ];
