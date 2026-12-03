@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT30: LangModule = {
-  id: 'ko.u30', titleUz: '31-unit: Qiyoslash', descUz: '“…dan ko‘ra”, “eng …”, “bir xil / boshqacha”: ikki narsani solishtirish.',
+  id: 'ko.u30', titleUz: '37-unit: Qiyoslash', descUz: '“…dan ko‘ra”, “eng …”, “bir xil / boshqacha”: ikki narsani solishtirish.',
   lessons: [
     mk({
       id: 'ko.u30l1', titleUz: '-보다 더: “…dan ko‘ra”', canDoUz: 'ikki narsani solishtira olasiz: 이 가방이 저 가방보다 더 커요', minutes: 9,

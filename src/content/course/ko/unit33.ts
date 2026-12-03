@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT33: LangModule = {
-  id: 'ko.u33', titleUz: '34-unit: Suhbat tuslari: -네요, -죠, -거든요', descUz: 'Tabiiy gapirish: “Voy, …ekan!”, “…-ku, to‘g‘rimi?”, “…chunki…” — koreyslar nutqidagi eng ko‘p ishlatiladigan oxirlar.',
+  id: 'ko.u33', titleUz: '40-unit: Suhbat tuslari: -네요, -죠, -거든요', descUz: 'Tabiiy gapirish: “Voy, …ekan!”, “…-ku, to‘g‘rimi?”, “…chunki…” — koreyslar nutqidagi eng ko‘p ishlatiladigan oxirlar.',
   lessons: [
     mk({
       id: 'ko.u33l1', titleUz: '-네요: “Voy, …ekan!”', canDoUz: 'ko‘rgan yoki bilib qolgan narsangizga munosabat bildira olasiz: 비가 오네요, 예쁘네요', minutes: 8,

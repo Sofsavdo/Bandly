@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT35: LangModule = {
-  id: 'ko.u35', titleUz: '35-unit: Sabab, maslahat va vaqt', descUz: '“…-gani uchun”, “…-gan yaxshi”, “…-ganimga … bo‘ldi”: sabab, maslahat va o‘tgan vaqtni aytish.',
+  id: 'ko.u35', titleUz: '41-unit: Sabab, maslahat va vaqt', descUz: '“…-gani uchun”, “…-gan yaxshi”, “…-ganimga … bo‘ldi”: sabab, maslahat va o‘tgan vaqtni aytish.',
   lessons: [
     mk({
       id: 'ko.u35l1', titleUz: '-아/어서: sabab', canDoUz: 'sababni aytasiz: 아파서 병원에 갔어요, 늦어서 죄송해요', minutes: 9,
@@ -19,7 +19,7 @@ export const UNIT35: LangModule = {
     mk({
       id: 'ko.u35l2', titleUz: '-는 게 좋아요: maslahat', canDoUz: 'maslahat bera olasiz: 일찍 자는 게 좋아요, 병원에 가는 게 좋아요', minutes: 9,
       blocks: [
-        { title: 'Fe’l + -는 게 좋아요', body: ['-는 게 좋아요 — «…gan yaxshi» (maslahat). Fe’l negiziga -는 게 qo‘shiladi, so‘ng 좋아요: 가다 → 가는 게 좋아요 (borgan yaxshi), 쉬다 → 쉬는 게 좋아요 (dam olgan yaxshi).', 'Inkor maslahat: -지 않는 게 좋아요: 늦게 자지 않는 게 좋아요 — «kech yotmagan yaxshi». Qat’iyroq: -아/어야 해요 (kerak, 15-unit).'],
+        { title: 'Fe’l + -는 게 좋아요', body: ['-는 게 좋아요 — «…gan yaxshi» (maslahat). Fe’l negiziga -는 게 qo‘shiladi, so‘ng 좋아요: 가다 → 가는 게 좋아요 (borgan yaxshi), 쉬다 → 쉬는 게 좋아요 (dam olgan yaxshi).', 'Inkor maslahat: -지 않는 게 좋아요: 늦게 자지 않는 게 좋아요 — «kech yotmagan yaxshi». Qat’iyroq: -아/어야 해요 (kerak, 21-unit).'],
           table: [{ a: '가는 게 좋아요', b: 'borgan yaxshi' }, { a: '쉬는 게 좋아요', b: 'dam olgan yaxshi' }, { a: '자지 않는 게 좋아요', b: 'uxlamagan yaxshi' }] },
       ],
       cards: [['많이', 'ko‘p, ko‘proq'], ['가는 게 좋아요', 'Borgan yaxshi.'], ['쉬는 게 좋아요', 'Dam olgan yaxshi.'], ['병원에 가는 게 좋아요', 'Kasalxonaga borgan yaxshi.'], ['일찍 자는 게 좋아요', 'Erta uxlagan yaxshi.'], ['물을 많이 마시는 게 좋아요', 'Ko‘p suv ichgan yaxshi.']],

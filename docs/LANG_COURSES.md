@@ -100,3 +100,7 @@ Har til **alohida**. Qulf faqat `LANG_PAYWALL = 2` da ishlaydi (standart 0 — h
 - **A2 (+5 modul):** 31-unit qiyoslash (보다, 제일, 같아요), 32-unit pochta/qaytarish/ta'mir, 33-unit reja va qaror (-기로 했어요, -게 됐어요, -(으)ㄹ까 해요), 34-unit suhbat tuslari (-네요, -죠, -거든요), 35-unit sabab va maslahat (-아/어서, -는 게 좋아요, -(으)ㄴ 지), 36-unit dehqonchilik, qurilish, zavod (EPS sohalari).
 - Unit id'lari saqlangan (eski progress ishlaydi); sarlavhalar 1–36 qayta raqamlangan. Grammatika ma'lumotnomasiga 17 ta yangi qolip qo'shildi.
 - Hozir: 122 dars, 1 214 karta, 1 754 audio. Yangi so'z A1 ≈ 440, A2 jami ≈ 1 100 (TOPIK 2-daraja ≈ 1 500 ga yetmaydi).
+
+## Koreys lug'ati kengaytirildi (2-bosqich, 2026-12-02)
+- +15 modul: A1 — kasblar va ish joylari, shahar joylari 2, uy jihozlari, hayvonlar va tabiat, tashqi ko'rinish va xarakter, sport; A2 — ko'p ishlatiladigan fe'llar, telefon-kompyuter-internet, kurs va o'qish, bayramlar va mehmonlik, dorixona va shifokor, aeroport, restoran va koreys taomlari, uy yumushlari, vaqt ravishlari.
+- Hozir: 167 dars, 1 659 karta, 2 228 audio. Yangi so'z va iboralar A1 ≈ 630, A2 jami ≈ 1 476 (TOPIK 2-daraja ≈ 1 500 ga yaqin).

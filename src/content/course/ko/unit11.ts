@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT11: LangModule = {
-  id: 'ko.u11', titleUz: '16-unit: Sana, ob-havo, ish jadvali', descUz: 'Bugun nechanchi? Ob-havo qanday? Ishga nechada kelasiz?',
+  id: 'ko.u11', titleUz: '22-unit: Sana, ob-havo, ish jadvali', descUz: 'Bugun nechanchi? Ob-havo qanday? Ishga nechada kelasiz?',
   lessons: [
     mk({
       id: 'ko.u11l1', titleUz: 'Oy va sana', canDoUz: 'Sanani so‘rab, o‘z tug‘ilgan kuningizni ayta olasiz', minutes: 9,

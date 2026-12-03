@@ -14,7 +14,7 @@ export const UNIT38: LangModule = {
     }),
     mk({
       id: 'ru.u38l2', titleUz: 'Idish-tovoq', canDoUz: 'idish-tovoq va stol jihozlarini nomlay olasiz',
-      blocks: [{ title: 'Oshxona idishlari', body: ['таре́лка (likopcha), ча́шка ✓, ло́жка, ви́лка, нож, стака́н, ча́йник, кастрю́ля, сковорода́ (tova).', '«Дайте, пожа́луйста, ви́лку» — vilka bering. «Ча́йник на плите́» — choynak plitada.'] }],
+      blocks: [{ title: 'Oshxona idishlari', body: ['таре́лка (likopcha), ча́шка, ло́жка, ви́лка, нож, стака́н, ча́йник, кастрю́ля, сковорода́ (tova).', '«Дайте, пожа́луйста, ви́лку» — vilka bering. «Ча́йник на плите́» — choynak plitada.'] }],
       cards: [["таре'лка", 'likopcha'], ["ло'жка", 'qoshiq'], ["ви'лка", 'vilka'], ["нож", 'pichoq'], ["стака'н", 'stakan'], ["ча'йник", 'choynak'], ["кастрю'ля", 'kastryulka'], ["сковорода'", 'tova'], ["Да'йте ви'лку.", 'Vilka bering.'], ["ло'жку", 'qoshiqni'], ["Ча'йник на плите'.", 'Choynak plitada.'], ["чи'стая таре'лка", 'toza likopcha'], ["Нож на столе'.", 'Pichoq stolda.']],
       sentences: [["Да'йте ви'лку, пожа'луйста.", ["Да'йте", "ви'лку,", "пожа'луйста."], 'Vilka bering, iltimos.'], ["Ча'йник на плите'.", ["Ча'йник", "на", "плите'."], 'Choynak plitada.']],
       dialog: [['A', "Да'йте, пожа'луйста, ло'жку.", 'Qoshiq bering, iltimos.'], ['B', "Вот ло'жка. А ви'лка?", 'Mana qoshiq. Vilka-chi?'], ['A', "Ви'лка на столе'.", 'Vilka stolda.'], ['B', "Спаси'бо.", 'Rahmat.']],

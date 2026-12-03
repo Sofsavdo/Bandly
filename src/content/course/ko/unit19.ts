@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT19: LangModule = {
-  id: 'ko.u19', titleUz: '24-unit: Qila olaman, qilib ko‘rganman', descUz: 'Qobiliyat, tajriba va taxmin — ish suhbati uchun asosiy qoliplar.',
+  id: 'ko.u19', titleUz: '30-unit: Qila olaman, qilib ko‘rganman', descUz: 'Qobiliyat, tajriba va taxmin — ish suhbati uchun asosiy qoliplar.',
   lessons: [
     mk({
       id: 'ko.u19l1', titleUz: 'Qila olaman: -(으)ㄹ 수 있어요', canDoUz: '“Haydayman, payvandlay olaman” kabi ko‘nikmalaringizni ayta olasiz', minutes: 10,
