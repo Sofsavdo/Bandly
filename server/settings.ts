@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { ApiError } from './db';
 
 export type SettingGroup = 'free' | 'plans' | 'coach' | 'referral' | 'prices' | 'safety' | 'bot' | 'creator';
-export interface SettingDef { key: string; group: SettingGroup; label: string; hint?: string; def: number; min: number; max: number; unit?: string }
+export interface SettingDef { key: string; group: SettingGroup; label: string; hint?: string; def: number; min: number; max: number; unit?: string; /** eski tarif (sotilmaydi): qiymati eski obunachilar uchun ishlaydi, admin panelda ko'rsatilmaydi */ legacy?: boolean }
 
 /** Ro'yxat tartibi admin panelda ko'rinish tartibi. Yorliqlar o'zbekcha (admin panel ilova tilida tarjima qiladi). */
 export const SETTINGS: SettingDef[] = [
@@ -18,12 +18,12 @@ export const SETTINGS: SettingDef[] = [
   { key: 'COACH_FREE_DAILY_ANSWERS', group: 'free', label: 'Kuniga bepul ovozli javoblar (matnli suhbatda)', def: 5, min: 0, max: 500 },
   // Obuna tariflari
   { key: 'COACH_CALL_MONTH_MINUTES', group: 'plans', label: 'Starter: ovozli suhbat, oyiga', def: 30, min: 0, max: 3000, unit: 'min' },
-  { key: 'PLAN_EXAM_VOICE_MINUTES', group: 'plans', label: 'Exam Preparation (eski, sotilmaydi): ovozli suhbat, oyiga', def: 60, min: 0, max: 3000, unit: 'min' },
+  { key: 'PLAN_EXAM_VOICE_MINUTES', group: 'plans', label: 'Exam Preparation (eski, sotilmaydi): ovozli suhbat, oyiga', def: 60, min: 0, max: 3000, unit: 'min', legacy: true },
   { key: 'PLAN_ALL_VOICE_MINUTES', group: 'plans', label: 'Premium: ovozli suhbat, oyiga', def: 80, min: 0, max: 3000, unit: 'min' },
   { key: 'PLAN_GENERAL_WRITING', group: 'plans', label: 'Starter: AI Writing baholash, oyiga', def: 0, min: 0, max: 500 },
   { key: 'PLAN_GENERAL_SPEAKING', group: 'plans', label: 'Starter: AI Speaking baholash, oyiga', def: 0, min: 0, max: 500 },
-  { key: 'PLAN_EXAM_WRITING', group: 'plans', label: 'Exam Preparation (eski): AI Writing baholash, oyiga', def: 10, min: 0, max: 500 },
-  { key: 'PLAN_EXAM_SPEAKING', group: 'plans', label: 'Exam Preparation (eski): AI Speaking baholash, oyiga', def: 10, min: 0, max: 500 },
+  { key: 'PLAN_EXAM_WRITING', group: 'plans', label: 'Exam Preparation (eski): AI Writing baholash, oyiga', def: 10, min: 0, max: 500, legacy: true },
+  { key: 'PLAN_EXAM_SPEAKING', group: 'plans', label: 'Exam Preparation (eski): AI Speaking baholash, oyiga', def: 10, min: 0, max: 500, legacy: true },
   { key: 'PLAN_ALL_WRITING', group: 'plans', label: 'Premium: AI Writing baholash, oyiga', def: 20, min: 0, max: 500 },
   { key: 'PLAN_ALL_SPEAKING', group: 'plans', label: 'Premium: AI Speaking baholash, oyiga', def: 20, min: 0, max: 500 },
   { key: 'PREMIUM_DAILY_MINUTES', group: 'plans', label: 'VIP: ovozli suhbat, kuniga', hint: 'Har kuni yangilanadi (oylik daqiqadan alohida)', def: 15, min: 0, max: 600, unit: 'min' },
@@ -37,19 +37,19 @@ export const SETTINGS: SettingDef[] = [
   { key: 'BOT_REQUIRE_SUBSCRIBE', group: 'bot', label: 'Botda kanalga majburiy obuna', def: 0, min: 0, max: 1 },
   { key: 'BOT_REQUIRE_PHONE', group: 'bot', label: 'Botda telefon raqamini so‘rash', def: 0, min: 0, max: 1 },
   { key: 'REF_XP', group: 'referral', label: 'Taklif bonusi: ikkala tomonga XP', def: 100, min: 0, max: 150 },
-  { key: 'REF_PLAN_DAYS', group: 'referral', label: 'Taklif bonusi: ikkala tomonga All Access kunlari', hint: '0 — o‘chiq', def: 0, min: 0, max: 30, unit: 'day' },
+  { key: 'REF_PLAN_DAYS', group: 'referral', label: 'Taklif bonusi: ikkala tomonga Premium kunlari', hint: '0 — o‘chiq', def: 0, min: 0, max: 30, unit: 'day' },
   { key: 'REF_PLAN_MONTHLY_CAP', group: 'referral', label: 'Taklif qilgan bir kishiga 30 kunda ko‘pi bilan bonus', def: 3, min: 0, max: 100 },
   { key: 'INVITE_TARGET', group: 'referral', label: 'Taklif aksiyasi: nechta faol do‘st kerak', def: 3, min: 1, max: 50 },
-  { key: 'INVITE_DAYS', group: 'referral', label: 'Taklif aksiyasi: bepul General English kunlari', hint: '0 — o‘chiq', def: 30, min: 0, max: 365, unit: 'day' },
+  { key: 'INVITE_DAYS', group: 'referral', label: 'Taklif aksiyasi: bepul Starter kunlari', hint: '0 — o‘chiq', def: 30, min: 0, max: 365, unit: 'day' },
   // Creator (hamkor) dasturi: mukofot qoidalari (summa, foiz, byudjet) "Hamkorlar → Mukofot" bo'limida; bu yerda — umumiy qoida
   { key: 'CREATOR_CREDIT_FIRST', group: 'creator', label: 'Creator krediti: qaysi havola hisobga olinadi', hint: 'Faqat yangi hisob-kitoblarga ta’sir qiladi', def: 0, min: 0, max: 1 },
   // Narxlar (so'm / oy; 3 va 12 oylik narx shundan hisoblanadi)
   { key: 'PLAN_PRICE_GENERAL', group: 'prices', label: 'Starter narxi, oyiga', hint: 'General English + barcha chet tillari', def: 69_000, min: 1000, max: 10_000_000, unit: 'uzs' },
-  { key: 'PLAN_PRICE_EXAM', group: 'prices', label: 'Exam Preparation narxi (eski, sotilmaydi)', def: 99_000, min: 1000, max: 10_000_000, unit: 'uzs' },
+  { key: 'PLAN_PRICE_EXAM', group: 'prices', label: 'Exam Preparation narxi (eski, sotilmaydi)', def: 99_000, min: 1000, max: 10_000_000, unit: 'uzs', legacy: true },
   { key: 'PLAN_PRICE_ALL', group: 'prices', label: 'Premium narxi, oyiga', hint: 'Starter + IELTS, CEFR, SAT va AI baholash', def: 129_000, min: 1000, max: 10_000_000, unit: 'uzs' },
   { key: 'PLAN_PRICE_PREMIUM', group: 'prices', label: 'VIP narxi, oyiga', def: 499_000, min: 1000, max: 10_000_000, unit: 'uzs' },
-  { key: 'PLAN_PRICE_LANG', group: 'prices', label: 'Tillar narxi (eski, sotilmaydi)', hint: 'Endi Starter va undan yuqori tariflar ichida', def: 79_000, min: 1000, max: 10_000_000, unit: 'uzs' },
-  { key: 'LANG_PAYWALL', group: 'prices', label: 'Tillar: qulf yoqilganmi', hint: '0 — hammasi bepul (Beta); 1 — oldindan e’lon (hali bepul); 2 — qulf: boshlanish bepul, A1 qolgani — do‘st yoki bir martalik to‘lov, A2+ — do‘st yoki oylik to‘lov (har til alohida). «Tillar», All Access, Premium — hammasi ochiq. O‘tilgan darslar ochiq qoladi', def: 0, min: 0, max: 2 },
+  { key: 'PLAN_PRICE_LANG', group: 'prices', label: 'Tillar narxi (eski, sotilmaydi)', hint: 'Endi Starter va undan yuqori tariflar ichida', def: 79_000, min: 1000, max: 10_000_000, unit: 'uzs', legacy: true },
+  { key: 'LANG_PAYWALL', group: 'prices', label: 'Tillar: qulf yoqilganmi', hint: '0 — hammasi bepul (Beta); 1 — oldindan e’lon (hali bepul); 2 — qulf: boshlanish bepul, A1 qolgani — do‘st yoki bir martalik to‘lov, A2+ — do‘st yoki oylik to‘lov (har til alohida). Starter, Premium, VIP — hammasi ochiq. O‘tilgan darslar ochiq qoladi', def: 0, min: 0, max: 2 },
   { key: 'LANG_FREE_MODULES', group: 'prices', label: 'Tillar: shartsiz bepul boshlanish (modul soni)', hint: 'Har kursning birinchi modullari: alifbo/tovushlar va 1-unit = 2', def: 2, min: 0, max: 10 },
   { key: 'LANG_A1_FRIENDS', group: 'prices', label: 'Tillar: A1 ni ochish uchun faol do‘stlar', hint: 'Har til alohida; faol do‘st — birinchi darsni o‘tgan, Telegram yoki telefon bilan bog‘langan', def: 2, min: 1, max: 50 },
   { key: 'LANG_A1_PRICE', group: 'prices', label: 'Tillar: A1 ni ochish narxi (bir martalik, bitta til)', hint: '0 — to‘lov bilan ochish o‘chiq', def: 15_000, min: 0, max: 10_000_000, unit: 'uzs' },

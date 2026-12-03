@@ -1,3 +1,4 @@
+import { PromoBar } from '../components/PromoBar';
 import { Accent } from '../components/Accent';
 import { ArrowRight, CheckCircle2, List, Lock, Map as MapIcon } from 'lucide-react';
 import { Illo } from '../components/Illo';
@@ -28,6 +29,7 @@ export default function Learn() {
   const shown = lvlF === 'all' ? UNITS : UNITS.filter((u) => u.level === lvlF);
   return (
     <div>
+      <PromoBar />
       <section className="card page-head with-illo learn-head">
         <h2 style={{ margin: 0 }}><Accent text={L('Yangi darsni *tanlang*')} /></h2>
         <p style={{ margin: '6px 0 14px' }}>{passed}/{total}  {L('dars ·')} {p.level ? L('darajangiz {0}', [p.level]) : <a href="#/placement">{L('darajani aniqlash')}</a>}{freeLeft('ge') !== null && <> · <a href="#/pricing" className="pill">{L('Bugun bepul: {0} ta yangi dars', [freeLeft('ge') ?? 0])}</a></>}</p>
