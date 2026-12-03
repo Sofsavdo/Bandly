@@ -14,7 +14,7 @@
     "restore:check": "tsx scripts/backup/restore-check.ts",
     "pay:login": "tsx scripts/pay/telegram-login.ts",
     "test:backup": "tsx scripts/backup/backup.test.ts",
-    "test:e2e": "npm run build && tsx e2e/run.ts && tsx e2e/login.ts && tsx e2e/voice.ts && tsx e2e/fullexam.ts",
+    "test:e2e": "npm run build && tsx e2e/run.ts && tsx e2e/login.ts && tsx e2e/voice.ts && tsx e2e/fullexam.ts && tsx e2e/pwa.ts",
     "test:ci": "npm run i18n:check && npm run build && npm test && npm run test:backup",
     "i18n:extract": "tsx scripts/i18n/extract.ts",
     "i18n:wrap": "tsx scripts/i18n/codemod.ts",
