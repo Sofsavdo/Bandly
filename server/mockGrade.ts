@@ -10,7 +10,7 @@ import { tzDay } from './day';
 import { mockStats, recordMockStat, type MockStats } from './mockStats';
 import { awardXp } from './xp';
 import { LISTENING_TABLE, READING_ACADEMIC_TABLE, scaledBand } from '../src/lib/band';
-import { issueFor, recordResult, type CertType } from './certificates';
+import { issueFor, recordResult, sessionForPart, type CertType } from './certificates';
 
 /** Past darajali testda yuqori band ko'rsatilmaydi (mijozdagi src/lib/progress.ts BAND_CAP bilan bir xil). */
 const BAND_CAP: Record<string, number> = { A1: 3.5, A2: 4.5, B1: 5.5, B2: 7.0, C1: 9.0 };
@@ -40,7 +40,7 @@ export function gradeMock(kind: unknown, testId: unknown, answers: unknown, extr
 /** POST /api/mock/grade: baholash (bepul tarif, hisob talab qilinadi), XP va anonim statistika.
  *  XP: bitta test — kuniga bir marta (yangi attemptId bilan qayta yuborib XP yig'ib bo'lmaydi).
  *  Statistika: bitta urinish bir marta (ikki marta yuborilgan submit takror yozilmaydi). */
-export function gradeRequest(db: DatabaseSync, token: string, b: { kind?: unknown; testId?: unknown; answers?: unknown; attemptId?: unknown },
+export function gradeRequest(db: DatabaseSync, token: string, b: { kind?: unknown; testId?: unknown; answers?: unknown; attemptId?: unknown; examSessionId?: unknown },
   studio: Extra[] = [], now = Date.now(), mediaDir = ''): Omit<ReturnType<typeof gradeMock>, 'meta'> & { xp: number; stats: MockStats; resultId: number | null; certificates: { id: string; type: CertType }[]; certMissing: ('photo' | 'name')[] } {
   const p = byToken(db, token); // Mock Arena faqat ro'yxatdan o'tganlar uchun (bepul tarif ham hisob bilan) — mehmon 401
   const { meta, ...g } = gradeMock(b.kind, b.testId, b.answers, studio);
@@ -52,7 +52,9 @@ export function gradeRequest(db: DatabaseSync, token: string, b: { kind?: unknow
     const table = b.kind === 'listening' ? LISTENING_TABLE : READING_ACADEMIC_TABLE;
     const band = meta.exam === 'cefr' ? null : Math.min(scaledBand(g.correct, g.total, table), meta.level ? BAND_CAP[meta.level] ?? 9 : 9);
     const rec = recordResult(db, p.id, { module: meta.exam === 'cefr' ? 'cefr' : 'ielts-skill', kind: b.kind === 'listening' ? 'listening' : 'reading', testId, title: meta.title, attemptKey: `mock:${testId}:${attemptId}`,
-      correct: g.correct, total: g.total, answered: g.answered, band, level: meta.level }, now);
+      correct: g.correct, total: g.total, answered: g.answered, band, level: meta.level,
+      // To'liq imtihon bo'limi: faqat server tasdiqlagan sessiya, mos test va bo'lim turi bo'lsa bog'lanadi
+      examSessionId: sessionForPart(db, p.id, b.examSessionId, b.kind === 'listening' ? 'listening' : 'reading', testId, now) }, now);
     resultId = rec.result.id;
     if (mediaDir) { const iss = issueFor(db, p.id, resultId, mediaDir, now); certificates = iss.issued; certMissing = iss.missing; }
   }

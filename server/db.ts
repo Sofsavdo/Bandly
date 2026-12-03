@@ -8,6 +8,7 @@ import { ensureI18nTables } from './i18n';
 import { ensureLangUnlockTable } from './langUnlock';
 import { ensureReferralColumns } from './referral';
 import { ensureCreatorTables } from './creatorSchema';
+import { ensureAcquisition } from './acquisition';
 import { ensureGroupTables } from './groups';
 import { ensureLeagueNotifyColumn } from './leagueNotify';
 import { ensureSttTable } from './stt';
@@ -136,6 +137,8 @@ export function createDb(path = ':memory:'): DatabaseSync {
   ensureReferralColumns(db);
   ensureLangUnlockTable(db);
   ensureCreatorTables(db); // Creator Growth: faqat yangi jadvallar
+  ensureAcquisition(db); // UTM / bot start manbasi (birinchi va oxirgi teginish)
+  { const pc = (db.prepare('PRAGMA table_info(payments)').all() as { name: string }[]).map((c) => c.name); if (!pc.includes('claimed_at')) db.exec('ALTER TABLE payments ADD COLUMN claimed_at INTEGER'); } // to'lov: «Men o'tkazdim» belgisi
   ensureGroupTables(db);
   ensureLeagueNotifyColumn(db);
   ensureSttTable(db);

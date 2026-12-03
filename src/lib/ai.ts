@@ -1,3 +1,4 @@
+import { examSessionFor } from './fullExam';
 import { getAccount } from './account';
 import type { Reaction } from '../content/roasts';
 import { L } from '../i18n';
@@ -43,10 +44,11 @@ export async function aiFollowup(question: string, answer: string, level = 0): P
 }
 /** Speaking baho. audio berilsa (javoblarning ovozi) — AI ovozni eshitib Pronunciation'ni ham baholaydi; ovoz serverda saqlanmaydi. */
 export async function aiEvaluateSpeaking(turns: { q: string; text: string }[], audio?: { turn: number; mime: string; data: string }[]): Promise<Evaluation> {
-  if (!audio?.length) return post('/api/ai/speaking', { turns }, 30_000);
+  const examSessionId = examSessionFor('speaking');
+  if (!audio?.length) return post('/api/ai/speaking', { turns, examSessionId }, 30_000);
   const a = getAccount();
   if (!a) throw new Error(L('AI uchun avval hisobingizga kiring'));
-  const res = await fetch('/api/ai/speaking', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': a.token }, body: JSON.stringify({ turns, audio }), signal: AbortSignal.timeout(60_000) })
+  const res = await fetch('/api/ai/speaking', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': a.token }, body: JSON.stringify({ turns, audio, examSessionId }), signal: AbortSignal.timeout(60_000) })
     .catch(() => { throw new Error(L('AI javob bermadi')); });
   const j = (await res.json().catch(() => ({}))) as Evaluation & { error?: string };
   if (!res.ok) throw new Error(j.error ?? L('Xato {0}', [res.status]));
@@ -64,7 +66,7 @@ export async function packAudio(clips: { turn: number; blob: Blob; mime: string 
   }
   return out;
 }
-export const aiEvaluateWriting = (task: 1 | 2, prompt: string, text: string): Promise<Evaluation> => post('/api/ai/writing', { task, prompt, text }, 30_000);
+export const aiEvaluateWriting = (task: 1 | 2, prompt: string, text: string): Promise<Evaluation> => post('/api/ai/writing', { task, prompt, text, examSessionId: examSessionFor('writing') }, 30_000);
 
 export interface LessonFeedback { feedback: string; better: string; level: string | null; left: number }
 /** Dars ichidagi yozma topshiriq uchun Sellzen fikri: bitta qisqa so'rov (server kunlik chegarasi bilan). Xatoda xabar bilan tashlaydi. */

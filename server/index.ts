@@ -14,6 +14,7 @@ import { activeCards } from './cardPool';
 import { addCard, editCard, overview as cardPayOverview, removeCard, setConfig as setCardPayConfig } from './cardPayAdmin';
 import { startCardWatch, type TgCreds } from './cardWatch';
 import { LoginFlow, gramLoginFactory, gramTerminate } from './tgLogin';
+import { parseStartPayload, recordTouch, sanitizeTouch, sourceFunnel } from './acquisition';
 import { clearSession, loadSession, sessionKey } from './tgSession';
 import { audit as auditPay } from './certificates';
 import { findUsers } from './adminUsers';
@@ -26,7 +27,7 @@ import { ensurePartnersTable, joinPartner, listApplications, publicTerms, setApp
 import { claimBotPhone, ensureLeadsTable, getBotRef, hasBotPhone, hasLead, listLeads, saveBotPhone, saveLead, setBotRef, updateLead } from './leads';
 import { liveCost, livePrice, setUsageSink, textCost, textPrice, withAiCtx } from './aiUsage';
 import { unlockStatus, unlockWithFriends } from './langUnlock';
-import { approveManually, cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor } from './payments';
+import { approveManually, cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor, markClaimed, claimedUnpaid } from './payments';
 import { demoMode, PERIODS, PLAN_IDS, priceFor } from './pricing';
 import { getPromo, isPassOnly, passVoice, setPromo } from './passes';
 import { createCode, listCodes, redeemCode, setCodeActive } from './promo';
@@ -41,7 +42,7 @@ import { backupStatus, startAutoBackup } from './autoBackup';
 import { AttemptLimiter, hashPassword, loginGoogle, normPhone, passwordProblem, phoneRecord, registerPhone, sessionFor, verifyPassword } from './credentials';
 import { GoogleAuthError, verifyGoogleIdToken } from './google';
 import { erasePlayer } from './erase';
-import { PHOTO_MAX, auditLog, audit, claimAll, composeFull, issueFor, myCertificates, profileOf, publicCertificate, recordResult, revokeCertificate, rules as certRules, savePhoto, searchCertificates, setFullName, setRule, setSettings as setCertSettings, settings as certSettings } from './certificates';
+import { PHOTO_MAX, auditLog, audit, claimAll, composeFullSession, sessionForPart, sessionStatus, startFullSession, issueFor, myCertificates, profileOf, publicCertificate, recordResult, revokeCertificate, rules as certRules, savePhoto, searchCertificates, setFullName, setRule, setSettings as setCertSettings, settings as certSettings } from './certificates';
 import { gradeRequest } from './mockGrade';
 import { aiDraftLessons, extractText, isVideo, MAX_VIDEO, saveMedia } from './importer';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -344,7 +345,7 @@ const httpServer = createServer(async (req, res) => {
         requirePhone: () => settingValue('BOT_REQUIRE_PHONE') === 1,
         hasPhone: (id) => hasBotPhone(db, id) || (() => { const p = db.prepare('SELECT id FROM players WHERE tg_id = ?').get(id) as { id: number } | undefined; return !!p && hasLead(db, p.id); })(),
         savePhone: (id, phone) => saveBotPhone(db, id, phone),
-        setRef: (id, ref) => setBotRef(db, id, ref), getRef: (id) => getBotRef(db, id),
+        setRef: (id, ref) => setBotRef(db, id, ref), getRef: (id) => getBotRef(db, id), setSource: (id, payload) => { const t = parseStartPayload(payload); if (t) recordTouch(db, { tgId: id }, t); },
         setRemind: (id, on) => setRemind(db, id, on), setRemindHour: (id, h) => setRemindHour(db, id, h),
         resetOffer: (id) => offerReset(db, id),
         stats: BOT_STATS, sendPhoto: (msg) => sendWelcomePhoto(bot.token, msg), profile: (id) => { try { return botProfile(db, id); } catch { return null; } },
@@ -356,6 +357,16 @@ const httpServer = createServer(async (req, res) => {
         },
       }).catch((e) => console.error('[bot]', (e as Error).message));
       return send(res, 200, {});
+    }
+    // ---- Jalb qilish manbasi (UTM): mijoz birinchi va oxirgi teginishni yuboradi (hisob ochilgach / kirgach) ----
+    if (req.method === 'POST' && url.pathname === '/api/acq') {
+      const me = byToken(db, String(req.headers['x-token'] ?? ''));
+      const b = await readJson(req, 2048);
+      // Mijoz ma'lumoti: tozalanadi; birinchi teginish faqat yangi yozuvda qabul qilinadi (mavjudini o'zgartirib bo'lmaydi), takror — yozilmaydi
+      const last = sanitizeTouch(b.last), f = sanitizeTouch(b.first);
+      const first = f ? { ...f, ts: (b.first as { ts?: unknown } | null)?.ts } : undefined;
+      if (last) recordTouch(db, { playerId: me.id }, last, Date.now(), first);
+      return send(res, 200, { ok: !!last });
     }
     if (req.method === 'POST' && url.pathname === '/api/join') {
       // Telegram ulangach yangi hisob faqat Telegram orqali ochiladi (OD-05); mavjud hisoblar ishlashda davom etadi
@@ -463,7 +474,7 @@ const httpServer = createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/admin/analytics') {
       requireRole(db, String(req.headers['x-token'] ?? ''), []); // faqat admin
       const span = Math.min(90, Math.max(7, Number(url.searchParams.get('days')) || 30)), nowA = Date.now(), fromA = tzDayStart(nowA) - (span - 1) * 86_400_000;
-      return send(res, 200, { ...analytics(db, nowA, span), cohort2: cohortReport(db, fromA, nowA + 1, nowA), definitions: DEFINITIONS, bands: bandStats(db), walls: wallStats(db), backup: backupStatus() });
+      return send(res, 200, { ...analytics(db, nowA, span), cohort2: cohortReport(db, fromA, nowA + 1, nowA), definitions: DEFINITIONS, bands: bandStats(db), walls: wallStats(db), backup: backupStatus(), sources: sourceFunnel(db, fromA, nowA + 1, 'first'), sourcesLast: sourceFunnel(db, fromA, nowA + 1, 'last') });
     }
     // ---- Limitlar va narxlar (faqat admin) ----
     if (url.pathname === '/api/admin/settings') {
@@ -727,9 +738,17 @@ const httpServer = createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/certificates/verify/') && req.method === 'GET') return send(res, 200, publicCertificate(db, decodeURIComponent(url.pathname.slice('/api/certificates/verify/'.length))));
     if (url.pathname === '/api/certificates' && req.method === 'GET') { const p = byToken(db, String(req.headers['x-token'] ?? '')); return send(res, 200, { certificates: myCertificates(db, p.id), profile: certProfile(p.id) }); }
     if (url.pathname === '/api/certificates/claim' && req.method === 'POST') { const p = byToken(db, String(req.headers['x-token'] ?? '')); return send(res, 200, { issued: claimAll(db, p.id, MEDIA_DIR), certificates: myCertificates(db, p.id) }); }
+    const fs = url.pathname.match(/^\/api\/exam\/full\/([a-f0-9]{24})$/);
+    if (fs && req.method === 'GET') { const p = byToken(db, String(req.headers['x-token'] ?? '')); return send(res, 200, sessionStatus(db, p.id, fs[1]!)); }
+    if (url.pathname === '/api/exam/full/start' && req.method === 'POST') {
+      const p = byToken(db, String(req.headers['x-token'] ?? '')); const b = await readJson(req, 512);
+      return send(res, 200, startFullSession(db, p.id, String(b.listeningId ?? ''), String(b.readingId ?? '')));
+    }
     if (url.pathname === '/api/exam/full' && req.method === 'POST') {
       const p = byToken(db, String(req.headers['x-token'] ?? '')); const b = await readJson(req);
-      const r = composeFull(db, p.id, Number(b.startedAt), String(b.listeningId ?? ''), String(b.readingId ?? ''));
+      // Faqat server sessiyasi: mijoz yuborgan vaqt/testlar bilan yig'ish (eski yo'l) yopilgan — natijani turli urinishlardan yig'ib bo'lmaydi
+      if (typeof b.sessionId !== 'string' || !/^[a-f0-9]{24}$/.test(b.sessionId)) throw new ApiError(410, 'Imtihon yangilandi: to‘liq imtihonni qaytadan boshlang');
+      const r = composeFullSession(db, p.id, b.sessionId);
       const iss = issueFor(db, p.id, r.id, MEDIA_DIR);
       return send(res, 200, { resultId: r.id, overall: r.overall, skills: r.skills, certificates: iss.issued, certMissing: iss.missing });
     }
@@ -884,7 +903,9 @@ const httpServer = createServer(async (req, res) => {
           const r = await withAiCtx({ playerId: q.playerId, feature: `${kind}_eval` }, () => (kind === 'speaking' ? evaluateSpeaking(ai, turns, undefined, nat, audio) : evaluateWriting(ai, Number(b.task) === 1 ? 1 : 2, String(b.prompt ?? '').slice(0, 2000), text, undefined, nat)));
           // Server natijasi (to'liq imtihon va sertifikat uchun): band AI baholashdan, mijozdan emas
           const att = /^[\w:.-]{6,60}$/.test(String(b.attemptId ?? '')) ? String(b.attemptId) : randomUUID();
-          const rec = recordResult(db, q.playerId, { module: 'ai', kind, testId: `ai-${kind}`, title: kind === 'writing' ? 'Writing' : 'Speaking', attemptKey: `ai:${kind}:${att}`, band: r.overall }, now);
+          const rec = recordResult(db, q.playerId, { module: 'ai', kind, testId: `ai-${kind}`, title: kind === 'writing' ? 'Writing' : 'Speaking', attemptKey: `ai:${kind}:${att}`, band: r.overall,
+            // to'liq imtihonga faqat Writing Task 2 kiradi
+            examSessionId: kind === 'writing' && Number(b.task) === 1 ? null : sessionForPart(db, q.playerId, b.examSessionId, kind, `ai-${kind}`, now) }, now);
           return send(res, 200, { ...r, quota: { used: q.used, limit: q.limit }, resultId: rec.result.id });
         } catch (e) { refundAssessment(db, q.playerId, kind, now); refundGlobalAi(db, now); throw e; }
       }
@@ -937,6 +958,9 @@ const httpServer = createServer(async (req, res) => {
       const b = await readJson(req);
       return send(res, 200, await createPayment(db, payApi, String(b.token ?? ''), String(b.track ?? ''), Number(b.days)));
     }
+    // «Men o'tkazdim» belgisi (diagnostika: to'ladim degan, lekin tushmagan to'lovlar admin tekshiruvida)
+    const pc = url.pathname.match(/^\/api\/pay\/claim\/([a-f0-9]{8,40})$/);
+    if (pc && req.method === 'POST') return send(res, 200, { ok: markClaimed(db, String(req.headers['x-token'] ?? ''), pc[1]!) });
     const ps = url.pathname.match(/^\/api\/pay\/(status|cancel)\/([a-f0-9]{8,40})$/);
     if (ps && req.method === (ps[1] === 'status' ? 'GET' : 'POST')) {
       const tok = String(req.headers['x-token'] ?? '');
@@ -1013,7 +1037,7 @@ const httpServer = createServer(async (req, res) => {
     }
     if (url.pathname.startsWith('/api/admin/')) {
       if (!adminTokenOk(req.headers['x-admin'])) throw new ApiError(403, 'Taqiqlangan');
-      if (req.method === 'GET' && url.pathname === '/api/admin/payments') return send(res, 200, { payments: recent(db, 100) });
+      if (req.method === 'GET' && url.pathname === '/api/admin/payments') return send(res, 200, { payments: recent(db, 100), claimed: claimedUnpaid(db) });
       if (req.method === 'GET' && url.pathname === '/api/admin/pay/notices') return send(res, 200, { mode: getCardCfg().mode, notices: recentNotices(db, 100), shadow: shadowReport(db, Date.now() - 7 * 86_400_000) });
       if (req.method === 'GET' && url.pathname === '/api/admin/ai-costs') return send(res, 200, aiCostSummary(db, Number(url.searchParams.get('days') ?? 30) || 30));
       if (req.method === 'POST' && url.pathname === '/api/admin/role') { const b = await readJson(req); audit(db, null, 'role.set', String(b.nickname ?? ''), { role: b.role ?? null }); return send(res, 200, setRole(db, String(b.nickname ?? ''), b.role === null || b.role === '' ? null : String(b.role) as 'admin' | 'methodologist')); }

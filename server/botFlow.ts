@@ -20,6 +20,8 @@ export interface BotDeps {
   requirePhone?: () => boolean;
   savePhone: (tgId: number, phone: string) => void;
   setRef: (tgId: number, ref: string) => void;
+  /** jalb qilish manbasi: /start src-instagram-reel01 */
+  setSource?: (tgId: number, payload: string) => void;
   getRef: (tgId: number) => string | undefined;
   setRemind: (tgId: number, on: boolean) => boolean;
   /** /remind 19 — eslatma soati (Toshkent). */
@@ -241,7 +243,7 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
   }
   if (name === 'stat' && d.statText && d.isAdmin?.(from.id)) { await d.api('sendMessage', { chat_id: chatId, text: await d.statText(), link_preview_options: { is_disabled: true } }); return; }
   if (name === 'parol' || (name === 'start' && cmd?.[2] === 'reset')) { await sendReset(d, chatId, from, tr); return; }
-  if (name === 'start') { const ref = cmd?.[2]?.match(/^ref_([a-z2-9]{6,10})$/)?.[1]; if (ref) d.setRef(from.id, ref); }
+  if (name === 'start') { const ref = cmd?.[2]?.match(/^ref_([a-z2-9]{6,10})$/)?.[1]; if (ref) d.setRef(from.id, ref); else if (cmd?.[2]) d.setSource?.(from.id, cmd[2]); }
   if (!(await gate(d, chatId, from, tr))) return;
   if (name && ROUTES[name] && name !== 'app') {
     const route = ROUTES[name]!;

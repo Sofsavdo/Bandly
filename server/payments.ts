@@ -201,4 +201,21 @@ export function approveManually(db: DatabaseSync, id: string, now = Date.now()):
   return r === 'delivered' ? 'delivered' : 'already';
 }
 
-export const recent = (db: DatabaseSync, limit = 100) => db.prepare('SELECT p.id, pl.nickname, p.track, p.days, p.amount, p.hamyon_amount, p.status, p.note, p.error, p.created_at, p.paid_at FROM payments p JOIN players pl ON pl.id = p.player_id ORDER BY p.created_at DESC LIMIT ?').all(limit);
+export const recent = (db: DatabaseSync, limit = 100) => db.prepare('SELECT p.id, pl.nickname, p.track, p.days, p.amount, p.hamyon_amount, p.status, p.note, p.error, p.created_at, p.paid_at, p.claimed_at FROM payments p JOIN players pl ON pl.id = p.player_id ORDER BY p.created_at DESC LIMIT ?').all(limit);
+
+/** «Men o'tkazdim» bosilgan vaqt (bir marta; ustun — db.ts migratsiyasida): muddati o'tgan bo'lsa ham, mijoz «to'ladim» degan to'lovlar diagnostikada alohida ko'rinadi —
+ *  admin pul haqiqatan tushganini tekshirib, «qo'lda tasdiqlash» bilan obunani ochadi (yo'qolgan callback yoki summa xatosi holati). */
+/** «Men o'tkazdim» belgisi — faqat o'quvchining DA'VOSI (diagnostika uchun), to'lov holatini o'zgartirmaydi va obuna bermaydi.
+ *  Faqat o'z, hali yetkazilmagan to'lovi; birinchi bosish vaqti saqlanadi (takror bosish — o'zgarishsiz). Yetkazilgan to'lov — false (belgi kerak emas). */
+export function markClaimed(db: DatabaseSync, token: string, id: string, now = Date.now()): boolean {
+  const pl = byToken(db, token);
+  const p = db.prepare('SELECT status FROM payments WHERE id = ? AND player_id = ?').get(id, pl.id) as { status: string } | undefined;
+  if (!p) throw new ApiError(404, 'To‘lov topilmadi');
+  if (p.status === 'success') return false;
+  db.prepare("UPDATE payments SET claimed_at = COALESCE(claimed_at, ?) WHERE id = ? AND player_id = ? AND status <> 'success'").run(now, id, pl.id);
+  return true;
+}
+/** «To'ladim» deb aytilgan, lekin yetkazilmagan to'lovlar (oxirgi 14 kun): admin tekshiradi. */
+export const claimedUnpaid = (db: DatabaseSync, now = Date.now()) => db.prepare(`SELECT p.id, pl.nickname, p.track, p.amount, p.hamyon_amount, p.status, p.note, p.created_at, p.claimed_at FROM payments p JOIN players pl ON pl.id = p.player_id
+  WHERE p.claimed_at IS NOT NULL AND p.status <> 'success' AND p.created_at >= ? ORDER BY p.created_at DESC LIMIT 100`).all(now - 14 * 86_400_000);
+

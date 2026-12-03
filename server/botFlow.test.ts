@@ -137,3 +137,14 @@ console.log('botFlow: OK');
   assert.match(String(h.calls[0]!.b.text), /\/korean/, '/help da /korean bor');
 }
 console.log('botFlow.test (/korean): OK');
+
+// Jalb qilish manbasi: /start src-… — setSource chaqiriladi; ref_ — faqat do'st taklifi (manba emas)
+{
+  const h = harness({ member: true }); const src: string[] = [];
+  h.d.setSource = (_id, p) => { src.push(p); };
+  await handleBot(msg('/start src-instagram-reel01'), h.d);
+  await handleBot(msg('/start ref_abc234'), h.d);
+  assert.deepEqual(src, ['src-instagram-reel01'], 'faqat src- parametri manba sifatida yoziladi');
+  assert.equal(h.st.refs.get(5), 'abc234');
+}
+console.log('botFlow.test (manba): OK');

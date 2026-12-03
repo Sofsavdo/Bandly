@@ -1,3 +1,4 @@
+import { examSessionFor } from '../lib/fullExam';
 import { Rich } from './Accent';
 import { Flag, NotebookPen, Eye, EyeOff, ChevronLeft, ChevronRight, Trophy } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -98,7 +99,7 @@ export function MockTest({ kind, testId, title, minutes, groups, questions, tabl
     if (!hasAcc) return; // mehmon: javob kalitlari serverda — natija ro'yxatdan o'tgandan keyin hisoblanadi (MockGate)
     let stop = false;
     setGradeErr('');
-    fetch('/api/mock/grade', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': getAccount()?.token ?? '' }, body: JSON.stringify({ kind, testId, answers: attempt.answers, attemptId: String(attempt.startedAt) }) })
+    fetch('/api/mock/grade', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': getAccount()?.token ?? '' }, body: JSON.stringify({ kind, testId, answers: attempt.answers, attemptId: String(attempt.startedAt), examSessionId: examSessionFor(kind, testId) }) })
       .then(async (r) => { const j = await r.json().catch(() => ({})) as { graded?: Graded; correct?: number; error?: string }; if (!r.ok || !j.graded) throw new Error(j.error ?? L('Xato {0}', [r.status])); return j as { graded: Graded; correct: number; stats?: ExamAttempt['stats']; certificates?: { id: string; type: string }[]; certMissing?: string[] }; })
       .then(({ graded, correct, stats, certificates, certMissing }) => {
         if (stop) return;
