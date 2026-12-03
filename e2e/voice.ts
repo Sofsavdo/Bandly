@@ -699,6 +699,20 @@ try {
     } finally { scribeText = savedText; }
     await ctx.close();
   });
+  await step('Q1. Bepul ovozli daqiqalar tugagan: «daqiqalar tugadi» xabari, «ishlamayapti» emas; oddiy rejimga o‘tmaydi', async () => {
+    const tq = (await (await fetch(`${base}/api/join`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nickname: 'QuotaE2E' }) })).json() as { token: string }).token;
+    const { DatabaseSync } = await import('node:sqlite');
+    const vdb = new DatabaseSync(join(dir, 'v.sqlite'));
+    const pid = (vdb.prepare("SELECT id FROM players WHERE nickname = 'QuotaE2E'").get() as { id: number }).id;
+    for (let i = 0; i < 8; i++) vdb.prepare('INSERT OR REPLACE INTO live_free_usage (day, player_id, seconds) VALUES (?, ?, 99999)').run(new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10), pid);
+    vdb.close();
+    const q = await openCall(LOUD, tq);
+    await wait(4000);
+    const txt = (await q.locator('main').innerText()).replace(/\s+/g, ' ');
+    await shot(q, 'q1-quota');
+    assert.ok(!/hozir ishlamayapti/.test(txt), `noto‘g‘ri xabar: ${txt.slice(0, 300)}`);
+    assert.match(txt, /daqiqalari tugadi/, 'daqiqa tugagani aytiladi');
+  });
 } catch (e) {
   console.error(`\n✗ ${scenario}\n`, e, '\n--- server log (oxiri) ---\n', log.slice(-1500), '\n', problems.join('\n'));
   process.exitCode = 1;

@@ -290,7 +290,7 @@ const activeCalls = new Map<number, (why: string) => void>();
 function handleClient(client: WebSocket, url: URL, token: string, d: LiveDeps, log: (m: string) => void): void {
   const send = (o: Record<string, unknown>) => { if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(o)); };
   const who = d.auth(token);
-  if (!who) { send({ type: 'error', code: 401, message: 'Hisobga kiring' }); client.close(); return; }
+  if (!who) { log(`[live] rad etildi: hisob topilmadi (token ${token ? 'bor' : 'yo‘q'})`); send({ type: 'error', code: 401, message: 'Hisobga kiring' }); client.close(); return; }
   activeCalls.get(who.id)?.('replaced'); // avvalgi qo'ng'iroq shu yerda yakunlanadi va soniyalari yoziladi — limit shundan keyin hisoblanadi
   const allowance = liveAllowance(d.cfg, { staff: who.staff, subscriberLeftSec: who.subscriberLeftSec, freeUsedWeekSec: liveUsedWeek(d.db, who.id), platformUsedTodaySec: liveUsedTodayAll(d.db), plan: who.plan ?? null });
   const lang = String(url.searchParams.get('lang') ?? 'uz').slice(0, 2);
@@ -299,6 +299,7 @@ function handleClient(client: WebSocket, url: URL, token: string, d: LiveDeps, l
     const msg = who.plan === 'premium' ? tr(lang, 'Bugungi ovozli suhbat daqiqalari tugadi — ertaga yangilanadi.')
       : who.plan ? tr(lang, 'Bu oylik ovozli suhbat daqiqalari tugadi — keyingi oyda yangilanadi. Ko‘proq gaplashish uchun — Premium tarifi.')
       : tr(lang, `Bu haftalik bepul ovozli suhbat daqiqalari tugadi — dushanba kuni yangilanadi. Obuna bilan — oyiga ${Math.round(callMonthSeconds() / 60)} daqiqadan.`);
+    log(`[live] rad etildi ${who.id}: daqiqa tugagan (tarif ${who.plan ?? 'bepul'}, qoldi ${Math.round(allowance)}s)`);
     send({ type: 'limit', kind: 'quota', message: msg }); client.close(); return;
   }
   const ptt = url.searchParams.get('ptt') === '1'; // bosib-gapirish rejimi

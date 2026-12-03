@@ -1102,7 +1102,7 @@ if (live) attachLive(httpServer, {
       const role = roleOf(db, p.id);
       const plan = entitlements(db, token).plan;
       return { id: p.id, staff: role === 'admin' || role === 'methodologist', subscriberLeftSec: voiceLeft(db, p.id, plan), plan };
-    } catch { return null; }
+    } catch (e) { if (!(e instanceof ApiError && e.status === 401)) console.log(`[live] kirishda xato: ${String((e as Error)?.message ?? e).slice(0, 160)}`); return null; }
   },
   prompt: (o) => buildLivePrompt(o),
   native: (lang) => nativeOf(lang),
