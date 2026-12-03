@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT36: LangModule = {
-  id: 'ko.u36', titleUz: '36-unit: Dehqonchilik, qurilish va zavod ishi', descUz: 'Ferma, qurilish maydoni va zavodda kerak bo‘ladigan so‘zlar: «sug‘orish», «g‘isht terish», «qadoqlash».',
+  id: 'ko.u36', titleUz: '42-unit: Dehqonchilik, qurilish va zavod ishi', descUz: 'Ferma, qurilish maydoni va zavodda kerak bo‘ladigan so‘zlar: «sug‘orish», «g‘isht terish», «qadoqlash».',
   lessons: [
     mk({
       id: 'ko.u36l1', titleUz: 'Ferma va dala', canDoUz: 'ferma va dala ishlarini nomlay olasiz: 밭에서 일해요, 물을 줘요, 수확해요', minutes: 9,
@@ -18,7 +18,7 @@ export const UNIT36: LangModule = {
     mk({
       id: 'ko.u36l2', titleUz: 'Qurilish maydoni', canDoUz: 'qurilishdagi ishlarni nomlay olasiz: 벽돌을 쌓아요, 시멘트를 섞어요, 용접해요', minutes: 9,
       blocks: [
-        { title: 'Qurilish so‘zlari', body: ['건설 현장 — qurilish maydoni, 벽돌 — g‘isht, 시멘트 — tsement, 철근 — armatura, 용접 — payvandlash, 페인트 — bo‘yoq. Ishlar: 벽돌을 쌓아요 (g‘isht teraman), 시멘트를 섞어요 (tsement aralashtiraman), 용접해요 (payvandlayman), 페인트를 칠해요 (bo‘yayman).', 'Xavfsizlik: 안전모를 써요 (kaska kiyaman) — 13-unitdan eslang.'] },
+        { title: 'Qurilish so‘zlari', body: ['건설 현장 — qurilish maydoni, 벽돌 — g‘isht, 시멘트 — tsement, 철근 — armatura, 용접 — payvandlash, 페인트 — bo‘yoq. Ishlar: 벽돌을 쌓아요 (g‘isht teraman), 시멘트를 섞어요 (tsement aralashtiraman), 용접해요 (payvandlayman), 페인트를 칠해요 (bo‘yayman).', 'Xavfsizlik: 안전모를 써요 (kaska kiyaman) — 24-unitdan eslang.'] },
       ],
       cards: [['건설 현장', 'qurilish maydoni'], ['벽돌', 'g‘isht'], ['시멘트', 'tsement'], ['철근', 'armatura'], ['용접', 'payvandlash'], ['벽돌을 쌓아요', 'G‘isht teraman.'], ['시멘트를 섞어요', 'Tsement aralashtiraman.'], ['용접해요', 'Payvandlayman.'], ['페인트를 칠해요', 'Bo‘yayman.']],
       sentences: [['벽돌을 쌓아요', ['벽돌을', '쌓아요'], 'G‘isht teraman.'], ['시멘트를 섞어요', ['시멘트를', '섞어요'], 'Tsement aralashtiraman.']],

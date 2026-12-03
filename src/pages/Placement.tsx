@@ -1,3 +1,4 @@
+import { Rich } from '../components/Accent';
 import { ArrowRight, CalendarDays, CheckCircle2, Rocket, Target } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Illo } from '../components/Illo';
@@ -68,7 +69,7 @@ export default function Placement() {
             <span className="pill">{L('~3 daqiqa')}</span><span className="pill">{L('Istalgan payt qayta topshirish')}</span>
           </div>
           <button className="btn primary lg" onClick={() => { setStarted(true); track('placement_start'); }}>{L('Testni boshlash')} <ArrowRight size={18} /></button>
-          {p.level && <a className="evidence" href="#/">{L('Hozirgi daraja: {0}. Bekor qilish', [p.level])}</a>}
+          {p.level && <p className="evidence"><Rich text={L('Hozirgi daraja: {0}. [Bekor qilish](#/)', [p.level])} /></p>}
         </div>
       </div>
     );

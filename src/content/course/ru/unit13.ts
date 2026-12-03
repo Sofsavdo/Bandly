@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT13: LangModule = {
-  id: 'ru.u13', titleUz: '18-unit: Harakat fe’llari', descUz: 'Borish va kelish: идти́ / ходи́ть, е́хать / е́здить, «qayerga?» va qo‘shimchalar (пришёл, ушёл, прие́хал).', level: 'A2',
+  id: 'ru.u13', titleUz: '25-unit: Harakat fe’llari', descUz: 'Borish va kelish: идти́ / ходи́ть, е́хать / е́здить, «qayerga?» va qo‘shimchalar (пришёл, ушёл, прие́хал).', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u13l1', titleUz: 'Piyoda: идти́ — ходи́ть', canDoUz: 'hozir qayerga ketayotganingizni va muntazam qayerga borishingizni farqlab ayta olasiz',

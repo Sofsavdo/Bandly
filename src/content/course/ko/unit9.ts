@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT9: LangModule = {
-  id: 'ko.u9', titleUz: '14-unit: Salomatlik', descUz: 'Qayeringiz og‘riydi? Shifokorga borish, “bora olmayman, chunki…”.',
+  id: 'ko.u9', titleUz: '20-unit: Salomatlik', descUz: 'Qayeringiz og‘riydi? Shifokorga borish, “bora olmayman, chunki…”.',
   lessons: [
     mk({
       id: 'ko.u9l1', titleUz: 'Tana a’zolari: qayerim og‘riydi?', canDoUz: 'Qayeringiz og‘riyotganini aytib bera olasiz', minutes: 9,

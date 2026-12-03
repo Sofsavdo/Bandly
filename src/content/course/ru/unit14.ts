@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT14: LangModule = {
-  id: 'ru.u14', titleUz: '19-unit: Kimga? Yoqadi, kerak, mumkin', descUz: 'Telefonda gaplashing, «kimga?» kelishigini o‘rganing (ма́ме, бра́ту), nima yoqishini va nima mumkinligini ayting.', level: 'A2',
+  id: 'ru.u14', titleUz: '26-unit: Kimga? Yoqadi, kerak, mumkin', descUz: 'Telefonda gaplashing, «kimga?» kelishigini o‘rganing (ма́ме, бра́ту), nima yoqishini va nima mumkinligini ayting.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u14l1', titleUz: 'Telefon: кому́? — ма́ме, бра́ту', canDoUz: 'kimga qo‘ng‘iroq qilayotganingiz va yozayotganingizni ayta olasiz; telefonda qisqa gaplasha olasiz',

@@ -28,7 +28,7 @@
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           const s = n.textContent.trim(); const pe = n.parentElement;
-          if (!s || !pe || seen.has(s) || pe.closest('script,style,[lang],.lang-picker,.keep-uz,code')) continue;
+          if (!s || !pe || seen.has(s) || pe.closest('script,style,[lang]:not(html),.lang-picker,.keep-uz,code')) continue;
           const cs = getComputedStyle(pe); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
           if (uzRe.test(s)) { seen.add(s); res.push(['untranslated', `${name(pe)} «${s.slice(0, 80)}»`]); }
         }
@@ -36,7 +36,7 @@
       if (['ru', 'kk', 'ky', 'tg'].includes(lang)) {
         const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n = w2.nextNode(); n; n = w2.nextNode()) {
-          const pe = n.parentElement; if (!pe || pe.closest('script,style,[lang],code,.ex-list,.rule-text,.flip-grid,.opts,.q-text,.passage')) continue;
+          const pe = n.parentElement; if (!pe || pe.closest('script,style,[lang]:not(html),code,.ex-list,.rule-text,.flip-grid,.opts,.q-text,.passage')) continue;
           for (const w of (n.textContent.match(/[A-Za-z‘’ʻ']{4,}/g) || [])) res.push(['latin', w]);
         }
       }

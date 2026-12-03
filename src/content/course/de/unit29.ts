@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT29: LangModule = {
-  id: 'de.u29', titleUz: '29-unit: Ariza va ish suhbati', descUz: 'Ish va Ausbildung uchun ariza, rezyume va ish suhbatida o‘zingizni tanishtirish.', level: 'A2',
+  id: 'de.u29', titleUz: '28-unit: Ariza va ish suhbati', descUz: 'Ish va Ausbildung uchun ariza, rezyume va ish suhbatida o‘zingizni tanishtirish.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u29l1', titleUz: 'Ariza (Bewerbung) va hujjatlar', canDoUz: 'ish yoki Ausbildung uchun ariza berayotganingizni va hujjatlaringizni ayta olasiz',

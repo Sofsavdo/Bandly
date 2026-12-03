@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT15: LangModule = {
-  id: 'ru.u15', titleUz: '20-unit: Tasvirlash va qiyoslash', descUz: 'Odamni tasvirlang (tashqi ko‘rinish, xarakter), narsalarni qiyoslang: бо́льше, лу́чше, са́мый.', level: 'A2',
+  id: 'ru.u15', titleUz: '27-unit: Tasvirlash va qiyoslash', descUz: 'Odamni tasvirlang (tashqi ko‘rinish, xarakter), narsalarni qiyoslang: бо́льше, лу́чше, са́мый.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u15l1', titleUz: 'Tashqi ko‘rinish', canDoUz: 'odamning tashqi ko‘rinishini sodda gaplar bilan tasvirlay olasiz',

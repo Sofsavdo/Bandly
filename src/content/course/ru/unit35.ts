@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT35: LangModule = {
-  id: 'ru.u35', titleUz: '34-unit: Fikr bildirish, rozilik, tushuntirish so‘rash', descUz: 'по-моему, мне кажется, согласен / не согласен; «Что это значит?», «Объясните, пожалуйста»; odobli taklif: «Я хотел бы…».', level: 'A2',
+  id: 'ru.u35', titleUz: '41-unit: Fikr bildirish, rozilik, tushuntirish so‘rash', descUz: 'по-моему, мне кажется, согласен / не согласен; «Что это значит?», «Объясните, пожалуйста»; odobli taklif: «Я хотел бы…».', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u35l1', titleUz: 'По-моему, мне кажется', canDoUz: 'o‘z fikringizni ayta olasiz (По-мо́ему, э́то хорошо́), rozi yoki norozi ekaningizni bildira olasiz',

@@ -28,6 +28,8 @@ const DE = COURSES.de;
 const RU = COURSES.ru;
 const go = (h: string) => { window.location.hash = h; };
 /** Til yo'li: til('ko') → #/til/ko, til('de', 'review') → #/til/de/review */
+/** «1) … 2) … 3) …» bitta paragrafda bo'lsa — tartibli ro'yxat (aks holda null). */
+const numbered = (t: string): string[] | null => { const parts = t.split(/(?:^|\s)\d\)\s+/).map((x) => x.trim()).filter(Boolean); return parts.length >= 2 && /^\s*1\)\s/.test(t) ? parts : null; };
 const til = (id: string, sub?: string): string => '#/til/' + id + (sub ? '/' + sub : '');
 const HCHECK_PCT = 85;
 /** Shu tildagi huquq: full — «Tillar»/All Access/Premium (hamma tillar); a1/a2 — shu til do'stlar yoki to'lov bilan ochilgan. Qulf faqat admin LANG_PAYWALL=2 qilganda ishlaydi. */
@@ -242,7 +244,7 @@ function LessonScreen({ course, lesson }: { course: LangCourse; lesson: LangLess
   const explain = lesson.blocks.map((b, k) => (
     <section className="card" key={k}>
       {b.title && <h3><Annotated text={b.title} show={ann && course.id === 'ko'} /></h3>}
-      {b.body.map((t, j) => <p key={j}><Annotated text={t} show={ann && course.id === 'ko'} /></p>)}
+      {b.body.map((t, j) => { const steps = numbered(t); return steps ? <ol key={j} className="intro-steps">{steps.map((x, n) => <li key={n}><Annotated text={x} show={ann && course.id === 'ko'} /></li>)}</ol> : <p key={j}><Annotated text={t} show={ann && course.id === 'ko'} /></p>; })}
     </section>
   ));
   const annToggle = (

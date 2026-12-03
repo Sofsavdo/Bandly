@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT24: LangModule = {
-  id: 'de.u24', titleUz: '24-unit: Murakkab gap (weil, dass, wenn)', descUz: 'Sabab, fikr va shart: fe’l gap oxiriga o‘tadi. Eng muhim nemis tuzilmalaridan biri.', level: 'A2',
+  id: 'de.u24', titleUz: '23-unit: Murakkab gap (weil, dass, wenn)', descUz: 'Sabab, fikr va shart: fe’l gap oxiriga o‘tadi. Eng muhim nemis tuzilmalaridan biri.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u24l1', titleUz: 'weil: sabab', canDoUz: '«weil» bilan sabab ayta olasiz (Ich komme nicht, weil ich krank bin)',

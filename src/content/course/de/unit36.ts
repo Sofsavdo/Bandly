@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT36: LangModule = {
-  id: 'de.u36', titleUz: '36-unit: Yo‘lda: transport, chipta, aeroport', descUz: 'Straßenbahn, U-Bahn, Verspätung, umsteigen; chipta sotib olish; aeroport va yo‘qolgan bagaj.', level: 'A2',
+  id: 'de.u36', titleUz: '35-unit: Yo‘lda: transport, chipta, aeroport', descUz: 'Straßenbahn, U-Bahn, Verspätung, umsteigen; chipta sotib olish; aeroport va yo‘qolgan bagaj.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u36l1', titleUz: 'Straßenbahn, U-Bahn, Verspätung', canDoUz: 'shahar transportida savol bera olasiz: Wo muss ich umsteigen? Der Zug hat Verspätung',

@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT20: LangModule = {
-  id: 'de.u20', titleUz: '20-unit: O‘tgan zamon (Perfekt) 2', descUz: 'sein bilan Perfekt, kuchli fe’llar va sayohat haqida hikoya: Ich bin gefahren, Ich habe gegessen.', level: 'A2',
+  id: 'de.u20', titleUz: '19-unit: O‘tgan zamon (Perfekt) 2', descUz: 'sein bilan Perfekt, kuchli fe’llar va sayohat haqida hikoya: Ich bin gefahren, Ich habe gegessen.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u20l1', titleUz: 'sein + Partizip II: harakat fe’llari', canDoUz: 'borish, kelish, uchish kabi harakat fe’llarini o‘tgan zamonda «sein» bilan ayta olasiz',

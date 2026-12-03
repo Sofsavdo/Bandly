@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT19: LangModule = {
-  id: 'de.u19', titleUz: '19-unit: O‘tgan zamon (Perfekt) 1', descUz: 'Kecha va o‘tgan hafta nima qilganingizni aytish: haben + Partizip II (muntazam fe’llar).', level: 'A2',
+  id: 'de.u19', titleUz: '18-unit: O‘tgan zamon (Perfekt) 1', descUz: 'Kecha va o‘tgan hafta nima qilganingizni aytish: haben + Partizip II (muntazam fe’llar).', level: 'A2',
   lessons: [
     mk({
       id: 'de.u19l1', titleUz: 'Perfekt: haben + Partizip II', canDoUz: 'muntazam fe’llar bilan o‘tgan zamonda oddiy gap tuza olasiz (Ich habe gearbeitet)',

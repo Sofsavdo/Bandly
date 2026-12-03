@@ -31,3 +31,8 @@ Lekin kurs dasturi shunday tuzilganki, A1–A2 ni tugatgan o'quvchiga rus tili b
 - **A2 (+10 modul):** 26-unit sifat kelishiklari (новый дом / в новом доме / новую машину), 27-unit murakkab gap (что, потому что, если, когда, чтобы), 28-unit tezlik va vaqt (всегда…никогда не, через/назад, Во сколько?), 29-unit qaytma fe'llar (-ся, находится, называется), 30-unit ish qidirish va ish joyi, 31-unit ijara va uy nosozliklari, 32-unit tartib sonlar va sanalar, 33-unit do'konda (o'lcham, qaytarish, shikoyat), 34-unit fikr bildirish va tushuntirish so'rash, 35-unit sayohat (chegara, aeroport, bojxona), `ru.r2` o'qish va tinglash (A2).
 - Hozirgi hajm: 116 dars, 1264 karta; yangi so'z va iboralar A1 ≈ 520, A2 jami ≈ 1 200+ (rasmiy A2 minimumi ≈ 1 300 ga yaqin). Id'lar o'zgarmagan: eski o'quvchilarning progressi saqlanadi, unit sarlavhalari qayta raqamlangan.
 - Audio: hammasi ElevenLabs bilan yaratilgan (1 794 klip). **Hali qilinmagan:** ona tilida so'zlashuvchi korrektor (15–20% kontent), B1.
+
+## Lug'at kengaytirildi (2026-12-02, 2-bosqich)
+- **+7 A1 modul** (16–22-unit): kasblar va ish joylari, uy jihozlari va kundalik buyumlar, hayvonlar va tabiat, shahar joylari va ko'cha («куда?» в/на + -у), ko'p ishlatiladigan fe'llar 1, o'qish-yozish-xotira, telefon-kompyuter-aloqa.
+- Hozir: 137 dars, 1 516 karta, 2 113 audio klip. Yangi so'z va iboralar A1 ≈ 825, A2 jami ≈ 1 440 (rasmiy minimumga yetdi).
+- Unit sarlavhalari tartib bo'yicha qayta raqamlangan (1–42); id'lar o'zgarmagan.

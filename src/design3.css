@@ -2109,3 +2109,4 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
   .subnav[data-fit="2"]::-webkit-scrollbar { display: none; }
   .subnav[data-fit="2"] a { flex: none; }
 }
+@media (min-width: 700px) { .grid.grid-2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

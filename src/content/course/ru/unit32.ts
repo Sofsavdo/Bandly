@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT32: LangModule = {
-  id: 'ru.u32', titleUz: '33-unit: Do‘konda chuqurroq: o‘lcham, qaytarish, shikoyat', descUz: 'Kiyim o‘lchami, kiyib ko‘rish, chegirma, qaytarish va muammo bo‘lganda odob bilan shikoyat qilish.', level: 'A2',
+  id: 'ru.u32', titleUz: '40-unit: Do‘konda chuqurroq: o‘lcham, qaytarish, shikoyat', descUz: 'Kiyim o‘lchami, kiyib ko‘rish, chegirma, qaytarish va muammo bo‘lganda odob bilan shikoyat qilish.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u32l1', titleUz: 'Размер: примерить, велико, мало', canDoUz: 'kiyim o‘lchamini so‘ray olasiz va «katta / kichik» ekanini ayta olasiz: Э́то мне вели́ко, Мо́жно приме́рить?',

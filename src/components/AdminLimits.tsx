@@ -29,7 +29,7 @@ const SECTIONS: { id: string; title: string; note: string; groups: Group[] }[] =
 const UNIT: Record<string, string> = { min: L('daqiqa'), day: L('kun'), uzs: L('so‘m') };
 /** Ikki holatli, lekin "yoqilgan/o'chiq" emas — tanlov. */
 const CHOICE: Record<string, [string, string]> = { CREATOR_CREDIT_FIRST: [L('Oxirgi bosilgan havola'), L('Birinchi bosilgan havola')] };
-const PLAN_ROWS = [['GENERAL', 'Starter'], ['EXAM', 'Exam (eski)'], ['ALL', 'Premium']] as const;
+const PLAN_ROWS = [['GENERAL', 'Starter'], ['EXAM', 'Exam'], ['ALL', 'Premium']] as const;
 const isPlanCell = (k: string) => /^PLAN_(GENERAL|EXAM|ALL)_(WRITING|SPEAKING)$/.test(k);
 const fmtN = (n: number) => n.toLocaleString('ru-RU');
 

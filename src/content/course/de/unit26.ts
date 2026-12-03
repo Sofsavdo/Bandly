@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT26: LangModule = {
-  id: 'de.u26', titleUz: '26-unit: Buyruq, o‘zlik fe’llari va taklif', descUz: 'Xushmuomala buyruq (Kommen Sie!), sich bilan fe’llar va taklifga rozilik yoki rad javobi.', level: 'A2',
+  id: 'de.u26', titleUz: '25-unit: Buyruq, o‘zlik fe’llari va taklif', descUz: 'Xushmuomala buyruq (Kommen Sie!), sich bilan fe’llar va taklifga rozilik yoki rad javobi.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u26l1', titleUz: 'Imperativ: Kommen Sie! Komm!', canDoUz: 'rasmiy va norasmiy buyruq/iltimos shaklida gapira olasiz',

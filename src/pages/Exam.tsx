@@ -47,7 +47,7 @@ export default function Exam() {
       {tab === 'ielts' && <BandProgress compact />}
       {tab === 'ielts' && <ReadinessCard />}
       {tab === 'ielts' && (
-        <div className="grid">
+        <div className="grid grid-2x2">
           {skills.map((s) => <Tile key={s.href} href={s.href} icon={s.icon} tone={s.tone} title={s.title} text={s.text} badge={s.free ? <span className="badge on">{L('Bepul')}</span> : !hasTrack(p, 'exam') && <span className="badge">{L('Haftasiga 1 bepul')}</span>} />)}
         </div>
       )}

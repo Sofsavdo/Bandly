@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT25: LangModule = {
-  id: 'de.u25', titleUz: '25-unit: Taqqoslash', descUz: 'Qiyoslash (schneller als), eng yuqori daraja (am schnellsten) va tenglik (so … wie).', level: 'A2',
+  id: 'de.u25', titleUz: '24-unit: Taqqoslash', descUz: 'Qiyoslash (schneller als), eng yuqori daraja (am schnellsten) va tenglik (so … wie).', level: 'A2',
   lessons: [
     mk({
       id: 'de.u25l1', titleUz: 'Komparativ: schneller als', canDoUz: 'ikki narsani qiyoslay olasiz (Der Zug ist schneller als der Bus)',

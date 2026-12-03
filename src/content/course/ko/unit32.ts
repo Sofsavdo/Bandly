@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT32: LangModule = {
-  id: 'ko.u32', titleUz: '33-unit: Reja va qaror', descUz: '“…ishga kelishdik”, “…bo‘lib qoldi”, “…qilsam deb o‘ylayapman”: qaror va rejalarni aytish.',
+  id: 'ko.u32', titleUz: '39-unit: Reja va qaror', descUz: '“…ishga kelishdik”, “…bo‘lib qoldi”, “…qilsam deb o‘ylayapman”: qaror va rejalarni aytish.',
   lessons: [
     mk({
       id: 'ko.u32l1', titleUz: '-기로 했어요: “…ishga kelishdik”', canDoUz: 'qaror yoki kelishuvni ayta olasiz: 내일 친구를 만나기로 했어요', minutes: 9,

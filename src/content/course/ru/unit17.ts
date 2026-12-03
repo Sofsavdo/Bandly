@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT17: LangModule = {
-  id: 'ru.u17', titleUz: '22-unit: Bo‘sh vaqt', descUz: 'Sevimli mashg‘ulotlaringiz haqida gapiring, do‘stni taklif qiling va dam olish kunlarini aytib bering.', level: 'A2',
+  id: 'ru.u17', titleUz: '29-unit: Bo‘sh vaqt', descUz: 'Sevimli mashg‘ulotlaringiz haqida gapiring, do‘stni taklif qiling va dam olish kunlarini aytib bering.', level: 'A2',
   lessons: [
     mk({
       id: 'ru.u17l1', titleUz: 'Sevimli mashg‘ulot', canDoUz: 'bo‘sh vaqtingizda nima qilishingizni ayta olasiz (sport, musiqa, kitob)',

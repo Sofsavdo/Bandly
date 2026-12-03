@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT33: LangModule = {
-  id: 'de.u33', titleUz: '33-unit: Odobli iltimos va Modalverben o‘tgan zamonda', descUz: 'Könnten Sie…? Ich hätte gern…; konnte, musste, wollte, durfte, sollte; uzr so‘rash va sabab aytish.', level: 'A2',
+  id: 'de.u33', titleUz: '32-unit: Odobli iltimos va Modalverben o‘tgan zamonda', descUz: 'Könnten Sie…? Ich hätte gern…; konnte, musste, wollte, durfte, sollte; uzr so‘rash va sabab aytish.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u33l1', titleUz: 'Könnten Sie…? Ich hätte gern…', canDoUz: 'odob bilan iltimos qila olasiz: Könnten Sie mir helfen? Ich hätte gern einen Termin',

@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT22: LangModule = {
-  id: 'de.u22', titleUz: '22-unit: Dativ', descUz: 'Kimga? nimaga?: dem, der, mir, dir va Dativ talab qiladigan fe’l va predloglar.', level: 'A2',
+  id: 'de.u22', titleUz: '21-unit: Dativ', descUz: 'Kimga? nimaga?: dem, der, mir, dir va Dativ talab qiladigan fe’l va predloglar.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u22l1', titleUz: 'Dativ: dem, der, den', canDoUz: 'ish kimga qaratilganini (yordam berdim, berdim, rahmat dedim) Dativ bilan ayta olasiz',

@@ -22,7 +22,7 @@ export default function Homework() {
         <div className="myplan-head">
           <div>
             <h2 style={{ margin: 0 }}>{L('Uyga vazifa')}</h2>
-            <p className="evidence">{L('Har kuni 4 ta vazifa: darajangizga ({0}) mos tanlanadi, ertasi kuni yangilanadi. Imtihon rejimidagi kabi har kuni ozdan: eng samarali usul shu.', [p.level ?? 'B1'])}</p>
+            <p className="evidence">{L('Har kuni 4 ta vazifa: darajangizga ({0}) mos tanlanadi, ertasi kuni yangilanadi.', [p.level ?? 'B1'])}</p>
           </div>
           <div className="row"><span className="pill"><Flame size={14} color="#ff7a1a" fill="#ff7a1a" />  {L('Ketma-ket: {0} kun', [streak])}</span><span className="pill">{L('Bugun:')} {done.length}/4</span></div>
         </div>

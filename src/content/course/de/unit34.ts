@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT34: LangModule = {
-  id: 'de.u34', titleUz: '34-unit: Fikr bildirish, rozilik, taklif', descUz: 'Ich finde…, Ich denke, dass…, Meiner Meinung nach; Da haben Sie recht, Ich bin dafür / dagegen; Wollen wir…? Vielleicht.', level: 'A2',
+  id: 'de.u34', titleUz: '33-unit: Fikr bildirish, rozilik, taklif', descUz: 'Ich finde…, Ich denke, dass…, Meiner Meinung nach; Da haben Sie recht, Ich bin dafür / dagegen; Wollen wir…? Vielleicht.', level: 'A2',
   lessons: [
     mk({
       id: 'de.u34l1', titleUz: 'Ich finde, ich denke', canDoUz: 'o‘z fikringizni ayta olasiz: Ich finde das gut, Ich denke, dass das stimmt, Meiner Meinung nach…',
