@@ -14,7 +14,7 @@ export const UNIT42: LangModule = {
     }),
     mk({
       id: 'ru.u42l2', titleUz: 'Maktab va kurs', canDoUz: 'maktab va kurs so‘zlarini ishlata olasiz: урок, учитель, ученик, тетрадь, экзамен',
-      blocks: [{ title: 'Maktab so‘zlari', body: ['ученик (o‘quvchi), класс, тетрадь (daftar), ручка ✓, учебник (darslik), экзамен, ответ (javob), вопрос ✓, ошибка (xato), курс.', '«У меня́ экза́мен» — mening imtihonim bor. «Э́то оши́бка» — bu xato.'] }],
+      blocks: [{ title: 'Maktab so‘zlari', body: ['ученик (o‘quvchi), класс, тетрадь (daftar), ручка, учебник (darslik), экзамен, ответ (javob), вопрос, ошибка (xato), курс.', '«У меня́ экза́мен» — mening imtihonim bor. «Э́то оши́бка» — bu xato.'] }],
       cards: [["учени'к", 'o‘quvchi'], ["кла'сс", 'sinf'], ["тетра'дь", 'daftar'], ["уче'бник", 'darslik'], ["экза'мен", 'imtihon'], ["отве'т", 'javob'], ["оши'бка", 'xato'], ["курс", 'kurs'], ["У меня' экза'мен.", 'Mening imtihonim bor.'], ["Э'то оши'бка.", 'Bu xato.'], ["Я пишу' в тетра'ди.", 'Daftarga yozyapman.'], ["Где уче'бник?", 'Darslik qayerda?']],
       sentences: [["У меня' экза'мен.", ["У", "меня'", "экза'мен."], 'Mening imtihonim bor.'], ["Э'то оши'бка.", ["Э'то", "оши'бка."], 'Bu xato.']],
       dialog: [['A', "У вас экза'мен?", 'Sizda imtihon bormi?'], ['B', "Да, за'втра.", 'Ha, ertaga.'], ['A', "Где ваш уче'бник?", 'Darsligingiz qayerda?'], ['B', "Вот он.", 'Mana u.']],

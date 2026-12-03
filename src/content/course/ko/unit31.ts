@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT31: LangModule = {
-  id: 'ko.u31', titleUz: '32-unit: Pochta, qaytarish va ta’mir', descUz: 'Pochtadan posilka jo‘natish, xaridni qaytarish yoki almashtirish, buzilgan narsani ta’mirlatish.',
+  id: 'ko.u31', titleUz: '38-unit: Pochta, qaytarish va ta’mir', descUz: 'Pochtadan posilka jo‘natish, xaridni qaytarish yoki almashtirish, buzilgan narsani ta’mirlatish.',
   lessons: [
     mk({
       id: 'ko.u31l1', titleUz: 'Pochta: posilka va xat', canDoUz: 'pochtada posilka yoki xat jo‘nata olasiz: 택배를 보내고 싶어요', minutes: 9,

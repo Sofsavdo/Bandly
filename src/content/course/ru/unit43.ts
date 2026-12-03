@@ -6,7 +6,7 @@ export const UNIT43: LangModule = {
   lessons: [
     mk({
       id: 'ru.u43l1', titleUz: 'Telefon va kompyuter', canDoUz: 'telefon va kompyuter qismlarini nomlay olasiz',
-      blocks: [{ title: 'Qurilmalar', body: ['компью́тер, ноутбу́к, план́шет, телефо́н ✓, ка́мера, фо́то, экра́н (ekran), кла́виатура, заря́дка (zaryadka), на́ушники.', '«У меня́ сел телефо́н» — telefonim zaryadi tugadi. «Мне нужна́ заря́дка» — menga zaryadka kerak.'] }],
+      blocks: [{ title: 'Qurilmalar', body: ['компью́тер, ноутбу́к, план́шет, телефо́н, ка́мера, фо́то, экра́н (ekran), кла́виатура, заря́дка (zaryadka), на́ушники.', '«У меня́ сел телефо́н» — telefonim zaryadi tugadi. «Мне нужна́ заря́дка» — menga zaryadka kerak.'] }],
       cards: [["компью'тер", 'kompyuter'], ["ноутбу'к", 'noutbuk'], ["планше'т", 'planshet'], ["ка'мера", 'kamera'], ["фо'то", 'foto'], ["экра'н", 'ekran'], ["клавиату'ра", 'klaviatura'], ["заря'дка", 'zaryadka'], ["нау'шники", 'quloqchin'], ["Мне нужна' заря'дка.", 'Menga zaryadka kerak.'], ["У меня' сел телефо'н.", 'Telefonim zaryadi tugadi.'], ["Где мой компью'тер?", 'Kompyuterim qayerda?']],
       sentences: [["Мне нужна' заря'дка.", ["Мне", "нужна'", "заря'дка."], 'Menga zaryadka kerak.'], ["Где мой компью'тер?", ["Где", "мой", "компью'тер?"], 'Kompyuterim qayerda?']],
       dialog: [['A', "У меня' сел телефо'н.", 'Telefonim zaryadi tugadi.'], ['B', "Вот заря'дка.", 'Mana zaryadka.'], ['A', "Спаси'бо!", 'Rahmat!'], ['B', "Пожа'луйста.", 'Marhamat.']],
@@ -14,7 +14,7 @@ export const UNIT43: LangModule = {
     }),
     mk({
       id: 'ru.u43l2', titleUz: 'Internet va ilova', canDoUz: 'internet va ilovalar haqida gapira olasiz: интернет, приложение, пароль, сеть',
-      blocks: [{ title: 'Internet so‘zlari', body: ['интерне́т ✓, сеть (tarmoq), прилож́ение (ilova), па́роль (parol), сайт, ссы́лка (havola), фа́йл, Wi-Fi (\'вай-фай\').', '«Како́й па́роль?» — parol qanday? «Нет сети» — tarmoq yo‘q. «Я ищу́ в интерне́те» — internetdan qidiryapman.'] }],
+      blocks: [{ title: 'Internet so‘zlari', body: ['интерне́т, сеть (tarmoq), прилож́ение (ilova), па́роль (parol), сайт, ссы́лка (havola), фа́йл, Wi-Fi (\'вай-фай\').', '«Како́й па́роль?» — parol qanday? «Нет сети» — tarmoq yo‘q. «Я ищу́ в интерне́те» — internetdan qidiryapman.'] }],
       cards: [["сеть", 'tarmoq'], ["приложе'ние", 'ilova'], ["па'роль", 'parol'], ["сайт", 'sayt'], ["ссы'лка", 'havola'], ["фа'йл", 'fayl'], ["вай-фай", 'Wi-Fi'], ["Како'й па'роль?", 'Parol qanday?'], ["Нет се'ти.", 'Tarmoq yo‘q.'], ["Я ищу' в интерне'те.", 'Internetdan qidiryapman.'], ["Э'то мой па'роль.", 'Bu mening parolim.'], ["Где вай-фай?", 'Wi-Fi qayerda?']],
       sentences: [["Како'й па'роль?", ["Како'й", "па'роль?"], 'Parol qanday?'], ["Нет се'ти.", ["Нет", "се'ти."], 'Tarmoq yo‘q.']],
       dialog: [['A', "Где вай-фай?", 'Wi-Fi qayerda?'], ['B', "Здесь есть вай-фай.", 'Bu yerda Wi-Fi bor.'], ['A', "Како'й па'роль?", 'Parol qanday?'], ['B', "Вот па'роль.", 'Mana parol.']],

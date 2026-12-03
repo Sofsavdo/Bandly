@@ -22,7 +22,7 @@ export const UNIT40: LangModule = {
     }),
     mk({
       id: 'ru.u40l3', titleUz: 'Ko‘cha belgilari', canDoUz: 'ko‘chada yo‘nalish so‘zlarini tushunasiz: svetofor, chorraha, o‘tish joyi',
-      blocks: [{ title: 'Ko‘cha', body: ['светофо́р (svetofor), перекрёсток (chorraha), перехо́д (o‘tish joyi), тротуа́р (yo‘lak), поворо́т (burilish), тупи́к, дорога́, ма́шина ✓.', '«На светофо́ре напра́во» — svetoforda o‘ngga. «Че́рез перекрёсток» — chorrahadan o‘tib.'] }],
+      blocks: [{ title: 'Ko‘cha', body: ['светофо́р (svetofor), перекрёсток (chorraha), перехо́д (o‘tish joyi), тротуа́р (yo‘lak), поворо́т (burilish), тупи́к, дорога́, ма́шина.', '«На светофо́ре напра́во» — svetoforda o‘ngga. «Че́рез перекрёсток» — chorrahadan o‘tib.'] }],
       cards: [["светофо'р", 'svetofor'], ["перекрёсток", 'chorraha'], ["перехо'д", 'o‘tish joyi'], ["тротуа'р", 'yo‘lak'], ["поворо'т", 'burilish'], ["тупи'к", 'berk ko‘cha'], ["доро'га", 'yo‘l'], ["на светофо'ре", 'svetoforda'], ["че'рез перекрёсток", 'chorrahadan o‘tib'], ["Здесь перехо'д.", 'Bu yerda o‘tish joyi.'], ["Поворо'т напра'во.", 'O‘ngga burilish.'], ["Доро'га далеко'.", 'Yo‘l uzoq.']],
       sentences: [["Здесь перехо'д.", ["Здесь", "перехо'д."], 'Bu yerda o‘tish joyi.'], ["На светофо'ре нале'во.", ["На", "светофо'ре", "нале'во."], 'Svetoforda chapga.']],
       dialog: [['A', "Где перехо'д?", 'O‘tish joyi qayerda?'], ['B', "Перехо'д там, на светофо'ре.", 'O‘tish joyi o‘sha yerda, svetoforda.'], ['A', "А апте'ка?", 'Dorixona-chi?'], ['B', "Апте'ка че'рез перекрёсток.", 'Dorixona chorrahadan o‘tib.']],

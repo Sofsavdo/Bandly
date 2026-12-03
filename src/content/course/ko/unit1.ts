@@ -9,7 +9,7 @@ const wd = (id: string, tx: string, uz: string, _read?: string, note?: string): 
 const sn = (id: string, parts: string[], uz: string, _read: string, tx = parts.join(' ')): Sentence => ({ id: `ko.${id}`, parts, tx, read: pronounce(tx), uz });
 
 const U1L1: LangLesson = {
-  id: 'ko.u1l1', titleUz: 'Salom, xayr, rahmat', canDoUz: 'Salomlashish, xayrlashish va rahmat aytishni koreyscha bajara olasiz', minutes: 8, typing: false,
+  id: 'ko.u1l1', titleUz: '1-unit: Salom, xayr, rahmat', canDoUz: 'Salomlashish, xayrlashish va rahmat aytishni koreyscha bajara olasiz', minutes: 8, typing: false,
   blocks: [
     { title: 'Muloyim shakl', body: ['Koreys tilida muloyimlik darajasi so‘zning oxirida ko‘rinadi. Boshlash uchun eng xavfsiz shakl — “-요” va “-ㅂ니다” bilan tugaydigan iboralar: ular hamma bilan (notanish odam, ish joyi, keksalar) ishlaydi.', '안녕하세요 — kun vaqtidan qat’i nazar, “salom” va “assalomu alaykum”ning o‘rnida.'] },
     { title: 'Xayr: kim ketayotgani muhim', body: ['O‘zbekchada “salomat boring / salomat qoling” deganingizdek, koreyscha ham ikki xil: ketayotgan odamga 안녕히 가세요, qolayotgan odamga 안녕히 계세요.', 'Ikkalasida 안녕히 (“tinch-omon”) bir xil, farq faqat oxirida: 가세요 “boring”, 계세요 “qoling”.'] },

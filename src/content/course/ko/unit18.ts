@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT18: LangModule = {
-  id: 'ko.u18', titleUz: '23-unit: Gaplarni bog‘lash', descUz: '“va”, “lekin”, “chunki” — bitta gapda ikki fikrni aytish.',
+  id: 'ko.u18', titleUz: '29-unit: Gaplarni bog‘lash', descUz: '“va”, “lekin”, “chunki” — bitta gapda ikki fikrni aytish.',
   lessons: [
     mk({
       id: 'ko.u18l1', titleUz: '-고: “va, keyin”', canDoUz: 'Kun tartibini “ovqatlanib, so‘ng ishlayman” kabi ketma-ket aytib bera olasiz', minutes: 9,

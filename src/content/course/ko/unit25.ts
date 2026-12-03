@@ -3,7 +3,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT25: LangModule = {
-  id: 'ko.u25', titleUz: '30-unit: Odob va muloqot madaniyati', descUz: 'Hurmat darajalari, ish joyidagi odatiy iboralar, uzr va xabar yozish.',
+  id: 'ko.u25', titleUz: '36-unit: Odob va muloqot madaniyati', descUz: 'Hurmat darajalari, ish joyidagi odatiy iboralar, uzr va xabar yozish.',
   lessons: [
     mk({
       id: 'ko.u25l1', titleUz: 'Hurmat darajalari', canDoUz: 'Kimga qanday shaklda murojaat qilishni bilib, 씨 va 님 ni to‘g‘ri ishlata olasiz', minutes: 9,
