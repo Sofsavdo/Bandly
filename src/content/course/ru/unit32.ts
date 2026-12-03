@@ -17,11 +17,11 @@ export const UNIT32: LangModule = {
     mk({
       id: 'ru.u32l2', titleUz: 'Скидка, чек, вернуть, обменять', canDoUz: 'chegirma so‘ray olasiz va xaridni qaytarish yoki almashtirishni ayta olasiz: Мо́жно верну́ть? Вот чек',
       blocks: [
-        { title: 'Qaytarish va almashtirish', body: ['ски́дка — chegirma: Есть ски́дка? верну́ть — qaytarmoq (pul uchun), обме́нять — almashtirmoq. Hujjat sifatida чек (kassa cheki) kerak bo‘ladi. Mahsulotga гара́нтия (kafolat) berilishi mumkin.', 'Odatiy iboralar: Мо́жно верну́ть? Мо́жно обме́нять? Вот чек и паспорт. У вас есть чек?'] },
+        { title: 'Qaytarish va almashtirish', body: ['ски́дка — chegirma: Есть ски́дка? верну́ть — qaytarmoq (pul uchun), обменя́ть — almashtirmoq. Hujjat sifatida чек (kassa cheki) kerak bo‘ladi. Mahsulotga гара́нтия (kafolat) berilishi mumkin.', 'Odatiy iboralar: Мо́жно верну́ть? Мо́жно обменя́ть? Вот чек и паспорт. У вас есть чек?'] },
       ],
-      cards: [["ски'дка", 'chegirma'], ["верну'ть", 'qaytarmoq'], ["гара'нтия", 'kafolat'], ["Есть ски'дка?", 'Chegirma bormi?'], ["Мо'жно верну'ть?", 'Qaytarsam bo‘ladimi?'], ["Мо'жно обме'нять?", 'Almashtirsam bo‘ladimi?'], ["У вас есть чек?", 'Sizda chek bormi?'], ["Вот чек и па'спорт.", 'Mana chek va pasport.'], ["Гара'нтия - оди'н год.", 'Kafolat — bir yil.']],
-      sentences: [["Мо'жно обме'нять?", ["Мо'жно", "обме'нять?"], 'Almashtirsam bo‘ladimi?'], ["Вот чек и па'спорт.", ['Вот', 'чек', 'и', "па'спорт."], 'Mana chek va pasport.']],
-      dialog: [['A', "Здра'вствуйте! Мо'жно верну'ть ку'ртку?", 'Salom! Kurtkani qaytarsam bo‘ladimi?'], ['B', "У вас есть чек?", 'Sizda chek bormi?'], ['A', "Да, вот чек и па'спорт.", 'Ha, mana chek va pasport.'], ['B', "Хорошо'. Мо'жно обме'нять и'ли верну'ть де'ньги.", 'Yaxshi. Almashtirish yoki pulni qaytarish mumkin.'], ['A', "Мне обме'нять, пожа'луйста.", 'Menga almashtirib bering, iltimos.']],
+      cards: [["ски'дка", 'chegirma'], ["верну'ть", 'qaytarmoq'], ["гара'нтия", 'kafolat'], ["Есть ски'дка?", 'Chegirma bormi?'], ["Мо'жно верну'ть?", 'Qaytarsam bo‘ladimi?'], ["Мо'жно обменя'ть?", 'Almashtirsam bo‘ladimi?'], ["У вас есть чек?", 'Sizda chek bormi?'], ["Вот чек и па'спорт.", 'Mana chek va pasport.'], ["Гара'нтия - оди'н год.", 'Kafolat — bir yil.']],
+      sentences: [["Мо'жно обменя'ть?", ["Мо'жно", "обменя'ть?"], 'Almashtirsam bo‘ladimi?'], ["Вот чек и па'спорт.", ['Вот', 'чек', 'и', "па'спорт."], 'Mana chek va pasport.']],
+      dialog: [['A', "Здра'вствуйте! Мо'жно верну'ть ку'ртку?", 'Salom! Kurtkani qaytarsam bo‘ladimi?'], ['B', "У вас есть чек?", 'Sizda chek bormi?'], ['A', "Да, вот чек и па'спорт.", 'Ha, mana chek va pasport.'], ['B', "Хорошо'. Мо'жно обменя'ть и'ли верну'ть де'ньги.", 'Yaxshi. Almashtirish yoki pulni qaytarish mumkin.'], ['A', "Мне обменя'ть, пожа'луйста.", 'Menga almashtirib bering, iltimos.']],
       writing: [['Ruscha «Chegirma bormi?» deb yozing', "Есть ски'дка"], ['Ruscha «Qaytarsam bo‘ladimi?» deb yozing', "Мо'жно верну'ть"], ['Ruscha «Mana chek va pasport» deb yozing', "Вот чек и па'спорт"]],
     }),
     mk({

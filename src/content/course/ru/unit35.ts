@@ -21,7 +21,7 @@ export const UNIT35: LangModule = {
       ],
       cards: [["зна'чит", 'anglatadi'], ["объясни'те", 'tushuntiring'], ["ду'маете", 'o‘ylaysiz'], ["Что э'то зна'чит?", 'Bu nimani anglatadi?'], ["Объясни'те, пожа'луйста.", 'Tushuntirib bering, iltimos.'], ["Что вы ду'маете?", 'Siz nima deb o‘ylaysiz?'], ["Я не понима'ю, что э'то зна'чит.", 'Men bu nimani anglatishini tushunmayapman.'], ["Повтори'те ме'дленнее, пожа'луйста.", 'Sekinroq takrorlang, iltimos.']],
       sentences: [["Что э'то зна'чит?", ['Что', "э'то", "зна'чит?"], 'Bu nimani anglatadi?'], ["Объясни'те, пожа'луйста.", ["Объясни'те,", "пожа'луйста."], 'Tushuntirib bering, iltimos.']],
-      dialog: [['A', "Что э'то зна'чит?", 'Bu nimani anglatadi?'], ['B', "Э'то до'говор. Что вы ду'маете?", 'Bu shartnoma. Siz nima deb o‘ylaysiz?'], ['A', "Я не понима'ю. Объясни'те, пожа'луйста.", 'Men tushunmayapman. Tushuntirib bering, iltimos.'], ['B', "Коне'чно. Э'то до'говор. Здесь ва'ша по'дпись.", 'Albatta. Bu shartnoma. Mana bu yerda sizning imzoingiz.']],
+      dialog: [['A', "Что э'то зна'чит?", 'Bu nimani anglatadi?'], ['B', "Э'то догово'р. Что вы ду'маете?", 'Bu shartnoma. Siz nima deb o‘ylaysiz?'], ['A', "Я не понима'ю. Объясни'те, пожа'луйста.", 'Men tushunmayapman. Tushuntirib bering, iltimos.'], ['B', "Коне'чно. Э'то догово'р. Здесь ва'ша по'дпись.", 'Albatta. Bu shartnoma. Mana bu yerda sizning imzoingiz.']],
       writing: [['Ruscha «Bu nimani anglatadi?» deb yozing', "Что э'то зна'чит"], ['Ruscha «Tushuntirib bering, iltimos» deb yozing', "Объясни'те, пожа'луйста"], ['Ruscha «Siz nima deb o‘ylaysiz?» deb yozing', "Что вы ду'маете"]],
     }),
     mk({

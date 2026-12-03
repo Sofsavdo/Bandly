@@ -32,7 +32,7 @@ export const UNIT30: LangModule = {
       blocks: [
         { title: 'Bir xil / boshqacha', body: ['같다 → 같아요 (bir xil), 똑같아요 (xuddi shunday), 비슷해요 (o‘xshash), 다르다 → 달라요 (boshqacha; ㄹ qo‘shiladi, 르-fe’l). Ikki narsa: A와/과 B가 같아요 — «A va B bir xil».', 'Unli bilan tugasa 와, undosh bilan 과: 가방과 책이 달라요; 친구와 저는 비슷해요. Savol: 같아요? 달라요?'] },
       ],
-      cards: [['같아요', 'bir xil'], ['똑같아요', 'xuddi shunday'], ['비슷해요', 'o‘xshash'], ['달라요', 'boshqacha'], ['이것과 저것이 같아요', 'Bu va u bir xil.'], ['크기가 달라요', 'Hajmi boshqacha.'], ['색은 같아요', 'Rangi bir xil.'], ['가격이 비슷해요', 'Narxi o‘xshash.']],
+      cards: [['같아요', 'bir xil'], ['똑같아요', 'aynan bir xil'], ['비슷해요', 'o‘xshash'], ['달라요', 'boshqacha'], ['이것과 저것이 같아요', 'Bu va u bir xil.'], ['크기가 달라요', 'Hajmi boshqacha.'], ['색은 같아요', 'Rangi bir xil.'], ['가격이 비슷해요', 'Narxi o‘xshash.']],
       sentences: [['이것과 저것이 같아요', ['이것과', '저것이', '같아요'], 'Bu va u bir xil.'], ['크기가 달라요', ['크기가', '달라요'], 'Hajmi boshqacha.']],
       dialog: [['A', '이것과 저것이 같아요?', 'Bu va u bir xilmi?'], ['B', '색은 같아요. 그런데 크기가 달라요.', 'Rangi bir xil. Lekin hajmi boshqacha.'], ['A', '가격은요?', 'Narxi-chi?'], ['B', '가격은 비슷해요.', 'Narxi o‘xshash.']],
       writing: [['Yozing: Bu va u bir xil.', ['이것과 저것이 같아요'], '이것과 + 저것이 + 같아요'], ['Yozing: Hajmi boshqacha.', ['크기가 달라요'], '크기 + 가 + 달라요'], ['Yozing: Narxi o‘xshash.', ['가격이 비슷해요'], '가격 + 이 + 비슷해요']],

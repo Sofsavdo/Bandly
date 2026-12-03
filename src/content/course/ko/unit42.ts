@@ -9,7 +9,7 @@ export const UNIT42: LangModule = {
       blocks: [{ title: 'Qurilmalar', body: ['컴퓨터 (kompyuter), 노트북 (noutbuk), 태블릿 (planshet), 카메라 (kamera), 사진 (foto), 화면 (ekran), 키보드 (klaviatura), 충전기 (zaryadka), 이어폰 (quloqchin), 배터리 (batareya).', '«충전기가 필요해요» — zaryadka kerak. «배터리가 없어요» — batareya tugadi.'] }],
       cards: [['컴퓨터', 'kompyuter'], ['노트북', 'noutbuk'], ['태블릿', 'planshet'], ['카메라', 'kamera'], ['사진', 'foto'], ['화면', 'ekran'], ['키보드', 'klaviatura'], ['충전기', 'zaryadka'], ['이어폰', 'quloqchin'], ['배터리', 'batareya'], ['충전기가 필요해요', 'Zaryadka kerak.'], ['배터리가 없어요', 'Batareya tugadi.']],
       sentences: [['충전기가 필요해요', ['충전기가', '필요해요'], 'Zaryadka kerak.'], ['배터리가 없어요', ['배터리가', '없어요'], 'Batareya tugadi.']],
-      dialog: [['A', '뭐가 필요해요?', 'Nima kerak?'], ['B', '충전기가 필요해요', 'Zaryadka kerak.'], ['A', '배터리가 없어요', 'Batareya tugadi.']],
+      dialog: [['A', '뭐가 필요해요?', 'Nima kerak?'], ['B', '충전기가 필요해요', 'Zaryadka kerak.'], ['A', '배터리가 없어요?', 'Batareya tugadimi?']],
       writing: [['Yozing: Zaryadka kerak.', ['충전기가 필요해요']], ['Yozing: Batareya tugadi.', ['배터리가 없어요']]],
     }),
     mk({
@@ -25,7 +25,7 @@ export const UNIT42: LangModule = {
       blocks: [{ title: 'Aloqa', body: ['문자 (SMS, matnli xabar), 전화 (qo‘ng‘iroq), 통화 (suhbat), 메시지 (xabar), 답장 (javob xati). 전화하다 → 전화해요 (qo‘ng‘iroq qilaman), 보내다 → 문자를 보내요.', 'Qolip: 어머니께 전화해요 (onamga qo‘ng‘iroq qilaman). 사진을 보내요 (foto yuboraman).'] }],
       cards: [['문자', 'SMS, xabar'], ['통화', 'suhbat (telefon)'], ['메시지', 'xabar'], ['답장', 'javob xati'], ['어머니께 전화해요', 'Onamga qo‘ng‘iroq qilaman.'], ['문자를 보내요', 'Xabar yuboraman.'], ['사진을 보내요', 'Foto yuboraman.'], ['답장이 없어요', 'Javob yo‘q.'], ['통화 중이에요', 'Gaplashyapti (band).']],
       sentences: [['문자를 보내요', ['문자를', '보내요'], 'Xabar yuboraman.'], ['답장이 없어요', ['답장이', '없어요'], 'Javob yo‘q.']],
-      dialog: [['A', '뭐 해요?', 'Nima qilyapsiz?'], ['B', '어머니께 전화해요', 'Onamga qo‘ng‘iroq qilyapman.'], ['A', '통화 중이에요?', 'Band-mi?']],
+      dialog: [['A', '뭐 해요?', 'Nima qilyapsiz?'], ['B', '어머니께 전화해요', 'Onamga qo‘ng‘iroq qilyapman.'], ['A', '통화 중이에요?', 'Telefonda gaplashyapsizmi?']],
       writing: [['Yozing: Xabar yuboraman.', ['문자를 보내요']], ['Yozing: Javob yo‘q.', ['답장이 없어요']]],
     }),
   ],

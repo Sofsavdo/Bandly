@@ -34,7 +34,7 @@ export const UNIT28: LangModule = {
       ],
       cards: [['좋아해요', 'yaxshi ko‘raman'], ['싫어해요', 'yoqtirmayman'], ['잘해요', 'yaxshi qilaman'], ['못해요', 'qila olmayman'], ['축구를 좋아해요', 'Futbolni yaxshi ko‘raman.'], ['커피를 싫어해요', 'Qahvani yoqtirmayman.'], ['한국어를 잘해요', 'Koreyschani yaxshi bilaman.'], ['요리를 못해요', 'Pishira olmayman.'], ['노래를 잘해요', 'Yaxshi qo‘shiq aytaman.'], ['그런데', 'lekin'], ['부러워요', 'havasim keladi']],
       sentences: [['축구를 좋아해요', ['축구를', '좋아해요'], 'Futbolni yaxshi ko‘raman.'], ['한국어를 잘해요', ['한국어를', '잘해요'], 'Koreyschani yaxshi bilaman.'], ['요리를 못해요', ['요리를', '못해요'], 'Pishira olmayman.']],
-      dialog: [['A', '한국어를 잘해요?', 'Koreyschani yaxshi bilasizmi?'], ['B', '조금 잘해요. 그런데 요리를 못해요.', 'Biroz yaxshi bilaman. Lekin pishira olmayman.'], ['A', '저는 요리를 좋아해요.', 'Men pazandalikni yaxshi ko‘raman.'], ['B', '우와, 부러워요!', 'Voy, havasim keladi!']],
+      dialog: [['A', '한국어를 잘해요?', 'Koreyschani yaxshi bilasizmi?'], ['B', '조금 해요. 그런데 요리를 못해요.', 'Biroz bilaman. Lekin pishira olmayman.'], ['A', '저는 요리를 좋아해요.', 'Men pazandalikni yaxshi ko‘raman.'], ['B', '우와, 부러워요!', 'Voy, havasim keladi!']],
       writing: [['Yozing: Futbolni yaxshi ko‘raman.', ['축구를 좋아해요'], '축구 + 를 + 좋아해요'], ['Yozing: Koreyschani yaxshi bilaman.', ['한국어를 잘해요'], '한국어 + 를 + 잘해요'], ['Yozing: Pishira olmayman.', ['요리를 못해요'], '요리 + 를 + 못해요']],
     }),
   ],

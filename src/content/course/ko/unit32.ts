@@ -22,9 +22,9 @@ export const UNIT32: LangModule = {
         { title: 'Fe’l + -게 됐어요', body: ['-게 되다 — «…bo‘lib qoldi / …ga to‘g‘ri keldi» (o‘z xohishingiz bilan emas, sharoit tufayli). 일하다 → 일하게 됐어요 (ishlaydigan bo‘lib qoldim), 가다 → 가게 됐어요 (borishga to‘g‘ri keldi).', '-기로 했어요 — o‘zingiz qaror qilgansiz; -게 됐어요 — sharoit hal qilgan. Sifat bilan ham: 한국어를 잘하게 됐어요 — «koreyschani yaxshi biladigan bo‘ldim».'],
           table: [{ a: '일하게 됐어요', b: 'ishlaydigan bo‘lib qoldim' }, { a: '가게 됐어요', b: 'borishga to‘g‘ri keldi' }, { a: '잘하게 됐어요', b: 'yaxshi qiladigan bo‘ldim' }] },
       ],
-      cards: [['요즘', 'hozir, shu kunlarda'], ['일하게 됐어요', 'Ishlaydigan bo‘lib qoldim.'], ['가게 됐어요', 'Borishga to‘g‘ri keldi.'], ['한국에서 일하게 됐어요', 'Koreyada ishlaydigan bo‘ldim.'], ['한국어를 잘하게 됐어요', 'Koreyschani yaxshi biladigan bo‘ldim.'], ['이사하게 됐어요', 'Ko‘chishga to‘g‘ri keldi.'], ['친구가 됐어요', 'Do‘st bo‘ldik.'], ['요즘 어떻게 지내요?', 'Hozir qanday yuribsiz?']],
+      cards: [['요즘', 'hozir, shu kunlarda'], ['일하게 됐어요', 'Ishlaydigan bo‘lib qoldim.'], ['가게 됐어요', 'Borishga to‘g‘ri keldi.'], ['한국에서 일하게 됐어요', 'Koreyada ishlaydigan bo‘ldim.'], ['한국어를 잘하게 됐어요', 'Koreyschani yaxshi biladigan bo‘ldim.'], ['이사하게 됐어요', 'Ko‘chishga to‘g‘ri keldi.'], ['친구가 됐어요', 'Do‘st bo‘ldik.'], ['요즘 어떻게 지내요?', 'Shu kunlarda qanday yuribsiz?']],
       sentences: [['한국에서 일하게 됐어요', ['한국에서', '일하게', '됐어요'], 'Koreyada ishlaydigan bo‘ldim.'], ['한국어를 잘하게 됐어요', ['한국어를', '잘하게', '됐어요'], 'Koreyschani yaxshi biladigan bo‘ldim.']],
-      dialog: [['A', '요즘 어떻게 지내요?', 'Hozir qanday yuribsiz?'], ['B', '한국에서 일하게 됐어요.', 'Koreyada ishlaydigan bo‘ldim.'], ['A', '한국어는요?', 'Koreyscha-chi?'], ['B', '조금씩 잘하게 됐어요.', 'Asta-sekin yaxshi biladigan bo‘ldim.']],
+      dialog: [['A', '요즘 어떻게 지내요?', 'Shu kunlarda qanday yuribsiz?'], ['B', '한국에서 일하게 됐어요.', 'Koreyada ishlaydigan bo‘ldim.'], ['A', '한국어는요?', 'Koreyscha-chi?'], ['B', '조금씩 잘하게 됐어요.', 'Asta-sekin yaxshi biladigan bo‘ldim.']],
       writing: [['Yozing: Koreyada ishlaydigan bo‘ldim.', ['한국에서 일하게 됐어요'], '일하 + 게 됐어요'], ['Yozing: Borishga to‘g‘ri keldi.', ['가게 됐어요'], '가 + 게 됐어요'], ['Yozing: Do‘st bo‘ldik.', ['친구가 됐어요'], '친구 + 가 + 됐어요']],
     }),
     mk({

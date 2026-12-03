@@ -15,10 +15,10 @@ export const UNIT49: LangModule = {
     mk({
       id: 'ko.u49l2', titleUz: 'Buyurtma berish', canDoUz: 'restoranda buyurtmani to‘g‘ri bera olasiz: 맵지 않게 해 주세요, 계산해 주세요', minutes: 8,
       blocks: [{ title: 'Buyurtma', body: ['메뉴 (menyu), 주문 (buyurtma), 주문하다 → 주문해요, 계산서 (hisob), 계산하다 → 계산해요 (to‘layman), 포장 (olib ketish), 맵지 않게 (achchiq bo‘lmasdan).', 'Qolip: 주문할게요 (buyurtma beraman). 포장해 주세요 (olib ketaman). 맵지 않게 해 주세요. 계산해 주세요.'] }],
-      cards: [['메뉴', 'menyu'], ['주문', 'buyurtma'], ['계산서', 'hisob'], ['포장', 'olib ketish'], ['주문할게요', 'Buyurtma beraman.'], ['포장해 주세요', 'Olib ketaman, qadoqlab bering.'], ['맵지 않게 해 주세요', 'Achchiq bo‘lmasdan qiling.'], ['계산해 주세요', 'Hisobni bering.'], ['여기에서 먹어요', 'Shu yerda yeyman.']],
-      sentences: [['맵지 않게 해 주세요', ['맵지', '않게', '해', '주세요'], 'Achchiq bo‘lmasdan qiling.'], ['계산해 주세요', ['계산해', '주세요'], 'Hisobni bering.']],
-      dialog: [['A', '주문하시겠어요?', 'Buyurtma berasizmi?'], ['B', '맵지 않게 해 주세요', 'Achchiq bo‘lmasdan qiling.'], ['A', '계산해 주세요', 'Hisobni bering.']],
-      writing: [['Yozing: Achchiq bo‘lmasdan qiling.', ['맵지 않게 해 주세요']], ['Yozing: Hisobni bering.', ['계산해 주세요']]],
+      cards: [['메뉴', 'menyu'], ['주문', 'buyurtma'], ['계산서', 'hisob'], ['포장', 'olib ketish'], ['주문할게요', 'Buyurtma beraman.'], ['포장해 주세요', 'Olib ketaman, qadoqlab bering.'], ['맵지 않게 해 주세요', 'Achchiq qilmasdan bering.'], ['계산해 주세요', 'Hisobni bering.'], ['여기에서 먹어요', 'Shu yerda yeyman.']],
+      sentences: [['맵지 않게 해 주세요', ['맵지', '않게', '해', '주세요'], 'Achchiq qilmasdan bering.'], ['계산해 주세요', ['계산해', '주세요'], 'Hisobni bering.']],
+      dialog: [['A', '주문하시겠어요?', 'Buyurtma berasizmi?'], ['B', '비빔밥 하나 주세요. 맵지 않게 해 주세요', 'Bir bibimbap bering. Achchiq qilmasdan bering.'], ['A', '네, 알겠습니다', 'Mayli, tushundim.']],
+      writing: [['Yozing: Achchiq qilmasdan bering.', ['맵지 않게 해 주세요']], ['Yozing: Hisobni bering.', ['계산해 주세요']]],
     }),
     mk({
       id: 'ko.u49l3', titleUz: 'Ta’m', canDoUz: 'taomni ta’riflay olasiz: 짜요, 싱거워요, 달아요, 써요', minutes: 8,

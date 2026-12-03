@@ -23,9 +23,9 @@ export const UNIT51: LangModule = {
     mk({
       id: 'ko.u51l3', titleUz: 'Ketma-ketlik: 먼저, 다시, 계속', canDoUz: 'tartib va takrorni ayta olasiz: 먼저 가세요, 다시 해 주세요, 계속 일해요', minutes: 8,
       blocks: [{ title: 'Tartib', body: ['먼저 (avval): 먼저 가세요 (avval boring). 다시 (yana, qaytadan): 다시 해 주세요. 계속 (davomli): 계속 일해요. 갑자기 (to‘satdan): 갑자기 비가 와요.', '«나중에» (keyinroq) oldingi unitlarda; «먼저»–«나중에» juftligi.'] }],
-      cards: [['먼저', 'avval'], ['다시', 'yana, qaytadan'], ['계속', 'davomli'], ['갑자기', 'to‘satdan'], ['먼저 가세요', 'Avval boring.'], ['다시 해 주세요', 'Qaytadan qiling.'], ['계속 일해요', 'Davomli ishlayman.'], ['갑자기 비가 와요', 'To‘satdan yomg‘ir yog‘yapti.']],
+      cards: [['먼저', 'avval'], ['다시', 'yana, qaytadan'], ['계속', 'to‘xtovsiz, davom etib'], ['갑자기', 'to‘satdan'], ['먼저 가세요', 'Avval boring.'], ['다시 해 주세요', 'Qaytadan qiling.'], ['계속 일해요', 'To‘xtovsiz ishlayman.'], ['갑자기 비가 와요', 'To‘satdan yomg‘ir yog‘yapti.']],
       sentences: [['먼저 가세요', ['먼저', '가세요'], 'Avval boring.'], ['다시 해 주세요', ['다시', '해', '주세요'], 'Qaytadan qiling.']],
-      dialog: [['A', '먼저 가세요', 'Avval boring.'], ['B', '다시 해 주세요', 'Qaytadan qiling.'], ['A', '계속 일해요?', 'Davomli ishlaysizmi?']],
+      dialog: [['A', '먼저 가세요', 'Avval boring.'], ['B', '네, 먼저 갈게요', 'Mayli, avval boraman.'], ['A', '저는 계속 일해요', 'Men ishlashda davom etaman.']],
       writing: [['Yozing: Avval boring.', ['먼저 가세요']], ['Yozing: Qaytadan qiling.', ['다시 해 주세요']]],
     }),
   ],

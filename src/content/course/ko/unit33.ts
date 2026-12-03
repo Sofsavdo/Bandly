@@ -9,12 +9,12 @@ export const UNIT33: LangModule = {
       id: 'ko.u33l1', titleUz: '-네요: “Voy, …ekan!”', canDoUz: 'ko‘rgan yoki bilib qolgan narsangizga munosabat bildira olasiz: 비가 오네요, 예쁘네요', minutes: 8,
       blocks: [
         { title: 'Fe’l/sifat + -네요', body: ['-네요 — hozir ko‘rgan yoki bilib olgan narsaga taajjub yoki oddiy munosabat: 비가 오네요 («Voy, yomg‘ir yog‘ayotgan ekan»), 예쁘네요 («Qanday chiroyli ekan»), 한국어를 잘하시네요 («Koreyschani yaxshi bilar ekansiz»).', 'Negizga to‘g‘ridan-to‘g‘ri qo‘shiladi: 오 + 네요, 예쁘 + 네요, 맛있 + 네요. Maqtashda juda foydali: 요리를 잘하네요! (Yaxshi pishirarkansiz!)'],
-          table: [{ a: '비가 오네요', b: 'yomg‘ir yog‘ayapti-ku!' }, { a: '예쁘네요', b: 'qanday chiroyli!' }, { a: '맛있네요', b: 'mazali ekan!' }] },
+          table: [{ a: '비가 오네요', b: 'yomg‘ir yog‘yapti-ku!' }, { a: '예쁘네요', b: 'qanday chiroyli!' }, { a: '맛있네요', b: 'mazali ekan!' }] },
       ],
-      cards: [['벌써', 'allaqachon'], ['비가 오네요', 'Yomg‘ir yog‘ayapti-ku!'], ['예쁘네요', 'Qanday chiroyli!'], ['맛있네요', 'Mazali ekan!'], ['한국어를 잘하시네요', 'Koreyschani yaxshi bilar ekansiz.'], ['벌써 열 시네요', 'Allaqachon soat o‘n bo‘libdi-ku.'], ['날씨가 좋네요', 'Havo yaxshi ekan.']],
-      sentences: [['비가 오네요', ['비가', '오네요'], 'Yomg‘ir yog‘ayapti-ku!'], ['한국어를 잘하시네요', ['한국어를', '잘하시네요'], 'Koreyschani yaxshi bilar ekansiz.']],
-      dialog: [['A', '밖에 비가 오네요.', 'Tashqarida yomg‘ir yog‘ayapti-ku.'], ['B', '그래요? 우산이 없어요.', 'Shundaymi? Soyabonim yo‘q.'], ['A', '제 우산 쓰세요. 한국어를 잘하시네요!', 'Mening soyabonimni oling. Koreyschani yaxshi bilar ekansiz!'], ['B', '감사합니다.', 'Rahmat.']],
-      writing: [['Yozing: Yomg‘ir yog‘ayapti-ku!', ['비가 오네요'], '오 + 네요'], ['Yozing: Qanday chiroyli!', ['예쁘네요'], '예쁘 + 네요'], ['Yozing: Mazali ekan!', ['맛있네요'], '맛있 + 네요']],
+      cards: [['벌써', 'allaqachon'], ['비가 오네요', 'Yomg‘ir yog‘yapti-ku!'], ['예쁘네요', 'Qanday chiroyli!'], ['맛있네요', 'Mazali ekan!'], ['한국어를 잘하시네요', 'Koreyschani yaxshi bilar ekansiz.'], ['벌써 열 시네요', 'Allaqachon soat o‘n bo‘libdi-ku.'], ['날씨가 좋네요', 'Havo yaxshi ekan.']],
+      sentences: [['비가 오네요', ['비가', '오네요'], 'Yomg‘ir yog‘yapti-ku!'], ['한국어를 잘하시네요', ['한국어를', '잘하시네요'], 'Koreyschani yaxshi bilar ekansiz.']],
+      dialog: [['A', '밖에 비가 오네요.', 'Tashqarida yomg‘ir yog‘yapti-ku.'], ['B', '그래요? 우산이 없어요.', 'Shundaymi? Soyabonim yo‘q.'], ['A', '제 우산 쓰세요. 한국어를 잘하시네요!', 'Mening soyabonimni oling. Koreyschani yaxshi bilar ekansiz!'], ['B', '감사합니다.', 'Rahmat.']],
+      writing: [['Yozing: Yomg‘ir yog‘yapti-ku!', ['비가 오네요'], '오 + 네요'], ['Yozing: Qanday chiroyli!', ['예쁘네요'], '예쁘 + 네요'], ['Yozing: Mazali ekan!', ['맛있네요'], '맛있 + 네요']],
     }),
     mk({
       id: 'ko.u33l2', titleUz: '-죠: “…-ku, to‘g‘rimi?”', canDoUz: 'tasdiq so‘ray olasiz va bilgan narsangizni eslatasiz: 맞죠? 그렇죠?', minutes: 8,

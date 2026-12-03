@@ -25,7 +25,7 @@ export const UNIT41: LangModule = {
       blocks: [{ title: 'Muloqot fe’llari', body: ['спра́шивать → я спра́шиваю (so‘rayman); отвеча́ть → я отвеча́ю (javob beraman); пока́зывать → я пока́зываю (ko‘rsataman); помога́ть → я помога́ю (yordam beraman).', '«Я помога́ю бра́ту» — akamga yordam beraman. Kimga? so‘zi -у: бра́ту, ма́ме → ма́ме.'] }],
       cards: [["спра'шивать", 'so‘ramoq'], ["отвеча'ть", 'javob bermoq'], ["пока'зывать", 'ko‘rsatmoq'], ["помога'ть", 'yordam bermoq'], ["спра'шиваю", 'so‘rayman'], ["отвеча'ю", 'javob beraman'], ["пока'зываю", 'ko‘rsataman'], ["помога'ю", 'yordam beraman'], ["Я помога'ю бра'ту.", 'Akamga yordam beraman.'], ["Я отвеча'ю на вопро'с.", 'Savolga javob beraman.'], ["Я пока'зываю доро'гу.", 'Yo‘lni ko‘rsataman.'], ["Он спра'шивает а'дрес.", 'U manzilni so‘rayapti.']],
       sentences: [["Я помога'ю бра'ту.", ["Я", "помога'ю", "бра'ту."], 'Akamga yordam beraman.'], ["Он спра'шивает а'дрес.", ["Он", "спра'шивает", "а'дрес."], 'U manzilni so‘rayapti.']],
-      dialog: [['A', "Помоги'те мне, пожа'луйста.", 'Menga yordam bering, iltimos.'], ['B', "Да, я помога'ю.", 'Ha, yordam beraman.'], ['A', "Пока'жите доро'гу.", 'Yo‘lni ko‘rsating.'], ['B', "Я пока'зываю: напра'во.", 'Ko‘rsataman: o‘ngga.']],
+      dialog: [['A', "Помоги'те мне, пожа'луйста.", 'Menga yordam bering, iltimos.'], ['B', "Да, я помога'ю.", 'Ha, yordam beraman.'], ['A', "Покажи'те доро'гу.", 'Yo‘lni ko‘rsating.'], ['B', "Я пока'зываю: напра'во.", 'Ko‘rsataman: o‘ngga.']],
       writing: [['Ruscha «Akamga yordam beraman» deb yozing', "Я помога'ю бра'ту"], ['Ruscha «U manzilni so‘rayapti» deb yozing', "Он спра'шивает а'дрес"]],
     }),
   ],

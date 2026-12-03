@@ -7,7 +7,7 @@ export const UNIT42: LangModule = {
     mk({
       id: 'ru.u42l1', titleUz: 'Учиться и учить', canDoUz: 'o‘qish haqida oddiy gaplar ayta olasiz: Я учу слова, Я повторяю урок',
       blocks: [{ title: 'O‘qish fe’llari', body: ['учи́ть (yodlamoq, o‘rgatmoq) → я учу́ слова́. повторя́ть → я повторя́ю уро́к. по́мнить → я по́мню. забыва́ть → я забыва́ю, я забы́л.', 'Muhim juftlik: «Я учу́сь» — o‘qiyman (o‘zim), «Я учу́ слова́» — so‘zlarni yodlayman.'] }],
-      cards: [["учи'ть", 'yodlamoq'], ["повторя'ть", 'takrorlamoq'], ["по'мнить", 'eslamoq'], ["забыва'ть", 'unutmoq'], ["слова'", 'so‘zlar'], ["уро'к", 'dars'], ["Я учу' слова'.", 'So‘zlarni yodlayman.'], ["Я повторя'ю уро'к.", 'Darsni takrorlayman.'], ["Я по'мню э'то слово'.", 'Bu so‘zni eslayman.'], ["Я забы'л слово'.", 'So‘zni unutdim.'], ["сло'во", 'so‘z'], ["уро'к", 'dars']],
+      cards: [["учи'ть", 'yodlamoq'], ["повторя'ть", 'takrorlamoq'], ["по'мнить", 'eslamoq'], ["забыва'ть", 'unutmoq'], ["слова'", 'so‘zlar'], ["уро'к", 'dars'], ["Я учу' слова'.", 'So‘zlarni yodlayman.'], ["Я повторя'ю уро'к.", 'Darsni takrorlayman.'], ["Я по'мню э'то сло'во.", 'Bu so‘zni eslayman.'], ["Я забы'л сло'во.", 'So‘zni unutdim.'], ["сло'во", 'so‘z'], ["уро'к", 'dars']],
       sentences: [["Я учу' слова'.", ["Я", "учу'", "слова'."], 'So‘zlarni yodlayman.'], ["Я повторя'ю уро'к.", ["Я", "повторя'ю", "уро'к."], 'Darsni takrorlayman.']],
       dialog: [['A', "Что ты де'лаешь?", 'Nima qilyapsan?'], ['B', "Я учу' слова'.", 'So‘zlarni yodlayapman.'], ['A', "Я по'мню уро'к.", 'Men darsni eslayman.'], ['B', "А я забы'л.", 'Men esa unutdim.']],
       writing: [['Ruscha «So‘zlarni yodlayman» deb yozing', "Я учу' слова'"], ['Ruscha «Darsni takrorlayman» deb yozing', "Я повторя'ю уро'к"]],

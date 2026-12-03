@@ -9,7 +9,7 @@ export const UNIT44: LangModule = {
       blocks: [{ title: 'Bayramlar', body: ['설날 (Yangi yil, Seollal), 추석 (Chuseok, hosil bayrami), 생일, 결혼 (to‘y), 명절 (bayram), 파티 (ziyofat), 휴일 (dam olish kuni).', 'Tabrik: 새해 복 많이 받으세요 (yangi yilingiz muborak bo‘lsin), 생일 축하해요, 결혼 축하해요.'] }],
       cards: [['설날', 'Seollal (Yangi yil)'], ['추석', 'Chuseok'], ['결혼', 'to‘y, nikoh'], ['명절', 'bayram'], ['파티', 'ziyofat'], ['휴일', 'dam olish kuni'], ['새해 복 많이 받으세요', 'Yangi yilingiz muborak bo‘lsin.'], ['결혼 축하해요', 'To‘y bilan tabriklayman.'], ['내일은 휴일이에요', 'Ertaga dam olish kuni.'], ['추석에 가족을 만나요', 'Chuseokda oilam bilan uchrashaman.']],
       sentences: [['내일은 휴일이에요', ['내일은', '휴일이에요'], 'Ertaga dam olish kuni.'], ['추석에 가족을 만나요', ['추석에', '가족을', '만나요'], 'Chuseokda oilam bilan uchrashaman.']],
-      dialog: [['A', '내일은 휴일이에요', 'Ertaga dam olish kuni.'], ['B', '추석에 가족을 만나요', 'Chuseokda oilam bilan uchrashaman.'], ['A', '새해 복 많이 받으세요', 'Yangi yilingiz muborak bo‘lsin.']],
+      dialog: [['A', '내일은 휴일이에요', 'Ertaga dam olish kuni.'], ['B', '추석에 가족을 만나요', 'Chuseokda oilam bilan uchrashaman.'], ['A', '저도 가족을 만나요', 'Men ham oilam bilan uchrashaman.']],
       writing: [['Yozing: Ertaga dam olish kuni.', ['내일은 휴일이에요']], ['Yozing: Chuseokda oilam bilan uchrashaman.', ['추석에 가족을 만나요']]],
     }),
     mk({
@@ -25,7 +25,7 @@ export const UNIT44: LangModule = {
       blocks: [{ title: 'Mehmonda', body: ['Ovqatdan oldin: 잘 먹겠습니다 (rahmat, yeyman). Keyin: 잘 먹었습니다 (rahmat, to‘ydim). Ta’riflash: 정말 맛있어요. Xayrlashganda: 안녕히 계세요, 또 올게요.', 'Mezbonga: 초대해 주셔서 감사합니다 (taklif uchun rahmat). 신발을 벗어요 (poyabzalni yechaman) — uyga kirishdan oldin.'] }],
       cards: [['잘 먹겠습니다', 'Yeyman, rahmat (ovqatdan oldin).'], ['잘 먹었습니다', 'To‘ydim, rahmat (ovqatdan keyin).'], ['신발을 벗어요', 'Poyabzalni yechaman.'], ['들어오세요', 'Kiring.'], ['앉으세요', 'O‘tiring.'], ['정말 맛있었어요', 'Juda mazali edi.'], ['신발을 벗으세요', 'Poyabzalni yeching.']],
       sentences: [['잘 먹겠습니다', ['잘', '먹겠습니다'], 'Yeyman, rahmat.'], ['정말 맛있었어요', ['정말', '맛있었어요'], 'Juda mazali edi.']],
-      dialog: [['A', '들어오세요', 'Kiring.'], ['B', '신발을 벗어요', 'Poyabzalni yechaman.'], ['A', '앉으세요. 잘 먹겠습니다', 'O‘tiring. Yeyman, rahmat.']],
+      dialog: [['A', '들어오세요', 'Kiring.'], ['B', '신발을 벗어요', 'Poyabzalni yechaman.'], ['A', '앉으세요', 'O‘tiring.'], ['B', '잘 먹겠습니다', 'Yeyman, rahmat.']],
       writing: [['Yozing: Yeyman, rahmat.', ['잘 먹겠습니다']], ['Yozing: Juda mazali edi.', ['정말 맛있었어요']]],
     }),
   ],

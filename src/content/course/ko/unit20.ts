@@ -20,12 +20,12 @@ export const UNIT20: LangModule = {
       id: 'ko.u20l2', titleUz: 'Ish tajribasi', canDoUz: 'Qayerda necha yil ishlaganingizni ayta olasiz', minutes: 10,
       blocks: [
         { title: 'Muddat: 년 va 개월', body: ['Yil — 년 (xitoy-koreys sanog‘i bilan): 일 년, 이 년, 삼 년. Oy — 개월: 삼 개월 (3 oy), 오 개월 (5 oy). Eslab qoling: yil va oy uchun xitoy-koreys raqamlari, soat uchun sof koreys.', 'Savol: 몇 년 일했어요? — “Necha yil ishladingiz?”. Javob: 삼 년 일했어요.'] },
-        { title: '-ㄴ 적이 있어요 = “-gan edim”', body: ['Tajriba: 일한 적이 있어요 — “Ishlagan edim (ishlagan tajribam bor)”. 적 — “marta, holat”; -ㄴ 적이 있어요 — fe’l negizi + ㄴ/은 + 적이 있어요.', '경력 (ish tajribasi), 경험 (tajriba). Ish suhbatida: 공장에서 일한 적이 있어요 — “Zavodda ishlagan edim”.'] },
+        { title: '-ㄴ 적이 있어요 = “-gan edim”', body: ['Tajriba: 일한 적이 있어요 — “Ishlaganman (ishlagan tajribam bor)”. 적 — “marta, holat”; -ㄴ 적이 있어요 — fe’l negizi + ㄴ/은 + 적이 있어요.', '경력 (ish tajribasi), 경험 (tajriba). Ish suhbatida: 공장에서 일한 적이 있어요 — “Zavodda ishlaganman”.'] },
       ],
-      cards: [['경력', 'ish tajribasi'], ['경험', 'tajriba'], ['년', 'yil'], ['개월', 'oy (muddat)'], ['삼 년', '3 yil'], ['삼 개월', '3 oy'], ['일한 적이 있어요', 'Ishlagan edim.'], ['공장에서 일한 적이 있어요', 'Zavodda ishlagan edim.'], ['한국에서 삼 년 일했어요', 'Koreyada 3 yil ishladim.'], ['몇 년 일했어요?', 'Necha yil ishladingiz?']],
-      sentences: [['공장에서 일한 적이 있어요', ['공장에서', '일한', '적이', '있어요'], 'Zavodda ishlagan edim.'], ['한국에서 삼 년 일했어요', ['한국에서', '삼', '년', '일했어요'], 'Koreyada 3 yil ishladim.'], ['삼 개월 공부했어요', ['삼', '개월', '공부했어요'], '3 oy o‘qidim.']],
+      cards: [['경력', 'ish tajribasi'], ['경험', 'tajriba'], ['년', 'yil'], ['개월', 'oy (muddat)'], ['삼 년', '3 yil'], ['삼 개월', '3 oy'], ['일한 적이 있어요', 'Ishlaganman.'], ['공장에서 일한 적이 있어요', 'Zavodda ishlaganman.'], ['한국에서 삼 년 일했어요', 'Koreyada 3 yil ishladim.'], ['몇 년 일했어요?', 'Necha yil ishladingiz?']],
+      sentences: [['공장에서 일한 적이 있어요', ['공장에서', '일한', '적이', '있어요'], 'Zavodda ishlaganman.'], ['한국에서 삼 년 일했어요', ['한국에서', '삼', '년', '일했어요'], 'Koreyada 3 yil ishladim.'], ['삼 개월 공부했어요', ['삼', '개월', '공부했어요'], '3 oy o‘qidim.']],
       dialog: [['A', '일한 적이 있어요?', 'Ishlagan tajribangiz bormi?'], ['B', '네, 공장에서 일한 적이 있어요.', 'Ha, zavodda ishlaganman.'], ['A', '몇 년 일했어요?', 'Necha yil ishladingiz?'], ['B', '삼 년 일했어요.', '3 yil ishladim.']],
-      writing: [['Yozing: Zavodda ishlagan edim.', ['공장에서 일한 적이 있어요'], '공장 + 에서 + 일한 적이 있어요'], ['Yozing: Koreyada 3 yil ishladim.', ['한국에서 삼 년 일했어요'], '한국 + 에서 + 삼 년 + 일했어요'], ['Yozing: Necha yil ishladingiz?', ['몇 년 일했어요'], '몇 + 년 + 일했어요']],
+      writing: [['Yozing: Zavodda ishlaganman.', ['공장에서 일한 적이 있어요'], '공장 + 에서 + 일한 적이 있어요'], ['Yozing: Koreyada 3 yil ishladim.', ['한국에서 삼 년 일했어요'], '한국 + 에서 + 삼 년 + 일했어요'], ['Yozing: Necha yil ishladingiz?', ['몇 년 일했어요'], '몇 + 년 + 일했어요']],
     }),
     mk({
       id: 'ko.u20l3', titleUz: 'Ish suhbati', canDoUz: 'Suhbatda o‘zingizni tanishtirib, “mehnat qilaman” deb va’da bera olasiz', minutes: 10,

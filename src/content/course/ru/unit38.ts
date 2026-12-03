@@ -23,10 +23,10 @@ export const UNIT38: LangModule = {
     mk({
       id: 'ru.u38l3', titleUz: 'Kundalik buyumlar', canDoUz: 'kundalik buyumlarni nomlay olasiz: sovun, tish cho‘tkasi, sochiq',
       blocks: [{ title: 'Hammom va shaxsiy narsalar', body: ['мы́ло (sovun), полоте́нце, зубна́я щётка (tish cho‘tkasi), зубна́я па́ста, шампу́нь, расчёска, бритва, косметичка.', '«Мне нужно мы́ло» — menga sovun kerak. «Где полоте́нце?» — sochiq qayerda?'] }],
-      cards: [["мы'ло", 'sovun'], ["полоте'нце", 'sochiq'], ["зубна'я щётка", 'tish cho‘tkasi'], ["зубна'я па'ста", 'tish pastasi'], ["шампу'нь", 'shampun'], ["расчёска", 'taroq'], ["бри'тва", 'ustara'], ["Мне нужно' мы'ло.", 'Menga sovun kerak.'], ["Где полоте'нце?", 'Sochiq qayerda?'], ["чи'стое полоте'нце", 'toza sochiq'], ["Вот зубна'я щётка.", 'Mana tish cho‘tkasi.'], ["Мне нужна' расчёска.", 'Menga taroq kerak.']],
-      sentences: [["Мне нужно' мы'ло.", ["Мне", "нужно'", "мы'ло."], 'Menga sovun kerak.'], ["Где полоте'нце?", ["Где", "полоте'нце?"], 'Sochiq qayerda?']],
-      dialog: [['A', "Где полоте'нце?", 'Sochiq qayerda?'], ['B', "Вот чи'стое полоте'нце.", 'Mana toza sochiq.'], ['A', "Мне ещё нужно' мы'ло.", 'Menga yana sovun kerak.'], ['B', "Мы'ло на по'лке.", 'Sovun hammomda.']],
-      writing: [['Ruscha «Menga sovun kerak» deb yozing', "Мне нужно' мы'ло"], ['Ruscha «Sochiq qayerda» deb yozing', "Где полоте'нце"]],
+      cards: [["мы'ло", 'sovun'], ["полоте'нце", 'sochiq'], ["зубна'я щётка", 'tish cho‘tkasi'], ["зубна'я па'ста", 'tish pastasi'], ["шампу'нь", 'shampun'], ["расчёска", 'taroq'], ["бри'тва", 'ustara'], ["Мне ну'жно мы'ло.", 'Menga sovun kerak.'], ["Где полоте'нце?", 'Sochiq qayerda?'], ["чи'стое полоте'нце", 'toza sochiq'], ["Вот зубна'я щётка.", 'Mana tish cho‘tkasi.'], ["Мне нужна' расчёска.", 'Menga taroq kerak.']],
+      sentences: [["Мне ну'жно мы'ло.", ["Мне", "ну'жно", "мы'ло."], 'Menga sovun kerak.'], ["Где полоте'нце?", ["Где", "полоте'нце?"], 'Sochiq qayerda?']],
+      dialog: [['A', "Где полоте'нце?", 'Sochiq qayerda?'], ['B', "Вот чи'стое полоте'нце.", 'Mana toza sochiq.'], ['A', "Мне ещё ну'жно мы'ло.", 'Menga yana sovun kerak.'], ['B', "Мы'ло на по'лке.", 'Sovun hammomda.']],
+      writing: [['Ruscha «Menga sovun kerak» deb yozing', "Мне ну'жно мы'ло"], ['Ruscha «Sochiq qayerda» deb yozing', "Где полоте'нце"]],
     }),
   ],
 };
