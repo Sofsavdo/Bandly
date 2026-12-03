@@ -25,7 +25,7 @@ export const UNIT39: LangModule = {
       blocks: [{ title: 'Aloqa fe’llari', body: ['anrufen (qo‘ng‘iroq qilmoq): ich rufe an; eine Nachricht schreiben; ein Foto schicken; antworten (javob bermoq); empfangen. Der Anruf (qo‘ng‘iroq).', 'Qolip: Ich rufe meine Mutter an. Ich schicke ein Foto. Ich habe keine Nachricht bekommen.'] }],
       cards: [['antworten', 'javob bermoq'], ['der Anruf', 'qo‘ng‘iroq'], ['Ich rufe meine Mutter an.', 'Onamga qo‘ng‘iroq qilyapman.'], ['Ich schreibe eine Nachricht.', 'Xabar yozyapman.'], ['Ich schicke ein Foto.', 'Foto yuboryapman.'], ['Ich habe keine Nachricht bekommen.', 'Xabar olmadim.'], ['Ich kann Sie nicht hören.', 'Sizni eshitmayapman.'], ['Rufen Sie mich bitte an.', 'Iltimos, menga qo‘ng‘iroq qiling.']],
       sentences: [['Ich rufe meine Mutter an.', ['Ich', 'rufe', 'meine', 'Mutter', 'an.'], 'Onamga qo‘ng‘iroq qilyapman.'], ['Ich habe keine Nachricht bekommen.', ['Ich', 'habe', 'keine', 'Nachricht', 'bekommen.'], 'Xabar olmadim.']],
-      dialog: [['A', 'Hallo! Wer ist da?', 'Allo! Bu kim?'], ['B', 'Hier ist die Mutter. Ich schicke ein Foto.', 'Bu onam. Foto yuboryapman.'], ['A', 'Gut. Rufen Sie mich bitte an.', 'Yaxshi. Iltimos, menga qo‘ng‘iroq qiling.'], ['B', 'Ja, gern.', 'Ha, mamnuniyat bilan.']],
+      dialog: [['A', 'Hallo! Wer ist da?', 'Allo! Bu kim?'], ['B', 'Hier ist Anna. Ich schicke ein Foto.', 'Bu Anna. Foto yuboryapman.'], ['A', 'Gut. Rufen Sie mich bitte an.', 'Yaxshi. Iltimos, menga qo‘ng‘iroq qiling.'], ['B', 'Ja, gern.', 'Ha, mamnuniyat bilan.']],
       writing: [['Nemischa «Onamga qo‘ng‘iroq qilyapman» deb yozing', 'Ich rufe meine Mutter an'], ['Nemischa «Xabar olmadim» deb yozing', 'Ich habe keine Nachricht bekommen']],
     }),
   ],

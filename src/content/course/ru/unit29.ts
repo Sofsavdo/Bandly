@@ -28,12 +28,12 @@ export const UNIT29: LangModule = {
     mk({
       id: 'ru.u29l3', titleUz: 'Ish joyida: boshliq, shartnoma, avans', canDoUz: 'ish joyida kerakli gaplarni ayta olasiz: shartnoma, avans, boshliq bilan gaplashish, xavfsizlik ko‘rsatmasi',
       blocks: [
-        { title: 'Ish joyi so‘zlari', body: ['нача́льник — boshliq, колле́га — hamkasb, до́говор — shartnoma (imzolashdan oldin o‘qing!), ава́нс — maoshning oldindan beriladigan qismi, зарпла́та — maosh.', 'Xavfsizlik: Наде́ньте ка́ску. = Kaskani kiying. Inson xavfsizligi uchun ko‘rsatmalar buyruq shaklida beriladi — «Покажи́те до́говор, пожа́луйста» deb so‘rash huquqingiz bor.'] },
+        { title: 'Ish joyi so‘zlari', body: ['нача́льник — boshliq, колле́га — hamkasb, догово́р — shartnoma (imzolashdan oldin o‘qing!), ава́нс — maoshning oldindan beriladigan qismi, зарпла́та — maosh.', 'Xavfsizlik: Наде́ньте ка́ску. = Kaskani kiying. Inson xavfsizligi uchun ko‘rsatmalar buyruq shaklida beriladi — «Покажи́те догово́р, пожа́луйста» deb so‘rash huquqingiz bor.'] },
       ],
-      cards: [["нача'льник", 'boshliq'], ["колле'га", 'hamkasb'], ["до'говор", 'shartnoma'], ["ава'нс", 'avans'], ["ка'ска", 'kaska (bosh himoyasi)'], ["Подпиши'те до'говор.", 'Shartnomani imzolang.'], ["Покажи'те до'говор, пожа'луйста.", 'Shartnomani ko‘rsating, iltimos.'], ["Когда' ава'нс?", 'Avans qachon?'], ["Наде'ньте ка'ску.", 'Kaskani kiying.'], ["Мой нача'льник хоро'ший.", 'Mening boshlig‘im yaxshi.']],
-      sentences: [["Покажи'те до'говор, пожа'луйста.", ["Покажи'те", "до'говор,", "пожа'луйста."], 'Shartnomani ko‘rsating, iltimos.'], ["Наде'ньте ка'ску.", ["Наде'ньте", "ка'ску."], 'Kaskani kiying.']],
-      dialog: [['A', "Здра'вствуйте, нача'льник. Когда' ава'нс?", 'Salom, boshliq. Avans qachon?'], ['B', "Ава'нс в пя'тницу. Подпиши'те до'говор.", 'Avans juma kuni. Shartnomani imzolang.'], ['A', "Покажи'те до'говор, пожа'луйста. Я хочу' прочита'ть.", 'Shartnomani ko‘rsating, iltimos. Men o‘qimoqchiman.'], ['B', "Коне'чно. И наде'ньте ка'ску.", 'Albatta. Va kaskani kiying.']],
-      writing: [['Ruscha «Shartnomani ko‘rsating, iltimos» deb yozing', "Покажи'те до'говор, пожа'луйста"], ['Ruscha «Avans qachon?» deb yozing', "Когда' ава'нс"], ['Ruscha «Kaskani kiying» deb yozing', "Наде'ньте ка'ску"]],
+      cards: [["нача'льник", 'boshliq'], ["колле'га", 'hamkasb'], ["догово'р", 'shartnoma'], ["ава'нс", 'avans'], ["ка'ска", 'kaska (bosh himoyasi)'], ["Подпиши'те догово'р.", 'Shartnomani imzolang.'], ["Покажи'те догово'р, пожа'луйста.", 'Shartnomani ko‘rsating, iltimos.'], ["Когда' ава'нс?", 'Avans qachon?'], ["Наде'ньте ка'ску.", 'Kaskani kiying.'], ["Мой нача'льник хоро'ший.", 'Mening boshlig‘im yaxshi.']],
+      sentences: [["Покажи'те догово'р, пожа'луйста.", ["Покажи'те", "догово'р,", "пожа'луйста."], 'Shartnomani ko‘rsating, iltimos.'], ["Наде'ньте ка'ску.", ["Наде'ньте", "ка'ску."], 'Kaskani kiying.']],
+      dialog: [['A', "Здра'вствуйте, нача'льник. Когда' ава'нс?", 'Salom, boshliq. Avans qachon?'], ['B', "Ава'нс в пя'тницу. Подпиши'те догово'р.", 'Avans juma kuni. Shartnomani imzolang.'], ['A', "Покажи'те догово'р, пожа'луйста. Я хочу' прочита'ть.", 'Shartnomani ko‘rsating, iltimos. Men o‘qimoqchiman.'], ['B', "Коне'чно. И наде'ньте ка'ску.", 'Albatta. Va kaskani kiying.']],
+      writing: [['Ruscha «Shartnomani ko‘rsating, iltimos» deb yozing', "Покажи'те догово'р, пожа'луйста"], ['Ruscha «Avans qachon?» deb yozing', "Когда' ава'нс"], ['Ruscha «Kaskani kiying» deb yozing', "Наде'ньте ка'ску"]],
     }),
   ],
 };

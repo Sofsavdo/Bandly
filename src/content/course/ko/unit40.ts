@@ -9,7 +9,7 @@ export const UNIT40: LangModule = {
       blocks: [{ title: 'Hayvonlar', body: ['개 (it), 고양이 (mushuk), 말 (ot), 양 (qo‘y), 염소 (echki), 새 (qush), 물고기 (baliq), 호랑이 (yo‘lbars), 곰 (ayiq), 늑대 (bo‘ri), 낙타 (tuya).', '«개가 있어요» — itim bor. «고양이를 좋아해요» — mushukni yaxshi ko‘raman.'] }],
       cards: [['개', 'it'], ['고양이', 'mushuk'], ['말', 'ot'], ['양', 'qo‘y'], ['염소', 'echki'], ['새', 'qush'], ['물고기', 'baliq'], ['곰', 'ayiq'], ['늑대', 'bo‘ri'], ['낙타', 'tuya'], ['개가 있어요', 'Itim bor.'], ['고양이를 좋아해요', 'Mushukni yaxshi ko‘raman.']],
       sentences: [['개가 있어요', ['개가', '있어요'], 'Itim bor.'], ['고양이를 좋아해요', ['고양이를', '좋아해요'], 'Mushukni yaxshi ko‘raman.']],
-      dialog: [['A', '개가 있어요?', 'Itingiz bormi?'], ['B', '개가 있어요. 고양이도 좋아해요', 'Itim bor. Mushukni ham yaxshi ko‘raman.'], ['A', '고양이를 좋아해요?', 'Mushukni yaxshi ko‘rasizmi?']],
+      dialog: [['A', '개가 있어요?', 'Itingiz bormi?'], ['B', '개가 있어요. 고양이도 좋아해요', 'Itim bor. Mushukni ham yaxshi ko‘raman.'], ['A', '저도 고양이를 좋아해요', 'Men ham mushukni yaxshi ko‘raman.']],
       writing: [['Yozing: Itim bor.', ['개가 있어요']], ['Yozing: Mushukni yaxshi ko‘raman.', ['고양이를 좋아해요']]],
     }),
     mk({

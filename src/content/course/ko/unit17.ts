@@ -8,13 +8,13 @@ export const UNIT17: LangModule = {
     mk({
       id: 'ko.u17l1', titleUz: 'Metro va transfer', canDoUz: 'Metroda liniya, chiqish va transferni so‘rab-tushuna olasiz', minutes: 10,
       blocks: [
-        { title: 'Metro so‘zlari', body: ['호선 (liniya raqami), 출구 (chiqish), 표 (chipta), 환승 (transfer), 갈아타요 (almashib minadi). Liniya — xitoy-koreys raqami + 호선: 이 호선 (2-liniya).', 'Chiqish raqami ham shunday: 삼 번 출구 (3-chiqish), 번 — “raqam”. 출구로 나가세요 — “chiqishdan chiqing” (나가다 — chiqmoq).'] },
-        { title: 'Yo‘l-yo‘riq berish', body: ['이 호선을 타세요 — “2-liniyaga o‘tiring”. 여기에서 갈아타세요 — “Shu yerda transfer qiling”. Hamma narsa -세요 shaklida.', 'Savol: 어디에서 갈아타요? — “Qayerda transfer qilaman?”, 몇 호선이에요? — “Nechanchi liniya?”.'] },
+        { title: 'Metro so‘zlari', body: ['호선 (liniya raqami), 출구 (chiqish), 표 (chipta), 환승 (transfer), 갈아타요 (almashib minadi). Liniya — xitoy-koreys raqami + 호선: 이호선 (2-liniya).', 'Chiqish raqami ham shunday: 삼 번 출구 (3-chiqish), 번 — “raqam”. 출구로 나가세요 — “chiqishdan chiqing” (나가다 — chiqmoq).'] },
+        { title: 'Yo‘l-yo‘riq berish', body: ['이호선을 타세요 — “2-liniyaga o‘tiring”. 여기에서 갈아타세요 — “Shu yerda transfer qiling”. Hamma narsa -세요 shaklida.', 'Savol: 어디에서 갈아타요? — “Qayerda transfer qilaman?”, 몇 호선이에요? — “Nechanchi liniya?”.'] },
       ],
-      cards: [['호선', 'liniya'], ['출구', 'chiqish'], ['표', 'chipta'], ['환승', 'transfer'], ['갈아타요', 'almashib minadi'], ['번', 'raqam'], ['몇 호선이에요?', 'Nechanchi liniya?'], ['이 호선을 타세요', '2-liniyaga o‘tiring.'], ['삼 번 출구로 나가세요', '3-chiqishdan chiqing.'], ['어디에서 갈아타요?', 'Qayerda transfer qilaman?'], ['시청역', 'Shahar hokimiyati bekati (Seul)'], ['내리세요', 'tushing']],
-      sentences: [['이 호선을 타세요', ['이', '호선을', '타세요'], '2-liniyaga o‘tiring.'], ['여기에서 갈아타세요', ['여기에서', '갈아타세요'], 'Shu yerda transfer qiling.'], ['삼 번 출구로 나가세요', ['삼', '번', '출구로', '나가세요'], '3-chiqishdan chiqing.']],
-      dialog: [['A', '시청역에 어떻게 가요?', 'Shahar hokimiyati bekatiga qanday boraman?'], ['B', '이 호선을 타세요.', '2-liniyaga o‘tiring.'], ['A', '어디에서 내려요?', 'Qayerda tushaman?'], ['B', '시청역에서 내리세요.', 'Shahar hokimiyati bekatida tushing.']],
-      writing: [['Yozing: 2-liniyaga o‘tiring.', ['이 호선을 타세요'], '이 + 호선 + 을 + 타세요'], ['Yozing: Qayerda transfer qilaman?', ['어디에서 갈아타요'], '어디 + 에서 + 갈아타요'], ['Yozing: chiqish.', '출구']],
+      cards: [['호선', 'liniya'], ['출구', 'chiqish'], ['표', 'chipta'], ['환승', 'transfer'], ['갈아타요', 'almashib minadi'], ['번', 'raqam'], ['몇 호선이에요?', 'Nechanchi liniya?'], ['이호선을 타세요', '2-liniyaga o‘tiring.'], ['삼 번 출구로 나가세요', '3-chiqishdan chiqing.'], ['어디에서 갈아타요?', 'Qayerda transfer qilaman?'], ['시청역', 'Shahar hokimiyati bekati (Seul)'], ['내리세요', 'tushing']],
+      sentences: [['이호선을 타세요', ['이호선을', '타세요'], '2-liniyaga o‘tiring.'], ['여기에서 갈아타세요', ['여기에서', '갈아타세요'], 'Shu yerda transfer qiling.'], ['삼 번 출구로 나가세요', ['삼', '번', '출구로', '나가세요'], '3-chiqishdan chiqing.']],
+      dialog: [['A', '시청역에 어떻게 가요?', 'Shahar hokimiyati bekatiga qanday boraman?'], ['B', '이호선을 타세요.', '2-liniyaga o‘tiring.'], ['A', '어디에서 내려요?', 'Qayerda tushaman?'], ['B', '시청역에서 내리세요.', 'Shahar hokimiyati bekatida tushing.']],
+      writing: [['Yozing: 2-liniyaga o‘tiring.', ['이호선을 타세요'], '이호선 + 을 + 타세요'], ['Yozing: Qayerda transfer qilaman?', ['어디에서 갈아타요'], '어디 + 에서 + 갈아타요'], ['Yozing: chiqish.', '출구']],
     }),
     mk({
       id: 'ko.u17l2', titleUz: 'Taksida', canDoUz: 'Taksi haydovchisiga manzilni aytib, “to‘xtating” deya olasiz', minutes: 9,

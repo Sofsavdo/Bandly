@@ -9,7 +9,7 @@ export const UNIT38: LangModule = {
       blocks: [{ title: 'Joylar', body: ['도서관 (kutubxona), 대학교 (universitet), 박물관 (muzey), 극장 (teatr), 공원 (bog‘), 수영장 (hovuz), 경찰서 (politsiya), 시청 (shahar hokimiyati), 우체국, 주유소 (yoqilg‘i quyish).', '«…에 있어요» — …da bor: 도서관이 가까워요 (kutubxona yaqin).'] }],
       cards: [['도서관', 'kutubxona'], ['대학교', 'universitet'], ['박물관', 'muzey'], ['극장', 'teatr'], ['공원', 'bog‘, park'], ['수영장', 'hovuz'], ['경찰서', 'politsiya bo‘limi'], ['시청', 'shahar hokimiyati'], ['주유소', 'yoqilg‘i quyish shoxobchasi'], ['도서관이 가까워요', 'Kutubxona yaqin.'], ['공원이 멀어요', 'Bog‘ uzoq.']],
       sentences: [['도서관이 가까워요', ['도서관이', '가까워요'], 'Kutubxona yaqin.'], ['공원이 멀어요', ['공원이', '멀어요'], 'Bog‘ uzoq.']],
-      dialog: [['A', '도서관이 어디예요?', 'Kutubxona qayerda?'], ['B', '도서관이 가까워요', 'Kutubxona yaqin.'], ['A', '공원이 멀어요', 'Bog‘ uzoq.']],
+      dialog: [['A', '도서관이 어디예요?', 'Kutubxona qayerda?'], ['B', '도서관이 가까워요', 'Kutubxona yaqin.'], ['A', '공원은 멀어요', 'Bog‘ esa uzoq.']],
       writing: [['Yozing: Kutubxona yaqin.', ['도서관이 가까워요']], ['Yozing: Bog‘ uzoq.', ['공원이 멀어요']]],
     }),
     mk({

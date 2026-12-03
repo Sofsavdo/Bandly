@@ -90,7 +90,7 @@ export const B1_U11: Unit = {
         ch('Hamlet ___ by Shakespeare.', ['was written', 'wrote', 'is write'], 0, 'was + V3, by bilan.'),
         ch('The museum ___ in 1950.', ['was opened', 'opened by', 'is opened'], 0, 'O‘tgan zamon majhul.'),
         ch('I ___ in Samarkand in 2004.', ['was born', 'born', 'am born'], 0, 'be born — o‘tgan zamonda.'),
-        gap('Two men ___ arrested last night. (arrest)', ['were arrested'], 'were + V3.'),
+        gap('Two men ___ last night. (arrest)', ['were arrested'], 'were + V3.'),
         gap('The room ___ cleaned this morning. (not)', ['wasn’t', 'was not'], 'Inkor: wasn’t + V3.'),
         ord(['was', 'when', 'it', 'invented'], 'When was it invented', 'Savol: when + was + ega + V3.'),
       ],
