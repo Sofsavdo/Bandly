@@ -78,8 +78,9 @@ assert.equal(rd("İstanbul'da yaşıyorum."), "istanbul'da yashıyorum.");
 assert.equal(normalizeAnswer('İyi akşamlar!'), normalizeAnswer('iyi akşamlar')); assert.equal(normalizeAnswer("İstanbul'da"), normalizeAnswer('istanbulda'));
 assert.notEqual(normalizeAnswer('kız'), normalizeAnswer('kiz')); assert.notEqual(normalizeAnswer('şeker'), normalizeAnswer('seker'));
 
-// 5) Sessiyalar: tanishtirilmasdan savol yo'q, variantlar noyob; OVOZSIZ REJIM: eshitish savoli, faqat-tinglash va gapirish mashqi yo'q
-assert.ok(isSilent('tr'), 'turk kursi hozircha ovozsiz (ovoz yaratilgach bu tekshiruv audio tekshiruviga almashadi)');
+// 5) Sessiyalar: tanishtirilmasdan savol yo'q, variantlar noyob; kurs ovozli (eshitish va gapirish mashqlari bor)
+assert.ok(!isSilent('tr'), 'turk kursi ovozli (public/audio/tr)');
+let speakSeen = 0, hearSeen = 0;
 for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
   const idx = lessons.findIndex((x) => x.id === l.id);
   const shown = new Map<string, Card>(lessons.slice(0, idx).flatMap((x) => x.cards).map((c) => [c.id, c]));
@@ -87,8 +88,9 @@ for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
   assert.ok(ses.length >= 14 && ses.length <= 60, `${l.id}: sessiya hajmi ${ses.length}`);
   ses.forEach((e, i) => {
     if (e.kind === 'learn') { shown.set(e.card.id, e.card); return; }
-    assert.ok(e.kind !== 'speak' && e.kind !== 'trace', `${l.id}: ovozsiz kursda ${e.kind} mashqi`);
-    if (e.kind === 'pick') assert.ok(e.mode !== 'hear' && !e.listenOnly, `${l.id}: ovozsiz kursda eshitish savoli`);
+    assert.ok(e.kind !== 'trace', `${l.id}: turk kursida yozib chizish (trace) mashqi yo'q`);
+    if (e.kind === 'speak') speakSeen++;
+    if (e.kind === 'pick' && (e.mode === 'hear' || e.listenOnly)) hearSeen++;
     if ((e.kind === 'pick' && e.mode !== 'comp') || e.kind === 'type') assert.ok(shown.has(e.cardId), `${l.id} (urug' ${sd}): «${e.cardId}» tanishtirilmasdan savol (${i}-qadam)`);
     if (e.kind === 'match') for (const pr of e.pairs) assert.ok(shown.has(pr.id), `${l.id}: juftlashda tanishtirilmagan ${pr.id}`);
     if (e.kind === 'pick' && e.mode !== 'comp') {
@@ -104,12 +106,13 @@ for (const l of lessons) for (let sd = 1; sd <= 4; sd++) {
   const [a, b] = splitSession(ses);
   assert.deepEqual([...a, ...b], ses); assert.ok(a.length >= 8 && b.length >= 8, `${l.id}: qismlar (${a.length}/${b.length})`);
 }
-// Takrorlash va unit nazorati ham ovozsiz
+assert.ok(speakSeen > 50 && hearSeen > 50, `ovozli kurs: gapirish (${speakSeen}) va eshitish (${hearSeen}) mashqlari bor`);
+// Takrorlash va unit nazorati: ovozli mashqlar ham bor
 {
   const p = emptyProgress(); for (const c of lessons.slice(0, 6).flatMap((l) => l.cards)) p.srs[c.id] = { box: 1, due: 0, seen: 1, correct: 0, wrong: 1 };
   const rev = buildReview({ course: tr, progress: p, now: 10, rnd: seeded(3), speak: true });
-  assert.ok(rev.length >= 4 && rev.every((e) => e.kind !== 'speak' && !(e.kind === 'pick' && (e.mode === 'hear' || e.listenOnly))), 'takrorlash ovozsiz');
-  for (const m of tr.modules.filter((x) => hasExam(tr, x))) for (const e of examItems(tr, m, seeded(2))) assert.ok(!(e.kind === 'pick' && (e.mode === 'hear' || e.listenOnly)), `${m.id}: nazoratda eshitish savoli`);
+  assert.ok(rev.length >= 4, 'takrorlash');
+  assert.ok(tr.modules.filter((x) => hasExam(tr, x)).some((m) => examItems(tr, m, seeded(2)).some((e) => e.kind === 'pick' && (e.mode === 'hear' || e.listenOnly))), 'nazoratda eshitish savollari bor');
 }
 
 // Qiziqarlilik: har unitning birinchi darsida «Bilasizmi?» bloki, aniq otlarda rasm va rasmli mashq

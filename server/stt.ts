@@ -66,11 +66,11 @@ export const LOW_CONFIDENCE = -0.2;
  *  avval inglizcha (ko'p hollarda bitta so'rov yetadi — jurnal 2026-11-25: ko'p navbatda ikki marta tanilardi), ishonch past bo'lsa ona tili. */
 /** Ikkinchi til so'rovini kutmasdan boshlash muddati (ms): birinchi so'rov shundan uzoq cho'zilsa, ikkinchisi parallel ketadi. */
 export const HEDGE_MS = 1200;
-/** Til kursi mashqlari: til aniq ma'lum (koreys, nemis, rus) — ElevenLabs til kodi. */
-export const COURSE_STT: Record<string, string> = { ko: 'kor', de: 'deu', ru: 'rus' };
-export type SttExpect = 'en' | 'ko' | 'de' | 'ru' | 'any' | 'en-first';
-/** `x-expect` sarlavhasi → tanish tili: en (ingliz mashqlari), ko/de/ru (til kurslari), qolgani — any (ustoz bilan suhbat). */
-export const expectOf = (h: unknown): 'en' | 'ko' | 'de' | 'ru' | 'any' => (h === 'en' || h === 'ko' || h === 'de' || h === 'ru' ? h : 'any');
+/** Til kursi mashqlari: til aniq ma'lum (koreys, nemis, rus, turk) — ElevenLabs til kodi. */
+export const COURSE_STT: Record<string, string> = { ko: 'kor', de: 'deu', ru: 'rus', tr: 'tur' };
+export type SttExpect = 'en' | 'ko' | 'de' | 'ru' | 'tr' | 'any' | 'en-first';
+/** `x-expect` sarlavhasi → tanish tili: en (ingliz mashqlari), ko/de/ru/tr (til kurslari), qolgani — any (ustoz bilan suhbat). */
+export const expectOf = (h: unknown): 'en' | 'ko' | 'de' | 'ru' | 'tr' | 'any' => (h === 'en' || h === 'ko' || h === 'de' || h === 'ru' || h === 'tr' ? h : 'any');
 export async function transcribeLearner(cfg: SttConfig, audio: Buffer, mime: string, native = 'uzb', expect: SttExpect = 'any', hedgeMs = HEDGE_MS): Promise<SttResult & { forced: boolean; billedSeconds: number }> {
   // Til kursi mashqlari: til aniq ma'lum — bitta so'rov, majburan shu tilda tanish
   const course = COURSE_STT[expect];

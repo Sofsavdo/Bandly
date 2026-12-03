@@ -147,7 +147,7 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
       const rec = await recordTurn({ silenceMs: 1300, maxMs: 12_000, noSpeechMs: 6000, endRef, signal: sig.current, onLevel: setLvl });
       if (!rec.blob) { setErr(rec.heard === false ? L('Mikrofondan ovoz kelmadi. Telefonni og‘izga yaqinroq tuting, mikrofon ruxsatini tekshiring va yana bosing.') : L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
       setPhase('proc');
-      const t = await transcribeTurn(rec, LANG === 'tr' ? 'any' : LANG); // turk: server tanishi hali sozlanmagan (kurs ovozsiz, gapirish mashqi berilmaydi)
+      const t = await transcribeTurn(rec, LANG);
       if (!t.text.trim()) { setErr(L('Gapingiz tanilmadi. Sekinroq va aniqroq ayting, yana bosing.')); setPhase('idle'); return; }
       const r = LANG === 'ko' ? compareKo(ex.tx, t.text) : compareWords(ex.tx, t.text, normalizeAnswer);
       setRes(r); setBest((b) => (!b || r.pct > b.pct ? r : b)); setTries((n) => n + 1); setPhase('res'); track(`lang_speak_${LANG}`);
