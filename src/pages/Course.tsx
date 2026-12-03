@@ -112,7 +112,7 @@ function Hub() {
           <Flag code="de" className="lang-flagimg" />
           <div className="lang-main">
             <h3 id="de-t">{L('Nemis tili')}</h3>
-            <p className="muted">{L('Noldan A2 gacha · {0} ta dars · kasb modullari', [lessonsOf(DE).length])}</p>
+            <p className="muted">{L('Noldan B1 gacha · {0} ta dars · kasb modullari', [lessonsOf(DE).length])}</p>
             <div className="pbar slim" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctOf(DE)} aria-label={L('Kurs bo‘yicha')}><i style={{ width: `${pctOf(DE)}%` }} /></div>
           </div>
           <button type="button" className="btn primary" onClick={() => { track('lang_view_de'); go('#/til/de'); }}>{pctOf(DE) ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
@@ -175,6 +175,7 @@ function CourseMap({ course }: { course: LangCourse }) {
       <SkillsCard course={course} />
       {course.modules.map((mod, mi) => (
         <Fragment key={mod.id}>
+        {!mod.optional && !!mod.level && mod.level !== course.modules[mi - 1]?.level && <h3 className="lang-level-h">{L('{0} daraja', [mod.level])}</h3>}
         {mod.optional && !course.modules[mi - 1]?.optional && <section className="card"><h3>{L('Kasb bo‘yicha qo‘shimcha modullar')}</h3><p className="muted">{L('Ixtiyoriy: asosiy kurs (A1–A2) tugagach ochiladi. O‘zingizga kerak kasbni tanlang — modullar bir-biriga bog‘liq emas.')}</p></section>}
         <section className="card lang-module" aria-labelledby={`m-${mod.id}`}>
           <h3 id={`m-${mod.id}`}>{mod.titleUz}</h3>

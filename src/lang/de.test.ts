@@ -98,13 +98,17 @@ console.log('de.test (suhbat ovozlari): OK');
   const core = de.modules.filter((m) => !m.optional);
   assert.ok(opt.length >= 4, 'kamida 4 ta kasb moduli (hamshiralik, qurilish, haydovchi/ombor, oshxona/mehmonxona)');
   assert.ok(de.modules.indexOf(opt[0]!) > de.modules.indexOf(core[core.length - 1]!), 'kasb modullari asosiy kursdan keyin');
-  const coreIds = core.flatMap((m) => m.lessons.map((l) => l.id));
+  // Kasb modullari (A2) asosiy kursning A1–A2 qismi tugagach ochiladi — B1 ni kutmaydi
+  const coreIds = core.filter((m) => m.level !== 'B1').flatMap((m) => m.lessons.map((l) => l.id));
+  const b1Ids = core.filter((m) => m.level === 'B1').flatMap((m) => m.lessons.map((l) => l.id));
+  assert.ok(b1Ids.length >= 30, `B1 darslari: ${b1Ids.length}`);
   let p = emptyProgress();
   assert.equal(isUnlocked(de, p, opt[0]!.lessons[0]!.id), false, 'asosiy kurs tugamaguncha kasb moduli yopiq');
   p = markDone(p, coreIds.slice(0, -1), 100, 1);
   assert.equal(isUnlocked(de, p, opt[0]!.lessons[0]!.id), false, 'oxirgi asosiy dars qolgan');
   p = markDone(p, coreIds, 100, 1);
-  assert.equal(nextLesson(de, p), null, 'keyingi dars faqat asosiy kursdan');
+  assert.equal(nextLesson(de, p)?.id, b1Ids[0], 'A2 dan keyin keyingi dars — B1 (kasb emas)');
+  assert.ok(isUnlocked(de, p, b1Ids[0]!) && !isUnlocked(de, p, b1Ids[1]!), 'B1 ketma-ket ochiladi');
   for (const m of opt) { assert.equal(isUnlocked(de, p, m.lessons[0]!.id), true, `${m.id}: asosiy kurs tugagach ochiq (boshqa kasbni o'tmasdan)`); assert.equal(isUnlocked(de, p, m.lessons[1]!.id), false, `${m.id}: ichida ketma-ket`); }
   assert.equal(readiness(de, p, 'A2').lessons.total, core.filter((m) => m.level === 'A2').flatMap((m) => m.lessons).length, 'daraja tayyorligiga kasb darslari kirmaydi');
   // kasb darsida oldingi = asosiy kurs + o'z moduli (boshqa kasb modullari emas)
