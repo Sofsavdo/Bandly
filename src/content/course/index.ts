@@ -54,6 +54,7 @@ import { UNIT51 } from './ko/unit51';
 import { READ1 } from './ko/reading1';
 import { READ0 } from './ko/reading0';
 import { PICS } from './ko/pics';
+import { TR_PICS } from './tr/pics';
 import { SOUNDS } from './de/sounds';
 import { UNIT1 as DE_U1 } from './de/unit1';
 import { UNIT2 as DE_U2 } from './de/unit2';
@@ -182,6 +183,8 @@ import { KASB_BAU } from './de/kasb2';
 import { KASB_FAHRER } from './de/kasb3';
 import { KASB_GASTRO } from './de/kasb4';
 
+/** Turkcha so'zlarga rasm (koreys rasmlari to'plamidan). */
+const withTrPics = (m: LangModule): LangModule => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, cards: l.cards.map((c) => (TR_PICS[c.tx] && c.kind === 'word' ? { ...c, pic: TR_PICS[c.tx]! } : c)) })) });
 const withPics = (m: LangModule): LangModule => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, cards: l.cards.map((c) => (PICS[c.tx] && c.kind !== 'letter' ? { ...c, pic: PICS[c.tx]! } : c)) })) });
 export const KO: LangCourse = { id: 'ko', titleUz: 'Koreys tili', nativeName: '한국어', status: 'beta', modules: [...[HANGUL, UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8, UNIT26, UNIT27, UNIT28, UNIT29, UNIT34, UNIT37, UNIT38, UNIT39, UNIT40, UNIT46, UNIT47, READ0].map((m) => ({ ...m, level: 'A1' as const })), ...[UNIT9, UNIT10, UNIT11, UNIT12, UNIT13, UNIT14, UNIT15, UNIT16, UNIT17, UNIT18, UNIT19, UNIT20].map((m) => ({ ...m, level: 'A2' as const })), ...[UNIT21, UNIT22, UNIT23, UNIT24, UNIT25, UNIT30, UNIT31, UNIT32, UNIT33, UNIT35, UNIT36, UNIT41, UNIT42, UNIT43, UNIT44, UNIT45, UNIT48, UNIT49, UNIT50, UNIT51, READ1].map((m) => ({ ...m, level: 'A2' as const }))].map(withPics), voices: { a: 'p2xZkzkFxWKwxEX7emTj', b: 'QzNbwe6PI5pPYz1odH4j' } };
 /** Nemis tili (Beta, tayyorlanmoqda): voices — ona tilida so'zlashuvchi ovozlar (Ela, Jonas Berger). */
@@ -191,7 +194,7 @@ export const DE: LangCourse = { id: 'de', titleUz: 'Nemis tili', nativeName: 'De
 const plainTitles = (m: LangModule): LangModule => ({ ...m, titleUz: m.titleUz.replace(/\u0301/g, ''), lessons: m.lessons.map((l) => ({ ...l, titleUz: l.titleUz.replace(/\u0301/g, '') })) });
 export const RU: LangCourse = { id: 'ru', titleUz: 'Rus tili', nativeName: 'Русский', status: 'beta', modules: [...[RU_ABC, RU_U1, RU_U2, RU_U3, RU_U4, RU_U5, RU_U6, RU_U7, RU_U8, RU_U9, RU_U10, RU_U21, RU_U22, RU_U23, RU_U24, RU_U34, RU_U37, RU_U38, RU_U39, RU_U40, RU_U41, RU_U42, RU_U43, RU_R1].map((m) => ({ ...m, level: 'A1' as const })), ...[RU_U11, RU_U12, RU_U13, RU_U14, RU_U15, RU_U16, RU_U17, RU_U18, RU_U19, RU_U20, RU_U25, RU_U26, RU_U27, RU_U28, RU_U29, RU_U30, RU_U31, RU_U32, RU_U35, RU_U36, RU_R2].map((m) => ({ ...m, level: 'A2' as const }))].map(plainTitles), voices: { a: 'ymDCYd8puC7gYjxIamPt', b: 'MWyJiWDobXN8FX3CJTdE' } };
 /** Turk tili (Beta): ovoz hali yaratilmagan — ovozsiz rejim (src/lang/silent.ts). voices — ovoz yaratilganda to'ldiriladi. */
-export const TR: LangCourse = { id: 'tr', titleUz: 'Turk tili', nativeName: 'Türkçe', status: 'beta', modules: [...[TR_ALPHABET, TR_UNIT1, TR_UNIT2, TR_UNIT3, TR_UNIT4, TR_UNIT5, TR_UNIT6, TR_UNIT7, TR_UNIT8, TR_UNIT9, TR_UNIT10, TR_UNIT11, TR_UNIT12, TR_UNIT13, TR_UNIT14, TR_UNIT15, TR_UNIT16, TR_READ1].map((m) => ({ ...m, level: 'A1' as const })), ...[TR_UNIT17, TR_UNIT18, TR_UNIT19, TR_UNIT20, TR_UNIT21, TR_UNIT22, TR_UNIT23, TR_UNIT24, TR_UNIT25, TR_UNIT26, TR_UNIT27, TR_UNIT28, TR_UNIT29, TR_UNIT30, TR_UNIT31, TR_UNIT32, TR_UNIT33, TR_READ2].map((m) => ({ ...m, level: 'A2' as const }))], voices: { a: '', b: '' } };
+export const TR: LangCourse = { id: 'tr', titleUz: 'Turk tili', nativeName: 'Türkçe', status: 'beta', modules: [...[TR_ALPHABET, TR_UNIT1, TR_UNIT2, TR_UNIT3, TR_UNIT4, TR_UNIT5, TR_UNIT6, TR_UNIT7, TR_UNIT8, TR_UNIT9, TR_UNIT10, TR_UNIT11, TR_UNIT12, TR_UNIT13, TR_UNIT14, TR_UNIT15, TR_UNIT16, TR_READ1].map((m) => ({ ...m, level: 'A1' as const })), ...[TR_UNIT17, TR_UNIT18, TR_UNIT19, TR_UNIT20, TR_UNIT21, TR_UNIT22, TR_UNIT23, TR_UNIT24, TR_UNIT25, TR_UNIT26, TR_UNIT27, TR_UNIT28, TR_UNIT29, TR_UNIT30, TR_UNIT31, TR_UNIT32, TR_UNIT33, TR_READ2].map((m) => ({ ...m, level: 'A2' as const }))].map(withTrPics), voices: { a: '', b: '' } };
 export const COURSES: Record<LangId, LangCourse> = { ko: KO, de: DE, ru: RU, tr: TR };
 export const lessonsOf = (c: LangCourse): LangLesson[] => c.modules.flatMap((m) => m.lessons);
 export const lessonById = (c: LangCourse, id: string): LangLesson | undefined => lessonsOf(c).find((l) => l.id === id);

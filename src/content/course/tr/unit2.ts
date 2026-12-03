@@ -6,7 +6,7 @@ export const UNIT2: LangModule = {
   lessons: [
     mk({
       id: 'tr.u2l1', titleUz: '0 dan 10 gacha', canDoUz: '0–10 raqamlarini ayta olasiz va «nechta?» deb so‘ray olasiz', minutes: 9,
-      blocks: [{ title: 'Raqamlar', body: ['sıfır (0), bir (1), iki (2), üç (3), dört (4), beş (5), altı (6), yedi (7), sekiz (8), dokuz (9), on (10).', 'Ko‘p so‘zlar o‘zbekchaga o‘xshaydi: bir, iki, üç (uch), beş (besh), altı (olti), yedi (yetti), sekiz (sakkiz), dokuz (to‘qqiz), on (o‘n).', 'Kaç? — Nechta? Raqamdan keyin ot birlikda qoladi (o‘zbekchadagidek): üç çay — uchta choy.'] }],
+      blocks: [{ title: 'Raqamlar', body: ['sıfır (0), bir (1), iki (2), üç (3), dört (4), beş (5), altı (6), yedi (7), sekiz (8), dokuz (9), on (10).', 'Ko‘p so‘zlar o‘zbekchaga o‘xshaydi: bir, iki, üç (uch), beş (besh), altı (olti), yedi (yetti), sekiz (sakkiz), dokuz (to‘qqiz), on (o‘n).', 'Kaç? — Nechta? Raqamdan keyin ot birlikda qoladi (o‘zbekchadagidek): üç çay — uchta choy.'] }, { title: 'Bilasizmi?', body: ['Turk sanog‘i o‘zbekchaga juda o‘xshaydi: «on bir» — o‘n bir, «yirmi beş» — yigirma besh. Turkiya puli — lira, 1 lira = 100 kuruş.'] }],
       cards: [['sıfır', 'nol'], ['bir', 'bir'], ['iki', 'ikki'], ['üç', 'uch'], ['dört', 'to‘rt'], ['beş', 'besh'], ['altı', 'olti'], ['yedi', 'yetti'], ['sekiz', 'sakkiz'], ['dokuz', 'to‘qqiz'], ['on', 'o‘n'], ['Kaç?', 'Nechta?']],
       sentences: [['Üç çay lütfen.', ['Üç', 'çay', 'lütfen.'], 'Uchta choy, iltimos.'], ['Kaç çay?', ['Kaç', 'çay?'], 'Nechta choy?']],
       dialog: [['A', 'Kaç çay?', 'Nechta choy?'], ['B', 'Üç çay lütfen.', 'Uchta choy, iltimos.'], ['A', 'Tamam, üç çay.', 'Mayli, uchta choy.'], ['B', 'Teşekkürler!', 'Rahmat!']],

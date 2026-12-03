@@ -73,11 +73,11 @@ function Screens({ hash }: { hash: string }) {
 
 const pctOf = (c: LangCourse): number => { const p = loadProgress(c.id); const ls = lessonsOf(c); return Math.round((100 * ls.filter((l) => isDone(p, l.id)).length) / ls.length); };
 
-/** Tez kunda chiqadigan tillar. Nemis, rus, turk tillari ochiq (Beta); arab — tez kunda. «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
+/** Tez kunda chiqadigan tillar (hozir hammasi ochiq: nemis, rus, turk — Beta; arab vaqtincha rejadan chiqarilgan). «Xabar bering» bosishlari anonim hisoblanadi (Admin → O'sish): talab shu bilan o'lchanadi. */
 const SOON = [
   { code: 'ru', lang: 'ru', title: () => L('Rus tili'), chip: () => L('Tez kunda') },
   { code: 'tr', lang: 'tr', title: () => L('Turk tili'), chip: () => L('Tez kunda') },
-  { code: 'ar', lang: 'ar', title: () => L('Arab tili'), chip: () => L('Tez kunda') },
+  // Arab tili vaqtincha rejadan chiqarilgan (egasi qarori, 2026-12-03): kutish kartasi ko'rsatilmaydi.
 ] as const;
 
 function SoonCard({ code, title, chip }: (typeof SOON)[number]) {

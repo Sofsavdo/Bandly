@@ -6,7 +6,7 @@ export const UNIT12: LangModule = {
   lessons: [
     mk({
       id: 'tr.u12l1', titleUz: 'Ob-havo', canDoUz: 'ob-havo qandayligini so‘ray olasiz va ayta olasiz', minutes: 9,
-      blocks: [{ title: 'Hava — havo', body: ['Hava nasıl? — Havo qanday? sıcak — issiq, soğuk — sovuq, güneşli — quyoshli, bulutlu — bulutli.', 'Yağmur yağıyor — Yomg‘ir yog‘yapti. Kar yağıyor — Qor yog‘yapti. rüzgar — shamol.', 'Hava çok sıcak — Havo juda issiq.'] }],
+      blocks: [{ title: 'Hava — havo', body: ['Hava nasıl? — Havo qanday? sıcak — issiq, soğuk — sovuq, güneşli — quyoshli, bulutlu — bulutli.', 'Yağmur yağıyor — Yomg‘ir yog‘yapti. Kar yağıyor — Qor yog‘yapti. rüzgar — shamol.', 'Hava çok sıcak — Havo juda issiq.'] }, { title: 'Bilasizmi?', body: ['Turkiya ob-havosi har xil: Antalya va Egey dengizi bo‘yida qish iliq, sharqdagi Erzurum va Karsda esa qishda harorat -20° dan ham pastga tushadi.'] }],
       cards: [['hava', 'havo'], ['Hava nasıl?', 'Havo qanday?'], ['sıcak', 'issiq'], ['soğuk', 'sovuq'], ['güneşli', 'quyoshli'], ['bulutlu', 'bulutli'], ['yağmur', 'yomg‘ir'], ['kar', 'qor'], ['rüzgar', 'shamol'], ['Hava çok sıcak.', 'Havo juda issiq.'], ['Yağmur yağıyor.', 'Yomg‘ir yog‘yapti.'], ['Kar yağıyor.', 'Qor yog‘yapti.']],
       sentences: [['Bugün hava çok soğuk.', ['Bugün', 'hava', 'çok', 'soğuk.'], 'Bugun havo juda sovuq.'], ['Yağmur yağıyor.', ['Yağmur', 'yağıyor.'], 'Yomg‘ir yog‘yapti.']],
       dialog: [['A', 'Bugün hava nasıl?', 'Bugun havo qanday?'], ['B', 'Hava soğuk. Kar yağıyor.', 'Havo sovuq. Qor yog‘yapti.'], ['A', 'Yarın?', 'Ertaga-chi?'], ['B', 'Yarın güneşli.', 'Ertaga quyoshli.']],

@@ -6,7 +6,7 @@ export const UNIT8: LangModule = {
   lessons: [
     mk({
       id: 'tr.u8l1', titleUz: 'Soat necha?', canDoUz: 'soatni ayta olasiz va biror ish soat nechada bo‘lishini ayta olasiz', minutes: 9,
-      blocks: [{ title: 'Saat kaç?', body: ['Saat kaç? — Soat necha? Saat üç — Soat uch. buçuk — yarim: Saat iki buçuk — Soat ikki yarim.', 'Saat kaçta? — Soat nechada? Javob: saat sekizde (sakkizda) — -de/-da qo‘shimchasi bilan.', 'sabah — ertalab, öğle — tush, akşam — kechqurun. dakika — daqiqa, çeyrek — chorak.'] }],
+      blocks: [{ title: 'Saat kaç?', body: ['Saat kaç? — Soat necha? Saat üç — Soat uch. buçuk — yarim: Saat iki buçuk — Soat ikki yarim.', 'Saat kaçta? — Soat nechada? Javob: saat sekizde (sakkizda) — -de/-da qo‘shimchasi bilan.', 'sabah — ertalab, öğle — tush, akşam — kechqurun. dakika — daqiqa, çeyrek — chorak.'] }, { title: 'Bilasizmi?', body: ['«Pazar» so‘zi turkchada ham «yakshanba», ham «bozor» degani: qadimda yakshanba bozor kuni bo‘lgan. «Cuma» (juma) esa o‘zbekchadagi «juma» bilan bir xil.'] }],
       cards: [['saat', 'soat'], ['Saat kaç?', 'Soat necha?'], ['Saat üç.', 'Soat uch.'], ['buçuk', 'yarim'], ['Saat iki buçuk.', 'Soat ikki yarim.'], ['çeyrek', 'chorak'], ['dakika', 'daqiqa'], ['Saat kaçta?', 'Soat nechada?'], ['Saat sekizde.', 'Soat sakkizda.'], ['sabah', 'ertalab'], ['öğle', 'tush'], ['akşam', 'kechqurun']],
       sentences: [['Saat iki buçuk.', ['Saat', 'iki', 'buçuk.'], 'Soat ikki yarim.'], ['Sabah saat sekizde kalkıyorum.', ['Sabah', 'saat', 'sekizde', 'kalkıyorum.'], 'Ertalab soat sakkizda turaman.']],
       dialog: [['A', 'Saat kaç?', 'Soat necha?'], ['B', 'Saat dokuz buçuk.', 'Soat to‘qqiz yarim.'], ['A', 'İşe saat kaçta gidiyorsun?', 'Ishga soat nechada ketasan?'], ['B', 'Saat onda.', 'Soat o‘nda.']],
