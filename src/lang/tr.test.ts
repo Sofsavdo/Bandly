@@ -38,7 +38,7 @@ for (const l of lessons) {
 //    Turk tili qo'shimchali: so'z tanish o'zak + qo'shimcha bo'lsa ham tanish (o'zak ≥ 3 harf yoki 2 harfli o'zak + qisqa qo'shimcha).
 //    Fe'l o'zagi -mek/-mak dan; undosh yumshashi (p→b, ç→c, t→d, k→ğ) va -iyor oldidan unli tushishi hisobga olinadi.
 const tok = (s: string): string[] => (lower(s).match(/[a-zçğıöşüâîû']+/g) ?? []).map((t) => t.split("'")[0]!).filter(Boolean);
-const NAMES = new Set(['ali', 'ayşe', 'mehmet', 'fatma', 'ahmet', 'ankara', 'izmir', 'da', 'de']); // ismlar, shahar nomlari va «da/de» (ham) yuklamasi — 1-unitda tushuntirilgan
+const NAMES = new Set(['ali', 'ayşe', 'mehmet', 'fatma', 'ahmet', 'ankara', 'izmir', 'antalya', 'da', 'de']); // ismlar, shahar nomlari va «da/de» (ham) yuklamasi — 1-unitda tushuntirilgan
 const roots = (t: string): string[] => {
   const out = [t];
   if (t === 'mı') out.push('mi', 'mu', 'mü'); // savol yuklamasi: unli uyg'unligi bilan 4 shakl (3-unitda tushuntirilgan)
@@ -49,13 +49,15 @@ const roots = (t: string): string[] => {
     const last = r[r.length - 1]!;
     if (soft[last]) out.push(r.slice(0, -1) + soft[last]!);
     if (/[aeıioöuü]$/.test(r) && r.length >= 4) out.push(r.slice(0, -1));
+    if (/[aeıioöuü]$/.test(r) && r.length === 3 && /(mek|mak)$/.test(t)) out.push(`${r.slice(0, -1)}+`); // öde- → öd(üyor)
   }
+  if (/(mek|mak)$/.test(t) && t.length <= 5) out.push(...out.filter((r) => r.length === 2).map((r) => `${r}+`)); // 2 harfli fe'l o'zagi (et-, ye-, de-): uzun qo'shimcha bilan ham
   return out;
 };
 const knownSet = (ls: typeof lessons): Set<string> => { const k = new Set<string>(); for (const x of ls) for (const c of x.cards) tok(c.tx).forEach((t) => roots(t).forEach((r) => k.add(r))); return k; };
 const isKnown = (t: string, known: Set<string>): boolean => {
   if (known.has(t) || NAMES.has(t)) return true;
-  for (let n = t.length - 1; n >= 2; n--) { const r = t.slice(0, n); if (known.has(r) && (n >= 3 || t.length - n <= 4) && t.length - n <= (n >= 4 ? 10 : 8)) return true; }
+  for (let n = t.length - 1; n >= 2; n--) { const r = t.slice(0, n); if ((known.has(r) && (n >= 3 || t.length - n <= 4) && t.length - n <= (n >= 5 ? 12 : n >= 4 ? 10 : 8)) || (n === 2 && known.has(`${r}+`) && t.length - n <= 12)) return true; }
   return false;
 };
 for (const l of lessons) {
