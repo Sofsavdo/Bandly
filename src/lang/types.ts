@@ -37,7 +37,7 @@ export interface LangLesson {
   passages?: Passage[];          // matnni tushunish (B1): belgilar, e'lonlar, jadvallar
   writing?: WriteTask[];         // gap yozish topshiriqlari (A1: qisqa, aniq tekshiriladi)
 }
-export type CefrLevel = 'A1' | 'A2' | 'B1';
+export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2';
 /** optional — kasb bo'yicha ixtiyoriy modul: asosiy kurs tugagach ochiladi, bir-biridan mustaqil, daraja tayyorligiga kirmaydi. */
 export interface LangModule { id: string; titleUz: string; descUz: string; lessons: LangLesson[]; level?: CefrLevel; optional?: boolean }
 export interface LangCourse { id: LangId; titleUz: string; nativeName: string; status: 'live'; modules: LangModule[]; voices: { a: string; b: string } }

@@ -99,7 +99,7 @@ console.log('de.test (suhbat ovozlari): OK');
   assert.ok(opt.length >= 4, 'kamida 4 ta kasb moduli (hamshiralik, qurilish, haydovchi/ombor, oshxona/mehmonxona)');
   assert.ok(de.modules.indexOf(opt[0]!) > de.modules.indexOf(core[core.length - 1]!), 'kasb modullari asosiy kursdan keyin');
   // Kasb modullari (A2) asosiy kursning A1–A2 qismi tugagach ochiladi — B1 ni kutmaydi
-  const coreIds = core.filter((m) => m.level !== 'B1').flatMap((m) => m.lessons.map((l) => l.id));
+  const coreIds = core.filter((m) => m.level === 'A1' || m.level === 'A2').flatMap((m) => m.lessons.map((l) => l.id));
   const b1Ids = core.filter((m) => m.level === 'B1').flatMap((m) => m.lessons.map((l) => l.id));
   assert.ok(b1Ids.length >= 30, `B1 darslari: ${b1Ids.length}`);
   let p = emptyProgress();

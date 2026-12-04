@@ -1,5 +1,5 @@
 // Grammatika ma'lumotnomasi: har qolip — qisqa formula, bitta misol (kursdagi audio bor matn) va dars havolasi.
-export interface GrammarPoint { id: string; level: 'A1' | 'A2' | 'B1'; titleUz: string; formulaUz: string; ex: string; exUz: string; lesson: string }
+export interface GrammarPoint { id: string; level: 'A1' | 'A2' | 'B1' | 'B2'; titleUz: string; formulaUz: string; ex: string; exUz: string; lesson: string }
 
 export const GRAMMAR: GrammarPoint[] = [
   { id: 'g-imnida', level: 'A1', titleUz: 'Rasmiy shakl: -입니다 / -입니까?', formulaUz: 'ot + 입니다 = “…man / …dir”; savol: ot + 입니까?', ex: '저는 학생입니다', exUz: 'Men talabaman.', lesson: 'ko.u1l2' },
