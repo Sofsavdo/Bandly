@@ -8,7 +8,8 @@ import { Fragment, useEffect, useState } from 'react';
 import { BRAND } from '../brand';
 import { levelProgress, dayKey, displayStreak } from '../lib/game';
 import { useProfile } from '../lib/store';
-import { useT } from '../i18n';
+import { getLang, useT } from '../i18n';
+import { legalHref, toolsHref } from '../lib/articles';
 import { PROFILE, SECTIONS, isActive, sectionOf } from './nav';
 import { L } from '../i18n';
 
@@ -92,7 +93,7 @@ export function Header({ hash }: { hash: string }) {
             </div>
             {/* Telefonda pastki footer yo'q (egasi, 2026-11-27: "mobil ilovalarda footer menyu ko'rmaganman") — havolalar shu yerda */}
             <nav className="dlegal" aria-label={L('Pastki havolalar')}>
-              <a href="#/partners">{L('Hamkorlik')}</a><a href="/vositalar/">{L('Bepul vositalar')}</a><a href="/shartlar">{L('Foydalanish shartlari')}</a><a href="/maxfiylik">{L('Maxfiylik siyosati')}</a>
+              <a href="#/partners">{L('Hamkorlik')}</a><a href={toolsHref(getLang())}>{L('Bepul vositalar')}</a><a href={legalHref('terms', getLang())}>{L('Foydalanish shartlari')}</a><a href={legalHref('privacy', getLang())}>{L('Maxfiylik siyosati')}</a>
             </nav>
           </aside>
         </>

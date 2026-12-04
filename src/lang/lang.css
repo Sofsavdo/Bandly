@@ -265,3 +265,12 @@
 .lang-level-h { margin: 18px 4px 2px; font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; color: var(--muted, #5b6075); }
 .mock-clock { position: sticky; top: 8px; z-index: 5; margin: 0 auto 10px; width: fit-content; padding: 6px 14px; border-radius: 999px; background: var(--card, #fff); border: 1px solid var(--line); font-size: 14px; }
 .mock-clock b { font-variant-numeric: tabular-nums; } .mock-clock.low { border-color: var(--orange); color: var(--orange); }
+
+/* Kompyuter: chap va o'ngda katta bo'shliq qolmasin — kontent asosiy maydonni egallaydi (2026-12-04) */
+@media (min-width: 1100px) {
+  .lang-hub, .lang-map, .lang-intro { max-width: 1160px; }
+  .player-top { max-width: 1000px; }
+  .ex { max-width: 760px; }
+  .ex-talk { max-width: 820px; }
+  .lang-done, .lang-between, .lang-q { max-width: 720px; }
+}
