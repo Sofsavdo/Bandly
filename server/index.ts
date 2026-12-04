@@ -57,6 +57,7 @@ import { TgAuthError, appUrl, botFromEnv, nickFrom, setBotPhoto, setupBot, tgApi
 import { checkMember, CHANNEL, handleBot } from './botFlow';
 import { botProfile } from './botProfile';
 import { isAdminTg, statNumbers, statText } from './botStats';
+import { adminChats, ensureSupportTables, fileOf, handleAdminReply, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
 import { runReminders, setRemind, setRemindHour } from './reminders';
 import { runNudges } from './nudges';
 import { runWallOffers } from './wallOffers';
@@ -106,12 +107,14 @@ ensureSettings(db); // admin paneldagi limitlar va narxlar (Railway qiymatidan u
 startAutoBackup(DB_FILE); // kunlik zaxira nusxa: <DB papkasi>/backups, 14 kun
 expireIdleSessions(db); setInterval(() => expireIdleSessions(db), 86_400_000).unref(); purgeCreatorData(db); setInterval(() => purgeCreatorData(db), 86_400_000).unref(); // creator click/barmoq izi saqlash muddati
 // Mukofotni avtomatik hisoblash: yoqilgan qoida bo'lsagina; yozuvlar faqat "kutilmoqda" (admin tasdiqlamaguncha hech narsa o'tmaydi). Har 6 soatda; kutish davri (hold) o'tgan hodisalar olinadi.
+const supportDeps = (): SupportDeps => ({ api: (m, b) => tgApi(bot!.token, m, b), upload: (m, f, file) => tgUpload(bot!.token, m, f, file), chats: () => adminChats(db), publicUrl: bot?.publicUrl });
 const accrueTick = (): void => { try { accrueRewards(db); } catch (e) { console.error('[creator.accrue]', (e as Error).message); } try { const n = reconcileElchi(db); if (n) console.log('[elchi.reconcile]', n); } catch (e) { console.error('[elchi.reconcile]', (e as Error).message); } };
 setTimeout(accrueTick, 30_000).unref(); setInterval(accrueTick, 6 * 3_600_000).unref(); // 180 kun ishlatilmagan sessiyalar
 ensureEventsTable(db);
 ensureUserEventsTable(db);
 ensureMemoryTable(db);
 ensureLeadsTable(db);
+ensureSupportTables(db);
 ensurePartnersTable(db);
 ensureElchiTables(db);
 ensureCardPayTables(db);
@@ -327,6 +330,39 @@ const httpServer = createServer(async (req, res) => {
       revokeSession(db, String(req.headers['x-token'] ?? '')); // shu qurilma tokeni endi ishlamaydi
       return send(res, 200, { ok: true });
     }
+    // ---- Adminga yozish (sayt chati ↔ Telegram): o'quvchi yozadi, admin Telegramda reply qiladi ----
+    if (url.pathname.startsWith('/api/support/')) {
+      const me = byToken(db, String(req.headers['x-token'] ?? ''));
+      const sub = url.pathname.split('/')[3];
+      if (req.method === 'GET' && sub === 'config') return send(res, 200, { telegram: supportUsername(), bot: !!bot, unread: unreadCount(db, me.id) });
+      if (req.method === 'GET' && sub === 'unread') return send(res, 200, { unread: unreadCount(db, me.id) });
+      if (req.method === 'GET' && sub === 'messages') return send(res, 200, { messages: listMessages(db, me.id, Math.max(0, Number(url.searchParams.get('after')) || 0)) });
+      if (req.method === 'POST' && sub === 'send') {
+        if (!bot) throw new ApiError(503, 'Adminga yozish vaqtincha ishlamayapti');
+        const b = await readJson(req, 4_500_000);
+        let file: { name: string; type: string; bytes: Uint8Array } | undefined;
+        if (b.file && typeof b.file === 'object') {
+          const f = b.file as Record<string, unknown>;
+          const name = String(f.name ?? 'fayl').replace(/[^\w.\- ()]/g, '_').slice(0, 80) || 'fayl';
+          file = { name, type: String(f.type ?? ''), bytes: Buffer.from(String(f.data ?? ''), 'base64') };
+        }
+        const msg = await sendToAdmins(db, supportDeps(), me.id, { text: typeof b.text === 'string' ? b.text : '', file });
+        return send(res, 200, { message: msg });
+      }
+      if (req.method === 'GET' && sub === 'file') {
+        const f = fileOf(db, me.id, Number(url.pathname.split('/')[4]));
+        if (!f || !bot) throw new ApiError(404, 'Topilmadi');
+        const info = await tgApi<{ file_path?: string }>(bot.token, 'getFile', { file_id: f.fileId });
+        if (!info.file_path) throw new ApiError(404, 'Topilmadi');
+        const r = await fetch(`https://api.telegram.org/file/bot${bot.token}/${info.file_path}`);
+        if (!r.ok) throw new ApiError(404, 'Topilmadi');
+        const ext = info.file_path.split('.').pop()?.toLowerCase() ?? '';
+        const type = ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf' } as Record<string, string>)[ext] ?? 'application/octet-stream';
+        res.writeHead(200, { 'content-type': type, 'content-disposition': `${f.kind === 'photo' ? 'inline' : 'attachment'}; filename="${(f.name ?? `fayl.${ext}`).replace(/"/g, '')}"`, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff' });
+        return void res.end(Buffer.from(await r.arrayBuffer()));
+      }
+      throw new ApiError(404, 'Topilmadi');
+    }
     if (req.method === 'POST' && url.pathname === '/api/telegram/webhook') {
       if (!bot?.publicUrl || String(req.headers['x-telegram-bot-api-secret-token'] ?? '') !== webhookSecret(bot.token)) {
         // diagnostika: 10 daqiqada bir marta, sir qiymatlarsiz (sarlavha bormi / bot sozlanganmi)
@@ -350,6 +386,7 @@ const httpServer = createServer(async (req, res) => {
         resetOffer: (id) => offerReset(db, id),
         stats: BOT_STATS, sendPhoto: (msg) => sendWelcomePhoto(bot.token, msg), profile: (id) => { try { return botProfile(db, id); } catch { return null; } },
         isAdmin: (id) => isAdminTg(db, id),
+        supportReply: (m) => handleAdminReply(db, supportDeps(), m as never),
         statText: async () => {
           let members: number | null = null;
           try { members = Number(await api('getChatMemberCount', { chat_id: CHANNEL })); if (!Number.isFinite(members)) members = null; } catch { members = null; } // bot kanalda admin bo'lmasa — qator ko'rsatilmaydi

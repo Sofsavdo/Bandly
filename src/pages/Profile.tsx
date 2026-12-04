@@ -4,7 +4,7 @@
 //   5) Sozlamalar: til, kunlik maqsad, ovozli effektlar, daraja; bolalar rejimi (PIN) alohida (ustoz/xarakter tanlovi — Sellzen sahifasida);
 //   6) Ko'proq imkoniyatlar: do'st taklifi, guruh, bepul maslahat, hamkorlik — ixcham qatorlar, bosilganda ochiladi;  7) hisobni o'chirish — eng pastda.
 // Sertifikat ma'lumoti "Sertifikat" tabida (takror emas).
-import { ArrowRight, BarChart3, Baby, Gift, Lock, LogOut, Megaphone, Phone, ShieldAlert, Trophy, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, Baby, Gift, Lock, LogOut, Megaphone, MessageCircle, Phone, ShieldAlert, Trophy, Users } from 'lucide-react';
 import { UserAvatar } from '../components/UserAvatar';
 import { useEffect, useState } from 'react';
 import { eraseAccount, getAccount, onAccountChange } from '../lib/account';
@@ -152,6 +152,7 @@ export default function Profile() {
         {acc && <details className="fold"><summary><Gift size={16} />  {L('Do‘stlarni taklif qiling')}</summary><InviteCard /></details>}
         <details className="fold"><summary><Users size={16} />  {L('O‘qituvchi guruhiga qo‘shilish')}</summary><JoinGroupCard /></details>
         <details className="fold"><summary><Phone size={16} />  {L('Bepul maslahat')}</summary><LeadCard level={p.level ?? undefined} /></details>
+        <a className="more-link" href="#/support"><MessageCircle size={16} />  <span>{L('Adminga yozish')}</span><ArrowRight size={16} /></a>
         {!partner && <a className="more-link" href="#/partners"><Megaphone size={16} />  <span>{L('Bloger yoki o‘qituvchimisiz? Hamkorlik')}</span><ArrowRight size={16} /></a>}
       </div>
 
