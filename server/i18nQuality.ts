@@ -21,7 +21,9 @@ const lat = (s: string) => s.toLowerCase().replace(/[а-яёўқғҳ]/g, (c) => 
 const words = (s: string) => (s.toLowerCase().replace(/[‘’ʻ'`]/g, '').match(/[a-z]{3,}/g) ?? []);
 
 /** Xato sababi (o'zbekcha) yoki null — tarjima qabul qilinadi. */
-export function rejectReason(src: string, tr: string, lang: QLang): string | null {
+/** Kurs rejimi: o'rganilayotgan til so'zlari (lug'atdagi) tekshiruvdan oldin olib tashlanadi — «Bu kim?», «Wasser», «привет» o'zbekcha qoldiq emas. */
+const stripVocab = (t: string, vocab?: ReadonlySet<string>): string => (vocab ? t.replace(/[\p{L}‘’ʻ']+/gu, (w) => (vocab.has(w.toLowerCase().replace(/^['‘’ʻ]+|['‘’ʻ]+$/g, '')) ? ' ' : w)) : t);
+export function rejectReason(src: string, tr: string, lang: QLang, vocab?: ReadonlySet<string>): string | null {
   const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
   if (!tr.trim()) return 'bo‘sh';
   if (ph(src) !== ph(tr)) return '{o‘rin}lar mos emas';
@@ -29,20 +31,26 @@ export function rejectReason(src: string, tr: string, lang: QLang): string | nul
   for (const term of PROTECTED) if (src.includes(term) && !tr.includes(term)) return `«${term}» o‘zgartirilgan`;
   const srcEn = src.match(EN_FUNCTION) ?? [], trEn = tr.match(EN_FUNCTION) ?? [];
   if (srcEn.length >= 2 && trEn.length < Math.ceil(srcEn.length * 0.7)) return 'inglizcha misol tarjima qilingan';
-  if (/[og][‘ʻ]/i.test(tr)) return 'lotincha o‘zbekcha qolgan';
+  const bare = stripVocab(tr, vocab);
+  if (/[og][‘ʻ]/i.test(bare)) return 'lotincha o‘zbekcha qolgan';
+  if (vocab) { // kurs: manbadagi lotin so'zlari (o'rganilayotgan til lug'atidan tashqari) tarjimada aynan qolgan bo'lsa — tarjima qilinmagan o'zbekcha
+    const srcW = new Set((src.toLowerCase().match(/[a-z‘’ʻ']{3,}/g) ?? []).map((w) => w.replace(/[‘’ʻ']/g, '')));
+    const left = (bare.toLowerCase().match(/[a-z‘’ʻ']{3,}/g) ?? []).map((w) => w.replace(/[‘’ʻ']/g, '')).filter((w) => srcW.has(w) && !PROTECTED.some((p) => p.toLowerCase() === w));
+    if (left.length >= 2) return 'tarjima qilinmagan o‘zbekcha so‘zlar';
+  }
   if (lang !== 'en') {
     if (/ў/i.test(tr)) return 'o‘zbek kirill harfi (ў)';
     if ((lang === 'ru' || lang === 'ky') && /[қғҳ]/i.test(tr)) return 'o‘zbek kirill harflari (қ, ғ, ҳ)';
     if (lang === 'kk' && /ҳ/i.test(tr)) return 'o‘zbek kirill harfi (ҳ)';
     // Lotin qismi: manbadagi inglizcha qismdan tashqari o'zbekcha so'z qolmasin
-    const latinPart = tr.replace(/[^A-Za-z‘’ʻ' ]+/g, ' ');
+    const latinPart = bare.replace(/[^A-Za-z‘’ʻ' ]+/g, ' ');
     if (looksUz(latinPart)) return 'lotincha o‘zbekcha so‘z qolgan';
     // Kirillcha qism o'zbekchaning harfma-harf o'girilgani emasmi? (manba so'zlari bilan ko'p mos kelsa — rad)
-    const cyr = (tr.match(/[А-Яа-яЁёЎўҚқҒғҲҳӘәӨөҮүҰұІіҢңҺһӢӣӮӯҶҷ]+/g) ?? []).map(lat).filter((w) => w.length >= 3);
+    const cyr = (bare.match(/[А-Яа-яЁёЎўҚқҒғҲҳӘәӨөҮүҰұІіҢңҺһӢӣӮӯҶҷ]+/g) ?? []).map(lat).filter((w) => w.length >= 3);
     const srcW = new Set(words(src));
     if (cyr.length >= 3 && cyr.filter((w) => srcW.has(w)).length / cyr.length >= 0.5) return 'kirill harfida yozilgan o‘zbekcha';
   } else {
-    if (looksUz(tr.replace(/“[^”]*”|"[^"]*"/g, ' '))) return 'o‘zbekcha qolgan';
+    if (looksUz(bare.replace(/“[^”]*”|"[^"]*"/g, ' '))) return 'o‘zbekcha qolgan';
   }
   return null;
 }

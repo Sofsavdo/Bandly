@@ -70,4 +70,20 @@ assert.ok(calls >= 3);
   assert.equal(courseDictFor(db, 'tg', 'de')!.dict['Qqsinov fallback'], 'Вариант', 'o\'z tarjimasi ustun');
   assert.equal(courseDictFor(db, 'en', 'de')!.dict['Qqsinov fallback'], undefined);
 }
+// Kurs navbati: o'rganilayotgan til so'zlari (turkcha «Bu kim?») qolgan tarjima qabul qilinadi; doim rad etiladigan matn navbatni to'smaydi;
+// avtomatik ishga tushirish testda o'chiq
+{
+  const { __setCourseCatalog, courseDictFor, autoCourseJob, startCourseJob, courseJob } = await import('./i18n');
+  __setCourseCatalog({ tr: ['Bu kim? — qqbu kim? (so‘roq)', 'Qqyomon matn', 'Qqyaxshi matn'] });
+  const KY: Record<string, string> = { 'Bu kim? — qqbu kim? (so‘roq)': 'Bu kim? — бул ким? (суроо)', 'Qqyomon matn': 'Qqyomon matn', 'Qqyaxshi matn': 'Жакшы текст' };
+  const r3 = await translateMissing(db, cfg, 'ky', { pool: 'course', call: { fetchImpl: fakeAi((s) => KY[s]!) as never } });
+  assert.equal(r3.added, 2, 'turkcha «Bu kim?» bilan tarjima qabul qilinadi, o‘zgarmagan o‘zbekcha rad etiladi');
+  assert.equal(courseDictFor(db, 'ky', 'tr')!.dict['Bu kim? — qqbu kim? (so‘roq)'], 'Bu kim? — бул ким? (суроо)');
+  for (let i = 0; i < 3; i++) await translateMissing(db, cfg, 'ky', { pool: 'course', call: { fetchImpl: fakeAi((s) => KY[s]!) as never } });
+  const r4 = await translateMissing(db, cfg, 'ky', { pool: 'course', call: { fetchImpl: fakeAi(() => { throw new Error('chaqirilmasligi kerak'); }) as never } });
+  assert.equal(r4.added, 0, '3 marta rad etilgan matn navbatga qayta qo‘yilmaydi (AI chaqirilmaydi)');
+  assert.equal(autoCourseJob(db, cfg, undefined, { NODE_ENV: 'test' }), null, 'testda avtomatik navbat yo‘q');
+  assert.equal(autoCourseJob(db, { ...cfg, provider: 'none' }, undefined, {}), null, 'AI yo‘q — navbat yo‘q');
+  void startCourseJob; void courseJob;
+}
 console.log('i18n server: OK');

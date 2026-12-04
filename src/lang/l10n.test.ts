@@ -25,4 +25,22 @@ for (const c of Object.values(COURSES)) {
   // Tarjima yo'q bo'lsa — kurs o'zgarmaydi
   assert.deepEqual(localizeCourse(c, (s) => s), c);
 }
+// O'qilishi interfeys yozuvida: kirill tillarida o'z harflari bilan, inglizchada o'zbekka xos belgilar yo'q, o'zbekchada o'zgarmaydi
+{
+  const { readFor } = await import('./readScript');
+  assert.equal(readFor('annyonghaseyo‘', 'uz', 'ko'), 'annyonghaseyo‘');
+  assert.equal(readFor('annyonghaseyo‘', 'ru', 'ko'), 'аннёнгхасейо');
+  assert.equal(readFor('annyonghaseyo‘', 'ky', 'ko'), 'аннёңхасейө');
+  assert.equal(readFor('jweso‘nghamnida', 'ru', 'ko'), 'джвесонгхамнида');
+  assert.equal(readFor('vi hayst du?', 'tg', 'de'), 'ви ҳайст ду?');
+  assert.equal(readFor('teshekkürler', 'kk', 'tr'), 'тешеккүрлер');
+  assert.equal(readFor('yo‘q', 'tg', 'tr'), 'йӯқ');
+  assert.equal(readFor('minya zavut', 'ky', 'ru'), 'миня завут');
+  assert.equal(readFor('go‘mapssïmnida', 'en', 'ko'), 'gomapssïmnida');
+  for (const l of ['ru', 'kk', 'ky', 'tg']) assert.doesNotMatch(readFor('o‘g‘il shaxar qanday', l, 'tr'), /[a-z‘]/, `${l}: lotin harfi qolmaydi`);
+  const c = COURSES.ko; const loc = localizeCourse(c, (s) => s, (r) => readFor(r, 'ru', 'ko'));
+  const k = loc.modules[1]!.lessons[0]!.cards[0]!;
+  assert.match(k.read, /^[а-яё ]+$/, `kartaning o'qilishi kirillda: ${k.read}`);
+  assert.equal(loc.modules[1]!.lessons[0]!.dialog![0]!.read, readFor(c.modules[1]!.lessons[0]!.dialog![0]!.read, 'ru', 'ko'));
+}
 console.log('l10n.test: OK');

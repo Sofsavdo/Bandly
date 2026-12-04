@@ -30,3 +30,22 @@ no('Bugun o‘qing', 'Read today o‘qing', 'en', /o‘zbek/);
 // {o'rin} yo'qolgan — rad
 no('{0} ta dars', 'уроков', 'ru', /o‘rin/);
 console.log('i18n quality: OK');
+
+// Kurs rejimi: o'rganilayotgan til so'zlari (turk, nemis, rus, koreyscha o'qilish) qoladi — rad etilmaydi; o'zbekcha qoldiq baribir rad etiladi
+{
+  const vocab = new Set(['bu', 'kim', 'biz', 'siz', 'wasser', 'vasser', 'привет', 'privet', 'annyeonghaseyo', 'gül', 'kız', 'ben', 'adım', 'ali']);
+  const okC = (src: string, tr: string, lang: Parameters<typeof rejectReason>[2]) => assert.equal(rejectReason(src, tr, lang, vocab), null, `${lang} (kurs): «${tr}»`);
+  const noC = (src: string, tr: string, lang: Parameters<typeof rejectReason>[2]) => assert.ok(rejectReason(src, tr, lang, vocab), `${lang} (kurs): «${tr}» rad etilishi kerak edi`);
+  okC('Bu kim? — Bu kim? (so‘roq)', 'Bu kim? — Кто это? (вопрос)', 'ru');
+  okC('Bu kim? — Bu kim? (so‘roq)', 'Bu kim? — Бул ким? (суроо)', 'ky');
+  okC('Wasser = vasser (suv)', 'Wasser = vasser (water)', 'en');
+  okC('Wasser = vasser (suv)', 'Wasser = vasser (об)', 'tg');
+  okC('Привет — salom (norasmiy)', 'Привет — сәлем (бейресми)', 'kk');
+  okC('Привет (privet) — norasmiy salom', 'Привет (privet) — бейрасмий салом', 'tg');
+  okC('Biz — biz; siz — siz', 'Biz — мы; siz — вы', 'ru');
+  okC('annyeonghaseyo — salom', 'annyeonghaseyo — hello', 'en');
+  noC('Bu kim? — Bu kim? (so‘roq)', 'Bu kim? — so‘roq', 'ru');
+  noC('Ben, adım Ali — men, ismim Ali', 'Ben, adım Ali — men, ismim Ali', 'en');
+  noC('kız — qiz bola', 'kız — qiz bola', 'kk');
+}
+console.log('i18nQuality.test (kurs rejimi): OK');
