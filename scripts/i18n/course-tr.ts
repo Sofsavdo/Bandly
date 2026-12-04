@@ -24,7 +24,9 @@ for (const c of Object.values(COURSES)) for (const m of c.modules) {
 const file = (l: string) => `src/i18n/course/${l}.json`;
 const load = (l: string) => JSON.parse(readFileSync(file(l), 'utf8')) as Record<string, string>;
 const main = (l: string) => JSON.parse(readFileSync(`src/i18n/locales/${l}.json`, 'utf8')) as Record<string, string>;
-const [cmd, lang, a, b] = process.argv.slice(2);
+const [cmd, lang, a, b] = process.argv.slice(2).filter((x) => x !== '--force');
+/** --force: o'zbekcha so'zlar ataylab qoldirilgan (taqqoslash misollari) qo'lda tekshirilgan tarjimalar uchun. */
+const FORCE = process.argv.includes('--force');
 if (cmd === 'stat') {
   for (const l of LANGS) { const d = load(l), m = main(l); const by: Record<string, [number, number]> = {}; for (const [s, k] of kinds) { const x = (by[k] ??= [0, 0]); x[1]++; if (d[s] || m[s]) x[0]++; } console.log(l, Object.entries(by).map(([k, [d1, t]]) => `${k} ${d1}/${t}`).join(' · ')); }
 } else if (cmd === 'todo') {
@@ -35,7 +37,7 @@ if (cmd === 'stat') {
   const src = JSON.parse(readFileSync(a!, 'utf8')) as string[]; const tr = JSON.parse(readFileSync(b!, 'utf8')) as string[];
   if (src.length !== tr.length) throw new Error(`uzunlik mos emas: ${src.length} != ${tr.length}`);
   const d = load(lang!); let ok = 0; const bad: string[] = [];
-  src.forEach((s, i) => { const t = norm(tr[i]); const why0 = t ? rejectReason(s, t, lang as QLang) : 'bo‘sh'; const why = why0 === 'kirill harfida yozilgan o‘zbekcha' ? null : why0 /* qo'lda tarjima: umumiy so'zlar (pochta) tufayli noto'g'ri signal */; if (why) bad.push(`${why}: ${s} → ${t}`); else { d[s] = t; ok++; } });
+  src.forEach((s, i) => { const t = norm(tr[i]); const why0 = t ? rejectReason(s, t, lang as QLang) : 'bo‘sh'; const why = why0 === 'kirill harfida yozilgan o‘zbekcha' || (FORCE && why0 !== 'bo‘sh') ? null : why0 /* qo'lda tarjima: umumiy so'zlar (pochta) tufayli noto'g'ri signal */; if (why) bad.push(`${why}: ${s} → ${t}`); else { d[s] = t; ok++; } });
   const sorted = Object.fromEntries(Object.entries(d).sort(([x], [y]) => (x < y ? -1 : 1)));
   writeFileSync(file(lang!), JSON.stringify(sorted, null, 0).replace(/","/g, '",\n"') + '\n');
   console.log(`${lang}: +${ok}, rad: ${bad.length}`); bad.slice(0, 20).forEach((x) => console.log('  ' + x));
