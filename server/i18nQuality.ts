@@ -39,6 +39,7 @@ export function rejectReason(src: string, tr: string, lang: QLang, vocab?: Reado
     if (left.length >= 2) return 'tarjima qilinmagan o‘zbekcha so‘zlar';
   }
   if (lang !== 'en') {
+    if (vocab && tr.trim() === src.trim() && /[a-z]{2,}/i.test(src) && !/[А-Яа-яЁё]/.test(src)) return 'tarjima qilinmagan o‘zbekcha so‘zlar'; // lotincha manba o'zgarmay qaytarilgan (juma → juma)
     if (/ў/i.test(tr)) return 'o‘zbek kirill harfi (ў)';
     if ((lang === 'ru' || lang === 'ky') && /[қғҳ]/i.test(tr)) return 'o‘zbek kirill harflari (қ, ғ, ҳ)';
     if (lang === 'kk' && /ҳ/i.test(tr)) return 'o‘zbek kirill harfi (ҳ)';

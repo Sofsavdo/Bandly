@@ -76,7 +76,7 @@ import { adminCreators, adminSetProfile, createCampaign, creatorsCsv, listCampai
 import { attachAttribution, clientFingerprint, creditMode, createLink, creatorFunnel, linksOf, noteCreatorDevice, purgeCreatorData, recordClick, recordClickEvent, scanClickBursts, setLinkActive, isClickId } from './creatorLinks';
 import { archiveGroup, createGroup, groupReport, joinGroup, joinedGroups, leaveGroup, myGroups, removeMember } from './groups';
 import { autoCourseJob, courseCoverage, courseDictFor, courseJob, coverage, dictFor, startCourseJob, TARGETS as I18N_TARGETS, isTarget, langReady, lastRejected, listTranslations, setTranslation, translateMissing, trServer } from './i18n';
-import { complete, AiError, SPEAKING_AUDIO_BODY_MAX, aiOffReason, coachConfig, configFromEnv, evaluateSpeaking, parseSpeakingAudio, evaluateWriting, followUp, followUpPersona, lessonFeedback, nativeOf } from './ai';
+import { complete, AiError, SPEAKING_AUDIO_BODY_MAX, aiOffReason, coachConfig, configFromEnv, translateConfig, evaluateSpeaking, parseSpeakingAudio, evaluateWriting, followUp, followUpPersona, lessonFeedback, nativeOf } from './ai';
 
 const PORT = Number(process.env.PORT ?? 3101);
 const ai = configFromEnv();
@@ -728,7 +728,7 @@ const httpServer = createServer(async (req, res) => {
         if (req.method === 'POST' && p[1] === 'translate-courses') {
           if (me.role !== 'admin') throw new ApiError(403, 'Faqat admin');
           if (ai.provider === 'none') throw new ApiError(503, 'AI sozlanmagan');
-          const started = startCourseJob(db, ai, I18N_TARGETS, (chars) => recordAiCost(db, { playerId: me.id, feature: 'i18n', provider: ai.provider, model: ai.model, units: Math.round(chars / 3), unitKind: 'tokens', costUsd: (chars / 3) * 6e-6, estimated: true }));
+          const started = startCourseJob(db, translateConfig(ai), I18N_TARGETS, (chars) => recordAiCost(db, { playerId: me.id, feature: 'i18n', provider: ai.provider, model: ai.model, units: Math.round(chars / 3), unitKind: 'tokens', costUsd: (chars / 3) * 6e-6, estimated: true }));
           return send(res, 200, { started, job: courseJob });
         }
         const b = req.method === 'GET' ? Object.fromEntries(url.searchParams) : await readJson(req, 20_000);
@@ -1234,7 +1234,7 @@ if (live) attachLive(httpServer, {
   },
 });
 // Til kurslari tarjimasi: yetishmagan matnlar server ishga tushgach o'zi tarjima qilinadi (admin bosishi shart emas)
-autoCourseJob(db, ai, (chars) => recordAiCost(db, { playerId: null, feature: 'i18n', provider: ai.provider, model: ai.model, units: Math.round(chars / 3), unitKind: 'tokens', costUsd: (chars / 3) * 6e-6, estimated: true }));
+autoCourseJob(db, translateConfig(ai), (chars) => recordAiCost(db, { playerId: null, feature: 'i18n', provider: ai.provider, model: ai.model, units: Math.round(chars / 3), unitKind: 'tokens', costUsd: (chars / 3) * 6e-6, estimated: true }));
 httpServer.listen(PORT, HOST, () => console.log(`Sellzen: http://${HOST}:${PORT} (AI: ${ai.provider}${ai.backup ? ` + zaxira ${ai.backup.provider}` : ''}${aiOffReason() ? ` — ${aiOffReason()}` : ''}, TTS: ${tts.provider}, Telegram: ${bot ? 'bor' : 'yo‘q'}, To‘lov: ${hapi ? 'Hamyon' : 'yo‘q (demo)'}, Live: ${live ? `${live.model}/${live.voice}` : 'yo‘q'})`));
 
 // Yo'qolgan callbacklar uchun xavfsizlik to'ri: har 90 soniyada ochiq to'lovlar Hamyondan tekshiriladi

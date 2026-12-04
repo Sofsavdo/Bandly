@@ -85,5 +85,11 @@ assert.ok(calls >= 3);
   assert.equal(autoCourseJob(db, cfg, undefined, { NODE_ENV: 'test' }), null, 'testda avtomatik navbat yo‘q');
   assert.equal(autoCourseJob(db, { ...cfg, provider: 'none' }, undefined, {}), null, 'AI yo‘q — navbat yo‘q');
   void startCourseJob; void courseJob;
+  const { revalidateCourse } = await import('./i18n');
+  __setCourseCatalog({ tr: ['qqjuma', 'Qqyaxshi matn'] });
+  db.prepare("INSERT INTO i18n (lang, src, text, by, updated_at) VALUES ('ky', 'qqjuma', 'qqjuma', 'ai', 1)").run();
+  setTranslation(db, 'tg', 'qqjuma', 'qqjuma', 'human');
+  assert.equal(revalidateCourse(db), 1, 'o‘zgarmay qaytarilgan AI tarjimasi o‘chiriladi, qo‘lda yozilgani qoladi');
+  assert.equal(courseDictFor(db, 'tg', 'tr')!.dict.qqjuma, 'qqjuma');
 }
 console.log('i18n server: OK');
