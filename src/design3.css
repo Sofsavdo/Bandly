@@ -2179,3 +2179,8 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 input.gap-input { display: block; width: 100%; box-sizing: border-box; margin: 12px 0 14px; padding: 14px 16px; font-size: 17px; font-weight: 600; border: 2px solid var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); color: var(--ink); }
 input.gap-input::placeholder { color: var(--ink-2); opacity: .75; font-weight: 500; }
 input.gap-input:disabled { opacity: .75; }
+.support-win { font-size: 14.5px; line-height: 1.45; }
+.support-win .support-msg, .support-win textarea, .support-win .btn { font-size: 14.5px; line-height: 1.4; }
+.support-win textarea { padding: 9px 11px; }
+.support-win .btn { padding: 8px 12px; min-height: 0; height: auto; }
+.support-win .btn.primary { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
