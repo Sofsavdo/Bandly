@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createDb } from './db';
-import { adminChats, handleGroupSetup, savedGroup, adminReply, adminThread, askAssistant, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, ensureSupportTables, fileOf, handleAdminReply, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
+import { parseAnswer, adminChats, handleGroupSetup, savedGroup, adminReply, adminThread, askAssistant, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, ensureSupportTables, fileOf, handleAdminReply, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
 
 const db = createDb(); ensureSupportTables(db);
 const add = (nick: string, tg: number | null, role: string | null = null) =>
@@ -102,4 +102,8 @@ assert.equal(savedGroup(sdb), -500); assert.deepEqual(adminChats(sdb, {}), [-500
 
 // ---- AI yordamchi ----
 await assert.rejects(askAssistant({ provider: 'none', key: '', model: '', baseUrl: '' }, '  ', [], 'uz'), /bo‘sh/);
+assert.deepEqual(parseAnswer('Salom! Tariflar sahifasida.'), { reply: 'Salom! Tariflar sahifasida.', needAdmin: false });
+assert.deepEqual(parseAnswer('To‘lovni tekshirish kerak. [[ADMIN]]'), { reply: 'To‘lovni tekshirish kerak.', needAdmin: true });
+assert.deepEqual(parseAnswer('```json\n{"reply": "Yo\'q, \"Tariflar\" sahifasi.", "needAdmin": false}\n```'), { reply: 'Yo\'q, "Tariflar" sahifasi.', needAdmin: false }, 'noto‘g‘ri JSON ham tozalanadi');
+assert.equal(parseAnswer('{"reply":"ok","needAdmin":true}').needAdmin, true);
 console.log('support: OK');

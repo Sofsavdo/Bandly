@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageCircle, Paperclip, Send, X } from 'lucide-react';
 import { getAccount } from '../lib/account';
 import { L } from '../i18n';
+import '../support.css';
 
 interface Msg { id: number; dir: 'in' | 'out'; kind: 'text' | 'photo' | 'file'; text: string; fileName: string | null; hasFile: boolean; at: number }
 interface Cfg { telegram: string | null; bot: boolean; unread: number }
@@ -90,33 +91,35 @@ export default function Support({ embedded = false, onSeen }: { embedded?: boole
   );
 
   return (
-    <div className={embedded ? 'support-chat' : 'card support-chat'} style={embedded ? undefined : { maxWidth: 720, margin: '0 auto' }}>
+    <div className={embedded ? 'support-chat sup-embedded' : 'card support-chat'} style={embedded ? { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 } : { maxWidth: 720, margin: '0 auto' }}>
       {!embedded && <h2 style={{ margin: 0 }}><MessageCircle size={20} aria-hidden="true" /> {L('Adminga yozish')}</h2>}
-      <p className="muted" style={{ margin: '4px 0 10px' }}>{L('Savol, to‘lov yoki tushunmagan joyingiz bo‘yicha yozing. Rasm yoki fayl ham yuborishingiz mumkin. Admin javobi shu yerda ko‘rinadi.')}</p>
+      <p className={embedded ? 'sup-note' : 'muted'} style={embedded ? undefined : { margin: '4px 0 10px' }}>{L('Savol, to‘lov yoki tushunmagan joyingiz bo‘yicha yozing. Rasm yoki fayl ham yuborishingiz mumkin. Admin javobi shu yerda ko‘rinadi.')}</p>
       {tgLink && <p style={{ margin: '0 0 10px' }}>{tgLink}</p>}
       {cfg && !cfg.bot && <p className="muted" role="status">{L('Chat hozir ishlamayapti.')} {cfg.telegram ? L('Telegram orqali yozing.') : ''}</p>}
-      <div role="log" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 8, minHeight: embedded ? 160 : 220, maxHeight: embedded ? '38vh' : '52vh', overflowY: 'auto', padding: '8px 2px' }}>
-        {msgs.length === 0 && <p className="muted" style={{ margin: 'auto', textAlign: 'center' }}>{L('Hali xabar yo‘q. Birinchi bo‘lib yozing.')}</p>}
+      <div role="log" aria-live="polite" className="sup-log" style={embedded ? undefined : { minHeight: 220, maxHeight: '52vh' }}>
+        {msgs.length === 0 && <p className="sup-empty">{L('Hali xabar yo‘q. Birinchi bo‘lib yozing.')}</p>}
         {msgs.map((m) => (
-          <div key={m.id} style={{ alignSelf: m.dir === 'in' ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '8px 12px', borderRadius: 14, background: m.dir === 'in' ? 'var(--accent-soft, #e8f0ff)' : 'var(--surface-2, #f2f2f2)', overflowWrap: 'anywhere' }}>
-            {m.dir === 'out' && <small className="muted" style={{ display: 'block', fontWeight: 700 }}>{L('Admin')}</small>}
-            {m.kind !== 'text' && <Attachment m={m} />}
-            {m.text && <div style={{ whiteSpace: 'pre-wrap' }}>{m.text}</div>}
-            <small className="muted" style={{ display: 'block', textAlign: 'right' }}>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+          <div key={m.id} className={`sup-row${m.dir === 'in' ? ' me' : ''}`}>
+            <div className={`sup-b ${m.dir === 'in' ? 'out' : 'in'}`}>
+              {m.dir === 'out' && <b style={{ display: 'block', fontSize: 12.5 }}>{L('Admin')}</b>}
+              {m.kind !== 'text' && <Attachment m={m} />}
+              {m.text}
+              <small>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+            </div>
           </div>
         ))}
         <div ref={end} />
       </div>
-      {file && <p className="row" style={{ margin: '6px 0' }}><span className="pill"><Paperclip size={13} aria-hidden="true" /> {file.name}</span><button type="button" className="icon-btn sm" aria-label={L('Olib tashlash')} onClick={() => setFile(null)}><X size={14} /></button></p>}
-      {err && <p role="alert" className="bad" style={{ margin: '6px 0' }}>{err}</p>}
-      <div className="row" style={{ alignItems: 'flex-end', gap: 8 }}>
-        <label className="icon-btn" title={L('Rasm yoki fayl biriktirish')} style={{ cursor: 'pointer' }}>
+      {file && <p className="sup-file"><span className="pill"><Paperclip size={13} aria-hidden="true" /> {file.name}</span><button type="button" className="icon-btn sm" aria-label={L('Olib tashlash')} onClick={() => setFile(null)}><X size={14} /></button></p>}
+      {err && <p role="alert" className="sup-err">{err}</p>}
+      <div className="sup-composer">
+        <label className="sup-icon" title={L('Rasm yoki fayl biriktirish')} style={{ cursor: 'pointer' }}>
           <Paperclip size={18} aria-hidden="true" /><span className="sr-only">{L('Rasm yoki fayl biriktirish')}</span>
           <input type="file" accept={ACCEPT} hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
-        <textarea value={text} maxLength={2000} rows={2} placeholder={L('Xabaringiz…')} aria-label={L('Xabaringiz…')} style={{ flex: 1, minWidth: 0, resize: 'vertical' }}
+        <textarea value={text} maxLength={2000} rows={1} placeholder={L('Xabaringiz…')} aria-label={L('Xabaringiz…')}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); void send(); } }} />
-        <button type="button" className="btn primary" disabled={busy || (!text.trim() && !file)} onClick={() => void send()}><Send size={16} aria-hidden="true" /> {L('Yuborish')}</button>
+        <button type="button" className="sup-icon send" disabled={busy || (!text.trim() && !file)} aria-label={L('Yuborish')} onClick={() => void send()}><Send size={18} aria-hidden="true" /></button>
       </div>
     </div>
   );
