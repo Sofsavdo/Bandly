@@ -107,7 +107,7 @@ ensureSettings(db); // admin paneldagi limitlar va narxlar (Railway qiymatidan u
 startAutoBackup(DB_FILE); // kunlik zaxira nusxa: <DB papkasi>/backups, 14 kun
 expireIdleSessions(db); setInterval(() => expireIdleSessions(db), 86_400_000).unref(); purgeCreatorData(db); setInterval(() => purgeCreatorData(db), 86_400_000).unref(); // creator click/barmoq izi saqlash muddati
 // Mukofotni avtomatik hisoblash: yoqilgan qoida bo'lsagina; yozuvlar faqat "kutilmoqda" (admin tasdiqlamaguncha hech narsa o'tmaydi). Har 6 soatda; kutish davri (hold) o'tgan hodisalar olinadi.
-const supportDeps = (): SupportDeps => ({ api: (m, b) => tgApi(bot!.token, m, b), upload: (m, f, file) => tgUpload(bot!.token, m, f, file), chats: () => adminChats(db), group: () => supportGroup(process.env, db), publicUrl: bot?.publicUrl });
+const supportDeps = (): SupportDeps => ({ api: (m, b) => tgApi(bot!.token, m, b), upload: (m, f, file) => tgUpload(bot!.token, m, f, file), chats: () => adminChats(db), group: () => supportGroup(process.env, db), dms: () => adminChats(db, {}), publicUrl: bot?.publicUrl });
 const accrueTick = (): void => { try { accrueRewards(db); } catch (e) { console.error('[creator.accrue]', (e as Error).message); } try { const n = reconcileElchi(db); if (n) console.log('[elchi.reconcile]', n); } catch (e) { console.error('[elchi.reconcile]', (e as Error).message); } };
 setTimeout(accrueTick, 30_000).unref(); setInterval(accrueTick, 6 * 3_600_000).unref(); // 180 kun ishlatilmagan sessiyalar
 ensureEventsTable(db);
