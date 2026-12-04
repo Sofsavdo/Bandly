@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT60: LangModule = {
-  id: 'ru.u60', titleUz: '60-unit: Ijara va uy-joy masalalari', descUz: 'Ijara shartnomasi, nosozlikni bildirish, garov puli va kommunal hisob.',
+  id: 'ru.u60', titleUz: '59-unit: Ijara va uy-joy masalalari', descUz: 'Ijara shartnomasi, nosozlikni bildirish, garov puli va kommunal hisob.',
   lessons: [
     mk({
       id: 'ru.u60l1', titleUz: 'Ijara shartnomasi', canDoUz: 'ijara shartnomasining asosiy bandlarini tushuna olasiz',

@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT58: LangModule = {
-  id: 'ru.u58', titleUz: '58-unit: Ish hayoti (B2)', descUz: 'Rezyume va ish suhbati, maosh oshirishni so‘rash, jamoadagi nizo.',
+  id: 'ru.u58', titleUz: '57-unit: Ish hayoti (B2)', descUz: 'Rezyume va ish suhbati, maosh oshirishni so‘rash, jamoadagi nizo.',
   lessons: [
     mk({
       id: 'ru.u58l1', titleUz: 'Ish suhbati', canDoUz: 'ish suhbatida tajribangiz va kuchli tomonlaringiz haqida gapira olasiz',

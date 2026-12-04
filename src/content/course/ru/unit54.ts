@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT54: LangModule = {
-  id: 'ru.u54', titleUz: '54-unit: Ravishdosh: де́лая, сде́лав', descUz: 'Ikki harakatni bitta gapda bog‘lash: bir vaqtda (де́лая) va ketma-ket (сде́лав).',
+  id: 'ru.u54', titleUz: '53-unit: Ravishdosh: де́лая, сде́лав', descUz: 'Ikki harakatni bitta gapda bog‘lash: bir vaqtda (де́лая) va ketma-ket (сде́лав).',
   lessons: [
     mk({
       id: 'ru.u54l1', titleUz: 'Bir vaqtda: чита́я, слу́шая', canDoUz: 'bir vaqtda bajarilgan ikki harakatni ayta olasiz',

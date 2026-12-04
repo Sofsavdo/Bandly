@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT45: LangModule = {
-  id: 'ru.u45', titleUz: '45-unit: Aniqlovchi gap: кото́рый', descUz: 'кото́рый, кото́рая, кото́рые; то, что; тот, кто.',
+  id: 'ru.u45', titleUz: '44-unit: Aniqlovchi gap: кото́рый', descUz: 'кото́рый, кото́рая, кото́рые; то, что; тот, кто.',
   lessons: [
     mk({
       id: 'ru.u45l1', titleUz: 'кото́рый — …digan (ega)', canDoUz: 'odamni u nima qilishi bilan tasvirlay olasiz',

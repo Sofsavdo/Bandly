@@ -21,7 +21,7 @@ Checks checksum, `PRAGMA integrity_check`, `PRAGMA foreign_key_check`, prints pe
 3. Keep the damaged file: `mv /data/bandly.sqlite /data/bandly.sqlite.damaged-<UTC>`.
 4. `cp <snapshot> /data/bandly.sqlite` (remove stale `-wal`/`-shm` files if present; journal mode is `delete`).
 5. Start the service; `GET /api/health`; compare counts with `restore:check` output.
-6. Record RTO (minutes from step 1 to 5) and RPO (snapshot age) in `docs/audit/m1/baseline.md`.
+6. Record RTO (minutes from step 1 to 5) and RPO (snapshot age) in the PR description or `docs/STATUS.md` ("Zaxira" row).
 
 ## Scheduling [U]
 Whether a Railway cron/second service can run `npm run backup` against the same volume is **unverified** (a volume attaches to one service). Until verified, run manually and record the date. Do not change Railway settings without owner approval.

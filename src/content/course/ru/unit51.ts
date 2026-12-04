@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT51: LangModule = {
-  id: 'ru.u51', titleUz: '51-unit: Shifokorda (B1)', descUz: 'Belgilarni batafsil aytish, tahlil va natija, dori va ko‘rsatmalar.',
+  id: 'ru.u51', titleUz: '50-unit: Shifokorda (B1)', descUz: 'Belgilarni batafsil aytish, tahlil va natija, dori va ko‘rsatmalar.',
   lessons: [
     mk({
       id: 'ru.u51l1', titleUz: 'Belgilarni batafsil aytish', canDoUz: 'og‘riq qachon boshlangani va qanday ekanini ayta olasiz',

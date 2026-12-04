@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT48: LangModule = {
-  id: 'ru.u48', titleUz: '48-unit: Vaqt bog‘lovchilari', descUz: 'пока́, пока́ не; по́сле того́ как, пе́ред тем как, до того́ как; как то́лько, с тех пор как.',
+  id: 'ru.u48', titleUz: '47-unit: Vaqt bog‘lovchilari', descUz: 'пока́, пока́ не; по́сле того́ как, пе́ред тем как, до того́ как; как то́лько, с тех пор как.',
   lessons: [
     mk({
       id: 'ru.u48l1', titleUz: 'пока́ va пока́ не', canDoUz: 'bir vaqtda bo‘lgan ishlarni va chegara vaqtni ayta olasiz',

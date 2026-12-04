@@ -34,7 +34,7 @@ for (const p of Object.keys(html).filter((x) => x.endsWith('.html'))) {
   const url = `${SITE}/${p.replace(/index\.html$/, '').replace(/\.html$/, '')}`;
   assert.ok(html['sitemap.xml']!.includes(`<loc>${url}</loc>`), `sitemap: ${url}`);
 }
-// ---- Maqolalar: 30 ta, 6 tilda, mazmun yetarli, provayder nomlari yo'q ----
+// ---- Maqolalar: 36 ta, 6 tilda, mazmun yetarli, provayder nomlari yo'q ----
 import { ALL_SLUGS as SLUGS } from './articles/types';
 import { LANGS, ART_DIR } from './articles';
 for (const l of LANGS) {

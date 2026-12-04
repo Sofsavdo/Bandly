@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT59: LangModule = {
-  id: 'ru.u59', titleUz: '59-unit: Rasmiy idoralar (B2)', descUz: 'Rad javobiga e’tiroz, yashash ruxsatnomasi va fuqarolik, rasmiy shikoyat.',
+  id: 'ru.u59', titleUz: '58-unit: Rasmiy idoralar (B2)', descUz: 'Rad javobiga e’tiroz, yashash ruxsatnomasi va fuqarolik, rasmiy shikoyat.',
   lessons: [
     mk({
       id: 'ru.u59l1', titleUz: 'Qarorga e’tiroz', canDoUz: 'rad javobiga qanday e’tiroz bildirishni bilasiz',

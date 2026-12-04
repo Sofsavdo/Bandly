@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT53: LangModule = {
-  id: 'ru.u53', titleUz: '53-unit: Yangiliklar va xabarlar', descUz: 'Qisqa yangilik, ob-havo prognozi va eshitgan xabarni boshqaga aytib berish.',
+  id: 'ru.u53', titleUz: '52-unit: Yangiliklar va xabarlar', descUz: 'Qisqa yangilik, ob-havo prognozi va eshitgan xabarni boshqaga aytib berish.',
   lessons: [
     mk({
       id: 'ru.u53l1', titleUz: 'Yangiliklar', canDoUz: 'qisqa yangilikdagi asosiy faktni tushuna olasiz',

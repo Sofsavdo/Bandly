@@ -1,4 +1,6 @@
-# Sellzen: IELTS / SAT / CEFR tayyorgarlik platformasi (MVP 0.2)
+# Sellzen: ingliz tili, imtihonlar (IELTS / CEFR / SAT) va chet tillari platformasi
+
+> Holat: 2026-12-04. Production: Railway (`main` filialidan avtomatik deploy). Hujjatlar ro'yxati: [`docs/README.md`](docs/README.md), umumiy holat va yo'l xaritasi: [`docs/STATUS.md`](docs/STATUS.md).
 
 Brend nomi: **Sellzen** (`src/brand.ts`, sayt: sellzen.uz). "IELTS" so'zi brend nomida ishlatilmaydi (savdo belgisi);
 rasmiy emasligi haqidagi ogohlantirish `BRAND.disclaimer` da.
@@ -29,19 +31,17 @@ npm test         # ball hisoblash, baholash, o'yin/XP, takrorlash tizimi, lug'at
 npm run build    # statik fayllar: dist/
 ```
 
-## Mahsulot tuzilishi: 3 ta mustaqil obuna
+## Mahsulot tuzilishi
 
-| Yo'nalish | Tarkibi | Holat |
-|---|---|---|
-| **Imtihon tayyorgarligi** (`#/exam`) | IELTS: Reading, Listening, Writing, Speaking. SAT va CEFR | IELTS bor; SAT/CEFR "tez orada" |
-| **Grammar** (`#/grammar`) | 50 savol, 10 mavzu (artikl, zamon, shart gap, predlog, majhul nisbat, modal, nisbiy gap, gerund, taqqoslash...), o'zbekcha izoh, "Xatolarim" takrorlash | Bepul: faqat "Artikllar" |
-| **Mock testlar** (`#/mocks`) | Taymerli test, avtomatik baho, tahlil, eng yaxshi natija | 4 Reading + 4 Listening mini-mock (to'liq 40 savollik mocklar keyin) |
+| Bo'lim | Tarkibi |
+|---|---|
+| **General English** (`#/learn`) | A1–C2 darslar (kashf → mashq → yozish → nazorat), grammatika, lug'at o'yinlari, mashq banki, «Eshit va takrorla» |
+| **Imtihonlar** (`#/exam`, `#/mocks`) | IELTS (Reading, Listening, Writing, Speaking, to'liq imtihon simulyatsiyasi), CEFR, Digital SAT; server baholashi, taxminiy ball |
+| **Chet tillari** (`#/til`) | Koreys, nemis, turk, rus — **A1 dan B2 gacha** (C1/C2 keyinroq), hammasi ovozli; EPS-TOPIK va Goethe uslubidagi mashq testlari. Batafsil: `docs/LANG_COURSES.md` |
+| **Sellzen AI ustoz** | Ovozli suhbat (Speaking), Writing AI bahosi, kunlik limitlar admin panelda |
+| **Maqolalar** | 36 ta SEO maqola × 6 til (`/maqolalar`, `/ru/stati`, ...); ilova menyusida yo'q — kompyuterda sahifa pastida va admin panelda havola (`docs/SEO_ARTICLES.md`) |
 
-Foydalanuvchi faqat kerakli yo'nalish uchun to'laydi. Istalgan obuna so'z o'yinlarini cheksiz qiladi;
-obunasiz kuniga 2 ta bepul o'yin (`FREE_GAMES_PER_DAY`, `src/config.ts`).
-
-**Muhim:** to'lov hali ulanmagan. Obuna holati **DEMO**: `localStorage` da saqlanadi va "Demo: yoqish" tugmasi bilan
-faqat shu qurilmada ochiladi. Narxlar (`src/config.ts`) **namunaviy**, oldindan sotuv sinovidan keyin belgilanadi.
+Tariflar: **Free · Starter · Premium · VIP** + 1/7 kunlik pass (`docs/STATUS.md` → «Tariflar»). Narx va limitlar faqat admin panelda o'zgaradi (Admin → Narxlar / Limitlar). To'lov: Hamyon (kartaga o'tkazma, production'da yoqilgan), ixtiyoriy o'z karta-to'lov moduli (`docs/OWN_CARD_PAYMENTS.md`).
 
 ## O'yinlashtirish
 
@@ -133,14 +133,12 @@ Hodisalar (`server/events.ts`): umumiy son va **noyob brauzerlar** (anonim `band
 ## Ma'lum cheklovlar
 
 - Live (jonli ovoz) provayderi ishlamasa ilova avtomatik oddiy ovozli rejimga o'tadi (STT + matnli AI + TTS) va buni foydalanuvchiga aytadi; ikkinchi Live provayder yo'q.
-- Asosiy JS bo'lagi ~1.7 MB (gzip ~550 KB), asosan dars kontenti; kontent sinxron ishlatilgani uchun hozircha bo'linmagan.
-- SEO sahifalari 2 tilda (uz, ru).
+- Asosiy JS bo'lagi katta (asosan dars kontenti); til kurslari alohida (lazy) bo'lakda.
+- GitHub Actions CI hisob to'lovi sababli ishlamaydi — testlar har PR oldidan qo'lda ishga tushiriladi (`npm run test:ci`, `npx tsx e2e/run.ts`, `e2e/login.ts`, `e2e/voice.ts`).
 
 ## Keyingi bosqichlar
 
-1. Tarjimalarni ona tilida so'zlashuvchi muharrir bilan ko'rib chiqish (ayniqsa kk/ky/tg).
-2. SEO vositalar sahifalarini en/kk/ky/tg ga kengaytirish (hreflang, sitemap).
-3. Tashqi zaxira omborini ulash (`BACKUP_S3_*`) va zaxiradan tiklashni muntazam sinash.
+Yagona ro'yxat: [`docs/STATUS.md`](docs/STATUS.md) → «Keyingi ishlar».
 
 ## Kontent qoidalari
 

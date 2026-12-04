@@ -35,7 +35,7 @@ Browser (React SPA, hash routes)                Railway service "bandly" (1 repl
 - Content integrity enforced by tests (unique ids, answers present in passages, model answers pass their own checkers).
 - Zero-runtime-cost English audio pipeline.
 
-**Structural weaknesses** (details in `PRODUCT_AUDIT.md`): browser-only learner data (C1), client-side entitlements with public content (C2), no accounts (C3), single-vendor-shaped AI code (H5), no migrations (H7).
+**Structural weaknesses** (2026-11 product audit, now in git history; current state: `docs/STATUS.md`): browser-only learner data (C1), client-side entitlements with public content (C2), no accounts (C3), single-vendor-shaped AI code (H5), no migrations (H7).
 
 ## Part 2 — Target architecture
 

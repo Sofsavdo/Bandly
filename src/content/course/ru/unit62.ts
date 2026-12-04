@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT62: LangModule = {
-  id: 'ru.u62', titleUz: '62-unit: Jamiyat va yangiliklar (B2)', descUz: 'Demografiya, narxlar oshishi va ekologiya: sabab, natija va fikr.',
+  id: 'ru.u62', titleUz: '61-unit: Jamiyat va yangiliklar (B2)', descUz: 'Demografiya, narxlar oshishi va ekologiya: sabab, natija va fikr.',
   lessons: [
     mk({
       id: 'ru.u62l1', titleUz: 'Mehnat migratsiyasi va demografiya', canDoUz: 'jamiyatdagi o‘zgarishni sabab va natijasi bilan tushuntira olasiz',

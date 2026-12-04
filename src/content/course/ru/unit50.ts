@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT50: LangModule = {
-  id: 'ru.u50', titleUz: '50-unit: Rasmiy idoralarda', descUz: 'Patent va ro‘yxat, hujjatlar, muddatni uzaytirish, navbat va to‘lov.',
+  id: 'ru.u50', titleUz: '49-unit: Rasmiy idoralarda', descUz: 'Patent va ro‘yxat, hujjatlar, muddatni uzaytirish, navbat va to‘lov.',
   lessons: [
     mk({
       id: 'ru.u50l1', titleUz: 'Patent va hujjatlar', canDoUz: 'qanday hujjatlar kerakligini so‘ray olasiz',

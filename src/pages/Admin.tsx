@@ -12,7 +12,8 @@ import { LimitsPanel } from '../components/AdminLimits';
 import { OwnPayPanel } from '../components/AdminPayOwn';
 import { PromoCodesPanel } from '../components/AdminPromoCodes';
 import { BroadcastPanel } from '../components/AdminBroadcast';
-import { L } from '../i18n';
+import { L, LANG_NAMES, LANGS } from '../i18n';
+import { ARTICLES_DIR } from '../lib/articles';
 
 interface Day { day: string; signups: number; active: number; paid: number; revenue: number; aiUsd: number }
 interface Data {
@@ -188,6 +189,11 @@ export default function Admin() {
       </>}
 
       {sub === 'growth' && <>
+        <section className="card admin-articles">
+          <h3 style={{ marginTop: 0 }}>{L('SEO maqolalar')}</h3>
+          <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>{L('Qidiruvdan kirish uchun ochiq maqolalar (36 ta, 6 tilda). Ilova menyusida ko‘rsatilmaydi; kompyuterda sahifa pastidagi «Maqolalar» havolasi orqali ham ochiladi.')}</p>
+          <div className="chips">{LANGS.map((l) => <a key={l} className="chip" href={ARTICLES_DIR[l]} target="_blank" rel="noopener">{LANG_NAMES[l]}</a>)}</div>
+        </section>
         {data.cohort2 && <CohortPanel c={data.cohort2} />}
         {data.sources && data.sources.length > 0 && <SourcesPanel first={data.sources} last={data.sourcesLast ?? []} />}
         {g && (
@@ -213,7 +219,7 @@ export default function Admin() {
               <tbody>{([
                 [L('Kursni ochdi'), 'lang_view_ko'], [L('Dars boshladi'), 'lang_start_ko'], [L('Dars tugatdi'), 'lang_done_ko'],
                 [L('3 ta dars o‘tdi'), 'lang_ms_3'], [L('8 ta dars o‘tdi'), 'lang_ms_8'], [L('16 ta dars o‘tdi'), 'lang_ms_16'], [L('32 ta dars o‘tdi'), 'lang_ms_32'], [L('60 ta dars o‘tdi'), 'lang_ms_60'],
-                [L('Daraja testi/reja'), 'lang_plan_ko'], [L('Unit nazorati'), 'lang_exam_ko'], [L('EPS mashq testi'), 'lang_mock_ko'], [L('Gapirish mashqi'), 'lang_speak_ko'],
+                [L('Daraja testi/reja'), 'lang_plan_ko'], [L('Unit nazorati'), 'lang_exam_ko'], [L('EPS mashq testi'), 'lang_mock_ko'], [L('Goethe mashq testi'), 'lang_mock_de'], [L('Gapirish mashqi'), 'lang_speak_ko'],
                 [L('Nemis: kursni ochdi'), 'lang_view_de'], [L('Nemis: dars boshladi'), 'lang_start_de'], [L('Nemis: dars tugatdi'), 'lang_done_de'], [L('Kutish: nemis'), 'lang_waitlist_de'], [L('Rus: kursni ochdi'), 'lang_view_ru'], [L('Rus: dars boshladi'), 'lang_start_ru'], [L('Rus: dars tugatdi'), 'lang_done_ru'], [L('Turk: kursni ochdi'), 'lang_view_tr'], [L('Turk: dars boshladi'), 'lang_start_tr'], [L('Turk: dars tugatdi'), 'lang_done_tr'], [L('Til do‘stlar bilan ochildi'), 'lang_unlock_invite'], [L('Kutish: rus'), 'lang_waitlist_ru'], [L('Kutish: turk'), 'lang_waitlist_tr'], [L('Kutish: arab'), 'lang_waitlist_ar'],
               ] as const).map(([label, k]) => <tr key={k}><td>{label}</td><td style={{ textAlign: 'right' }}>{num(ev(k).unique)}</td><td style={{ textAlign: 'right' }}>{num(ev(k).total)}</td></tr>)}</tbody>
             </table></div>

@@ -22,7 +22,7 @@ Labels used throughout:
 | Speaking examiner (live, browser STT) | **[PARTIAL]** | `Speaking.tsx`, `Examiner` class; no recording kept; scoring needs AI |
 | CEFR tab (verified format, writing practice) and SAT tab (17 original items) | **[PARTIAL]** practice only | `CefrPrep.tsx`, `SatPrep.tsx`, `examFormats.ts` |
 | Question navigator, flag for review, highlight, notes, play-once audio, full-screen focus layout | **missing** | — |
-| Answer keys | **gap C2**: keys ship in the public JS bundle | `PRODUCT_AUDIT.md` |
+| Answer keys | **gap C2**: keys ship in the public JS bundle | 2026-11 product audit (git history) |
 
 ## 2. Exam products: official formats
 ### 2.1 IELTS Academic and IELTS General Training

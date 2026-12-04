@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT47: LangModule = {
-  id: 'ru.u47', titleUz: '47-unit: Sabab, qarama-qarshilik va natija', descUz: 'так как, поэ́тому, из-за; хотя́, несмотря́ на; так …, что.',
+  id: 'ru.u47', titleUz: '46-unit: Sabab, qarama-qarshilik va natija', descUz: 'так как, поэ́тому, из-за; хотя́, несмотря́ на; так …, что.',
   lessons: [
     mk({
       id: 'ru.u47l1', titleUz: 'Sabab: так как, поэ́тому, из-за', canDoUz: 'sabab va oqibatni bog‘lab ayta olasiz',
