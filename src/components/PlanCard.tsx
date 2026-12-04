@@ -18,6 +18,7 @@ import { useProfile } from '../lib/store';
 import { dueMistakes } from '../lib/mistakes';
 import { openExamTab } from '../lib/examTab';
 import { L } from '../i18n';
+import { T, useGeDict } from '../lang/courseDict';
 
 export const ERR_UZ: Record<string, string> = {
   'G.tense': L('zamonlar'), 'G.article': L('artikllar'), 'G.preposition': L('predloglar'), 'G.sva': L('ega-kesim moslashuvi'), 'G.word_order': L('so‘z tartibi'), 'G.modal': L('modal fe’llar'),
@@ -58,6 +59,7 @@ export function PlanCard() {
 
 /** Separate component so its hooks always run in the same order (the level check above returns early). */
 function PlanBody() {
+  useGeDict();
   const p = useProfile();
   const [prefs, setPrefs] = useState<PlanPrefs>(() => loadPrefs());
   const [edit, setEdit] = useState(false);
@@ -88,16 +90,16 @@ function PlanBody() {
     const isVocab = node?.skill === 'vocabulary';
     const skillTitle = skillNodeTitle(t.nodeId);
     const lesson = ALL_LESSONS.find((x) => `ge.lesson.${x.lesson.id}` === t.nodeId);
-    const title = lesson ? L('Dars: {0}', [lesson.lesson.titleUz]) : skillTitle ?? (isVocab ? L('So‘z boyligi · {0}', [node!.level]) : (topicOfNode(t.nodeId) ?? t.nodeId));
+    const title = lesson ? L('Dars: {0}', [T(lesson.lesson.titleUz)]) : skillTitle ?? (isVocab ? L('So‘z boyligi · {0}', [node!.level]) : (topicOfNode(t.nodeId) ?? t.nodeId));
     const href = lesson ? `#/learn/${lesson.lesson.id}` : node?.skill === 'reading' ? '#/mocks/reading' : node?.skill === 'listening' ? '#/mocks/listening' : isVocab ? '#/games' : '#/grammar';
     return { t, title, href, lessonId: lesson?.lesson.id };
   });
   // IELTS maqsadli o'quvchiga har kuni 1 ta IELTS kursi darsi (imtihon ko'nikmasi) — General English darslariga qo'shimcha
   const ie = prefs.goal === 'ielts' ? nextIeltsLesson(lp, p.level) : undefined;
-  const ieRow = ie ? { href: `#/learn/${ie.lesson.id}`, title: L('IELTS darsi: {0}', [ie.lesson.titleUz]), lessonId: ie.lesson.id, minutes: ie.lesson.minutes } : null;
+  const ieRow = ie ? { href: `#/learn/${ie.lesson.id}`, title: L('IELTS darsi: {0}', [T(ie.lesson.titleUz)]), lessonId: ie.lesson.id, minutes: ie.lesson.minutes } : null;
   // SAT maqsadli o'quvchiga ham har kuni 1 ta SAT kursi darsi (General English emas, imtihon darsligi)
   const sa = prefs.goal === 'sat' ? nextSatLesson(lp) : undefined;
-  const saRow = sa ? { href: `#/learn/${sa.lesson.id}`, title: L('SAT darsi: {0}', [sa.lesson.titleUz]), lessonId: sa.lesson.id, minutes: sa.lesson.minutes } : null;
+  const saRow = sa ? { href: `#/learn/${sa.lesson.id}`, title: L('SAT darsi: {0}', [T(sa.lesson.titleUz)]), lessonId: sa.lesson.id, minutes: sa.lesson.minutes } : null;
   /** Bir bosishda: xatolar (bo'lsa) → reja vazifalari ketma-ket; pastdagi panel keyingisiga olib boradi. */
   const runTasks: RunTask[] = [
     ...(mistakesDue > 0 ? [{ href: '#/mistakes', title: L('Xatolar ustida ishlash') }] : []),

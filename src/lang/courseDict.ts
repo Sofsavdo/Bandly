@@ -51,3 +51,22 @@ export function localize(c: LangCourse): LangCourse {
 
 /** Lug'at yuklanganda kurs sahifasi qayta chiziladi. */
 export const useCourseDictVersion = (): number => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => ver, () => ver);
+
+/** Ingliz tili kursi: dars matni (o'zbekcha manba) interfeys tiliga o'giriladi; tarjima bo'lmasa — o'zbekcha qoladi. */
+const GE = 'ge';
+export function useGeDict(): number {
+  const v = useCourseDictVersion();
+  if (getLang() !== 'uz') ensureCourseDict(GE);
+  return v;
+}
+export function T(s: string): string;
+export function T(s: string | undefined): string | undefined;
+export function T(s: string | undefined): string | undefined {
+  if (!s) return s;
+  const lang = getLang();
+  if (lang === 'uz') return s;
+  const d = dicts.get(`${lang}:${GE}`);
+  if (!d) return s;
+  const n = s.replace(/\s+/g, ' ').trim();
+  return d[n] ?? s;
+}

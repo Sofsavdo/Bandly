@@ -172,10 +172,10 @@ Rules:
 Output ONLY a JSON array of strings, the same length and order as the input.`;
 
 /** Til kurslari uchun: matnlarda o'rganilayotgan til (koreys, nemis, turk, rus) so'zlari bor — ular o'zgarmaydi. */
-export const COURSE_SYSTEM = (lang: Target) => `You are a professional localizer for Sellzen language courses (Korean, German, Turkish and Russian for beginners).
+export const COURSE_SYSTEM = (lang: Target) => `You are a professional localizer for Sellzen language courses (English, Korean, German, Turkish and Russian).
 The items are lesson explanations, word meanings and exercise prompts written in Uzbek (Latin script). Translate each item from Uzbek into ${NAME[lang]}.
 Rules:
-- Translate only the Uzbek parts. Keep every word, phrase or sentence in Korean (Hangul), German, Turkish or Russian (the language being learned) exactly as written, with the same spelling, accents and punctuation.
+- Translate only the Uzbek parts. Keep every word, phrase or sentence in English, Korean (Hangul), German, Turkish or Russian (the language being learned) exactly as written, with the same spelling, accents and punctuation.
 - Keep romanized pronunciation hints (Latin transliterations such as "annyonghaseyo", "guten tag") unchanged.
 - When the text talks about Uzbek words or Uzbek spelling as a comparison, translate the explanation naturally into ${NAME[lang]} (for example "o'zbekchadagi «sh» kabi" → the equivalent sound in ${NAME[lang]}).
 - Short word meanings stay short (one or a few words). Natural, simple learner language; address the learner politely (Russian: «вы»).

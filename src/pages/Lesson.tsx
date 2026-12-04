@@ -26,11 +26,13 @@ import { DailyLimit } from '../components/DailyLimit';
 import { requestUnlock } from '../lib/freeQuota';
 import { CEFR_HREF, currentCourse, rememberCourse } from '../lib/courseFrom';
 import { L } from '../i18n';
+import { T, useGeDict } from '../lang/courseDict';
 
 type Step = 'learn' | 'practice' | 'speak' | 'write' | 'check' | 'result';
 const STEP_UZ: Record<Exclude<Step, 'result'>, string> = { learn: L('Kashf et'), practice: L('Mashq'), speak: L('Gapir'), write: L('Yoz'), check: L('Boss jang') };
 
 export default function LessonPage({ id }: { id: string }) {
+  useGeDict();
   const found = lessonById(id);
   const [started, setStarted] = useState(false);
   const [limitAt, setLimitAt] = useState<number | null>(null); // kunlik bepul dars tugagan bo'lsa — qachon ochiladi
@@ -90,7 +92,7 @@ export default function LessonPage({ id }: { id: string }) {
 
   if (!found) return <div className="card"><h2>{L('Dars topilmadi')}</h2><a className="btn" href={back}>{L('Darslar ro‘yxati')}</a></div>;
   const { unit, lesson, index } = found;
-  if (!(ielts ? ieltsUnlocked(unit, index, loadProgress(), getProfile().level) : sat ? satUnlocked(unit, index, loadProgress()) : isUnlocked(unit, index, loadProgress(), { units: UNITS, level: getProfile().level }))) return <div className="card"><h2>{lesson.titleUz}</h2><p>{ielts && index === 0 ? L('Bu bo‘lim Start darslarini tugatganingizdan keyin (yoki darajangiz B2 bo‘lsa) ochiladi.') : L('Bu dars avvalgi darsdan o‘tganingizdan keyin ochiladi.')}</p><a className="btn" href={back}>{L('Darslar ro‘yxati')}</a></div>;
+  if (!(ielts ? ieltsUnlocked(unit, index, loadProgress(), getProfile().level) : sat ? satUnlocked(unit, index, loadProgress()) : isUnlocked(unit, index, loadProgress(), { units: UNITS, level: getProfile().level }))) return <div className="card"><h2>{T(lesson.titleUz)}</h2><p>{ielts && index === 0 ? L('Bu bo‘lim Start darslarini tugatganingizdan keyin (yoki darajangiz B2 bo‘lsa) ochiladi.') : L('Bu dars avvalgi darsdan o‘tganingizdan keyin ochiladi.')}</p><a className="btn" href={back}>{L('Darslar ro‘yxati')}</a></div>;
 
   const ORDER: Step[] = ['learn', 'practice', ...(lesson.skipSpeak ? [] : ['speak' as const]), ...(lesson.writing ? ['write' as const] : []), 'check', 'result'];
   /** Qadamga o'tish: faqat ochilgan qadamlar yoki navbatdagisi. */
@@ -105,7 +107,7 @@ export default function LessonPage({ id }: { id: string }) {
     const counted = r.correct - lesson.check.filter((it, i) => suppressedCheck.has(i) && checkItem(it, cAns[i])).length;
     const xp = checkXp(counted, r.passed, firstPassEver, lessonXpDay(lesson.id) === today); // takror bir kunda kamroq (GAMIFIED §3.1)
     saveAttempt(lesson.id, r, now);
-    saveResult({ kind: 'grammar', title: L('Dars: {0}', [lesson.titleUz]), correct: r.correct, total: r.total });
+    saveResult({ kind: 'grammar', title: L('Dars: {0}', [T(lesson.titleUz)]), correct: r.correct, total: r.total });
     addXp(xp, 'lesson', `${lesson.id}:check:${today}`); markLessonXp(lesson.id, today); setGained((g) => g + xp);
     if (r.passed) addToReview(lessonWordIds(lesson.id), now); // lesson words join the spaced-repetition deck
     setStats({ accuracy: accuracyPct(tally.current), ms: Date.now() - startedAt.current });
@@ -154,7 +156,7 @@ export default function LessonPage({ id }: { id: string }) {
   const relearnPanel = () => relearn !== null && (
             <div className="relearn card">
         <h3><Heart size={18} />  {L('Jonlar tugadi — keling, qoidani qayta ko‘rib chiqamiz')}</h3>
-        <p>{lesson.explanationUz[0]}</p>
+        <p>{T(lesson.explanationUz[0])}</p>
         <p className="muted">{L('Shu savollarni to‘g‘ri yeching — 3 ta jon qaytadi.')}</p>
         {relearn.map((i) => (
           <div key={i}>
@@ -188,8 +190,8 @@ export default function LessonPage({ id }: { id: string }) {
         }} />
       ) : (
       <section className="card page-head lesson-head" style={{ marginTop: 10 }}>
-        <small className="muted" style={{ fontWeight: 650 }}>{unit.level} · {unit.titleUz} · {lesson.minutes}  {L('daq')}</small>
-        <h2 style={{ margin: '4px 0 10px' }}>{lesson.titleUz}</h2>
+        <small className="muted" style={{ fontWeight: 650 }}>{unit.level} · {T(unit.titleUz)} · {lesson.minutes}  {L('daq')}</small>
+        <h2 style={{ margin: '4px 0 10px' }}>{T(lesson.titleUz)}</h2>
         <div className="chips" role="tablist" style={{ margin: 0 }}>
           {steps.map((s, i) => (
             <button key={s} role="tab" aria-selected={step === s} disabled={i > reached} className={`chip ${step === s || (step === 'result' && s === 'check') ? 'on' : ''}`} onClick={() => { if (i <= reached) setStep(s); }}>{i + 1}. {STEP_UZ[s]}</button>
@@ -214,7 +216,7 @@ export default function LessonPage({ id }: { id: string }) {
               <div key={pTurn}>
                 <ItemView item={it} value={pVal} revealed={!!pFb} quiet onChange={(v) => setPVal(v)} />
                 {!pFb && <button className="btn primary block" disabled={relearn !== null || pVal === undefined || (Array.isArray(pVal) && !pVal.length) || (typeof pVal === 'string' && !pVal.trim())} onClick={revealPractice}>{L('Tekshirish')}</button>}
-                {pFb && relearn === null && <FeedbackSheet ok={pFb.ok} n={pTurn} xp={pFb.xp} answer={correctAnswerText(it)} sentence={fullSentence(it)} explain={it.explainUz} onNext={nextPractice} />}
+                {pFb && relearn === null && <FeedbackSheet ok={pFb.ok} n={pTurn} xp={pFb.xp} answer={correctAnswerText(it)} sentence={fullSentence(it)} explain={T(it.explainUz)} onNext={nextPractice} />}
               </div>
             );
           })() : (
@@ -253,7 +255,7 @@ export default function LessonPage({ id }: { id: string }) {
               <div key={cCur}>
                 <ItemView item={it} value={cAns[cCur]} revealed={!!cShown[cCur]} quiet onChange={(v) => setCAns((a) => { const n = [...a]; n[cCur] = v; return n; })} />
                 {!cShown[cCur] && <button className="btn primary block" disabled={relearn !== null || cAns[cCur] === undefined || (Array.isArray(cAns[cCur]) && !(cAns[cCur] as string[]).length) || (typeof cAns[cCur] === 'string' && !(cAns[cCur] as string).trim())} onClick={() => revealCheck(cCur)}>{L('Zarba berish')}</button>}
-                {cShown[cCur] && cFb !== null && relearn === null && <FeedbackSheet ok={cFb} n={cCur + 3} answer={correctAnswerText(it)} sentence={fullSentence(it)} explain={it.explainUz} onNext={() => { setCFb(null); if (cCur + 1 >= lesson.check.length) submitCheck(); else setCCur(cCur + 1); }} />}
+                {cShown[cCur] && cFb !== null && relearn === null && <FeedbackSheet ok={cFb} n={cCur + 3} answer={correctAnswerText(it)} sentence={fullSentence(it)} explain={T(it.explainUz)} onNext={() => { setCFb(null); if (cCur + 1 >= lesson.check.length) submitCheck(); else setCCur(cCur + 1); }} />}
               </div>
             );
           })()}
@@ -277,15 +279,15 @@ export default function LessonPage({ id }: { id: string }) {
           {/* Esda tuting: darsning asosiy g'oyasi va 3 ta namuna gap — mustahkamlash uchun (takrorlash ro'yxatiga ham tushadi) */}
           <div className="takeaway">
             <b>{L('Esda tuting')}</b>
-            <p>{lesson.objectiveUz}</p>
-            <ul>{lesson.examples.slice(0, 3).map((e) => <li key={e.en}><ClipButton className="icon-btn sm" text={e.en} audio={e.audio} size={14} /><span><b>{e.en}</b><small>{e.uz}</small></span></li>)}</ul>
+            <p>{T(lesson.objectiveUz)}</p>
+            <ul>{lesson.examples.slice(0, 3).map((e) => <li key={e.en}><ClipButton className="icon-btn sm" text={e.en} audio={e.audio} size={14} /><span><b>{e.en}</b><small>{T(e.uz)}</small></span></li>)}</ul>
           </div>
           <details className="fold"><summary>{L('Javoblarni ko‘rish')}</summary>
           {lesson.check.map((it, i) => <ItemView key={i} item={it} value={cAns[i]} revealed onChange={() => undefined} />)}
           </details>
           <div className="row" style={{ marginTop: 14 }}>
             <button className="btn" onClick={retry}><RotateCcw size={14} />  {L('Qayta jang')}</button>
-            {result.passed && next && <a className="btn primary" href={`#/learn/${next.lesson.id}`}>{L('Keyingi dars: {0}', [next.lesson.titleUz])} <ArrowRight size={14} /></a>}
+            {result.passed && next && <a className="btn primary" href={`#/learn/${next.lesson.id}`}>{L('Keyingi dars: {0}', [T(next.lesson.titleUz)])} <ArrowRight size={14} /></a>}
             {result.passed && !next && ielts && <a className="btn primary" href="#/ielts">{L('IELTS kursiga qaytish')} <ArrowRight size={14} /></a>}
             {result.passed && !next && sat && <a className="btn primary" href="#/sat">{L('SAT kursiga qaytish')} <ArrowRight size={14} /></a>}
             {!result.passed && <button className="btn" onClick={() => setStep('learn')}>{L('Qoidani qayta ko‘rish')}</button>}

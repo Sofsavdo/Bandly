@@ -8,16 +8,18 @@ import { ClipButton } from './ClipButton';
 import { useClip } from '../lib/useClip';
 import { sfx } from '../lib/fx';
 import { L } from '../i18n';
+import { T, useGeDict } from '../lang/courseDict';
 
 const playEn = (en: string, audio?: string) => { stopSpeaking(); if (audio) void new Audio(audio).play().catch(() => undefined); else void say(en, { cancelled: false }); };
 
 /** Missiya: dars real vaziyatga bog'lanadi (task-based) — nima uchun o'rganilayotgani darhol ko'rinadi. */
 export function MissionIntro({ unit, lesson, steps, onStart }: { unit: Unit; lesson: Lesson; steps: string[]; onStart: () => void }) {
+  useGeDict();
   return (
     <section className="card mission">
-      <p className="mission-say"><b>{L('Missiya:')}</b> {unit.situationUz}</p>
-      <h2 style={{ margin: '12px 0 4px' }}><Target size={20} /> {lesson.titleUz}</h2>
-      <p className="muted" style={{ margin: 0 }}>{lesson.objectiveUz}</p>
+      <p className="mission-say"><b>{L('Missiya:')}</b> {T(unit.situationUz)}</p>
+      <h2 style={{ margin: '12px 0 4px' }}><Target size={20} /> {T(lesson.titleUz)}</h2>
+      <p className="muted" style={{ margin: 0 }}>{T(lesson.objectiveUz)}</p>
       <ol className="mission-steps">{steps.map((s, i) => <li key={s}><b>{i + 1}</b>{s}</li>)}</ol>
       <p className="mission-loot"><span><Star size={16} />{L('3 yulduzgacha')}</span><span><Sparkles size={16} />{L('XP ballari')}</span><span><Swords size={16} />{L('oxirida boss jang')}</span></p>
       <button className="btn primary block" onClick={onStart} autoFocus>{L('Missiyani boshlash')} <ArrowRight size={16} /></button>
@@ -29,11 +31,12 @@ type Card = { kind: 'examples' } | { kind: 'rule'; text: string; n: number } | {
 
 /** Kashf etish: avval misollar (qoidani o'zingiz sezing), keyin qoida bo'laklari, so'zlar va ikkita mini-o'yin. Har karta bittadan. */
 export function DiscoverDeck({ lesson, onDone, onAddWords, wordsMsg }: { lesson: Lesson; onDone: () => void; onAddWords?: () => void; wordsMsg?: string }) {
+  useGeDict();
   const cards = useMemo<Card[]>(() => {
     const c: Card[] = [];
     if (lesson.media?.length) c.push({ kind: 'media' });
     c.push({ kind: 'examples' });
-    lesson.explanationUz.forEach((text, n) => c.push({ kind: 'rule', text, n }));
+    lesson.explanationUz.forEach((text, n) => c.push({ kind: 'rule', text: T(text), n }));
     if (lesson.table?.length) c.push({ kind: 'table' });
     if (lesson.vocab?.length) c.push({ kind: 'vocab' });
     const pr = pairsRound(lesson); if (pr) c.push({ kind: 'pairs', round: pr });
@@ -62,7 +65,7 @@ export function DiscoverDeck({ lesson, onDone, onAddWords, wordsMsg }: { lesson:
           <h3><Lightbulb size={18} /> {L('Avval misollarga qarang')}</h3>
           <p className="muted">{L('Eshiting: qanday qonuniyat bor?')}</p>
           <ul className="ex-list">{lesson.examples.map((e) => (
-            <li key={e.en}><ClipButton className="icon-btn" text={e.en} audio={e.audio} size={16} /><span><b>{e.en}</b><small className="muted">{e.uz}</small></span></li>
+            <li key={e.en}><ClipButton className="icon-btn" text={e.en} audio={e.audio} size={16} /><span><b>{e.en}</b><small className="muted">{T(e.uz)}</small></span></li>
           ))}</ul>
         </>)}
         {card.kind === 'rule' && (<>
@@ -78,7 +81,7 @@ export function DiscoverDeck({ lesson, onDone, onAddWords, wordsMsg }: { lesson:
         {card.kind === 'vocab' && (<>
           <h3>{L('Yangi so‘zlar')}</h3>
           <p className="muted">{L('Kartani bosing — tarjimasi ochiladi.')}</p>
-          <div className="flip-grid">{lesson.vocab!.map((v) => <FlipCard key={v.en} front={v.en} back={v.uz} />)}</div>
+          <div className="flip-grid">{lesson.vocab!.map((v) => <FlipCard key={v.en} front={v.en} back={T(v.uz)} />)}</div>
           {onAddWords && <p className="row" style={{ marginTop: 10 }}><button type="button" className="btn sm" onClick={onAddWords}>{L('So‘zlarni takrorlashga qo‘shish')}</button>{wordsMsg && <span className="muted">{wordsMsg}</span>}</p>}
         </>)}
         {card.kind === 'pairs' && <PairsGame round={card.round} onDone={() => setGameDone((g) => ({ ...g, [i]: true }))} />}
@@ -152,6 +155,7 @@ export function ListenGame({ items, onDone }: { items: ListenItem[]; onDone: () 
 
 /** Javobdan keyingi panel: rang, Sellzen reaksiyasi, to'g'ri javob va izoh, "Davom etish". */
 export function FeedbackSheet({ ok, n, answer, explain, onNext, xp, sentence }: { ok: boolean; n: number; answer: string; explain: string; onNext: () => void; xp?: number; sentence?: string | null }) {
+  useGeDict();
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => { btn.current?.focus({ preventScroll: true }); btn.current?.scrollIntoView({ block: 'nearest' }); }, []);
   return (

@@ -14,6 +14,7 @@ import { checkItem, loadProgress, type ItemAnswer } from '../lib/lessons';
 import { addMistake, openMistakes } from '../lib/mistakes';
 import { addBossWin, addXp, pushToast } from '../lib/store';
 import { L } from '../i18n';
+import { T, useGeDict } from '../lang/courseDict';
 
 const itemOf = (r: BossRef): Item | undefined => lessonById(r.lessonId)?.lesson[r.part][r.index];
 const masteryOf = (lessonId: string, now: number): number => { const rec = loadAdaptive().mastery[lessonNodeId(lessonId)]; return rec ? effectiveMastery(rec, now) : 0; };
@@ -32,6 +33,7 @@ function newRun(unitId: string, now: number): BossRun {
 }
 
 export default function Boss({ unitId }: { unitId: string }) {
+  useGeDict();
   const unit = UNITS.find((u) => u.id === unitId);
   const [run, setRunState] = useState<BossRun | null>(() => loadRun(unitId));
   const [started, setStarted] = useState(false);
@@ -47,7 +49,7 @@ export default function Boss({ unitId }: { unitId: string }) {
   const progress = loadProgress();
   if (!bossAvailable(unit, progress)) return (
     <div className="card boss-intro">
-      <h2><Swords size={20} /> {unit.titleUz}  {L('— boss sinovi')}</h2>
+      <h2><Swords size={20} /> {T(unit.titleUz)}  {L('— boss sinovi')}</h2>
       <p>{L('Boss sinovi bo‘limning barcha darslaridan o‘tganingizdan keyin ochiladi (')}{unit.lessons.filter((l) => progress[l.id]?.passedAt).length}/{unit.lessons.length}).</p>
       <a className="btn" href="#/learn"><ArrowLeft size={14} />  {L('Xaritaga qaytish')}</a>
     </div>
@@ -73,7 +75,7 @@ export default function Boss({ unitId }: { unitId: string }) {
         <a className="btn sm" href="#/learn"><ArrowLeft size={14} />  {L('Xarita')}</a>
         <section className="card boss-intro" style={{ marginTop: 10 }}>
           <div className="boss-emblem" aria-hidden="true"><Swords size={34} /></div>
-          <p className="row" style={{ justifyContent: 'center' }}><span className={`lvl-tag ${unit.level}`}>{unit.level}</span><span className="pill">{unit.titleUz}</span></p>
+          <p className="row" style={{ justifyContent: 'center' }}><span className={`lvl-tag ${unit.level}`}>{unit.level}</span><span className="pill">{T(unit.titleUz)}</span></p>
           <h2>{L('Boss sinovi')}</h2>
           <p>{L('Bo‘lim bo‘yicha {0} ta savol: ko‘pi shu bo‘limdan, qolgani oldingi bo‘limlardan takror. Vaqt cheklovi yo‘q.', [BOSS_SIZE])}</p>
           <ul className="boss-rules">
@@ -119,13 +121,13 @@ export default function Boss({ unitId }: { unitId: string }) {
           </ul>
           {fixLessons.length > 0 && (<>
             <h3>{L('Nimani tuzatish kerak')}</h3>
-            <ul className="boss-fix">{fixLessons.map((id) => <li key={id}><a href={`#/learn/${id}`}>{lessonById(id)?.lesson.titleUz ?? id}</a> <span className="muted">— {wrong.filter(({ r }) => r.lessonId === id).length}  {L('ta xato')}</span></li>)}</ul>
+            <ul className="boss-fix">{fixLessons.map((id) => <li key={id}><a href={`#/learn/${id}`}>{T(lessonById(id)?.lesson.titleUz) ?? id}</a> <span className="muted">— {wrong.filter(({ r }) => r.lessonId === id).length}  {L('ta xato')}</span></li>)}</ul>
             <p className="muted" style={{ fontSize: 13 }}>{L('Xato javoblar “Xatolar ustida ishlash” ro‘yxatiga qo‘shildi.')}</p>
           </>)}
           <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
             {fixLessons.length > 0 && <a className="btn" href="#/mistakes">{L('Xatolar ustida ishlash')}</a>}
             <button className="btn" onClick={() => { setRunState(null); setStarted(false); }}><RotateCcw size={14} />  {L('Qayta urinish')}</button>
-            {run.done === 'won' && <a className="btn primary" href={nextUnit ? `#/learn/${nextUnit.lessons[0]!.id}` : '#/learn'}>{nextUnit ? L('Keyingi bo‘lim: {0}', [nextUnit.titleUz]) : L('Xaritaga qaytish')} <ArrowRight size={14} /></a>}
+            {run.done === 'won' && <a className="btn primary" href={nextUnit ? `#/learn/${nextUnit.lessons[0]!.id}` : '#/learn'}>{nextUnit ? L('Keyingi bo‘lim: {0}', [T(nextUnit.titleUz)]) : L('Xaritaga qaytish')} <ArrowRight size={14} /></a>}
           </div>
           {wrong.length > 0 && <details style={{ marginTop: 12 }}><summary>{L('Xato javoblar va izohlar (')}{wrong.length})</summary>{wrong.map(({ r, i }) => <ItemView key={i} item={itemOf(r)!} value={run.answers[i] as ItemAnswer} revealed onChange={() => undefined} />)}</details>}
         </section>
@@ -184,7 +186,7 @@ export default function Boss({ unitId }: { unitId: string }) {
         {play.combo >= 2 && <span className="hud-combo"><Flame size={16} /> ×{play.combo}</span>}
       </div>
       <section className="card boss-q" style={{ marginTop: 10 }} key={idx}>
-        <p className="row"><span className="pill"><Swords size={13} />  {L('Boss · {0}', [unit.titleUz])}</span><span className="pill">{idx + 1}/{total}</span>{!unit.lessons.some((l) => l.id === ref.lessonId) && <span className="pill">{L('Takror')}</span>}</p>
+        <p className="row"><span className="pill"><Swords size={13} />  {L('Boss · {0}', [T(unit.titleUz)])}</span><span className="pill">{idx + 1}/{total}</span>{!unit.lessons.some((l) => l.id === ref.lessonId) && <span className="pill">{L('Takror')}</span>}</p>
         {slow && <p className="notice" role="status">{SLOW_DOWN_UZ}{L('. Juda tez berilgan javoblarga XP yozilmaydi.')}</p>}
         <ItemView item={item} value={value} revealed={revealed} onChange={(v) => { const answers = [...run.answers]; answers[idx] = v; setRun({ ...run, answers }); }} />
         {!revealed && <button className="btn primary" disabled={empty} onClick={reveal}>{L('Tekshirish')}</button>}
