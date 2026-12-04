@@ -39,10 +39,11 @@ export interface BotDeps {
   profile?: (tgId: number) => BotProfile | null;
   /** Admin Telegramda «reply» qilgan xabar: o'quvchining «Adminga yozish» chatiga javob. true — qayta ishlandi. */
   supportReply?: (m: unknown) => Promise<boolean>;
+  supportTopic?: (m: unknown) => Promise<boolean>;
 }
 
 interface TgFrom { id: number; first_name?: string; language_code?: string }
-interface TgMsg { message_id?: number; reply_to_message?: unknown; photo?: unknown[]; document?: unknown; caption?: string; chat: { id: number; type?: string }; from?: TgFrom; text?: string; contact?: { phone_number?: string; user_id?: number } }
+interface TgMsg { message_id?: number; message_thread_id?: number; reply_to_message?: unknown; photo?: unknown[]; document?: unknown; caption?: string; chat: { id: number; type?: string }; from?: TgFrom; text?: string; contact?: { phone_number?: string; user_id?: number } }
 interface TgCallback { id: string; from: TgFrom; data?: string; message?: TgMsg }
 
 const lc = (f?: TgFrom) => (f?.language_code ?? '').split('-')[0] || undefined;
@@ -208,6 +209,7 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
     return;
   }
   const m = u.message;
+  if (m?.chat?.id && m.chat.type !== 'private' && m.from?.id && d.supportTopic) { await d.supportTopic(m); return; } // forum guruhidagi mavzu: admin javobi
   if (!m?.chat?.id || m.chat.type !== 'private' || !m.from?.id) return;
   const tr = d.tr(lc(m.from), m.from?.id); const chatId = m.chat.id; const from = m.from;
   if (m.reply_to_message && d.supportReply && d.isAdmin?.(from.id) && await d.supportReply(m)) return; // adminning javobi o'quvchi chatiga

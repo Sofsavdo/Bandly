@@ -34,7 +34,7 @@ function Attachment({ m }: { m: Msg }) {
     : <a className="btn" href={url} download={m.fileName ?? 'fayl'}><Paperclip size={14} aria-hidden="true" /> {m.fileName ?? L('Fayl')}</a>;
 }
 
-export default function Support() {
+export default function Support({ embedded = false, onSeen }: { embedded?: boolean; onSeen?: () => void } = {}) {
   const acc = getAccount();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [cfg, setCfg] = useState<Cfg | null>(null);
@@ -54,7 +54,7 @@ export default function Support() {
   useEffect(() => {
     if (!acc) return;
     void api<Cfg>('config').then(setCfg).catch(() => undefined);
-    void load();
+    void load().then(() => onSeen?.());
     const t = setInterval(() => { if (!document.hidden) void load(); }, 6000);
     return () => clearInterval(t);
   }, [acc?.token, load]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -90,12 +90,12 @@ export default function Support() {
   );
 
   return (
-    <div className="card support-chat" style={{ maxWidth: 720, margin: '0 auto' }}>
-      <h2 style={{ margin: 0 }}><MessageCircle size={20} aria-hidden="true" /> {L('Adminga yozish')}</h2>
+    <div className={embedded ? 'support-chat' : 'card support-chat'} style={embedded ? undefined : { maxWidth: 720, margin: '0 auto' }}>
+      {!embedded && <h2 style={{ margin: 0 }}><MessageCircle size={20} aria-hidden="true" /> {L('Adminga yozish')}</h2>}
       <p className="muted" style={{ margin: '4px 0 10px' }}>{L('Savol, to‘lov yoki tushunmagan joyingiz bo‘yicha yozing. Rasm yoki fayl ham yuborishingiz mumkin. Admin javobi shu yerda ko‘rinadi.')}</p>
       {tgLink && <p style={{ margin: '0 0 10px' }}>{tgLink}</p>}
       {cfg && !cfg.bot && <p className="muted" role="status">{L('Chat hozir ishlamayapti.')} {cfg.telegram ? L('Telegram orqali yozing.') : ''}</p>}
-      <div role="log" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 8, minHeight: 220, maxHeight: '52vh', overflowY: 'auto', padding: '8px 2px' }}>
+      <div role="log" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 8, minHeight: embedded ? 160 : 220, maxHeight: embedded ? '38vh' : '52vh', overflowY: 'auto', padding: '8px 2px' }}>
         {msgs.length === 0 && <p className="muted" style={{ margin: 'auto', textAlign: 'center' }}>{L('Hali xabar yo‘q. Birinchi bo‘lib yozing.')}</p>}
         {msgs.map((m) => (
           <div key={m.id} style={{ alignSelf: m.dir === 'in' ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '8px 12px', borderRadius: 14, background: m.dir === 'in' ? 'var(--accent-soft, #e8f0ff)' : 'var(--surface-2, #f2f2f2)', overflowWrap: 'anywhere' }}>

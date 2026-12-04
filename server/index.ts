@@ -57,7 +57,7 @@ import { TgAuthError, appUrl, botFromEnv, nickFrom, setBotPhoto, setupBot, tgApi
 import { checkMember, CHANNEL, handleBot } from './botFlow';
 import { botProfile } from './botProfile';
 import { isAdminTg, statNumbers, statText } from './botStats';
-import { adminChats, ensureSupportTables, fileOf, handleAdminReply, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
+import { adminChats, adminFileOf, adminReply, adminThread, askAssistant, ensureSupportTables, fileOf, handleAdminReply, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
 import { runReminders, setRemind, setRemindHour } from './reminders';
 import { runNudges } from './nudges';
 import { runWallOffers } from './wallOffers';
@@ -107,7 +107,7 @@ ensureSettings(db); // admin paneldagi limitlar va narxlar (Railway qiymatidan u
 startAutoBackup(DB_FILE); // kunlik zaxira nusxa: <DB papkasi>/backups, 14 kun
 expireIdleSessions(db); setInterval(() => expireIdleSessions(db), 86_400_000).unref(); purgeCreatorData(db); setInterval(() => purgeCreatorData(db), 86_400_000).unref(); // creator click/barmoq izi saqlash muddati
 // Mukofotni avtomatik hisoblash: yoqilgan qoida bo'lsagina; yozuvlar faqat "kutilmoqda" (admin tasdiqlamaguncha hech narsa o'tmaydi). Har 6 soatda; kutish davri (hold) o'tgan hodisalar olinadi.
-const supportDeps = (): SupportDeps => ({ api: (m, b) => tgApi(bot!.token, m, b), upload: (m, f, file) => tgUpload(bot!.token, m, f, file), chats: () => adminChats(db), publicUrl: bot?.publicUrl });
+const supportDeps = (): SupportDeps => ({ api: (m, b) => tgApi(bot!.token, m, b), upload: (m, f, file) => tgUpload(bot!.token, m, f, file), chats: () => adminChats(db), group: () => supportGroup(), publicUrl: bot?.publicUrl });
 const accrueTick = (): void => { try { accrueRewards(db); } catch (e) { console.error('[creator.accrue]', (e as Error).message); } try { const n = reconcileElchi(db); if (n) console.log('[elchi.reconcile]', n); } catch (e) { console.error('[elchi.reconcile]', (e as Error).message); } };
 setTimeout(accrueTick, 30_000).unref(); setInterval(accrueTick, 6 * 3_600_000).unref(); // 180 kun ishlatilmagan sessiyalar
 ensureEventsTable(db);
@@ -330,6 +330,32 @@ const httpServer = createServer(async (req, res) => {
       revokeSession(db, String(req.headers['x-token'] ?? '')); // shu qurilma tokeni endi ishlamaydi
       return send(res, 200, { ok: true });
     }
+    // ---- Admin: yozishmalar pochta qutisi (har o'quvchi alohida suhbat) ----
+    if (url.pathname.startsWith('/api/admin/support')) {
+      requireRole(db, String(req.headers['x-token'] ?? ''), []); // faqat admin
+      const parts = url.pathname.split('/'); // ['', 'api', 'admin', 'support', sub, id, action]
+      const sub = parts[4]; const pid = Number(parts[5]);
+      if (req.method === 'GET' && !sub) { const f = url.searchParams.get('filter'); return send(res, 200, { threads: listThreads(db, f === 'all' || f === 'done' ? f : 'waiting'), waiting: waitingCount(db) }); }
+      if (req.method === 'GET' && sub === 'count') return send(res, 200, { waiting: waitingCount(db) });
+      if (sub === 'thread' && Number.isInteger(pid)) {
+        if (req.method === 'GET' && !parts[6]) return send(res, 200, adminThread(db, pid));
+        if (req.method === 'POST' && parts[6] === 'reply') { const b = await readJson(req, 4096); return send(res, 200, { message: await adminReply(db, supportDeps(), pid, String(b.text ?? '')) }); }
+        if (req.method === 'POST' && parts[6] === 'done') { const b = await readJson(req, 256); setDone(db, pid, b.done !== false); return send(res, 200, { ok: true }); }
+        if (req.method === 'GET' && parts[6] === 'file') {
+          const f = adminFileOf(db, pid, Number(parts[7]));
+          if (!f || !bot) throw new ApiError(404, 'Topilmadi');
+          const info = await tgApi<{ file_path?: string }>(bot.token, 'getFile', { file_id: f.fileId });
+          if (!info.file_path) throw new ApiError(404, 'Topilmadi');
+          const r = await fetch(`https://api.telegram.org/file/bot${bot.token}/${info.file_path}`);
+          if (!r.ok) throw new ApiError(404, 'Topilmadi');
+          const ext = info.file_path.split('.').pop()?.toLowerCase() ?? '';
+          const type = ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf' } as Record<string, string>)[ext] ?? 'application/octet-stream';
+          res.writeHead(200, { 'content-type': type, 'content-disposition': `${f.kind === 'photo' ? 'inline' : 'attachment'}; filename="${(f.name ?? `fayl.${ext}`).replace(/"/g, '')}"`, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff' });
+          return void res.end(Buffer.from(await r.arrayBuffer()));
+        }
+      }
+      throw new ApiError(404, 'Topilmadi');
+    }
     // ---- Adminga yozish (sayt chati ↔ Telegram): o'quvchi yozadi, admin Telegramda reply qiladi ----
     if (url.pathname.startsWith('/api/support/')) {
       const me = byToken(db, String(req.headers['x-token'] ?? ''));
@@ -348,6 +374,19 @@ const httpServer = createServer(async (req, res) => {
         }
         const msg = await sendToAdmins(db, supportDeps(), me.id, { text: typeof b.text === 'string' ? b.text : '', file });
         return send(res, 200, { message: msg });
+      }
+      if (req.method === 'POST' && sub === 'ask') {
+        if (ai.provider === 'none') throw new ApiError(503, 'AI yoqilmagan');
+        const b = await readJson(req, 8192);
+        const now = Date.now();
+        const question = String(b.text ?? '').trim().slice(0, 500);
+        if (!question) throw new ApiError(400, 'Savol bo‘sh');
+        useGlobalAi(db, COACH_GLOBAL_DAILY(), now);
+        try { useAi(db, String(req.headers['x-token'] ?? ''), now, 20, 'help', 'Bugungi yordamchi savollari tugadi. Adminga yozishingiz mumkin.'); } catch (e) { refundGlobalAi(db, now); throw e; }
+        try {
+          const hist = Array.isArray(b.history) ? b.history.slice(-6).map((t) => ({ role: (t as { role?: unknown }).role === 'ai' ? 'ai' as const : 'user' as const, text: String((t as { text?: unknown }).text ?? '') })) : [];
+          return send(res, 200, await withAiCtx({ playerId: me.id, feature: 'support' }, () => askAssistant(coachAi, question, hist, reqLang(req))));
+        } catch (e) { refundAi(db, me.id, 'help', now); refundGlobalAi(db, now); throw e; }
       }
       if (req.method === 'GET' && sub === 'file') {
         const f = fileOf(db, me.id, Number(url.pathname.split('/')[4]));
@@ -387,6 +426,7 @@ const httpServer = createServer(async (req, res) => {
         stats: BOT_STATS, sendPhoto: (msg) => sendWelcomePhoto(bot.token, msg), profile: (id) => { try { return botProfile(db, id); } catch { return null; } },
         isAdmin: (id) => isAdminTg(db, id),
         supportReply: (m) => handleAdminReply(db, supportDeps(), m as never),
+        supportTopic: (m) => handleTopicMessage(db, supportDeps(), m as never),
         statText: async () => {
           let members: number | null = null;
           try { members = Number(await api('getChatMemberCount', { chat_id: CHANNEL })); if (!Number.isFinite(members)) members = null; } catch { members = null; } // bot kanalda admin bo'lmasa — qator ko'rsatilmaydi

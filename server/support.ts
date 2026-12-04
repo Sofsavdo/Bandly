@@ -3,6 +3,7 @@
 // Fayllar bazada saqlanmaydi: Telegram file_id saqlanadi, o'quvchiga server orqali (faqat o'ziniki) uzatiladi.
 import type { DatabaseSync } from 'node:sqlite';
 import { ApiError, roleOf } from './db';
+import { complete, nativeOf, type AiConfig } from './ai';
 
 export const TEXT_MAX = 2000;
 export const FILE_MAX = 3 * 1024 * 1024; // 3 MB (base64 bilan ~4 MB so'rov)
@@ -18,6 +19,11 @@ export function ensureSupportTables(db: DatabaseSync): void {
     id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL REFERENCES players(id),
     dir TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL DEFAULT '', file_id TEXT, file_name TEXT,
     admin_chat INTEGER, admin_msg INTEGER, seen INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`);
+  // Har bir o'quvchi — alohida suhbat (thread): Telegram forum mavzusi (topic) va «javob kutilmoqda» holati
+  db.exec(`CREATE TABLE IF NOT EXISTS support_threads (
+    player_id INTEGER PRIMARY KEY REFERENCES players(id), topic_id INTEGER, done INTEGER NOT NULL DEFAULT 0,
+    last_in INTEGER NOT NULL DEFAULT 0, last_out INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`);
+  db.exec('CREATE INDEX IF NOT EXISTS support_topic ON support_threads (topic_id)');
   db.exec('CREATE INDEX IF NOT EXISTS support_player ON support_msgs (player_id, id)');
   db.exec('CREATE INDEX IF NOT EXISTS support_admin ON support_msgs (admin_chat, admin_msg)');
 }
@@ -26,13 +32,19 @@ export function ensureSupportTables(db: DatabaseSync): void {
 export function adminChats(db: DatabaseSync, env: NodeJS.ProcessEnv = process.env): number[] {
   const out = new Set<number>();
   const extra = Number((env.SUPPORT_TG_CHAT_ID ?? '').trim());
-  if (Number.isFinite(extra) && extra !== 0) out.add(extra);
+  if (Number.isFinite(extra) && extra !== 0) { out.add(extra); if (supportGroup(env)) return [extra]; } // guruh rejimi: faqat guruh
   try {
     const rows = db.prepare('SELECT id, tg_id FROM players WHERE tg_id IS NOT NULL').all() as { id: number; tg_id: number }[];
     for (const r of rows) if (roleOf(db, r.id, env) === 'admin') out.add(r.tg_id);
   } catch { /* */ }
   return [...out];
 }
+
+/** Admin guruhi (forum/topics yoqilgan supergroup): har bir o'quvchi alohida mavzu (topic) oladi. SUPPORT_TG_TOPICS=0 — o'chirish. */
+export const supportGroup = (env: NodeJS.ProcessEnv = process.env): number | null => {
+  const g = Number((env.SUPPORT_TG_CHAT_ID ?? '').trim());
+  return Number.isFinite(g) && g < 0 && (env.SUPPORT_TG_TOPICS ?? '').trim() !== '0' ? g : null;
+};
 
 export const supportUsername = (env: NodeJS.ProcessEnv = process.env): string | null => {
   const u = (env.SUPPORT_TG_USERNAME ?? '').trim().replace(/^@/, '');
@@ -62,6 +74,8 @@ export interface SupportDeps {
   /** Fayl bilan yuborish (sendPhoto / sendDocument) */
   upload: (method: string, fields: Record<string, unknown>, file: { field: string; bytes: Uint8Array; name: string; type: string }) => Promise<unknown>;
   chats: () => number[];
+  /** Forum guruhi (topics) — berilsa, har o'quvchi alohida mavzuda */
+  group?: () => number | null;
   publicUrl?: string | null;
 }
 
@@ -83,26 +97,54 @@ export async function sendToAdmins(db: DatabaseSync, d: SupportDeps, playerId: n
   const p = db.prepare('SELECT id, nickname, tg_id FROM players WHERE id = ?').get(playerId) as { id: number; nickname: string; tg_id: number | null } | undefined;
   if (!p) throw new ApiError(404, 'Topilmadi');
   const kind: MsgKind = inc.file ? (IMG.test(inc.file.type) ? 'photo' : 'file') : 'text';
-  const cap = `${header(p)}\n${text}`.trim().slice(0, 1000);
-  const chats = d.chats();
+  const group = d.group?.() ?? null;
+  // Suhbat (thread): har o'quvchi alohida; yangi xabar uni «javob kutilmoqda» holatiga qaytaradi
+  db.prepare('INSERT INTO support_threads (player_id, done, last_in, created_at) VALUES (?, 0, ?, ?) ON CONFLICT(player_id) DO UPDATE SET done = 0, last_in = excluded.last_in').run(playerId, now, now);
+  let topic = (db.prepare('SELECT topic_id FROM support_threads WHERE player_id = ?').get(playerId) as { topic_id: number | null }).topic_id;
+  const cap = `${group && topic ? '' : header(p) + '\n'}${text}`.trim().slice(0, 1000);
   let fileId: string | null = null; let first: { chat: number; msg: number } | null = null; let delivered = 0;
   const maps: { chat: number; msg: number }[] = [];
-  for (const chat of chats) {
+  const targets: number[] = group ? [group] : d.chats(); // guruh (mavzular) bo'lsa — faqat u; bo'lmasa har bir adminga shaxsiy xabar
+  for (const chat of targets) {
     try {
+      let thread: number | undefined;
+      if (group) {
+        if (!topic) {
+          try {
+            const t = await d.api('createForumTopic', { chat_id: group, name: `${p.nickname} · #u${p.id}`.slice(0, 120) }) as { message_thread_id?: number };
+            if (t?.message_thread_id) { topic = t.message_thread_id; db.prepare('UPDATE support_threads SET topic_id = ? WHERE player_id = ?').run(topic, playerId); }
+          } catch (e) { console.error('[support] topic not created (forum topics enabled? bot admin with Manage topics?):', (e as Error).message); }
+        }
+        thread = topic ?? undefined;
+      }
+      const extra = thread ? { message_thread_id: thread } : {};
       let sent: { message_id?: number; photo?: { file_id: string }[]; document?: { file_id: string } };
-      if (inc.file) sent = await d.upload(kind === 'photo' ? 'sendPhoto' : 'sendDocument', { chat_id: chat, caption: cap }, { field: kind === 'photo' ? 'photo' : 'document', bytes: inc.file.bytes, name: inc.file.name, type: inc.file.type }) as typeof sent;
-      else sent = await d.api('sendMessage', { chat_id: chat, text: cap }) as typeof sent;
+      if (inc.file) sent = await d.upload(kind === 'photo' ? 'sendPhoto' : 'sendDocument', { chat_id: chat, caption: cap, ...extra }, { field: kind === 'photo' ? 'photo' : 'document', bytes: inc.file.bytes, name: inc.file.name, type: inc.file.type }) as typeof sent;
+      else sent = await d.api('sendMessage', { chat_id: chat, text: cap || '…', ...extra }) as typeof sent;
       delivered++;
       if (sent?.message_id) { maps.push({ chat, msg: sent.message_id }); first ??= { chat, msg: sent.message_id }; }
       fileId ??= sent?.photo?.[sent.photo.length - 1]?.file_id ?? sent?.document?.file_id ?? null;
-    } catch (e) { console.error('[support] adminga yuborilmadi:', (e as Error).message); }
+    } catch (e) { console.error('[support] send to admin failed:', (e as Error).message); }
   }
   const id = Number(db.prepare('INSERT INTO support_msgs (player_id, dir, kind, text, file_id, file_name, admin_chat, admin_msg, seen, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)')
     .run(playerId, 'in', kind, text, fileId, inc.file?.name ?? null, first?.chat ?? null, first?.msg ?? null, now).lastInsertRowid);
   // Har bir adminning xabar id'si alohida saqlanadi: istalgan admin reply qilsa, o'quvchi aniqlanadi
   for (const m of maps.slice(first ? 1 : 0)) db.prepare('INSERT INTO support_msgs (player_id, dir, kind, text, admin_chat, admin_msg, seen, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)').run(playerId, 'map', 'text', '', m.chat, m.msg, now);
-  if (!delivered) console.error('[support] no admin chat reached: link the admin Telegram account and check the bot');
+  if (!delivered && targets.length) console.error('[support] no admin chat reached: link the admin Telegram account and check the bot');
   return { id, dir: 'in', kind, text, fileName: inc.file?.name ?? null, hasFile: !!fileId, at: now };
+}
+
+/** Telegram bog'langan o'quvchiga bot orqali bildirishnoma (bog'lanmagan bo'lsa — saytga kirganda chatda ko'radi). */
+async function notifyUser(db: DatabaseSync, d: SupportDeps, playerId: number, text: string, kind: MsgKind): Promise<void> {
+  const pl = db.prepare('SELECT tg_id FROM players WHERE id = ?').get(playerId) as { tg_id: number | null } | undefined;
+  if (!pl?.tg_id || !d.publicUrl) return;
+  const prev = text ? text.slice(0, 200) : kind === 'photo' ? '📷' : '📎';
+  await d.api('sendMessage', { chat_id: pl.tg_id, text: `💬 Sellzen admini:\n${prev}`, reply_markup: { inline_keyboard: [[{ text: '💬 Chatni ochish', web_app: { url: `${d.publicUrl}/?tg=1&r=${encodeURIComponent('/support')}` } }]] } }).catch(() => undefined);
+}
+
+function storeReply(db: DatabaseSync, playerId: number, kind: MsgKind, text: string, fileId: string | null, fileName: string | null, now: number): void {
+  db.prepare("INSERT INTO support_msgs (player_id, dir, kind, text, file_id, file_name, seen, created_at) VALUES (?, 'out', ?, ?, ?, ?, 0, ?)").run(playerId, kind, text, fileId, fileName, now);
+  db.prepare('INSERT INTO support_threads (player_id, done, last_out, created_at) VALUES (?, 0, ?, ?) ON CONFLICT(player_id) DO UPDATE SET last_out = excluded.last_out').run(playerId, now, now);
 }
 
 interface TgFile { file_id: string; file_name?: string }
@@ -121,14 +163,95 @@ export async function handleAdminReply(db: DatabaseSync, d: SupportDeps, m: Admi
   const photo = m.photo?.[m.photo.length - 1]; const doc = m.document;
   if (!text && !photo && !doc) return false;
   const kind: MsgKind = photo ? 'photo' : doc ? 'file' : 'text';
-  db.prepare("INSERT INTO support_msgs (player_id, dir, kind, text, file_id, file_name, seen, created_at) VALUES (?, 'out', ?, ?, ?, ?, 0, ?)")
-    .run(link.player_id, kind, text, photo?.file_id ?? doc?.file_id ?? null, doc?.file_name ?? null, now);
+  storeReply(db, link.player_id, kind, text, photo?.file_id ?? doc?.file_id ?? null, doc?.file_name ?? null, now);
   await d.api('sendMessage', { chat_id: m.chat.id, text: '✅ Javob yuborildi', reply_to_message_id: m.message_id }).catch(() => undefined);
-  // Telegram bog'langan o'quvchiga bot orqali bildirishnoma (bog'lanmagan bo'lsa — saytga kirganda chatda ko'radi)
-  const pl = db.prepare('SELECT tg_id FROM players WHERE id = ?').get(link.player_id) as { tg_id: number | null } | undefined;
-  if (pl?.tg_id && d.publicUrl) {
-    const prev = text ? text.slice(0, 200) : kind === 'photo' ? '📷' : '📎';
-    await d.api('sendMessage', { chat_id: pl.tg_id, text: `💬 Sellzen admini:\n${prev}`, reply_markup: { inline_keyboard: [[{ text: '💬 Chatni ochish', web_app: { url: `${d.publicUrl}/?tg=1&r=${encodeURIComponent('/support')}` } }]] } }).catch(() => undefined);
-  }
+  await notifyUser(db, d, link.player_id, text, kind);
   return true;
+}
+
+export interface TopicMsg extends AdminTgMsg { message_thread_id?: number; from?: { id: number; first_name?: string; is_bot?: boolean } }
+
+/** Forum guruhidagi mavzuga yozilgan xabar (reply shart emas): shu mavzuning o'quvchisiga javob. true — qayta ishlandi. */
+export async function handleTopicMessage(db: DatabaseSync, d: SupportDeps, m: TopicMsg, now = Date.now()): Promise<boolean> {
+  const group = d.group?.() ?? null;
+  if (!group || m.chat.id !== group || !m.message_thread_id || m.from?.is_bot) return false;
+  const t = db.prepare('SELECT player_id FROM support_threads WHERE topic_id = ?').get(m.message_thread_id) as { player_id: number } | undefined;
+  if (!t) return false;
+  const text = (m.text ?? m.caption ?? '').trim().slice(0, TEXT_MAX);
+  if (text.startsWith('/')) { // /done — suhbatni yopish; /open — qayta ochish
+    const cmd = text.split(/[@\s]/)[0];
+    if (cmd === '/done' || cmd === '/open') { setDone(db, t.player_id, cmd === '/done'); await d.api('sendMessage', { chat_id: group, message_thread_id: m.message_thread_id, text: cmd === '/done' ? '✔️ Chat closed' : '🔓 Chat reopened' }).catch(() => undefined); return true; }
+    return false;
+  }
+  const photo = m.photo?.[m.photo.length - 1]; const doc = m.document;
+  if (!text && !photo && !doc) return false;
+  const kind: MsgKind = photo ? 'photo' : doc ? 'file' : 'text';
+  storeReply(db, t.player_id, kind, text, photo?.file_id ?? doc?.file_id ?? null, doc?.file_name ?? null, now);
+  await notifyUser(db, d, t.player_id, text, kind);
+  return true;
+}
+
+// ---------- Admin: saytdagi pochta qutisi (har o'quvchi — alohida suhbat) ----------
+export interface ThreadRow { playerId: number; nickname: string; tg: boolean; last: { text: string; kind: MsgKind; dir: 'in' | 'out'; at: number }; waiting: number; done: boolean; lastAt: number }
+
+export function setDone(db: DatabaseSync, playerId: number, done: boolean): void {
+  db.prepare('UPDATE support_threads SET done = ? WHERE player_id = ?').run(done ? 1 : 0, playerId);
+}
+
+/** Suhbatlar ro'yxati: avval javob kutayotganlar (eng eskisi birinchi), keyin qolganlari (yangisi birinchi). */
+export function listThreads(db: DatabaseSync, filter: 'waiting' | 'all' | 'done' = 'waiting', limit = 100): ThreadRow[] {
+  const rows = db.prepare(`SELECT t.player_id, t.done, t.last_in, t.last_out, p.nickname, p.tg_id,
+      (SELECT COUNT(*) FROM support_msgs m WHERE m.player_id = t.player_id AND m.dir = 'in' AND m.created_at > t.last_out) AS waiting
+    FROM support_threads t JOIN players p ON p.id = t.player_id ORDER BY MAX(t.last_in, t.last_out) DESC LIMIT 500`).all() as { player_id: number; done: number; last_in: number; last_out: number; nickname: string; tg_id: number | null; waiting: number }[];
+  const out: ThreadRow[] = [];
+  for (const r of rows) {
+    const needs = !r.done && r.last_in > r.last_out;
+    if (filter === 'waiting' && !needs) continue;
+    if (filter === 'done' && !r.done) continue;
+    const lm = db.prepare("SELECT text, kind, dir, created_at FROM support_msgs WHERE player_id = ? AND dir IN ('in', 'out') ORDER BY id DESC LIMIT 1").get(r.player_id) as { text: string; kind: MsgKind; dir: string; created_at: number } | undefined;
+    if (!lm) continue;
+    out.push({ playerId: r.player_id, nickname: r.nickname, tg: !!r.tg_id, last: { text: lm.text.slice(0, 160), kind: lm.kind, dir: lm.dir === 'out' ? 'out' : 'in', at: lm.created_at }, waiting: needs ? r.waiting : 0, done: !!r.done, lastAt: Math.max(r.last_in, r.last_out) });
+  }
+  out.sort((a, b) => (a.waiting > 0) === (b.waiting > 0) ? (a.waiting > 0 ? a.lastAt - b.lastAt : b.lastAt - a.lastAt) : (a.waiting > 0 ? -1 : 1));
+  return out.slice(0, limit);
+}
+export const waitingCount = (db: DatabaseSync): number => Number((db.prepare('SELECT COUNT(*) AS n FROM support_threads WHERE done = 0 AND last_in > last_out').get() as { n: number }).n);
+
+/** Admin uchun to'liq suhbat (o'quvchi ko'rmaydigan xarita satrlarisiz). */
+export function adminThread(db: DatabaseSync, playerId: number): { player: { id: number; nickname: string; tg: boolean } | null; done: boolean; messages: (SupportMsg & { id: number })[] } {
+  const pl = db.prepare('SELECT id, nickname, tg_id FROM players WHERE id = ?').get(playerId) as { id: number; nickname: string; tg_id: number | null } | undefined;
+  const th = db.prepare('SELECT done FROM support_threads WHERE player_id = ?').get(playerId) as { done: number } | undefined;
+  const rows = db.prepare("SELECT id, dir, kind, text, file_id, file_name, created_at FROM support_msgs WHERE player_id = ? AND dir IN ('in', 'out') ORDER BY id LIMIT 300").all(playerId) as Parameters<typeof row2msg>[0][];
+  return { player: pl ? { id: pl.id, nickname: pl.nickname, tg: !!pl.tg_id } : null, done: !!th?.done, messages: rows.map(row2msg) };
+}
+export const adminFileOf = (db: DatabaseSync, playerId: number, id: number): { fileId: string; name: string | null; kind: MsgKind } | null => fileOf(db, playerId, id);
+
+/** Admin saytdan javob yozadi (matn): o'quvchi chatida ko'rinadi, Telegram bog'langan bo'lsa bot xabar beradi, mavzu bo'lsa — mavzuga ham tushadi. */
+export async function adminReply(db: DatabaseSync, d: SupportDeps, playerId: number, text: string, now = Date.now()): Promise<SupportMsg> {
+  const t = text.trim().slice(0, TEXT_MAX);
+  if (!t) throw new ApiError(400, 'Xabar bo‘sh');
+  const th = db.prepare('SELECT topic_id FROM support_threads WHERE player_id = ?').get(playerId) as { topic_id: number | null } | undefined;
+  if (!th) throw new ApiError(404, 'Topilmadi');
+  storeReply(db, playerId, 'text', t, null, null, now);
+  const id = Number((db.prepare("SELECT MAX(id) AS id FROM support_msgs WHERE player_id = ? AND dir = 'out'").get(playerId) as { id: number }).id);
+  const group = d.group?.() ?? null;
+  if (group && th.topic_id) await d.api('sendMessage', { chat_id: group, message_thread_id: th.topic_id, text: `↩️ ${t}`.slice(0, 1000) }).catch(() => undefined);
+  await notifyUser(db, d, playerId, t, 'text');
+  return { id, dir: 'out', kind: 'text', text: t, fileName: null, hasFile: false, at: now };
+}
+
+// ---------- AI yordamchi (umumiy savollar) ----------
+const HELP_SYSTEM = 'You are the in-app help assistant of Sellzen, an online platform for learning English, Russian, Turkish, German and Korean (lessons, vocabulary, IELTS/CEFR/SAT practice, speaking with an AI coach, duels, daily streaks). '
+  + 'Answer short (max 5 sentences), friendly, practical questions about using the platform and about studying languages. '
+  + 'Never invent prices, discounts, payment details, deadlines or features; if asked about payment, subscription status, refunds, account problems or anything you cannot know, say the admin can help and set needAdmin. '
+  + 'Reply ONLY with JSON: {"reply": string, "needAdmin": boolean}. Write the reply in the language the user writes in; if unclear, in {LANG}.';
+
+export async function askAssistant(cfg: AiConfig, question: string, history: { role: 'user' | 'ai'; text: string }[], lang: string): Promise<{ reply: string; needAdmin: boolean }> {
+  const q = question.trim().slice(0, 500);
+  if (!q) throw new ApiError(400, 'Savol bo‘sh');
+  const hist = history.slice(-6).map((h) => `${h.role === 'ai' ? 'Assistant' : 'User'}: ${h.text.slice(0, 400)}`).join('\n');
+  const raw = await complete(cfg, HELP_SYSTEM.replace('{LANG}', nativeOf(lang)), `${hist ? hist + '\n' : ''}User: ${q}`, { maxTokens: 350, timeoutMs: 20_000 });
+  const m = raw.match(/\{[\s\S]*\}/);
+  try { const j = JSON.parse(m ? m[0] : raw) as { reply?: unknown; needAdmin?: unknown }; const reply = String(j.reply ?? '').trim().slice(0, 1200); if (reply) return { reply, needAdmin: j.needAdmin === true }; } catch { /* matn sifatida qaytaramiz */ }
+  return { reply: raw.trim().slice(0, 1200), needAdmin: false };
 }
