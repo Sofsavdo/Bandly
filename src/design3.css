@@ -2139,10 +2139,10 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 @media (min-width: 1280px) {
   main.container, .app-main.container { max-width: 1440px; padding-inline: 32px; }
 }
-@media (min-width: 980px) { .home { max-width: 1160px; } }
+@media (min-width: 980px) { .home { max-width: none; } }
 
 /* General English xaritasi — til kurslari bilan bir xil ko'rinish (darslar ro'yxati). lang.css faqat til kurslarida yuklanadi, shuning uchun bu yerda ham. */
-.ge-map { display: grid; gap: 16px; max-width: 1160px; margin: 0 auto; }
+.ge-map { display: grid; gap: 16px; margin: 0 auto; }
 .ge-map .lang-module h3 { margin: 0 0 2px; }
 .ge-map .lesson-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
 .ge-map .lesson-row { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }

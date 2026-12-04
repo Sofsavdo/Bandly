@@ -9,7 +9,7 @@ const TILES: { code: FlagCode; href: string; name: () => string }[] = [
   { code: 'de', href: '#/til/de', name: () => L('Nemis') },
   { code: 'ko', href: '#/til/ko', name: () => L('Koreys') },
   { code: 'ru', href: '#/til/ru', name: () => L('Rus') },
-  { code: 'tr', href: '#/til/tr', name: () => L('Turk') },
+  { code: 'tr', href: '#/til/tr', name: () => L('Turkcha') },
 ];
 /** Imtihon kurslari: IELTS, CEFR, SAT va Mock Arena — «Imtihon» bo'limiga bir bosishda (qaysi yorliq ochilishi oldindan tanlanadi). */
 const EXAMS: { label: string; href: string; tab?: ExamTab }[] = [

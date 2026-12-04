@@ -155,13 +155,12 @@ try {
     const keys = Object.keys(g.data ?? {});
     assert.ok(keys.includes('bandly.profile.v1'), 'profil saqlandi');
     assert.ok(!keys.some((k) => /content\.v|i18n\./.test(k)), `kesh kalitlari yuborilmadi: ${keys.join(',')}`);
-    // Xarita: har zonada "can-do" qatori; "Yo'l tanlang" oynasi (General English ⇄ IELTS ⇄ CEFR ⇄ SAT ⇄ Imtihon)
+    // General English: til kurslari kabi ro'yxat (bo'lim → darslar), ichki menyuda GE, IELTS, CEFR, SAT, Grammatika
     await p.goto(`${base}/#/learn`); await p.waitForTimeout(1500);
-    assert.ok((await p.locator('.zone-cando').count()) >= 6, 'har daraja zonasida can-do sarlavha');
-    await p.locator('.chip-route').first().click();
-    await p.getByRole('dialog').waitFor({ timeout: 5000 });
-    assert.deepEqual(await p.locator('.route-item').evaluateAll((els) => els.map((e) => e.getAttribute('href'))), ['#/learn', '#/ielts', '#/cefr', '#/sat', '#/exam'], 'yo‘l tanlash havolalari');
-    await p.getByRole('button', { name: 'Yopish' }).first().click();
+    assert.ok((await p.locator('.ge-map .lang-module').count()) >= 20, 'bo‘limlar ro‘yxati');
+    assert.ok((await p.locator('.ge-map a.lesson-row').count()) >= 1, 'ochiq dars bor');
+    assert.equal(await p.locator('.lmap2, .chip-route').count(), 0, 'eski «yo‘l xaritasi» paneli yo‘q');
+    assert.deepEqual(await p.locator('nav.subnav a').evaluateAll((els) => els.map((e) => e.getAttribute('href'))), ['#/learn', '#/ielts', '#/cefr', '#/sat', '#/grammar', '#/games'], 'Ingliz tili ichki menyusi');
     await p.context().close();
   });
 
@@ -719,13 +718,13 @@ try {
     await p.getByRole('tab', { name: /CEFR/ }).first().click(); await p.waitForTimeout(500);
     await p.locator('main a[href="#/cefr"]').first().click(); await p.waitForTimeout(1000);
     assert.match(await text(p), /CEFR kursi/, 'CEFR kursi sahifasi ochildi');
-    assert.equal(await activeTab(), '#/exam', 'CEFR kursida pastki panelda «Imtihon» faol');
+    assert.equal(await activeTab(), '#/learn', 'CEFR kursida pastki panelda «Ingliz tili» faol');
     assert.match(await title(), /^CEFR kursi/, 'sarlavha — CEFR kursi');
     const cefrLink = await p.locator('main a.lcard').first().getAttribute('href');
     assert.match(cefrLink ?? '', /^#\/learn\//, 'CEFR kursida dars havolasi bor');
     await p.locator('main a.lcard').first().click(); await p.waitForTimeout(1500);
     assert.match(p.url(), /#\/learn\//, 'dars ochildi');
-    assert.equal(await activeTab(), '#/exam', 'CEFR kursidan ochilgan dars ichida ham «Imtihon» faol');
+    assert.equal(await activeTab(), '#/learn', 'CEFR kursidan ochilgan dars ichida ham «Ingliz tili» faol');
     assert.ok((await p.locator('main a[href="#/cefr"]').count()) >= 1, 'darsdan CEFR kursiga qaytish havolasi bor');
     // General English xaritasiga o'tilsa kontekst tozalanadi: o'sha dars endi General English darsi
     await p.goto(`${base}/#/learn`); await p.waitForTimeout(1200);
@@ -733,16 +732,17 @@ try {
     await p.goto(`${base}/${cefrLink}`); await p.waitForTimeout(1200);
     assert.equal(await activeTab(), '#/learn', 'xaritadan keyin ochilgan dars — General English');
     assert.equal(await p.locator('main a[href="#/cefr"]').count(), 0, 'General English darsida CEFR havolasi yo‘q');
-    // SAT: Imtihon → SAT tabi → kurs kartasi → dars (sat-)
-    await p.goto(`${base}/#/exam`); await p.waitForTimeout(1200);
-    await p.getByRole('tab', { name: /SAT/ }).first().click(); await p.waitForTimeout(500);
-    const satCard = await p.locator('main a.ielts-card').first().getAttribute('href');
-    assert.match(satCard ?? '', /^#\/learn\/sat-/, 'SAT tabida birinchi karta — SAT kursi darsi');
-    await p.locator('main a.ielts-card').first().click(); await p.waitForTimeout(1500);
-    assert.equal(await activeTab(), '#/exam', 'SAT darsida «Imtihon» faol (General English emas)');
+    // SAT: Ingliz tili → SAT kursi → dars (sat-)
+    await p.goto(`${base}/#/sat`); await p.waitForTimeout(1200);
+    const satCard = await p.locator('main a.lcard').first().getAttribute('href');
+    assert.match(satCard ?? '', /^#\/learn\/sat-/, 'SAT kursida birinchi karta — SAT darsi');
+    await p.locator('main a.lcard').first().click(); await p.waitForTimeout(1500);
+    assert.equal(await activeTab(), '#/learn', 'SAT darsida «Ingliz tili» faol');
     assert.match(await title(), /^SAT kursi/, 'sarlavha — SAT kursi');
     await p.goto(`${base}/#/sat`); await p.waitForTimeout(1000);
-    assert.equal(await activeTab(), '#/exam', 'SAT kursi sahifasida «Imtihon» faol');
+    assert.equal(await activeTab(), '#/learn', 'SAT kursi sahifasida «Ingliz tili» faol');
+    // Imtihon bo'limi: Mock IELTS, Mock CEFR, Mock SAT alohida sahifalar
+    for (const [h, t] of [['#/mocks', /Mock IELTS/], ['#/mocks/cefr', /Mock CEFR/], ['#/mocks/sat', /Mock SAT/]] as const) { await p.goto(`${base}/${h}`); await p.waitForTimeout(900); assert.match(await text(p), t); assert.equal(await activeTab(), '#/exam', `${h}: «Imtihon» faol`); }
     await p.context().close();
   });
 

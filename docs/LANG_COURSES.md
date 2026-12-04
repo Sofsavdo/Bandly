@@ -62,6 +62,14 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 - **Keyingi:** C1/C2 (egasi qarori bilan keyinroq); Goethe Schreiben/Sprechen modullari; arab tili — talab «Xabar bering» bosishlari bilan o'lchanadi (`lang_waitlist_ar`).
 - **Qoida:** yangi til foydalanuvchilar soni 10–15 mingga yetganda qo'shiladi.
 
+## Kurslar boshqa interfeys tillarida (2026-12-04)
+- Darslardagi o'zbekcha tushuntirish, ma'no va topshiriqlar interfeys tiliga (ru, en, kk, ky, tg) o'giriladi; o'rganilayotgan til matni (`tx`, `parts`, `accept`, audio) o'zgarmaydi.
+- Katalog: `src/i18n/catalog-course.json` (`npx tsx scripts/i18n/course-catalog.ts`; `npm run i18n:check` mosligini tekshiradi). Kontent o'zgarsa — shu buyruqni qayta ishga tushiring.
+- Server: `GET /api/i18n/<til>/course/<kurs>` (faqat kurs sahifasida yuklanadi, asosiy lug'atni kattalashtirmaydi). Tarjimalar `i18n` jadvalida; metodist qo'lda tuzatgani ustun.
+- Tarjima: Metodist kabineti → Tarjimalar → «Til kurslarini AI bilan tarjima qilish» (faqat admin). Server fonda barcha tillarni navbat bilan tarjima qiladi (~19 ming matn × 5 til, bir necha soat; deploy bo'lsa qayta bosish kifoya — tayyorlari qayta tarjima qilinmaydi). Sifat darvozasi (`server/i18nQuality.ts`) o'zbekcha qolgan tarjimani rad etadi.
+- Mijoz: `src/lang/l10n.ts` (matnlarni yig'ish va almashtirish, testlangan), `src/lang/courseDict.ts` (yuklash, kesh). Tarjima bo'lmagan matn o'zbekcha qoladi.
+- Rus tilidagi interfeysda rus tili kursi ro'yxatda ko'rsatilmaydi.
+
 ## Navbatdagi ishlar
 - Gapirish: bo'g'in/jamo darajasida solishtirish tayyor (`speakCheck.ts`, `x-expect: ko|de|ru|tr`); keyingi bosqich — akustik talaffuz bahosi.
 - Yozish: gap → qisqa matn, AI fikr + qayta yozish.

@@ -268,7 +268,7 @@
 
 /* Kompyuter: chap va o'ngda katta bo'shliq qolmasin — kontent asosiy maydonni egallaydi (2026-12-04) */
 @media (min-width: 1100px) {
-  .lang-hub, .lang-map, .lang-intro { max-width: 1160px; }
+  .lang-hub, .lang-map, .lang-intro { max-width: none; }
   .player-top { max-width: 1000px; }
   .ex { max-width: 760px; }
   .ex-talk { max-width: 820px; }
