@@ -2160,7 +2160,7 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 @media (prefers-color-scheme: dark) { .ge-map .lr-ico { color: var(--lilac); } .ge-map .lesson-row.done .lr-ico { color: var(--green); } }
 
 /* Suzuvchi yordamchi (AI + admin) */
-.support-fab { position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 60; width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--peach, #ffb48a); color: #14162b; box-shadow: 0 12px 28px -8px rgba(20,22,43,.5); cursor: pointer; }
+.support-fab { position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 60; width: 58px; height: 58px; padding: 0; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--peach, #ffb48a); color: #14162b; box-shadow: 0 12px 28px -8px rgba(20,22,43,.5); cursor: pointer; }
 .support-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e5384f; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
 .support-win { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 70; width: min(380px, calc(100vw - 24px)); max-height: min(620px, calc(100vh - 24px)); display: flex; flex-direction: column; background: var(--surface, #fff); color: inherit; border-radius: 20px; box-shadow: 0 24px 60px -12px rgba(20,22,43,.55); border: 1px solid rgba(128,128,128,.25); overflow: hidden; }
 .support-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid rgba(128,128,128,.2); }
@@ -2173,3 +2173,4 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .support-msg.user { align-self: flex-end; background: var(--accent-soft, #e8f0ff); }
 .support-msg.ai { align-self: flex-start; background: var(--surface-2, #f2f2f2); }
 @media (max-width: 480px) { .support-win { right: 8px; left: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom)); } }
+.support-online { position: absolute; right: 2px; bottom: 2px; width: 13px; height: 13px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }

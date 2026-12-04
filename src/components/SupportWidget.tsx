@@ -1,6 +1,7 @@
 // Suzuvchi yordamchi: dumaloq tugma → chat oynasi. «AI» sahifasi umumiy savollarga javob beradi, «Admin» sahifasi adminga yozish (alohida suhbat).
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Bot, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { Bot, MessageCircle, Send, X } from 'lucide-react';
+import { SupportAvatar } from './SupportAvatar';
 import { getAccount } from '../lib/account';
 import { L } from '../i18n';
 
@@ -52,7 +53,7 @@ export function SupportWidget({ hash }: { hash: string }) {
     <>
       {!open && (
         <button type="button" className="support-fab" aria-label={L('Yordamchi')} onClick={() => setOpen(true)}>
-          <Sparkles size={24} aria-hidden="true" />
+          <SupportAvatar size={58} /><span className="support-online" aria-hidden="true" />
           {unread > 0 && <span className="support-badge" aria-label={`${unread}`}>{unread > 9 ? '9+' : unread}</span>}
         </button>
       )}

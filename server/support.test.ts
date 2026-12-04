@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createDb } from './db';
-import { adminChats, adminReply, adminThread, askAssistant, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, ensureSupportTables, fileOf, handleAdminReply, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
+import { adminChats, handleGroupSetup, savedGroup, adminReply, adminThread, askAssistant, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, ensureSupportTables, fileOf, handleAdminReply, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
 
 const db = createDb(); ensureSupportTables(db);
 const add = (nick: string, tg: number | null, role: string | null = null) =>
@@ -89,6 +89,16 @@ setDone(db2, h, true); assert.equal(adminThread(db2, h).done, true);
 const bad: SupportDeps = { ...gdeps, api: async (m, b) => { if (m === 'createForumTopic') throw new Error('no topics'); return gdeps.api(m, b); } };
 const k = add2('kamol', 555); const km = await sendToAdmins(db2, bad, k, { text: 'mavzusiz' }, 14_000);
 assert.equal(km.dir, 'in'); assert.match(String(gcalls[gcalls.length - 1]!.b.text), /kamol · #u\d+/, 'mavzu bo‘lmasa sarlavha qo‘shiladi');
+
+// ---- Guruhni botda /support bilan ulash ----
+const sdb = createDb(); ensureSupportTables(sdb);
+const said: string[] = [];
+const sdeps = (forum: boolean): SupportDeps => ({ api: async (m, b) => { if (m === 'getChat') return { is_forum: forum }; if (m === 'sendMessage') said.push(String(b.text)); return {}; }, upload: async () => ({}), chats: () => [] });
+assert.equal(await handleGroupSetup(sdb, sdeps(true), { message_id: 1, chat: { id: -500, type: 'supergroup' }, text: '/support' }, false), true, 'admin bo‘lmasa ham buyruq yeyiladi'); assert.equal(savedGroup(sdb), null, 'admin bo‘lmasa ulanmaydi');
+assert.equal(await handleGroupSetup(sdb, sdeps(false), { message_id: 1, chat: { id: -500, type: 'supergroup' }, text: '/support' }, true), true); assert.equal(savedGroup(sdb), null, 'Topics yoqilmagan — ulanmaydi'); assert.match(said.at(-1)!, /Topics/);
+assert.equal(await handleGroupSetup(sdb, sdeps(true), { message_id: 1, chat: { id: 5, type: 'private' }, text: '/support' }, true), false, 'shaxsiy chatda e’tiborsiz');
+assert.equal(await handleGroupSetup(sdb, sdeps(true), { message_id: 2, chat: { id: -500, type: 'supergroup' }, text: '/support@Sellzenbot' }, true), true);
+assert.equal(savedGroup(sdb), -500); assert.deepEqual(adminChats(sdb, {}), [-500]); assert.equal(supportGroup({}, sdb), -500);
 
 // ---- AI yordamchi ----
 await assert.rejects(askAssistant({ provider: 'none', key: '', model: '', baseUrl: '' }, '  ', [], 'uz'), /bo‘sh/);

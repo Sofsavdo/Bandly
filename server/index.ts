@@ -57,7 +57,7 @@ import { TgAuthError, appUrl, botFromEnv, nickFrom, setBotPhoto, setupBot, tgApi
 import { checkMember, CHANNEL, handleBot } from './botFlow';
 import { botProfile } from './botProfile';
 import { isAdminTg, statNumbers, statText } from './botStats';
-import { adminChats, adminFileOf, adminReply, adminThread, askAssistant, ensureSupportTables, fileOf, handleAdminReply, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
+import { adminChats, adminFileOf, adminReply, adminThread, askAssistant, ensureSupportTables, fileOf, handleAdminReply, handleGroupSetup, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
 import { runReminders, setRemind, setRemindHour } from './reminders';
 import { runNudges } from './nudges';
 import { runWallOffers } from './wallOffers';
@@ -107,7 +107,7 @@ ensureSettings(db); // admin paneldagi limitlar va narxlar (Railway qiymatidan u
 startAutoBackup(DB_FILE); // kunlik zaxira nusxa: <DB papkasi>/backups, 14 kun
 expireIdleSessions(db); setInterval(() => expireIdleSessions(db), 86_400_000).unref(); purgeCreatorData(db); setInterval(() => purgeCreatorData(db), 86_400_000).unref(); // creator click/barmoq izi saqlash muddati
 // Mukofotni avtomatik hisoblash: yoqilgan qoida bo'lsagina; yozuvlar faqat "kutilmoqda" (admin tasdiqlamaguncha hech narsa o'tmaydi). Har 6 soatda; kutish davri (hold) o'tgan hodisalar olinadi.
-const supportDeps = (): SupportDeps => ({ api: (m, b) => tgApi(bot!.token, m, b), upload: (m, f, file) => tgUpload(bot!.token, m, f, file), chats: () => adminChats(db), group: () => supportGroup(), publicUrl: bot?.publicUrl });
+const supportDeps = (): SupportDeps => ({ api: (m, b) => tgApi(bot!.token, m, b), upload: (m, f, file) => tgUpload(bot!.token, m, f, file), chats: () => adminChats(db), group: () => supportGroup(process.env, db), publicUrl: bot?.publicUrl });
 const accrueTick = (): void => { try { accrueRewards(db); } catch (e) { console.error('[creator.accrue]', (e as Error).message); } try { const n = reconcileElchi(db); if (n) console.log('[elchi.reconcile]', n); } catch (e) { console.error('[elchi.reconcile]', (e as Error).message); } };
 setTimeout(accrueTick, 30_000).unref(); setInterval(accrueTick, 6 * 3_600_000).unref(); // 180 kun ishlatilmagan sessiyalar
 ensureEventsTable(db);
@@ -385,7 +385,7 @@ const httpServer = createServer(async (req, res) => {
         try { useAi(db, String(req.headers['x-token'] ?? ''), now, 20, 'help', 'Bugungi yordamchi savollari tugadi. Adminga yozishingiz mumkin.'); } catch (e) { refundGlobalAi(db, now); throw e; }
         try {
           const hist = Array.isArray(b.history) ? b.history.slice(-6).map((t) => ({ role: (t as { role?: unknown }).role === 'ai' ? 'ai' as const : 'user' as const, text: String((t as { text?: unknown }).text ?? '') })) : [];
-          return send(res, 200, await withAiCtx({ playerId: me.id, feature: 'support' }, () => askAssistant(coachAi, question, hist, reqLang(req))));
+          return send(res, 200, await withAiCtx({ playerId: me.id, feature: 'support' }, () => askAssistant(coachAi, question, hist, reqLang(req), `Starter ${settingValue('PLAN_PRICE_GENERAL')}/month, Premium ${settingValue('PLAN_PRICE_ALL')}/month, VIP ${settingValue('PLAN_PRICE_PREMIUM')}/month, day pass ${settingValue('PASS_DAY_PRICE') || 'off'}, week pass ${settingValue('PASS_WEEK_PRICE') || 'off'}`)));
         } catch (e) { refundAi(db, me.id, 'help', now); refundGlobalAi(db, now); throw e; }
       }
       if (req.method === 'GET' && sub === 'file') {
@@ -426,7 +426,7 @@ const httpServer = createServer(async (req, res) => {
         stats: BOT_STATS, sendPhoto: (msg) => sendWelcomePhoto(bot.token, msg), profile: (id) => { try { return botProfile(db, id); } catch { return null; } },
         isAdmin: (id) => isAdminTg(db, id),
         supportReply: (m) => handleAdminReply(db, supportDeps(), m as never),
-        supportTopic: (m) => handleTopicMessage(db, supportDeps(), m as never),
+        supportTopic: async (m) => (await handleGroupSetup(db, supportDeps(), m as never, isAdminTg(db, Number((m as { from?: { id?: number } }).from?.id ?? 0)))) || handleTopicMessage(db, supportDeps(), m as never),
         statText: async () => {
           let members: number | null = null;
           try { members = Number(await api('getChatMemberCount', { chat_id: CHANNEL })); if (!Number.isFinite(members)) members = null; } catch { members = null; } // bot kanalda admin bo'lmasa — qator ko'rsatilmaydi

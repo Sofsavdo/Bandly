@@ -23,6 +23,7 @@ export function ensureSupportTables(db: DatabaseSync): void {
   db.exec(`CREATE TABLE IF NOT EXISTS support_threads (
     player_id INTEGER PRIMARY KEY REFERENCES players(id), topic_id INTEGER, done INTEGER NOT NULL DEFAULT 0,
     last_in INTEGER NOT NULL DEFAULT 0, last_out INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`);
+  db.exec('CREATE TABLE IF NOT EXISTS support_cfg (k TEXT PRIMARY KEY, v TEXT NOT NULL)'); // admin guruhi: botda /support buyrug'i bilan saqlanadi (env kerak emas)
   db.exec('CREATE INDEX IF NOT EXISTS support_topic ON support_threads (topic_id)');
   db.exec('CREATE INDEX IF NOT EXISTS support_player ON support_msgs (player_id, id)');
   db.exec('CREATE INDEX IF NOT EXISTS support_admin ON support_msgs (admin_chat, admin_msg)');
@@ -31,6 +32,8 @@ export function ensureSupportTables(db: DatabaseSync): void {
 /** Xabar yuboriladigan Telegram chatlar: admin roli bor va Telegram bog'langan hisoblar (+ ixtiyoriy SUPPORT_TG_CHAT_ID). */
 export function adminChats(db: DatabaseSync, env: NodeJS.ProcessEnv = process.env): number[] {
   const out = new Set<number>();
+  const saved = savedGroup(db);
+  if (saved) return [saved]; // botda /support bilan ulangan forum guruhi
   const extra = Number((env.SUPPORT_TG_CHAT_ID ?? '').trim());
   if (Number.isFinite(extra) && extra !== 0) { out.add(extra); if (supportGroup(env)) return [extra]; } // guruh rejimi: faqat guruh
   try {
@@ -41,7 +44,11 @@ export function adminChats(db: DatabaseSync, env: NodeJS.ProcessEnv = process.en
 }
 
 /** Admin guruhi (forum/topics yoqilgan supergroup): har bir o'quvchi alohida mavzu (topic) oladi. SUPPORT_TG_TOPICS=0 — o'chirish. */
-export const supportGroup = (env: NodeJS.ProcessEnv = process.env): number | null => {
+export function savedGroup(db: DatabaseSync): number | null {
+  try { const r = db.prepare("SELECT v FROM support_cfg WHERE k = 'group'").get() as { v: string } | undefined; const g = Number(r?.v); return Number.isFinite(g) && g < 0 ? g : null; } catch { return null; }
+}
+export const supportGroup = (env: NodeJS.ProcessEnv = process.env, db?: DatabaseSync): number | null => {
+  const sg = db ? savedGroup(db) : null; if (sg) return sg;
   const g = Number((env.SUPPORT_TG_CHAT_ID ?? '').trim());
   return Number.isFinite(g) && g < 0 && (env.SUPPORT_TG_TOPICS ?? '').trim() !== '0' ? g : null;
 };
@@ -241,17 +248,43 @@ export async function adminReply(db: DatabaseSync, d: SupportDeps, playerId: num
 }
 
 // ---------- AI yordamchi (umumiy savollar) ----------
-const HELP_SYSTEM = 'You are the in-app help assistant of Sellzen, an online platform for learning English, Russian, Turkish, German and Korean (lessons, vocabulary, IELTS/CEFR/SAT practice, speaking with an AI coach, duels, daily streaks). '
-  + 'Answer short (max 5 sentences), friendly, practical questions about using the platform and about studying languages. '
-  + 'Never invent prices, discounts, payment details, deadlines or features; if asked about payment, subscription status, refunds, account problems or anything you cannot know, say the admin can help and set needAdmin. '
-  + 'Reply ONLY with JSON: {"reply": string, "needAdmin": boolean}. Write the reply in the language the user writes in; if unclear, in {LANG}.';
+const HELP_SYSTEM = 'You are the friendly in-app assistant of Sellzen, an online platform for learning languages. Answer from the FACTS below; be concrete and short (max 6 sentences), use the right page names. '
+  + 'Only set needAdmin=true for things you truly cannot do: checking a specific payment or subscription, refunds, account/login problems, bugs, complaints. For everything about how Sellzen works, what is included, how to start, how to study — ANSWER yourself, do not send to the admin. '
+  + 'Never invent facts, prices or features that are not in FACTS. If a detail is missing, say so briefly and offer the admin. Reply ONLY with JSON: {"reply": string, "needAdmin": boolean}. Write the reply in the language the user writes in; if unclear, in {LANG}.\n\n'
+  + `FACTS
+- Languages taught: English (General English A1–C2, grammar, IELTS, CEFR, Digital SAT), plus Korean, German, Turkish and Russian (levels A1–B2, with audio; explanations appear in the site's interface language). Interface languages: Uzbek, Russian, English, Kazakh, Kyrgyz, Tajik.
+- Study: Menu "Ingliz tili" (English): General English map, IELTS, CEFR, SAT, Grammar, Games. Foreign languages: pages "Tillar" (home page language cards). Each lesson has explanations, exercises, listening and speaking; passing lessons gives XP, daily streak, leagues, duels, boss fights, certificates.
+- Sellzen AI tutor (page "Sellzen" / coach): voice conversation practice and AI feedback on Writing and Speaking; limited minutes per plan.
+- Exam section: mock IELTS (full exam with 4 sections), mock CEFR, mock SAT, results history; AI grades Writing/Speaking (monthly quota by plan).
+- Placement/level test: "Daraja testi" finds the user's level; a personal study plan is made after sign-up.
+- Plans (prices are set by the owner; use the live prices given below only): Free — 1 lesson per day, mock tests, weekly 1+1 AI feedback, 5 min/week voice tutor. Starter — unlimited General English + all foreign languages, tutor 30 min/month. Premium — Starter + IELTS, CEFR, SAT unlimited, AI feedback 20+20/month, tutor 80 min/month. VIP — Premium + tutor 15 min/day, AI feedback 60+60/month. Day pass / Week pass — short access to Starter sections (promo, may be off). Page: "Tariflar" (Pricing).
+- Unlocking languages without a plan: by inviting friends or paying for a single language (see Pricing page). Invite friends: Profile → Invite; partners program page "Hamkorlik".
+- Payment: card-to-card transfer (Hamyon) — user pays, marks "I paid" and sends the receipt, the admin confirms; promo codes can be entered on the Pricing page. Confirmation by the admin may take some time — then suggest the Admin tab.
+- Install as an app: page "Ilova" (PWA, add to home screen). Progress syncs to the account (login with Telegram or phone/email).
+- Telegram bot: @Sellzenbot (reminders, Mini App). Channel @Sellzen_AI.
+- Admin tab in this chat sends a message to a human admin (text, photo, file); answers appear there.`
 
-export async function askAssistant(cfg: AiConfig, question: string, history: { role: 'user' | 'ai'; text: string }[], lang: string): Promise<{ reply: string; needAdmin: boolean }> {
+export async function askAssistant(cfg: AiConfig, question: string, history: { role: 'user' | 'ai'; text: string }[], lang: string, live = ''): Promise<{ reply: string; needAdmin: boolean }> {
   const q = question.trim().slice(0, 500);
   if (!q) throw new ApiError(400, 'Savol bo‘sh');
   const hist = history.slice(-6).map((h) => `${h.role === 'ai' ? 'Assistant' : 'User'}: ${h.text.slice(0, 400)}`).join('\n');
-  const raw = await complete(cfg, HELP_SYSTEM.replace('{LANG}', nativeOf(lang)), `${hist ? hist + '\n' : ''}User: ${q}`, { maxTokens: 350, timeoutMs: 20_000 });
+  const raw = await complete(cfg, HELP_SYSTEM.replace('{LANG}', nativeOf(lang)) + (live ? `\nLIVE PRICES (so'm): ${live}` : ''), `${hist ? hist + '\n' : ''}User: ${q}`, { maxTokens: 450, timeoutMs: 20_000 });
   const m = raw.match(/\{[\s\S]*\}/);
   try { const j = JSON.parse(m ? m[0] : raw) as { reply?: unknown; needAdmin?: unknown }; const reply = String(j.reply ?? '').trim().slice(0, 1200); if (reply) return { reply, needAdmin: j.needAdmin === true }; } catch { /* matn sifatida qaytaramiz */ }
   return { reply: raw.trim().slice(0, 1200), needAdmin: false };
+}
+
+/** Guruhda admin «/support» yozadi → shu guruh yordam xabarlari uchun ulanadi (env o'zgartirish shart emas). */
+export async function handleGroupSetup(db: DatabaseSync, d: SupportDeps, m: AdminTgMsg & { from?: { id: number }; chat: { id: number; type?: string }; text?: string }, isAdmin: boolean): Promise<boolean> {
+  const cmd = (m.text ?? '').trim().split(/[@\s]/)[0];
+  if (cmd !== '/support' || !m.chat.type || m.chat.type === 'private') return false;
+  if (!isAdmin) return true;
+  const say = (text: string) => d.api('sendMessage', { chat_id: m.chat.id, text, reply_to_message_id: m.message_id }).catch(() => undefined);
+  if (m.chat.type !== 'supergroup') { await say('⚠️ This must be a supergroup with Topics enabled (Group settings → Topics).'); return true; }
+  let ok = false;
+  try { const c = await d.api('getChat', { chat_id: m.chat.id }) as { is_forum?: boolean }; ok = c?.is_forum === true; } catch { ok = false; }
+  if (!ok) { await say('⚠️ Turn on Topics in the group settings first, then send /support again.'); return true; }
+  db.prepare("INSERT INTO support_cfg (k, v) VALUES ('group', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(String(m.chat.id));
+  await say('✅ Connected. Every student who writes to the admin now gets their own topic here. Reply inside a topic; send /done to close a chat.');
+  return true;
 }
