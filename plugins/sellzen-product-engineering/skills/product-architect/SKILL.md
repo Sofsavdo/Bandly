@@ -19,7 +19,7 @@ Read `../../CONTEXT.md` (relative to this file) before anything else, and `../..
 2. Plans and what they unlock: `src/config.ts` (`SALE_PLANS`, `TRACK_NAME`, `planForTrack`), `server/entitle.ts` (`planOf`, `assessLimit`), `server/freeQuota.ts` (free lessons/day, weekly free AI).
 3. Navigation/IA: `src/components/Header.tsx`, `TabBar`, `sectionOf` usage in `App.tsx`.
 4. Home and onboarding: `src/pages/Home.tsx`, `src/pages/Start.tsx`, `src/pages/Placement.tsx`, `src/lib/onboarding.ts`, `src/lib/dailyPlan.ts`.
-5. Owner intent and open decisions: `docs/audit/master-spec-v2/PRODUCT_ARCHITECTURE.md`, `MASTER_PRODUCT_SPEC.md`, `ROADMAP_RECONCILIATION.md`, `docs/audit/phase-0.2/OWNER_DECISION_REGISTER.md`.
+5. Owner intent and open decisions: `docs/audit/master-spec-v2/PRODUCT_ARCHITECTURE.md`, `MASTER_PRODUCT_SPEC.md`, `docs/STATUS.md`, `docs/audit/phase-0.2/OWNER_DECISION_REGISTER.md`.
 6. Reality check: `CONTEXT.md` §3 status table, then confirm the specific rows you depend on in code (`grep -rn` the feature) — a page existing is not proof it works.
 7. Usage evidence when available: `/api/admin/analytics` output supplied by the owner, Railway logs (via devops-cost-optimizer). Never invent usage numbers.
 

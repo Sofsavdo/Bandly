@@ -16,7 +16,7 @@ Everything between "user wants to pay" and "user has exactly the rights they pai
 3. Entitlements: `server/entitle.ts` (`planOf`, `assessLimit`, `useAssessment`/`refundAssessment`), `entitlements()` in payments.ts, `/api/me` response, client `src/lib/entitlement.ts` + `src/components/Gate.tsx`.
 4. Free tier and limits: `server/freeQuota.ts` (`FREE_LESSONS_PER_DAY`, `FREE_FIRST_DAY_LESSONS`, `FREE_WRITING_PER_WEEK`, `FREE_SPEAKING_PER_WEEK`, `wallStats`), `src/lib/freeRules.ts`; voice minutes `server/callMinutes.ts` (`COACH_CALL_MONTH_MINUTES`), Live allowance `server/live.ts`.
 5. Costs: `ai_cost_events` + `aiCostSummary` (`/api/admin/ai-costs`), price env vars (`PRICE_LIVE_PER_MIN`, `PRICE_STT_PER_HOUR`, `PRICE_ELEVENLABS_*`), revenue in `server/analytics.ts`.
-6. Specs/decisions: `docs/audit/master-spec-v2/MONETIZATION_SPEC.md`, `PRICING_TEST_30D_REVIEW.md`, `AI_CREDIT_TOPUP_SPEC.md`; OD-07 (refunds), OD-08 (tracks/free tier), OD-09/OD-18 (AI budget & speaking allowance), OD-12 (tax), OD-13 (trials/promos/annual).
+6. Specs/decisions: `docs/audit/master-spec-v2/MONETIZATION_SPEC.md`, `docs/STATUS.md` (current tariffs), `AI_CREDIT_TOPUP_SPEC.md`; OD-07 (refunds), OD-08 (tracks/free tier), OD-09/OD-18 (AI budget & speaking allowance), OD-12 (tax), OD-13 (trials/promos/annual).
 
 ## Technical standards
 - **One pricing source.** Never hard-code a price or limit in a page or endpoint; read `SALE_PLANS`/`priceFor`. UI shows server-provided prices (`/api/pay/config`).

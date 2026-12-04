@@ -54,18 +54,19 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 - So'z rasmlari emoji emas: `public/pics/ko/<nom>.svg` (82 ta, yagona uslub: yumshoq rangli doira + tekis vektor). Manba kodi `scripts/lang/pics/*.ts` (`npx tsx scripts/lang/pics/gen.ts` qayta yaratadi; `shot.ts` ko'rik varag'ini PNG qiladi, `appshot.ts` haqiqiy ilovada tekshiradi). So'z→rasm xaritasi `src/content/course/ko/pics.ts`; `content.test.ts` har bir so'zning noyob, mavjud va kichik SVG'i borligini tekshiradi.
 - Rasmlarni qo'lda chizilgan vektor qilish sababi: rasm generatsiyasi kredit talab qiladi, tashqi rasm banklariga tarmoq yopiq. Kelajakda professional illyustratsiya yoki fotolarga almashtirish uchun faqat `public/pics/ko/` fayllari va `PICS` xaritasini almashtirish yetarli.
 
-## Tillar yo'l xaritasi (qaror: 2026-12-02)
-- **Hozir:** koreys (A1–A2, Beta). **Boshlandi:** nemis tili (ish va Ausbildung yo'nalishi, A1 dan B1 gacha). Nemis tugagach platformada 3 til bo'ladi (ingliz, koreys, nemis).
-- **Rus tili boshlandi (2026-12-02, egasi qarori):** pozitsiya — «erkin gapirish va tushunish» (migrant/ishga ketish deb ko'rsatilmaydi), reja: `docs/RUSSIAN_PLAN.md`. A1 va A2 (alifbo + 20 unit, 65 dars) tayyor, hub'da ochiq (Beta).
-- **Turk, arab:** ilovada «Tez kunda» kartochkalari bor; «Xabar bering» bosishlari anonim hisoblanadi (`lang_waitlist_ru/tr/ar`, Admin → O'sish). Talab shu bilan o'lchanadi.
-- **Qoida:** keyingi til foydalanuvchilar soni **10–15 mingga** yetganda qo'shiladi (2026-12 da ≈1 200). Tilni tanlash — shu paytdagi kutish ro'yxati va migratsiya oqimiga qarab. Bozor tahlili (2026-12-02): nemis — eng qimmat o'quvchi (hamshira/Ausbildung B1–B2), rus — eng katta oqim (migrant imtihoni; davlatning bepul `Test.xorijda.uz` platformasi raqobatchi), turk — kichikroq (asosan sertifikat), arab — ma'lumot kam, texnik murakkab (o'ngdan chapga, lahja).
+## Tillar yo'l xaritasi (holat: 2026-12-04)
+- **Hozir:** koreys, nemis, turk, rus — hammasi A1 dan B2 gacha, ovozli, «Beta» yo'q. Darajalar: `CefrLevel = 'A1' | 'A2' | 'B1' | 'B2'` (`src/lang/types.ts`); B1/B2 to'lov qoidasi A2 bilan bir xil.
+- **Rus tili pozitsiyasi (egasi qarori):** «erkin gapirish va tushunish» — migrant/ishga ketish deb ko'rsatilmaydi (e2e tekshiradi).
+- **Nemis:** ish va Ausbildung yo'nalishi; Goethe uslubidagi mashq testi (`#/til/de/mock`, Hören 15 + Lesen 15, 30 darsdan keyin, har modul 60%). Sertifikat bermaydi — foydalanuvchiga halol aytiladi.
+- **Koreys:** EPS-TOPIK mashq testi (15+15, 20 darsdan keyin) va to'liq test (20+20 = 40 savol, 50 daqiqalik taymer — rasmiy UBT formati, 40 darsdan keyin).
+- **Keyingi:** C1/C2 (egasi qarori bilan keyinroq); Goethe Schreiben/Sprechen modullari; arab tili — talab «Xabar bering» bosishlari bilan o'lchanadi (`lang_waitlist_ar`).
+- **Qoida:** yangi til foydalanuvchilar soni 10–15 mingga yetganda qo'shiladi.
 
 ## Navbatdagi ishlar
-- Gapirish (1-bosqich TAYYOR): `speak` mashqi — eshiting, takrorlang; server koreyscha taniydi (`x-expect: ko`), `speakCheck.ts` bo'g'in va jamo darajasida solishtiradi, aniq maslahat beradi (nafasli/tarang undosh, lab shakli, patchim). Bu "tanish mosligi": tizim sizni tushundimi — akustik baho emas. Keyingi bosqich: Gemini audio baholash (talaffuzni eshitib), nemis uchun `x-expect: de`.
-- Yozish: gap → qisqa matn, AI fikr + qayta yozish (kod: Writing xizmatini tilga moslash).
-- Daraja testi: TAYYOR (`#/til/ko/placement`, modullar qo'shilganda avtomatik kengayadi).
-- A1 kontenti (TAYYOR, Beta): Hangul (8 dars) + 8 unit × 3 dars: tanishuv, raqamlar/vaqt, oila, narsa-joy, ovqat-xarid, kundalik fe'llar (o'tgan/kelasi zamon), transport/yo'l, ish joyi (EPS yo'nalishli).
-- Navbatdagi: unit nazorat testlari + tayyorlik balli (A1 "tayyor"mi?), nemis tili, A2.
+- Gapirish: bo'g'in/jamo darajasida solishtirish tayyor (`speakCheck.ts`, `x-expect: ko|de|ru|tr`); keyingi bosqich — akustik talaffuz bahosi.
+- Yozish: gap → qisqa matn, AI fikr + qayta yozish.
+- Ichki matnlarni rus/qozoq tiliga tarjima (hozir faqat o'zbekcha).
+- Umumiy ro'yxat: `docs/STATUS.md` → «Keyingi ishlar».
 
 ## O'qilishi (talaffuz) manbai
 - Kontentdagi `read` qo'lda yozilmaydi: `src/lang/pronounce.ts` (G2P) yozilishdan hosil qiladi (bog'lanish, burunlashish, qattiqlashish, ㅎ, ㄹ qoidalari).
@@ -75,7 +76,7 @@ AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmay
 ## Tarif qarori (egasi, 2026-12-02)
 - **Xarajat:** til kurslari ish vaqtida deyarli bepul (statik kontent + tayyor audio; gapirish tekshiruvi soatiga ≈ $0,20, kuniga 40 daqiqa/foydalanuvchi, platforma bo'yicha 600 daqiqa). Bir martalik: audio yaratish kreditlari (koreys ≈ 4,9 ming, nemis ≈ 18,9 ming, rus ≈ 4,9 ming) va Scribe tekshiruvi.
 - **Qaror:** barcha tillarning **A1 darajasi to'liq bepul**; **A2 dan boshlab oylik pullik** (alohida «Tillar» tarifi; All Access va Premium ichiga kiradi). Narx hali belgilanmagan (taklif: 79 000 so'm/oy, Admin → Narxlar orqali o'zgaradi).
-- **Beta davri (B1 chiqquncha):** hammasi bepul. Beta davrida o'tilgan darslar abadiy ochiq qoladi (ingliz tilidagi «ochilgan dars abadiy ochiq» qoidasi bilan bir xil).
+- **Beta davri (tugagan, tarix):** B1 chiqquncha hammasi bepul edi. Beta davrida o'tilgan darslar abadiy ochiq qoladi (ingliz tilidagi «ochilgan dars abadiy ochiq» qoidasi bilan bir xil).
 - **Amalga oshirildi (2026-12-02):** yangi `lang` obuna turi.
   - Server: `server/pricing.ts` (`tracksOf('lang')`, narx `PLAN_PRICE_LANG`, standart 79 000 so'm/oy; 3 oy −10%, 12 oy = 10 oy), `server/entitle.ts` `hasLangAccess` (= `lang` YOKI `exam`+`grammar`, ya'ni All Access/Premium), `server/settings.ts` (`LANG_PAYWALL`, `PLAN_PRICE_LANG`), `/api/pay/config` → `limits.lang.paywall`, admin «Obuna berish» ro'yxatida «Tillar».
   - Mijoz: `src/lang/access.ts` (`isPaidModule`: `level !== 'A1'` yoki `optional`; `isLangLocked`: o'tilgan darslar qulflanmaydi), `src/pages/Course.tsx` (Pro belgisi, xaritadagi taklif kartasi, paywall ekrani, nazorat qulfi), `Pricing` va landing narxlar kartalari, `Profile` obuna qatori, `PaySheet`, hodisalar `lang_paywall_view` / `lang_paywall_click`.

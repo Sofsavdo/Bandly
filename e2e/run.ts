@@ -523,6 +523,7 @@ try {
     c = await uaPage(UA.android, { seed: mkSeed(21) });
     await c.p.goto(`${base}/#/til/ko`); await c.p.locator('.lang-ready .mock-row .btn').click(); await c.p.waitForURL(/#\/til\/ko\/mock$/);
     await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    assert.equal(await c.p.getByRole('timer').count(), 0, 'qisqa testda taymer yo‘q');
     let guard = 0, picks = 0;
     while (guard++ < 120 && !(await c.p.locator('.lang-done').count())) {
       const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); picks++; await c.p.waitForTimeout(40); continue; }
@@ -536,7 +537,7 @@ try {
     await c.ctx.close();
   });
 
-  await step('KO-6. Koreys kursi: ma’lumotnoma (grammatika + lug‘at, qidiruv, audio) va to‘liq mashq testi (25 + 25 savol)', async () => {
+  await step('KO-6. Koreys kursi: ma’lumotnoma (grammatika + lug‘at, qidiruv, audio) va to‘liq mashq testi (20 + 20 savol)', async () => {
     const ids = ['ko.h1', 'ko.h2', 'ko.h3', 'ko.h4', 'ko.h5', 'ko.h6', 'ko.h7', 'ko.h8']; for (let u = 1; u <= 12; u++) for (let k = 1; k <= 3; k++) ids.push(`ko.u${u}l${k}`);
     const done: Record<string, { n: number; best: number; at: number }> = {}; for (const id of ids) done[id] = { n: 1, best: 90, at: 1 };
     const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
@@ -556,6 +557,7 @@ try {
     // 3) to'liq test: 44 dars o'tilgan → ochiq; 40 savol (20 + 20); natija
     await c.p.goto(`${base}/#/til/ko`); await c.p.getByRole('button', { name: /^To‘liq mashq testi \(40 savol\)/ }).click(); await c.p.waitForURL(/#\/til\/ko\/mock-full$/);
     await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    assert.match(await c.p.getByRole('timer').innerText(), /Qolgan vaqt: (50:00|49:5\d)/, '50 daqiqalik taymer');
     let guard = 0, picks = 0;
     while (guard++ < 400 && !(await c.p.locator('.lang-done').count())) {
       const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); picks++; await c.p.waitForTimeout(30); continue; }
@@ -563,6 +565,7 @@ try {
     }
     assert.ok(picks >= 38, `40 savol javoblandi: ${picks}`);
     assert.match(await c.p.locator('.lang-done').innerText(), /Taxminiy ball: \d+\/200/);
+    assert.match(await c.p.locator('.lang-done').innerText(), /Sarflangan vaqt: \d+ daqiqa \(rasmiy limit 50 daqiqa\)/);
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { done: Record<string, unknown> } };
     assert.ok(saved.ko?.done['mock.eps.full'] !== undefined, 'to‘liq test natijasi saqlangan');
     await c.ctx.close();
@@ -1017,6 +1020,26 @@ try {
       // Do'stlar yetmasa — server rad etadi
       assert.equal((await api('/api/lang/unlock', { method: 'POST', token: tk, body: JSON.stringify({ lang: 'de', level: 'a1' }) })).status, 409);
     } finally { await setPaywall(0); }
+  });
+
+  await step('DE-G. Nemis: Goethe uslubidagi mashq testi — 30 darsdan keyin ochiladi, Hören 15 + Lesen 15, natija modul bo‘yicha %', async () => {
+    const ids = COURSES.de.modules.flatMap((m) => m.lessons).slice(0, 30).map((l) => l.id);
+    const done: Record<string, { n: number; best: number; at: number }> = {}; for (const id of ids) done[id] = { n: 1, best: 90, at: 1 };
+    const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ de: { srs: {}, done } }) } });
+    await c.p.goto(`${base}/#/til/de`); await c.p.getByRole('heading', { name: 'Goethe uslubidagi mashq testi' }).waitFor({ timeout: 10000 });
+    await c.p.getByRole('button', { name: /^Testni boshlash/ }).click(); await c.p.waitForURL(/#\/til\/de\/mock$/);
+    await c.p.getByRole('button', { name: /^Boshlash/ }).click();
+    let guard = 0, picks = 0;
+    while (guard++ < 300 && !(await c.p.locator('.lang-done').count())) {
+      const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); picks++; await c.p.waitForTimeout(30); continue; }
+      await c.p.waitForTimeout(60);
+    }
+    assert.ok(picks >= 28, `30 savol javoblandi: ${picks}`);
+    const txt = await c.p.locator('.lang-done').innerText();
+    assert.match(txt, /Hören: \d+%/); assert.match(txt, /Lesen: \d+%/); assert.match(txt, /60%/);
+    const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { de?: { done: Record<string, unknown> } };
+    assert.ok(saved.de?.done['mock.goethe'] !== undefined, 'Goethe test natijasi saqlangan');
+    await c.ctx.close();
   });
 
   await step('DE-1. Nemis kursi (ichki ko‘rik): tovushlar darsi → mashqlar (lotin yozuvi, ä ö ü ß tugmalari) → natija; audio 404 emas; keyingi dars ochiladi; hub’da ochiq', async () => {

@@ -1,5 +1,5 @@
 // Kontent chuqurligi pol (floor) tekshiruvi: tasodifan kontent yo'qolib ketmasin va yupqa joylar qaytmasin.
-// Raqamlar 2026-11-24 holatidan (docs/SELLZEN_MARKET_REVIEW_2026-11-24.md) — kontent faqat ko'payishi kerak; kamaytirish ongli qaror bo'lsin.
+// Raqamlar 2026-11-24 holatidan (2026-11 bozor sharhi; hozirgi holat: docs/STATUS.md) — kontent faqat ko'payishi kerak; kamaytirish ongli qaror bo'lsin.
 import assert from 'node:assert/strict';
 import { ALL_LESSONS, SAT_LESSONS, UNITS } from './lessons';
 import { SAT_MATH, SAT_RW } from './satPractice';

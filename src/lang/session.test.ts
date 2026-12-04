@@ -210,15 +210,32 @@ console.log('session.test (nazorat, tayyorlik): OK');
     assert.notEqual(JSON.stringify(it), JSON.stringify(mockItems(ko, some, sec, seeded(6))), 'har safar boshqacha');
     const texts = it.map((e) => (e.kind === 'pick' ? e.say : '')); assert.equal(new Set(texts).size, texts.length, 'savollar takrorlanmaydi');
   }
-  // to'liq test: 25 + 25, o'tilgan 40 darsdan, savollar takrorlanmaydi
+  // to'liq test: 20 + 20, o'tilgan 40 darsdan, savollar takrorlanmaydi
   const big = markDone(emptyProgress(), lessons.slice(0, MOCK_FULL_MIN_LESSONS).map((l) => l.id), 80, 1);
   assert.ok(mockFullOpen(ko, big));
   const full = mockItems(ko, big, 'listen', seeded(7), MOCK_FULL_N); assert.equal(full.length, 20);
-  assert.equal(new Set(full.map((e) => (e.kind === 'pick' ? e.say : ''))).size, 25);
+  assert.equal(new Set(full.map((e) => (e.kind === 'pick' ? e.say : ''))).size, 20);
   assert.ok(mockPool(ko, big).length >= 120, 'savollar banki yetarli');
   assert.equal(mockScore(80, 60), 140); assert.equal(mockScore(150, -5), 100, 'chegaralanadi');
 }
 console.log('session.test (EPS mashq testi): OK');
+
+// Nemis: Goethe uslubidagi mashq testi (Hören + Lesen, 15 + 15)
+import { GOETHE_MIN_LESSONS, GOETHE_PASS_PCT, goetheOpen } from './session';
+{
+  const de = COURSES.de;
+  const dl = lessonsOf(de);
+  assert.ok(!goetheOpen(de, emptyProgress()), 'bo‘sh progressda yopiq');
+  assert.equal(GOETHE_PASS_PCT, 60, 'Goethe: har modul 60%');
+  const p = markDone(emptyProgress(), dl.slice(0, GOETHE_MIN_LESSONS).map((l) => l.id), 80, 1);
+  assert.ok(goetheOpen(de, p));
+  for (const sec of ['listen', 'read'] as const) {
+    const it = mockItems(de, p, sec, seeded(3));
+    assert.equal(it.length, 15, `de ${sec}: 15 savol`);
+    const texts = it.map((e) => (e.kind === 'pick' ? e.say : e.kind)); assert.equal(new Set(texts).size, texts.length, 'takrorlanmaydi');
+  }
+}
+console.log('session.test (Goethe mashq testi): OK');
 
 // Matnni tushunish (passage)
 {

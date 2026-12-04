@@ -15,5 +15,6 @@ Docker: `docker build -t sellzen . && docker run -p 3101:3101 -v sellzen-data:/d
 ## Muhim cheklovlar
 
 - SQLite bitta nusxada (bitta instance) ishlaydi; bir nechta nusxaga ko'paytirish uchun Postgres'ga o'tish kerak.
-- Hisoblar parolsiz (laqab + qurilmadagi token). To'lov hali yo'q (obuna demo).
-- Zaxira: `DB_PATH` faylini muntazam nusxalang.
+- Kirish: Telegram, Google yoki telefon raqam + parol. To'lov: Hamyon (`HAMYON_*`), README «To'lov» bo'limi.
+- Batafsil deploy tartibi va tekshiruv: `docs/runbooks/railway-deploys.md`.
+- Zaxira: kunlik avtomatik (`server/autoBackup.ts`), tiklash — `docs/runbooks/backup-restore.md`.

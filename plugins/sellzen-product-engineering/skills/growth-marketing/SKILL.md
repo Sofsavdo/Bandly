@@ -5,7 +5,7 @@ description: Sellzen growth, virality and retention. Use for product-led growth 
 
 # growth-marketing — Sellzen
 
-Read `../../CONTEXT.md` first (§2 Growth/Analytics rows, §3 statuses) and `docs/SELLZEN_ANALYSIS_2026-11.md` (competitors and growth plan).
+Read `../../CONTEXT.md` first (§2 Growth/Analytics rows, §3 statuses) and `docs/AUDIT_2026-12-03.md` (competitors, growth plan) and `docs/STATUS.md`.
 
 ## Scope
 Design and implement growth mechanics that move **paid conversion and retention**, not vanity metrics.
