@@ -265,7 +265,7 @@ export async function adminReply(db: DatabaseSync, d: SupportDeps, playerId: num
 // ---------- AI yordamchi (umumiy savollar) ----------
 const HELP_SYSTEM = 'You are the friendly in-app assistant of Sellzen, an online platform for learning languages. Answer from the FACTS below; be concrete and short (max 6 sentences), use the right page names. '
   + 'Only set needAdmin=true for things you truly cannot do: checking a specific payment or subscription, refunds, account/login problems, bugs, complaints. For everything about how Sellzen works, what is included, how to start, how to study — ANSWER yourself, do not send to the admin. '
-  + 'Never invent facts, prices or features that are not in FACTS. If a detail is missing, say so briefly and offer the admin. Reply ONLY with JSON: {"reply": string, "needAdmin": boolean}. Write the reply in the language the user writes in; if unclear, in {LANG}.\n\n'
+  + 'Never invent facts, prices or features that are not in FACTS. If a detail is missing, say so briefly and offer the admin. Reply with plain text only (no JSON, no markdown headings, no code blocks). If — and only if — a human admin is needed, end the reply with the exact marker [[ADMIN]]. Write the reply in the language the user writes in; if unclear, in {LANG}.\n\n'
   + `FACTS
 - Languages taught: English (General English A1–C2, grammar, IELTS, CEFR, Digital SAT), plus Korean, German, Turkish and Russian (levels A1–B2, with audio; explanations appear in the site's interface language). Interface languages: Uzbek, Russian, English, Kazakh, Kyrgyz, Tajik.
 - Study: Menu "Ingliz tili" (English): General English map, IELTS, CEFR, SAT, Grammar, Games. Foreign languages: pages "Tillar" (home page language cards). Each lesson has explanations, exercises, listening and speaking; passing lessons gives XP, daily streak, leagues, duels, boss fights, certificates.
@@ -284,9 +284,7 @@ export async function askAssistant(cfg: AiConfig, question: string, history: { r
   if (!q) throw new ApiError(400, 'Savol bo‘sh');
   const hist = history.slice(-6).map((h) => `${h.role === 'ai' ? 'Assistant' : 'User'}: ${h.text.slice(0, 400)}`).join('\n');
   const raw = await complete(cfg, HELP_SYSTEM.replace('{LANG}', nativeOf(lang)) + (live ? `\nLIVE PRICES (so'm): ${live}` : ''), `${hist ? hist + '\n' : ''}User: ${q}`, { maxTokens: 450, timeoutMs: 20_000 });
-  const m = raw.match(/\{[\s\S]*\}/);
-  try { const j = JSON.parse(m ? m[0] : raw) as { reply?: unknown; needAdmin?: unknown }; const reply = String(j.reply ?? '').trim().slice(0, 1200); if (reply) return { reply, needAdmin: j.needAdmin === true }; } catch { /* matn sifatida qaytaramiz */ }
-  return { reply: raw.trim().slice(0, 1200), needAdmin: false };
+  return parseAnswer(raw);
 }
 
 /** Guruhda admin «/support» yozadi → shu guruh yordam xabarlari uchun ulanadi (env o'zgartirish shart emas). */
@@ -302,4 +300,16 @@ export async function handleGroupSetup(db: DatabaseSync, d: SupportDeps, m: Admi
   db.prepare("INSERT INTO support_cfg (k, v) VALUES ('group', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(String(m.chat.id));
   await say('✅ Connected. Every student who writes to the admin now gets their own topic here. Reply inside a topic; send /done to close a chat.');
   return true;
+}
+
+/** Model javobini tozalaydi: [[ADMIN]] belgisi, kod bloklari va tasodifan kelgan JSON o'ramini olib tashlaydi. */
+export function parseAnswer(raw: string): { reply: string; needAdmin: boolean } {
+  let t = raw.trim().replace(/^```[a-z]*\s*/i, '').replace(/\s*```$/, '').trim();
+  let need = /\[\[ADMIN\]\]/i.test(t);
+  if (/^\{[\s\S]*\}$/.test(t)) {
+    try { const j = JSON.parse(t) as { reply?: unknown; needAdmin?: unknown }; if (typeof j.reply === 'string') { t = j.reply; need ||= j.needAdmin === true; } }
+    catch { const m = t.match(/"reply"\s*:\s*"([\s\S]*?)"\s*,\s*"needAdmin"\s*:\s*(true|false)/); if (m) { t = m[1]!.replace(/\\n/g, '\n').replace(/\\"/g, '"'); need ||= m[2] === 'true'; } }
+  }
+  t = t.replace(/\[\[ADMIN\]\]/gi, '').trim().slice(0, 1200);
+  return { reply: t || '…', needAdmin: need };
 }
