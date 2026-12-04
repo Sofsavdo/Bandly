@@ -43,4 +43,22 @@ assert.equal(trServer(db, undefined, 'Topilmadi'), 'Topilmadi');
 // Lug'at versiyasi o'zgarishda yangilanadi
 const v1 = dictFor(db, 'ru').v; setTranslation(db, 'ru', 'Mashq qiling', 'Занимайтесь', 'human'); assert.notEqual(dictFor(db, 'ru').v, v1);
 assert.ok(calls >= 3);
+
+// Til kurslari: alohida katalog va lug'at; umumiy lug'atga tushmaydi; AI navbati (pool: course) faqat kurs matnlari
+{
+  const { __setCourseCatalog, courseDictFor, courseCoverage } = await import('./i18n');
+  __setCourseCatalog({ de: ['Salomlashish', 'ertalab', 'Darslar'], ko: ['ertalab', 'Rahmat'] });
+  const before = Object.keys(dictFor(db, 'ru').dict).length;
+  const CR: Record<string, string> = { Salomlashish: 'Приветствие', ertalab: 'утром', Rahmat: 'Спасибо' };
+  const r2 = await translateMissing(db, cfg, 'ru', { pool: 'course', call: { fetchImpl: fakeAi((s) => CR[s]!) as never } });
+  assert.deepEqual(r2, { added: 2, remaining: 0, rejected: 0 }, '«Darslar» va «Rahmat» umumiy lug\'atda bor — qayta tarjima qilinmaydi');
+  assert.equal(Object.keys(dictFor(db, 'ru').dict).length, before, 'kurs matnlari umumiy lug\'atni kattalashtirmaydi');
+  const d = courseDictFor(db, 'ru', 'de')!;
+  assert.deepEqual(d.dict, { Salomlashish: 'Приветствие', ertalab: 'утром', Darslar: dictFor(db, 'ru').dict.Darslar });
+  assert.equal(courseDictFor(db, 'ru', 'xx'), null);
+  setTranslation(db, 'ru', 'ertalab', 'по утрам', 'human');
+  assert.equal(courseDictFor(db, 'ru', 'de')!.dict.ertalab, 'по утрам', 'qo\'lda tuzatilgani ustun, kesh yangilanadi');
+  assert.notEqual(courseDictFor(db, 'ru', 'de')!.v, d.v);
+  assert.deepEqual(courseCoverage(db).ru, { done: 4, total: 4 });
+}
 console.log('i18n server: OK');
