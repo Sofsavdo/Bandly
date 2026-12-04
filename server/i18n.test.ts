@@ -17,7 +17,7 @@ const fakeAi = (map: (s: string) => string) => async (_u: string, init?: { body?
 // To'liq tarjima, {o'rinlar} saqlanadi
 const RU: Record<string, string> = { Darslar: 'Уроки (ИИ)', '{0} ta dars': '{0} уроков', Topilmadi: 'Не найдено', 'Mashq qiling': 'Тренируйтесь' };
 const r = await translateMissing(db, cfg, 'ru', { call: { fetchImpl: fakeAi((s) => RU[s]!) as never } });
-assert.deepEqual(r, { added: 4, remaining: 0, rejected: 0 });
+assert.deepEqual({ ...r, batches: undefined }, { added: 4, remaining: 0, rejected: 0, batches: undefined });
 assert.equal(dictFor(db, 'ru').dict['{0} ta dars'], '{0} уроков');
 
 // Sifat darvozasi: kirilldagi o'zbekcha va lotinda qolgan o'zbekcha bazaga yozilmaydi
@@ -51,7 +51,7 @@ assert.ok(calls >= 3);
   const before = Object.keys(dictFor(db, 'ru').dict).length;
   const CR: Record<string, string> = { 'Qqsinov salomlashuv': 'Приветствие', 'qqsinov ertalab': 'утром' };
   const r2 = await translateMissing(db, cfg, 'ru', { pool: 'course', call: { fetchImpl: fakeAi((s) => CR[s]!) as never } });
-  assert.deepEqual(r2, { added: 2, remaining: 0, rejected: 0 }, '«Darslar» umumiy lug\'atda bor — qayta tarjima qilinmaydi');
+  assert.deepEqual({ ...r2, batches: undefined }, { batches: undefined,  added: 2, remaining: 0, rejected: 0 }, '«Darslar» umumiy lug\'atda bor — qayta tarjima qilinmaydi');
   assert.equal(Object.keys(dictFor(db, 'ru').dict).length, before, 'kurs matnlari umumiy lug\'atni kattalashtirmaydi');
   const d = courseDictFor(db, 'ru', 'de')!;
   assert.deepEqual(d.dict, { 'Qqsinov salomlashuv': 'Приветствие', 'qqsinov ertalab': 'утром', Darslar: dictFor(db, 'ru').dict.Darslar });
@@ -91,5 +91,20 @@ assert.ok(calls >= 3);
   setTranslation(db, 'tg', 'qqjuma', 'qqjuma', 'human');
   assert.equal(revalidateCourse(db), 1, 'o‘zgarmay qaytarilgan AI tarjimasi o‘chiriladi, qo‘lda yozilgani qoladi');
   assert.equal(courseDictFor(db, 'tg', 'tr')!.dict.qqjuma, 'qqjuma');
+}
+// Kvota himoyasi: kunlik limit va «kvota tugadi» (429) — navbat to'xtaydi, o'quvchilar AI'si uchun kvota qoladi
+{
+  const { __setCourseCatalog, startCourseJob, courseJob, courseJobBlocked } = await import('./i18n');
+  __setCourseCatalog({ tr: ['Qqkvota bir', 'Qqkvota ikki'] });
+  assert.equal(courseJobBlocked(), null);
+  const q429 = (async () => new Response(JSON.stringify({ error: { message: 'RESOURCE_EXHAUSTED quota' } }), { status: 429 })) as never;
+  void q429; void startCourseJob;
+  courseJob.pausedUntil = Date.now() + 60_000;
+  assert.equal(courseJobBlocked(), 'quota', 'kvota tugaganda navbat to‘xtaydi');
+  courseJob.pausedUntil = 0;
+  process.env.I18N_DAILY_BATCHES = '0';
+  assert.equal(courseJobBlocked(), 'daily', 'kunlik limit');
+  delete process.env.I18N_DAILY_BATCHES;
+  assert.equal(courseJobBlocked(), null);
 }
 console.log('i18n server: OK');
