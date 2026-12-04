@@ -10,6 +10,7 @@ import { isUnlocked, loadProgress, type ProgressMap } from '../lib/lessons';
 import { CEFR, type Cefr } from '../lib/levels';
 import { useProfile } from '../lib/store';
 import { L } from '../i18n';
+import { T, useGeDict } from '../lang/courseDict';
 
 /**
  * CEFR kursi (Multilevel): darajalar bo'yicha General English darslari, lekin "Imtihon" bo'limi ichida —
@@ -21,6 +22,7 @@ const lessonsAt = (lv: Cefr) => unitsAt(lv).flatMap((u) => u.lessons);
 const passedCount = (lv: Cefr, progress: ProgressMap) => lessonsAt(lv).filter((l) => progress[l.id]?.passedAt).length;
 
 export default function CefrCourse() {
+  useGeDict();
   const p = useProfile();
   const progress = loadProgress();
   const ctx = { units: UNITS, level: p.level };
@@ -49,8 +51,8 @@ export default function CefrCourse() {
         const done = u.lessons.filter((l) => progress[l.id]?.passedAt).length;
         return (
           <details key={u.id} className="cefr-unit" open={next?.unit.id === u.id}>
-            <summary className="unit-head"><span className={`lvl-tag ${u.level}`}>{u.level}</span><h3>{u.titleUz}</h3><span className="muted" style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 600 }}>{done}/{u.lessons.length}</span></summary>
-            <p className="muted" style={{ margin: '0 0 10px' }}>{u.situationUz}</p>
+            <summary className="unit-head"><span className={`lvl-tag ${u.level}`}>{u.level}</span><h3>{T(u.titleUz)}</h3><span className="muted" style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 600 }}>{done}/{u.lessons.length}</span></summary>
+            <p className="muted" style={{ margin: '0 0 10px' }}>{T(u.situationUz)}</p>
             <div className="lcards">
               {u.lessons.map((l, i) => {
                 const ok = isUnlocked(u, i, progress, ctx);
@@ -58,8 +60,8 @@ export default function CefrCourse() {
                 const best = pr ? Math.round(pr.best * 100) : 0;
                 const body = (
                   <>
-                    <h3>{i + 1}. {l.titleUz}</h3>
-                    <p>{l.objectiveUz}</p>
+                    <h3>{i + 1}. {T(l.titleUz)}</h3>
+                    <p>{T(l.objectiveUz)}</p>
                     <PRing value={best} max={100} size={50} stroke={5} dark color="var(--peach)" label={L('Eng yaxshi natija {0}%', [best])}><b style={{ fontSize: 12 }}>{pr?.passedAt ? <CheckCircle2 size={16} color="var(--on-inv)" /> : `${best}%`}</b></PRing>
                     <div className="lfoot"><span className="lstart">{pr?.passedAt ? L('Takrorlash') : ok ? L('Boshlash') : <><Lock size={13} />  {L('Yopiq')}</>}</span><span className="muted" style={{ fontSize: 12.5 }}>{l.minutes}  {L('daq')}</span></div>
                   </>
@@ -86,6 +88,7 @@ export default function CefrCourse() {
 
 /** Imtihon sahifasidagi (CEFR tabi) qisqa karta: kurs holati va keyingi dars. */
 export function CefrCourseCard() {
+  useGeDict();
   const p = useProfile();
   const progress = loadProgress();
   const lv: Cefr = p.level ?? 'B1';

@@ -8,11 +8,13 @@ import { loadProgress } from '../lib/lessons';
 import { freeLeft } from '../lib/freeQuota';
 import { openExamTab } from '../lib/examTab';
 import { L } from '../i18n';
+import { T, useGeDict } from '../lang/courseDict';
 
 /** SAT kursi: Digital SAT darslik. Reading & Writing va Math — ikki yo'l; har dars qoida, misollar, mashq va SAT uslubidagi tekshiruv bilan tugaydi. */
 const SECTION_UZ: Record<SatSection, string> = { rw: 'Reading & Writing', math: 'Math' };
 
 export default function SatCourse() {
+  useGeDict();
   const progress = loadProgress();
   const all = SAT_TRACKS.flatMap((t) => t.units.flatMap((u) => u.lessons));
   const passed = all.filter((l) => progress[l.id]?.passedAt).length;
@@ -22,8 +24,8 @@ export default function SatCourse() {
     const done = u.lessons.filter((l) => progress[l.id]?.passedAt).length;
     return (
       <section key={u.id}>
-        <div className="unit-head"><h3>{u.titleUz}</h3><span className="muted" style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 600 }}>{done}/{u.lessons.length}</span></div>
-        <p className="muted" style={{ margin: '0 0 10px' }}>{u.situationUz}</p>
+        <div className="unit-head"><h3>{T(u.titleUz)}</h3><span className="muted" style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 600 }}>{done}/{u.lessons.length}</span></div>
+        <p className="muted" style={{ margin: '0 0 10px' }}>{T(u.situationUz)}</p>
         <div className="lcards">
           {u.lessons.map((l, i) => {
             const open = satUnlocked(u, i, progress);
@@ -31,8 +33,8 @@ export default function SatCourse() {
             const best = pr ? Math.round(pr.best * 100) : 0;
             const body = (
               <>
-                <h3>{i + 1}. {l.titleUz}</h3>
-                <p>{l.objectiveUz}</p>
+                <h3>{i + 1}. {T(l.titleUz)}</h3>
+                <p>{T(l.objectiveUz)}</p>
                 <PRing value={best} max={100} size={50} stroke={5} dark color="var(--peach)" label={L('Eng yaxshi natija {0}%', [best])}><b style={{ fontSize: 12 }}>{pr?.passedAt ? <CheckCircle2 size={16} color="var(--on-inv)" /> : `${best}%`}</b></PRing>
                 <div className="lfoot"><span className="lstart">{pr?.passedAt ? L('Takrorlash') : open ? L('Boshlash') : <><Lock size={13} />  {L('Yopiq')}</>}</span><span className="muted" style={{ fontSize: 12.5 }}>{l.minutes}  {L('daq')}</span></div>
               </>
@@ -51,7 +53,7 @@ export default function SatCourse() {
         <h2 style={{ margin: 0 }}><GraduationCap size={22} />  {L('SAT kursi')}</h2>
         <p style={{ margin: '6px 0 4px' }}>{L('Digital SAT darsligi: qoidalar, usullar va SAT uslubidagi savollar.')}</p>
         <p className="muted" style={{ margin: '0 0 12px' }}>{passed}/{all.length}  {L('dars')}{freeLeft('sat') !== null && <> · <a href="#/pricing">{L('Bugun bepul: {0} ta yangi dars', [freeLeft('sat') ?? 0])}</a></>}</p>
-        {next && <><p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>{L('Keyingi dars:')} <b>{next.lesson.titleUz}</b></p><a className="btn primary" href={`#/learn/${next.lesson.id}`}>{passed ? L('Davom etish') : L('Boshlash')} <ArrowRight size={14} /></a></>}
+        {next && <><p className="muted" style={{ margin: '0 0 8px', fontSize: 14 }}>{L('Keyingi dars:')} <b>{T(next.lesson.titleUz)}</b></p><a className="btn primary" href={`#/learn/${next.lesson.id}`}>{passed ? L('Davom etish') : L('Boshlash')} <ArrowRight size={14} /></a></>}
       </section>
       <div className="chips" role="tablist" aria-label={L('Bo‘lim')}>
         <button type="button" role="tab" aria-selected={section === 'all'} className={`chip ${section === 'all' ? 'on' : ''}`} onClick={() => setSection('all')}>{L('Barchasi')}</button>
@@ -70,6 +72,7 @@ export default function SatCourse() {
 
 /** Imtihon sahifasidagi (SAT tabi) qisqa karta: kurs holati va keyingi dars. */
 export function SatCourseCard() {
+  useGeDict();
   const progress = loadProgress();
   const all = SAT_TRACKS.flatMap((t) => t.units.flatMap((u) => u.lessons));
   const passed = all.filter((l) => progress[l.id]?.passedAt).length;
@@ -79,7 +82,7 @@ export function SatCourseCard() {
       <span className="ielts-card-ic" aria-hidden="true"><GraduationCap size={22} /></span>
       <span className="ielts-card-tx">
         <b>{L('SAT kursi')} · {passed}/{all.length}  {L('dars')}</b>
-        <span className="muted">{next ? L('Keyingi dars: {0}', [next.lesson.titleUz]) : L('Barcha darslar o‘tildi — savollar bilan mustahkamlang')}</span>
+        <span className="muted">{next ? L('Keyingi dars: {0}', [T(next.lesson.titleUz)]) : L('Barcha darslar o‘tildi — savollar bilan mustahkamlang')}</span>
       </span>
       <ArrowRight size={18} />
     </a>

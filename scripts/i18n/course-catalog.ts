@@ -3,9 +3,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { COURSES } from '../../src/content/course';
 import { courseStrings } from '../../src/lang/l10n';
+import { geStrings } from '../../src/lang/geStrings';
 
 const out: Record<string, string[]> = {};
 for (const [id, c] of Object.entries(COURSES)) out[id] = courseStrings(c);
+out.ge = geStrings();
 const json = JSON.stringify(out, null, 0) + '\n';
 const path = 'src/i18n/catalog-course.json';
 if (process.argv.includes('--check')) {

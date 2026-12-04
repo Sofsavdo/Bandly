@@ -47,7 +47,7 @@ export function TranslationsPanel({ admin }: { admin: boolean }) {
     finally { setBusy(null); }
   };
 
-  /** Til kurslari (koreys, nemis, turk, rus) ichidagi tushuntirishlar (~18 ming matn × 5 til): server fonda tarjima qiladi, sahifani ochiq tutish shart emas. */
+  /** Til kurslari (ingliz, koreys, nemis, turk, rus) ichidagi tushuntirishlar (~30 ming matn × 5 til): server fonda tarjima qiladi, sahifani ochiq tutish shart emas. */
   const fillCourses = async () => {
     setMsg('');
     try { const r = await studio<{ started: boolean }>('POST', 'i18n/translate-courses', {}); setMsg(r.started ? L('Til kurslari tarjimasi fonda boshlandi. Holat shu yerda yangilanadi.') : L('Tarjima allaqachon ishlayapti.')); await loadCov(); }
