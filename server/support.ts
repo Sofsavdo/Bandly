@@ -78,6 +78,8 @@ export const fileOf = (db: DatabaseSync, playerId: number, id: number): { fileId
 export interface SupportDeps {
   /** Telegram Bot API chaqiruvi (sendMessage va h.k.) */
   api: (method: string, body: Record<string, unknown>) => Promise<unknown>;
+  /** Guruh ishlamasa zaxira: adminlarning shaxsiy chatlari */
+  dms?: () => number[];
   /** Fayl bilan yuborish (sendPhoto / sendDocument) */
   upload: (method: string, fields: Record<string, unknown>, file: { field: string; bytes: Uint8Array; name: string; type: string }) => Promise<unknown>;
   chats: () => number[];
@@ -131,7 +133,20 @@ export async function sendToAdmins(db: DatabaseSync, d: SupportDeps, playerId: n
       delivered++;
       if (sent?.message_id) { maps.push({ chat, msg: sent.message_id }); first ??= { chat, msg: sent.message_id }; }
       fileId ??= sent?.photo?.[sent.photo.length - 1]?.file_id ?? sent?.document?.file_id ?? null;
-    } catch (e) { console.error('[support] send to admin failed:', (e as Error).message); }
+    } catch (e) { console.error(`[support] send to chat ${chat} failed:`, (e as Error).message); }
+  }
+  if (!delivered && group && d.dms) { // guruh ishlamadi (bot guruhda yo'q / noto'g'ri id) — xabar yo'qolmasin: adminlarning shaxsiy chatiga
+    const plain = `${header(p)}\n${text}`.trim().slice(0, 1000);
+    for (const chat of d.dms()) {
+      try {
+        let sent: { message_id?: number; photo?: { file_id: string }[]; document?: { file_id: string } };
+        if (inc.file) sent = await d.upload(kind === 'photo' ? 'sendPhoto' : 'sendDocument', { chat_id: chat, caption: plain }, { field: kind === 'photo' ? 'photo' : 'document', bytes: inc.file.bytes, name: inc.file.name, type: inc.file.type }) as typeof sent;
+        else sent = await d.api('sendMessage', { chat_id: chat, text: plain || '…' }) as typeof sent;
+        delivered++;
+        if (sent?.message_id) { maps.push({ chat, msg: sent.message_id }); first ??= { chat, msg: sent.message_id }; }
+        fileId ??= sent?.photo?.[sent.photo.length - 1]?.file_id ?? sent?.document?.file_id ?? null;
+      } catch (e) { console.error(`[support] DM ${chat} failed:`, (e as Error).message); }
+    }
   }
   const id = Number(db.prepare('INSERT INTO support_msgs (player_id, dir, kind, text, file_id, file_name, admin_chat, admin_msg, seen, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)')
     .run(playerId, 'in', kind, text, fileId, inc.file?.name ?? null, first?.chat ?? null, first?.msg ?? null, now).lastInsertRowid);
@@ -278,7 +293,7 @@ export async function askAssistant(cfg: AiConfig, question: string, history: { r
 export async function handleGroupSetup(db: DatabaseSync, d: SupportDeps, m: AdminTgMsg & { from?: { id: number }; chat: { id: number; type?: string }; text?: string }, isAdmin: boolean): Promise<boolean> {
   const cmd = (m.text ?? '').trim().split(/[@\s]/)[0];
   if (cmd !== '/support' || !m.chat.type || m.chat.type === 'private') return false;
-  if (!isAdmin) return true;
+  if (!isAdmin) { console.warn(`[support] /support in ${m.chat.id} from a non-admin Telegram account`); await d.api('sendMessage', { chat_id: m.chat.id, text: '⚠️ Only the Sellzen admin can run /support. Link your Telegram to the admin account on the site first (Profile → Telegram).', reply_to_message_id: m.message_id }).catch(() => undefined); return true; }
   const say = (text: string) => d.api('sendMessage', { chat_id: m.chat.id, text, reply_to_message_id: m.message_id }).catch(() => undefined);
   if (m.chat.type !== 'supergroup') { await say('⚠️ This must be a supergroup with Topics enabled (Group settings → Topics).'); return true; }
   let ok = false;

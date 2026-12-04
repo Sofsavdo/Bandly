@@ -3454,6 +3454,7 @@
 "• Bosh ekranda ikonka — bot ham, brauzer ham qidirmaysiz",
 "• To‘liq ekran, tez ochiladi",
 "• Yangilanishlar o‘zi keladi",
+"⚠️ Only the Sellzen admin can run /support. Link your Telegram to the admin account on the site first (Profile → Telegram).",
 "✅ Javob yuborildi",
 "✅ {0}: post yuborildi. Uni kanalda qadab qo‘ying (Pin).",
 "❌ {0}: post yuborilmadi — bot kanalda admin va «Xabar yozish» huquqi borligini tekshiring. ({1})",

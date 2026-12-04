@@ -36,7 +36,7 @@ export function ItemView({ item, value, onChange, revealed, quiet = false }: { i
         );
       })()}
       {item.kind === 'gap' && (
-        <input type="text" autoComplete="off" disabled={revealed} value={typeof value === 'string' ? value : ''} placeholder={L('Javobni yozing')} onChange={(e) => onChange(e.target.value)} />
+        <input type="text" className="gap-input" autoComplete="off" disabled={revealed} value={typeof value === 'string' ? value : ''} placeholder={L('Javobni yozing')} onChange={(e) => onChange(e.target.value)} />
       )}
       {item.kind === 'order' && <OrderInput key={item.answer} item={item} value={(Array.isArray(value) ? value : []) as string[]} onChange={onChange} disabled={revealed} />}
       {revealed && !quiet && (
