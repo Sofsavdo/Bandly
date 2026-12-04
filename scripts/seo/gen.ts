@@ -3,6 +3,7 @@
 // Ishlatish: npx tsx scripts/seo/gen.ts   (test: scripts/seo/gen.test.ts — fayllar kontent bilan mosligini tekshiradi)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { articleFiles, articleUrls } from './articles';
+import { LEGAL_DATE_X, LEGAL_UPDATED_X, PRIVACY_X, TERMS_X, type ExtraLang } from './legal-i18n';
 import { join } from 'node:path';
 import { LISTENING_TABLE, READING_ACADEMIC_TABLE, READING_GENERAL_TABLE } from '../../src/lib/band';
 import { UZ_MULTILEVEL } from '../../src/content/examFormats';
@@ -26,7 +27,9 @@ const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradien
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-type Lang = 'uz' | 'ru';
+type Lang = 'uz' | 'ru' | ExtraLang;
+/** Vositalar (tools) faqat o'zbek va rus tilida: boshqa tillarda ruscha vositalarga havola. */
+const toolLang = (l: Lang): 'uz' | 'ru' => (l === 'uz' ? 'uz' : 'ru');
 interface Page { slug: string; title: string; short: string; blurb: string; ru?: string; group: 'level' | 'score' | 'prep' }
 /** O'zbekcha sahifalar; `ru` — ruscha versiyaning slug'i (hreflang juftligi). */
 const PAGES: Page[] = [
@@ -44,7 +47,7 @@ const RU_PAGES: Page[] = [
   { slug: 'multilevel-bally', group: 'score', title: 'Баллы CEFR Multilevel', short: 'Баллы Multilevel', blurb: 'Какому уровню (B1, B2, C1) соответствуют баллы Multilevel (0–75) и формат экзамена.' },
   { slug: 'urovni-cefr', group: 'level', title: 'Уровни CEFR: от A1 до C2', short: 'Уровни CEFR', blurb: 'Что означает каждый уровень и примерное соответствие IELTS и Multilevel.' },
 ];
-const pathOf = (lang: Lang, slug: string) => `${lang === 'ru' ? '/ru' : ''}/vositalar/${slug}`;
+const pathOf = (lang: Lang, slug: string) => `${toolLang(lang) === 'ru' ? '/ru' : ''}/vositalar/${slug}`;
 const pairOf = (lang: Lang, slug: string): { uz: string; ru: string } | null => {
   const uz = lang === 'uz' ? PAGES.find((p) => p.slug === slug) : PAGES.find((p) => p.ru === slug);
   return uz?.ru ? { uz: uz.slug, ru: uz.ru } : null;
@@ -52,16 +55,21 @@ const pairOf = (lang: Lang, slug: string): { uz: string; ru: string } | null => 
 const UI = {
   uz: { all: 'Barcha vositalar', app: 'Ilovani ochish', groups: { level: 'Darajangizni bilib oling', score: 'Ballni hisoblash', prep: 'Imtihonga tayyorgarlik' }, open: 'Ochish', fTools: 'Bepul vositalar', fApp: 'Sellzen', fLinks: [['/#/', 'Ilova'], ['/#/placement', 'Daraja testi'], ['/#/pricing', 'Narxlar'], ['https://t.me/Sellzenbot', 'Telegram bot'], ['https://t.me/Sellzen_AI', 'Telegram kanal'], ['/shartlar', 'Foydalanish shartlari'], ['/maxfiylik', 'Maxfiylik siyosati']], tag: 'Ingliz tili, IELTS, CEFR va SAT — AI ustoz bilan.', nav: 'Vositalar', ctaH: 'Ingliz tili darajangizni bepul aniqlang', ctaP: '3 daqiqalik test: A1 dan C1 gacha darajangiz, maqsadingizga mos kunlik reja, darslar va mock testlar.', ctaB: 'Testni boshlash', foot: 'Sellzen — o‘zbek tilida ingliz tili va IELTS, CEFR, SAT tayyorgarligi. Bu vositalar bepul va ro‘yxatdan o‘tishsiz ishlaydi. Sellzen IELTS, Cambridge yoki UzBMB’ning rasmiy hamkori emas; natijalar taxminiy.' },
   ru: { all: 'Все инструменты', app: 'Открыть приложение', groups: { level: 'Узнайте свой уровень', score: 'Расчёт баллов', prep: 'Подготовка к экзамену' }, open: 'Открыть', fTools: 'Бесплатные инструменты', fApp: 'Sellzen', fLinks: [['/#/', 'Приложение'], ['/#/placement', 'Тест уровня'], ['/#/pricing', 'Тарифы'], ['https://t.me/Sellzenbot', 'Telegram-бот'], ['https://t.me/Sellzen_AI', 'Telegram-канал'], ['/ru/usloviya', 'Условия использования'], ['/ru/konfidentsialnost', 'Политика конфиденциальности']], tag: 'Английский, IELTS, CEFR и SAT — с AI-наставником.', nav: 'Инструменты', ctaH: 'Узнайте свой уровень английского бесплатно', ctaP: 'Тест на 3 минуты: уровень от A1 до C1, ежедневный план под вашу цель, уроки и пробные экзамены.', ctaB: 'Начать тест', foot: 'Sellzen — английский язык и подготовка к IELTS, CEFR, SAT. Инструменты бесплатны и работают без регистрации. Sellzen не является официальным партнёром IELTS, Cambridge или UzBMB; результаты приблизительные.' },
+  en: { all: 'All tools', app: 'Open the app', groups: { level: 'Find your level', score: 'Score calculators', prep: 'Exam preparation' }, open: 'Open', fTools: 'Free tools', fApp: 'Sellzen', fLinks: [['/#/', 'App'], ['/#/placement', 'Level test'], ['/#/pricing', 'Plans'], ['https://t.me/Sellzenbot', 'Telegram bot'], ['https://t.me/Sellzen_AI', 'Telegram channel'], ['/en/terms', 'Terms of Use'], ['/en/privacy', 'Privacy Policy']], tag: 'English, IELTS, CEFR and SAT — with an AI tutor.', nav: 'Tools', ctaH: 'Find out your English level for free', ctaP: 'A 3-minute test: your level from A1 to C1, a daily plan for your goal, lessons and mock tests.', ctaB: 'Start the test', foot: 'Sellzen — English and IELTS, CEFR, SAT preparation. Sellzen is not an official partner of IELTS, Cambridge or UzBMB; results are approximate.' },
+  kk: { all: 'Барлық құралдар', app: 'Қолданбаны ашу', groups: { level: 'Деңгейіңізді біліңіз', score: 'Балл есептеу', prep: 'Емтиханға дайындық' }, open: 'Ашу', fTools: 'Тегін құралдар', fApp: 'Sellzen', fLinks: [['/#/', 'Қолданба'], ['/#/placement', 'Деңгей тесті'], ['/#/pricing', 'Тарифтер'], ['https://t.me/Sellzenbot', 'Telegram бот'], ['https://t.me/Sellzen_AI', 'Telegram арнасы'], ['/kk/sharttar', 'Пайдалану шарттары'], ['/kk/qupiyalyq', 'Құпиялылық саясаты']], tag: 'Ағылшын тілі, IELTS, CEFR және SAT — AI ұстазбен.', nav: 'Құралдар', ctaH: 'Ағылшын тілі деңгейіңізді тегін біліңіз', ctaP: '3 минуттық тест: A1-ден C1-ге дейінгі деңгейіңіз, мақсатыңызға сай күндік жоспар, сабақтар және mock тесттер.', ctaB: 'Тестті бастау', foot: 'Sellzen — ағылшын тілі және IELTS, CEFR, SAT дайындығы. Sellzen IELTS, Cambridge немесе UzBMB-нің ресми серіктесі емес; нәтижелер шамамен.' },
+  ky: { all: 'Бардык куралдар', app: 'Тиркемени ачуу', groups: { level: 'Деңгээлиңизди билиңиз', score: 'Балл эсептөө', prep: 'Экзаменге даярдык' }, open: 'Ачуу', fTools: 'Акысыз куралдар', fApp: 'Sellzen', fLinks: [['/#/', 'Тиркеме'], ['/#/placement', 'Деңгээл тести'], ['/#/pricing', 'Тарифтер'], ['https://t.me/Sellzenbot', 'Telegram бот'], ['https://t.me/Sellzen_AI', 'Telegram каналы'], ['/ky/sharttar', 'Колдонуу шарттары'], ['/ky/kupuyaluuluk', 'Купуялык саясаты']], tag: 'Англис тили, IELTS, CEFR жана SAT — AI окутуучу менен.', nav: 'Куралдар', ctaH: 'Англис тили деңгээлиңизди акысыз билиңиз', ctaP: '3 мүнөттүк тест: A1ден C1ге чейинки деңгээлиңиз, максатыңызга ылайык күндүк план, сабактар жана mock тесттер.', ctaB: 'Тестти баштоо', foot: 'Sellzen — англис тили жана IELTS, CEFR, SAT даярдыгы. Sellzen IELTS, Cambridge же UzBMB\'нин расмий өнөктөшү эмес; жыйынтыктар болжолдуу.' },
+  tg: { all: 'Ҳамаи абзорҳо', app: 'Кушодани барнома', groups: { level: 'Сатҳи худро донед', score: 'Ҳисоби хол', prep: 'Омодагӣ ба имтиҳон' }, open: 'Кушодан', fTools: 'Абзорҳои ройгон', fApp: 'Sellzen', fLinks: [['/#/', 'Барнома'], ['/#/placement', 'Санҷиши сатҳ'], ['/#/pricing', 'Тарифҳо'], ['https://t.me/Sellzenbot', 'Боти Telegram'], ['https://t.me/Sellzen_AI', 'Канали Telegram'], ['/tg/shartho', 'Шартҳои истифода'], ['/tg/mahfiyat', 'Сиёсати махфият']], tag: 'Забони англисӣ, IELTS, CEFR ва SAT — бо устоди AI.', nav: 'Абзорҳо', ctaH: 'Сатҳи забони англисии худро ройгон муайян кунед', ctaP: 'Санҷиши 3-дақиқаӣ: сатҳи шумо аз A1 то C1, нақшаи рӯзона мувофиқи ҳадаф, дарсҳо ва санҷишҳои mock.', ctaB: 'Оғози санҷиш', foot: 'Sellzen — забони англисӣ ва омодагӣ ба IELTS, CEFR, SAT. Sellzen шарики расмии IELTS, Cambridge ё UzBMB нест; натиҷаҳо тахминӣ мебошанд.' },
 } as const;
 
-function layout(o: { slug: string; title: string; description: string; body: string; script?: string; lang?: Lang; kind?: 'tool' | 'page'; faq?: { q: string; a: string }[]; langPaths?: { uz: string; ru: string } }): string {
+function layout(o: { slug: string; title: string; description: string; body: string; script?: string; lang?: Lang; kind?: 'tool' | 'page'; faq?: { q: string; a: string }[]; langPaths?: Partial<Record<Lang, string>> & { uz: string } }): string {
   const lang: Lang = o.lang ?? 'uz';
-  const url = `${SITE}${o.langPaths ? o.langPaths[lang] : pathOf(lang, o.slug)}`; // indeks sahifalari — slash bilan (sitemap va hreflang bilan bir xil)
+  const url = `${SITE}${o.langPaths ? (o.langPaths[lang] ?? o.langPaths.uz) : pathOf(lang, o.slug)}`; // indeks sahifalari — slash bilan (sitemap va hreflang bilan bir xil)
   const pair = o.langPaths ? o.langPaths : o.slug ? pairOf(lang, o.slug) : { uz: '', ru: '' };
   /** Boshqa tildagi juft sahifaning yo'li (huquqiy sahifalarda to'g'ridan-to'g'ri yo'l, vositalarda slug orqali). */
-  const hl = (l: Lang): string => (o.langPaths ? o.langPaths[l] : pathOf(l, pair![l]));
-  const alt = pair ? [`<link rel="alternate" hreflang="uz" href="${SITE}${hl('uz')}">`, `<link rel="alternate" hreflang="ru" href="${SITE}${hl('ru')}">`, `<link rel="alternate" hreflang="x-default" href="${SITE}${hl('uz')}">`].join('\n') : '';
-  const pages = lang === 'ru' ? RU_PAGES : PAGES;
+  const hl = (l: Lang): string => (o.langPaths ? (o.langPaths[l] ?? o.langPaths.uz) : pathOf(l, (pair as Record<string, string>)[l] ?? ''));
+  const altLangs = (o.langPaths ? Object.keys(o.langPaths) : ['uz', 'ru']) as Lang[];
+  const alt = pair ? [...altLangs.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${hl(l)}">`), `<link rel="alternate" hreflang="x-default" href="${SITE}${hl('uz')}">`].join('\n') : '';
+  const pages = toolLang(lang) === 'ru' ? RU_PAGES : PAGES;
   const ui = UI[lang];
   const ld: unknown[] = [o.kind === 'page'
     ? { '@context': 'https://schema.org', '@type': 'WebPage', name: o.title, url, inLanguage: lang, publisher: { '@type': 'Organization', name: 'Sellzen' } }
@@ -108,7 +116,7 @@ footer{margin-top:28px;padding-top:26px;padding-bottom:40px;font-size:14px;color
 ${ld.map((x) => `<script type="application/ld+json">${json(x)}</script>`).join('\n')}
 </head>
 <body>
-<header><a class="logo" href="/" aria-label="Sellzen">${LOGO}<span class="word">SELLZEN<em>.UZ</em></span></a><div class="hright">${pair ? `<a class="lang" href="${hl(lang === 'uz' ? 'ru' : 'uz')}" hreflang="${lang === 'uz' ? 'ru' : 'uz'}">${lang === 'uz' ? 'RU' : 'UZ'}</a>` : ''}<a class="btn sm" href="/#/">${ui.app}</a></div></header>
+<header><a class="logo" href="/" aria-label="Sellzen">${LOGO}<span class="word">SELLZEN<em>.UZ</em></span></a><div class="hright">${pair ? altLangs.filter((l) => l !== lang).map((l) => `<a class="lang" href="${hl(l)}" hreflang="${l}">${l.toUpperCase()}</a>`).join('') : ''}<a class="btn sm" href="/#/">${ui.app}</a></div></header>
 ${o.slug ? `<nav class="tools" aria-label="${ui.nav}"><a href="${pathOf(lang, '')}">← ${ui.all}</a>${pages.map((p) => `<a href="${pathOf(lang, p.slug)}"${p.slug === o.slug ? ' class="on" aria-current="page"' : ''}>${esc(p.short)}</a>`).join('')}</nav>` : ''}
 <main>
 ${o.body}
@@ -315,7 +323,7 @@ ${[...groups].map(([k, list]) => `<section class="card"><h2 style="margin-top:0"
 interface Sec { h: string; p?: string[]; ul?: string[] }
 const LEGAL_DATE = { uz: '2026-yil 4-dekabr', ru: '4 декабря 2026 г.' };
 const secHtml = (secs: Sec[]) => secs.map((x) => `<section class="card"><h2 style="margin-top:0">${esc(x.h)}</h2>${(x.p ?? []).map((t) => `<p>${esc(t)}</p>`).join('')}${x.ul ? `<ul>${x.ul.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</section>`).join('\n');
-const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: string; lead: string; secs: Sec[] }>> = {
+const LEGAL: Record<'privacy' | 'terms', Record<'uz' | 'ru', { title: string; desc: string; lead: string; secs: Sec[] }>> = {
   privacy: {
     uz: {
       title: 'Maxfiylik siyosati',
@@ -398,7 +406,7 @@ const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: str
       desc: 'Sellzen’dan foydalanish qoidalari: hisob, bepul va pullik tariflar, to‘lov tartibi, AI ustoz va natijalar haqida muhim shartlar.',
       lead: 'Sellzen’dan foydalanishni boshlab, quyidagi shartlarga rozilik bildirasiz.',
       secs: [
-        { h: '1. Xizmat haqida', p: ['Sellzen — ingliz tili (A1–C2), IELTS, CEFR/Multilevel va SAT tayyorgarligi uchun onlayn platforma: darslar, mashqlar, mock testlar va Sellzen ovozli ustoz.'] },
+        { h: '1. Xizmat haqida', p: ['Sellzen — ingliz tili (A1–C2), IELTS, CEFR/Multilevel va SAT tayyorgarligi hamda chet tillari kurslari uchun onlayn platforma: darslar, mashqlar, mock testlar va Sellzen ovozli ustoz.'] },
         { h: '2. Hisob', ul: ['Hisob laqab, telefon raqami va parol yoki Telegram orqali ochiladi; ma’lumotlar to‘g‘ri bo‘lishi kerak.', 'Hisobingizni boshqalarga bermang va parolni sir saqlang.', '14 yoshdan kichiklar faqat ota-ona yoki vasiy roziligi bilan foydalanadi.'] },
         { h: '3. Bepul va pullik tariflar', ul: [
           'Bepul tarifda kunlik va haftalik limitlar bor; joriy qiymatlar «Tariflar» sahifasida ko‘rsatilgan.',
@@ -423,7 +431,7 @@ const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: str
       desc: 'Правила использования Sellzen: аккаунт, бесплатные и платные тарифы, порядок оплаты, AI-наставник и важные условия о результатах.',
       lead: 'Начиная пользоваться Sellzen, вы соглашаетесь со следующими условиями.',
       secs: [
-        { h: '1. О сервисе', p: ['Sellzen — онлайн-платформа для изучения английского (A1–C2), подготовки к IELTS, CEFR/Multilevel и SAT: уроки, упражнения, мок-тесты и AI-наставник Sellzen.'] },
+        { h: '1. О сервисе', p: ['Sellzen — онлайн-платформа для изучения английского (A1–C2), подготовки к IELTS, CEFR/Multilevel и SAT, а также курсов иностранных языков: уроки, упражнения, мок-тесты и AI-наставник Sellzen.'] },
         { h: '2. Аккаунт', ul: ['Аккаунт создаётся через никнейм, номер телефона и пароль или через Telegram; данные должны быть верными.', 'Не передавайте аккаунт другим и храните пароль в тайне.', 'Дети младше 14 лет пользуются сервисом только с согласия родителей или опекунов.'] },
         { h: '3. Бесплатные и платные тарифы', ul: [
           'В бесплатном тарифе действуют дневные и недельные лимиты; текущие значения указаны на странице «Тарифы».',
@@ -446,12 +454,14 @@ const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: str
   },
 };
 export const LEGAL_PATHS = {
-  privacy: { uz: '/maxfiylik', ru: '/ru/konfidentsialnost' },
-  terms: { uz: '/shartlar', ru: '/ru/usloviya' },
+  privacy: { uz: '/maxfiylik', ru: '/ru/konfidentsialnost', en: '/en/privacy', kk: '/kk/qupiyalyq', ky: '/ky/kupuyaluuluk', tg: '/tg/mahfiyat' },
+  terms: { uz: '/shartlar', ru: '/ru/usloviya', en: '/en/terms', kk: '/kk/sharttar', ky: '/ky/sharttar', tg: '/tg/shartho' },
 } as const;
 function legalPage(kind: 'privacy' | 'terms', lang: Lang): string {
-  const c = LEGAL[kind][lang];
-  const body = `<h1>${esc(c.title)}</h1><p class="lead">${esc(c.lead)}</p><p class="muted">${lang === 'ru' ? 'Последнее обновление' : 'Oxirgi yangilanish'}: ${LEGAL_DATE[lang]}</p>\n${secHtml(c.secs)}`;
+  const c = lang === 'uz' || lang === 'ru' ? LEGAL[kind][lang] : (kind === 'privacy' ? PRIVACY_X : TERMS_X)[lang];
+  const updated = lang === 'uz' ? 'Oxirgi yangilanish' : lang === 'ru' ? 'Последнее обновление' : LEGAL_UPDATED_X[lang];
+  const date = lang === 'uz' || lang === 'ru' ? LEGAL_DATE[lang] : LEGAL_DATE_X[lang];
+  const body = `<h1>${esc(c.title)}</h1><p class="lead">${esc(c.lead)}</p><p class="muted">${updated}: ${date}</p>\n${secHtml(c.secs)}`;
   return layout({ slug: '', title: c.title, description: c.desc, body, lang, kind: 'page', langPaths: LEGAL_PATHS[kind] });
 }
 
@@ -474,12 +484,13 @@ export function generate(): Record<string, string> {
     'shartlar.html': legalPage('terms', 'uz'),
     'ru/konfidentsialnost.html': legalPage('privacy', 'ru'),
     'ru/usloviya.html': legalPage('terms', 'ru'),
+    ...Object.fromEntries((['en', 'kk', 'ky', 'tg'] as const).flatMap((l) => [[`${LEGAL_PATHS.privacy[l].slice(1)}.html`, legalPage('privacy', l)], [`${LEGAL_PATHS.terms[l].slice(1)}.html`, legalPage('terms', l)]])),
     ...articleFiles(),
     'robots.txt': `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /r/\nSitemap: ${SITE}/sitemap.xml\n`,
   };
   // lastmod — qidiruv tizimlari yangilangan sahifalarni tezroq qayta o'qishi uchun (kontent o'zgarganda yangilang)
   const LASTMOD = '2026-12-01';
-  const urls = ['/', '/vositalar/', ...PAGES.map((p) => pathOf('uz', p.slug)), '/ru/vositalar/', ...RU_PAGES.map((p) => pathOf('ru', p.slug)), ...Object.values(LEGAL_PATHS).flatMap((v) => [v.uz, v.ru]), ...articleUrls()];
+  const urls = ['/', '/vositalar/', ...PAGES.map((p) => pathOf('uz', p.slug)), '/ru/vositalar/', ...RU_PAGES.map((p) => pathOf('ru', p.slug)), ...Object.values(LEGAL_PATHS).flatMap((v) => Object.values(v)), ...articleUrls()];
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${LASTMOD}</lastmod>${u === '/' ? '<changefreq>weekly</changefreq><priority>1.0</priority>' : ''}</url>`).join('\n')}\n</urlset>\n`;
   return files;
 }
