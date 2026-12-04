@@ -213,7 +213,7 @@ console.log('session.test (nazorat, tayyorlik): OK');
   // to'liq test: 25 + 25, o'tilgan 40 darsdan, savollar takrorlanmaydi
   const big = markDone(emptyProgress(), lessons.slice(0, MOCK_FULL_MIN_LESSONS).map((l) => l.id), 80, 1);
   assert.ok(mockFullOpen(ko, big));
-  const full = mockItems(ko, big, 'listen', seeded(7), MOCK_FULL_N); assert.equal(full.length, 25);
+  const full = mockItems(ko, big, 'listen', seeded(7), MOCK_FULL_N); assert.equal(full.length, 20);
   assert.equal(new Set(full.map((e) => (e.kind === 'pick' ? e.say : ''))).size, 25);
   assert.ok(mockPool(ko, big).length >= 120, 'savollar banki yetarli');
   assert.equal(mockScore(80, 60), 140); assert.equal(mockScore(150, -5), 100, 'chegaralanadi');

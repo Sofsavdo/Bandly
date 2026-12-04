@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT52: LangModule = {
-  id: 'ru.u52', titleUz: '52-unit: Fikr va munozara', descUz: 'Fikr bildirish, rozilik va e’tiroz, ikki tomonlama baho.',
+  id: 'ru.u52', titleUz: '51-unit: Fikr va munozara', descUz: 'Fikr bildirish, rozilik va e’tiroz, ikki tomonlama baho.',
   lessons: [
     mk({
       id: 'ru.u52l1', titleUz: 'Fikr: по-мо́ему, я ду́маю, что', canDoUz: 'fikringizni sababi bilan ayta olasiz',

@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT57: LangModule = {
-  id: 'ru.u57', titleUz: '57-unit: Majburiyat va maslahat (rasmiy)', descUz: 'сле́дует, необходи́мо, прихо́дится, не сто́ит, сто́ит.',
+  id: 'ru.u57', titleUz: '56-unit: Majburiyat va maslahat (rasmiy)', descUz: 'сле́дует, необходи́мо, прихо́дится, не сто́ит, сто́ит.',
   lessons: [
     mk({
       id: 'ru.u57l1', titleUz: 'сле́дует, необходи́мо', canDoUz: 'rasmiy ko‘rsatmadagi majburiyatni tushuna olasiz',

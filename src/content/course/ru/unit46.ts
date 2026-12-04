@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT46: LangModule = {
-  id: 'ru.u46', titleUz: '46-unit: Ko‘chirma gap', descUz: 'Boshqa odamning gapi, savoli va iltimosini yetkazish: сказа́л, что; спроси́л, … ли; попроси́л, что́бы.',
+  id: 'ru.u46', titleUz: '45-unit: Ko‘chirma gap', descUz: 'Boshqa odamning gapi, savoli va iltimosini yetkazish: сказа́л, что; спроси́л, … ли; попроси́л, что́бы.',
   lessons: [
     mk({
       id: 'ru.u46l1', titleUz: 'Xabar: сказа́л, что …', canDoUz: 'boshqa odam aytgan gapni yetkaza olasiz',

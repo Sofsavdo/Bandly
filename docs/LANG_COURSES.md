@@ -1,4 +1,6 @@
-# Til kurslari (koreys, nemis, rus): arxitektura va sifat jarayoni
+# Til kurslari (koreys, nemis, turk, rus): arxitektura va sifat jarayoni
+
+> Holat (2026-12-04): to'rt til A1 dan B2 gacha (ko 234, de 209, ru 198, tr 190 dars), hammasi ovozli, «Beta» belgisi olib tashlangan. C1/C2 — keyinroq. Audit: `docs/AUDIT_2026-12-04.md`.
 
 Maqsad: ingliz tilidan tashqari tillarni **noldan, to'rt ko'nikma bilan** (tinglash, o'qish, gapirish, yozish) o'rgatish. Imtihon — nazorat nuqtasi, dastur emas.
 Reja va asos: bozor/metodika tahlili (2026-12-01 sessiya). Bu hujjat — kodda nima bor va qanday kengaytiriladi.
@@ -28,7 +30,7 @@ Reja va asos: bozor/metodika tahlili (2026-12-01 sessiya). Bu hujjat — kodda n
 AI yaratgan koreys/nemis kontentida xato bo'lishi mumkin; o'quvchi xatoni sezmaydi. Shuning uchun:
 1. **Avtomatik:** `content.test.ts` (id'lar, bo'laklar, o'qilishi, audio qamrovi), `audio.ts --verify` (ovoz → Scribe → matn: so'z/iboralar bo'yicha 6/90 farq topilgan, qayta yaratildi; **yakka bo'g'in klipi STT bilan tekshirilmaydi** — noaniq).
 2. **Rasmiy asos:** darslar CEFR "can-do", Goethe so'z ro'yxatlari, TOPIK/Sejong dasturiga mos tuziladi.
-3. **Tanlab ona tili tekshiruvi (tavsiya):** har yangi darsning 15–20% ini ona tilida so'zlashuvchi tekshirsin (o'qituvchi emas, korrektor). Hozircha hamma darslar **Beta** deb belgilangan.
+3. **Tanlab ona tili tekshiruvi (tavsiya):** har yangi darsning 15–20% ini ona tilida so'zlashuvchi tekshirsin (o'qituvchi emas, korrektor). Har darajadan tasodifiy 15 ta audio nutqni matnga aylantirish orqali tekshiriladi.
 4. **Foydalanuvchi shikoyati** tugmasi (keyingi PR) va admin ko'rib chiqishi.
 
 ## O'quv dvigateli (1-bosqich yakunlandi)

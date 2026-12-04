@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT55: LangModule = {
-  id: 'ru.u55', titleUz: '55-unit: Sifatdosh: рабо́тающий, сде́ланный', descUz: 'Sifatdoshlar kitob va rasmiy matnda: kim nima qilyapti va nima qilingan.',
+  id: 'ru.u55', titleUz: '54-unit: Sifatdosh: рабо́тающий, сде́ланный', descUz: 'Sifatdoshlar kitob va rasmiy matnda: kim nima qilyapti va nima qilingan.',
   lessons: [
     mk({
       id: 'ru.u55l1', titleUz: 'Faol sifatdosh: рабо́тающий', canDoUz: 'harakat qilayotgan shaxsni sifatdosh bilan tushuna olasiz',

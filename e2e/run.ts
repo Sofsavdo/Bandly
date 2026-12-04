@@ -553,15 +553,15 @@ try {
     await c.p.getByLabel('Lug‘atdan qidirish').fill('kimchi'); await c.p.waitForTimeout(150);
     assert.match(await c.p.locator('.ref-list.words').innerText(), /김치/);
     await c.p.getByLabel('Lug‘atdan qidirish').fill('zzzzqq'); await c.p.getByText('Hech narsa topilmadi.').waitFor({ timeout: 3000 });
-    // 3) to'liq test: 44 dars o'tilgan → ochiq; 50 savol; natija
-    await c.p.goto(`${base}/#/til/ko`); await c.p.getByRole('button', { name: /^To‘liq mashq testi \(50 savol\)/ }).click(); await c.p.waitForURL(/#\/til\/ko\/mock-full$/);
+    // 3) to'liq test: 44 dars o'tilgan → ochiq; 40 savol (20 + 20); natija
+    await c.p.goto(`${base}/#/til/ko`); await c.p.getByRole('button', { name: /^To‘liq mashq testi \(40 savol\)/ }).click(); await c.p.waitForURL(/#\/til\/ko\/mock-full$/);
     await c.p.getByRole('button', { name: /^Boshlash/ }).click();
     let guard = 0, picks = 0;
     while (guard++ < 400 && !(await c.p.locator('.lang-done').count())) {
       const o = c.p.locator('.opts .opt:not(:disabled)'); if (await o.count()) { await o.first().click(); picks++; await c.p.waitForTimeout(30); continue; }
       await c.p.waitForTimeout(60);
     }
-    assert.ok(picks >= 48, `50 savol javoblandi: ${picks}`);
+    assert.ok(picks >= 38, `40 savol javoblandi: ${picks}`);
     assert.match(await c.p.locator('.lang-done').innerText(), /Taxminiy ball: \d+\/200/);
     const saved = JSON.parse(await c.p.evaluate(() => localStorage.getItem('bandly.course.v1') ?? '{}')) as { ko?: { done: Record<string, unknown> } };
     assert.ok(saved.ko?.done['mock.eps.full'] !== undefined, 'to‘liq test natijasi saqlangan');

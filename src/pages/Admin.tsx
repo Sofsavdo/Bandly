@@ -12,7 +12,8 @@ import { LimitsPanel } from '../components/AdminLimits';
 import { OwnPayPanel } from '../components/AdminPayOwn';
 import { PromoCodesPanel } from '../components/AdminPromoCodes';
 import { BroadcastPanel } from '../components/AdminBroadcast';
-import { L } from '../i18n';
+import { L, LANG_NAMES, LANGS } from '../i18n';
+import { ARTICLES_DIR } from '../lib/articles';
 
 interface Day { day: string; signups: number; active: number; paid: number; revenue: number; aiUsd: number }
 interface Data {
@@ -188,6 +189,11 @@ export default function Admin() {
       </>}
 
       {sub === 'growth' && <>
+        <section className="card admin-articles">
+          <h3 style={{ marginTop: 0 }}>{L('SEO maqolalar')}</h3>
+          <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>{L('Qidiruvdan kirish uchun ochiq maqolalar (36 ta, 6 tilda). Ilova menyusida ko‘rsatilmaydi; kompyuterda sahifa pastidagi «Maqolalar» havolasi orqali ham ochiladi.')}</p>
+          <div className="chips">{LANGS.map((l) => <a key={l} className="chip" href={ARTICLES_DIR[l]} target="_blank" rel="noopener">{LANG_NAMES[l]}</a>)}</div>
+        </section>
         {data.cohort2 && <CohortPanel c={data.cohort2} />}
         {data.sources && data.sources.length > 0 && <SourcesPanel first={data.sources} last={data.sourcesLast ?? []} />}
         {g && (

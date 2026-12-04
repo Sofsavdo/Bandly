@@ -464,8 +464,8 @@ function ReadinessCard({ course }: { course: LangCourse }) {
           ? <button type="button" className="btn" onClick={() => go(til(course.id, 'mock'))}>{L('EPS-TOPIK mashq testi')}{mockBest ? ` · ${L('eng yaxshi')}: ${Math.round(mockBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
           : <p className="muted">{L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p>}
         {mockOpen(course, p) && (mockFullOpen(course, p)
-          ? <button type="button" className="btn" onClick={() => go(til(course.id, 'mock-full'))}>{L('To‘liq mashq testi (50 savol)')}{fullBest ? ` · ${L('eng yaxshi')}: ${Math.round(fullBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
-          : <p className="muted">{L('To‘liq mashq testi (50 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS])}</p>)}
+          ? <button type="button" className="btn" onClick={() => go(til(course.id, 'mock-full'))}>{L('To‘liq mashq testi (40 savol)')}{fullBest ? ` · ${L('eng yaxshi')}: ${Math.round(fullBest * 2)}/200` : ''} <ArrowRight size={16} aria-hidden="true" /></button>
+          : <p className="muted">{L('To‘liq mashq testi (40 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS])}</p>)}
       </div>
     </section>
   );
@@ -480,12 +480,12 @@ function MockScreen({ course, full = false }: { course: LangCourse; full?: boole
   const mk = (id: string): LangLesson => ({ id, titleUz: id.endsWith('listen') ? L('Tinglash') : L('O‘qish'), canDoUz: '', minutes: 5, blocks: [], cards: [] });
   const listenLesson = useMemo(() => mk(`${ID}.listen`), []); // eslint-disable-line react-hooks/exhaustive-deps
   const readLesson = useMemo(() => mk(`${ID}.read`), []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (full ? !mockFullOpen(course, p0) : !mockOpen(course, p0)) return <div className="card lang-done"><h2>{L('Test hali yopiq')}</h2><p className="muted">{full ? L('To‘liq mashq testi (50 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS]) : L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p><button type="button" className="btn primary" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
+  if (full ? !mockFullOpen(course, p0) : !mockOpen(course, p0)) return <div className="card lang-done"><h2>{L('Test hali yopiq')}</h2><p className="muted">{full ? L('To‘liq mashq testi (40 savol) {0} ta dars o‘tilgach ochiladi.', [MOCK_FULL_MIN_LESSONS]) : L('EPS-TOPIK mashq testi {0} ta dars o‘tilgach ochiladi.', [MOCK_MIN_LESSONS])}</p><button type="button" className="btn primary" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
   if (stage === 'intro') {
     return (
       <div className="card lang-done">
-        <h2>{full ? L('To‘liq mashq testi (50 savol)') : L('EPS-TOPIK mashq testi')}</h2>
-        <p className="muted">{full ? L('Ikki bo‘lim: tinglash va o‘qish, har biri 25 savol — rasmiy imtihon hajmiga o‘xshash. Javoblar test oxirigacha ko‘rsatilmaydi. Savollar siz o‘tgan darslardan tuziladi.') : L('Ikki bo‘lim: tinglash va o‘qish, har biri 15 savol. Javoblar test oxirigacha ko‘rsatilmaydi. Savollar siz o‘tgan darslardan tuziladi.')}</p>
+        <h2>{full ? L('To‘liq mashq testi (40 savol)') : L('EPS-TOPIK mashq testi')}</h2>
+        <p className="muted">{full ? L('Ikki bo‘lim: tinglash va o‘qish, har biri 20 savol — hozirgi rasmiy EPS-TOPIK (UBT) hajmi; rasmiy imtihonda jami 50 daqiqa beriladi. Javoblar test oxirigacha ko‘rsatilmaydi. Savollar siz o‘tgan darslardan tuziladi.') : L('Ikki bo‘lim: tinglash va o‘qish, har biri 15 savol. Javoblar test oxirigacha ko‘rsatilmaydi. Savollar siz o‘tgan darslardan tuziladi.')}</p>
         <p className="muted">{L('Natija — taxminiy ball (200 dan). Rasmiy imtihondagi o‘tish balli har yili o‘zgaradi, shuning uchun bu faqat mashq.')}</p>
         <button type="button" className="btn primary lg" onClick={() => setStage('listen')}>{L('Boshlash')} <ArrowRight size={18} aria-hidden="true" /></button>
       </div>

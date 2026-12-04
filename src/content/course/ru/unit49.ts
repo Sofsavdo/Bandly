@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT49: LangModule = {
-  id: 'ru.u49', titleUz: '49-unit: Ish joyida (B1)', descUz: 'Yig‘ilish va hisobot, ta’til va ruxsat so‘rash, muammoni xabar qilish.',
+  id: 'ru.u49', titleUz: '48-unit: Ish joyida (B1)', descUz: 'Yig‘ilish va hisobot, ta’til va ruxsat so‘rash, muammoni xabar qilish.',
   lessons: [
     mk({
       id: 'ru.u49l1', titleUz: 'Yig‘ilish va hisobot', canDoUz: 'yig‘ilish va muddatlar haqida gapira olasiz',

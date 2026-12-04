@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT56: LangModule = {
-  id: 'ru.u56', titleUz: '56-unit: Murakkab bog‘lovchilar', descUz: 'несмотря́ на то что, в то вре́мя как, благодаря́ тому́ что, для того́ что́бы, е́сли бы не.',
+  id: 'ru.u56', titleUz: '55-unit: Murakkab bog‘lovchilar', descUz: 'несмотря́ на то что, в то вре́мя как, благодаря́ тому́ что, для того́ что́бы, е́сли бы не.',
   lessons: [
     mk({
       id: 'ru.u56l1', titleUz: 'несмотря́ на то что; в то вре́мя как', canDoUz: 'qarama-qarshi holatlarni bitta gapda bog‘lay olasiz',

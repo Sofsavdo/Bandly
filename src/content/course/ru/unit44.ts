@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT44: LangModule = {
-  id: 'ru.u44', titleUz: '44-unit: Shart mayli: бы', descUz: 'Muloyim istak, amalga oshmagan shart va muloyim iltimos: хоте́л бы, е́сли бы, вы не могли́ бы.',
+  id: 'ru.u44', titleUz: '43-unit: Shart mayli: бы', descUz: 'Muloyim istak, amalga oshmagan shart va muloyim iltimos: хоте́л бы, е́сли бы, вы не могли́ бы.',
   lessons: [
     mk({
       id: 'ru.u44l1', titleUz: 'Muloyim istak: хоте́л бы', canDoUz: 'istak va maslahatni muloyim ayta olasiz',

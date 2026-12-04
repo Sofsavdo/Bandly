@@ -2,7 +2,7 @@ import type { LangModule } from '../../../lang/types';
 import { mk } from './make';
 
 export const UNIT61: LangModule = {
-  id: 'ru.u61', titleUz: '61-unit: Taqdimot va bahs', descUz: 'Grafikni tasvirlash, dalil keltirish va taqdimot tuzilishi.',
+  id: 'ru.u61', titleUz: '60-unit: Taqdimot va bahs', descUz: 'Grafikni tasvirlash, dalil keltirish va taqdimot tuzilishi.',
   lessons: [
     mk({
       id: 'ru.u61l1', titleUz: 'Grafikni tasvirlash', canDoUz: 'grafikdagi o‘sish va pasayishni aniq ayta olasiz',

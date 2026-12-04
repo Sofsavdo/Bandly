@@ -435,9 +435,9 @@ export function readiness(course: LangCourse, p: LangProgress, level: CefrLevel 
 export const MOCK_ID = 'mock.eps';
 export const MOCK_FULL_ID = 'mock.eps.full';
 export const MOCK_MIN_LESSONS = 20;       // qisqa test ochilishi uchun o'tilgan darslar
-export const MOCK_FULL_MIN_LESSONS = 40;  // to'liq test (25 + 25) uchun
+export const MOCK_FULL_MIN_LESSONS = 40;  // to'liq test (20 + 20) uchun
 export const MOCK_SECTION_N = 15;
-export const MOCK_FULL_N = 25;
+export const MOCK_FULL_N = 20;         // rasmiy UBT formati: tinglash 20 + o'qish 20 = 40 savol, 50 daqiqa (2025)
 export type MockSection = 'listen' | 'read';
 const doneCount = (course: LangCourse, p: LangProgress): number => course.modules.flatMap((m) => m.lessons).filter((l) => isDone(p, l.id)).length;
 export const mockOpen = (course: LangCourse, p: LangProgress): boolean => doneCount(course, p) >= MOCK_MIN_LESSONS;
