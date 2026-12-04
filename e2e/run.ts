@@ -492,7 +492,7 @@ try {
     const c = await uaPage(UA.android, { seed: { 'bandly.course.v1': JSON.stringify({ ko: { srs: {}, done } }) } });
     await c.p.goto(`${base}/#/til/ko`);
     await c.p.getByRole('heading', { name: /A1 daraja tayyorligi/ }).waitFor({ timeout: 10000 });
-    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 63, '63 ta unit nazorati qatori (20 ta A1 + 32 ta A2 + 11 ta B1: har bir unit uchun bittadan)');
+    const rows = c.p.locator('.exam-row'); assert.equal(await rows.count(), 73, '73 ta unit nazorati qatori (20 ta A1 + 32 ta A2 + 11 ta B1 + 10 ta B2: har bir unit uchun bittadan)');
     assert.equal(await c.p.locator('.exam-row:not(.locked)').count(), 2, '1- va 2-unit nazorati ochiq, qolganlari yopiq');
     await rows.first().click(); await c.p.waitForURL(/#\/til\/ko\/exam-ko\.u1$/);
     await c.p.locator('.player').waitFor({ timeout: 8000 });
