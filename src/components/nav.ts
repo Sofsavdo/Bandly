@@ -72,8 +72,13 @@ export function courseContext(hash: string, lessonCourse: string | null = curren
 /** Pastki panel: kurs sahifalarida «Ingliz tili» yorlig'i faol. */
 export const tabActive = (hash: string, base: string): boolean => {
   const c = courseContext(hash);
-  return c ? base === '#/learn' : isActive(hash, base);
+  if (c) return base === '#/learn';
+  // Bo'lim ichidagi sahifa (masalan Mock CEFR) — o'sha bo'lim yorlig'i faol
+  const w = sectionOf(hash);
+  if (w && w.section.item.href !== '#/' && SECTIONS_TABBED.has(w.section.item.href)) return w.section.item.href === base;
+  return isActive(hash, base);
 };
+const SECTIONS_TABBED = new Set(['#/learn', '#/exam', '#/coach', '#/profile']);
 
 /** Joriy manzil qaysi bo'limga va qaysi ichki sahifaga tegishli (eng uzun mos keluvchi). */
 export function sectionOf(hash: string): { section: Section; page: NavItem } | null {
