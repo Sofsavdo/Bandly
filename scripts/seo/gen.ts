@@ -313,7 +313,7 @@ ${[...groups].map(([k, list]) => `<section class="card"><h2 style="margin-top:0"
 
 // ---- Huquqiy sahifalar: Maxfiylik siyosati va Foydalanish shartlari (reklama platformalari va foydalanuvchi uchun ochiq havola kerak) ----
 interface Sec { h: string; p?: string[]; ul?: string[] }
-const LEGAL_DATE = { uz: '2026-yil 25-noyabr', ru: '25 ноября 2026 г.' };
+const LEGAL_DATE = { uz: '2026-yil 4-dekabr', ru: '4 декабря 2026 г.' };
 const secHtml = (secs: Sec[]) => secs.map((x) => `<section class="card"><h2 style="margin-top:0">${esc(x.h)}</h2>${(x.p ?? []).map((t) => `<p>${esc(t)}</p>`).join('')}${x.ul ? `<ul>${x.ul.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</section>`).join('\n');
 const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: string; lead: string; secs: Sec[] }>> = {
   privacy: {
@@ -402,7 +402,7 @@ const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: str
         { h: '2. Hisob', ul: ['Hisob laqab, telefon raqami va parol yoki Telegram orqali ochiladi; ma’lumotlar to‘g‘ri bo‘lishi kerak.', 'Hisobingizni boshqalarga bermang va parolni sir saqlang.', '14 yoshdan kichiklar faqat ota-ona yoki vasiy roziligi bilan foydalanadi.'] },
         { h: '3. Bepul va pullik tariflar', ul: [
           'Bepul tarifda kunlik va haftalik limitlar bor; joriy qiymatlar «Tariflar» sahifasida ko‘rsatilgan.',
-          'Pullik tariflar: General English, Exam va All Access; muddatlar 30, 90 va 365 kun; narxlar so‘mda «Tariflar» sahifasida.',
+          'Pullik tariflar: Starter, Premium va VIP (muddatlar 30, 90 va 365 kun), shuningdek 1 yoki 7 kunlik pass; narxlar so‘mda «Tariflar» sahifasida.',
           'To‘lov bir martalik va avtomatik yangilanmaydi. Muddat tugagach pullik imkoniyatlar yopiladi, bepul tarif va saqlangan progress qoladi.',
         ] },
         { h: '4. To‘lov tartibi', ul: [
@@ -427,7 +427,7 @@ const LEGAL: Record<'privacy' | 'terms', Record<Lang, { title: string; desc: str
         { h: '2. Аккаунт', ul: ['Аккаунт создаётся через никнейм, номер телефона и пароль или через Telegram; данные должны быть верными.', 'Не передавайте аккаунт другим и храните пароль в тайне.', 'Дети младше 14 лет пользуются сервисом только с согласия родителей или опекунов.'] },
         { h: '3. Бесплатные и платные тарифы', ul: [
           'В бесплатном тарифе действуют дневные и недельные лимиты; текущие значения указаны на странице «Тарифы».',
-          'Платные тарифы: General English, Exam и All Access; сроки 30, 90 и 365 дней; цены в сумах — на странице «Тарифы».',
+          'Платные тарифы: Starter, Premium и VIP (сроки 30, 90 и 365 дней), а также пропуск на 1 или 7 дней; цены в сумах — на странице «Тарифы».',
           'Оплата разовая и не продлевается автоматически. По окончании срока платные возможности закрываются, бесплатный тариф и сохранённый прогресс остаются.',
         ] },
         { h: '4. Порядок оплаты', ul: [

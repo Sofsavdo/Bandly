@@ -12,10 +12,10 @@ const ieLesson = IELTS_LESSONS[0]!.lesson.id;
 // SAT / IELTS darslari va kurs sahifalari — "Imtihon" bo'limida
 for (const [hash, label] of [['#/sat', 'nav.satCourse'], ['#/cefr', 'nav.cefrCourse'], [`#/learn/${satLesson}`, 'nav.satCourse'], [`#/learn/${ieLesson}`, 'nav.ieltsCourse']] as const) {
   const w = sectionOf(hash);
-  assert.equal(w?.section.id, 'exam', `${hash} — Imtihon bo‘limi`);
+  assert.equal(w?.section.id, 'learn', `${hash} — Ingliz tili bo‘limi (kurslar va darslar)`);
   assert.equal(w?.page.label, label, `${hash} — sarlavha ${label}`);
-  assert.equal(tabActive(hash, '#/exam'), true, `${hash} — pastki panelda Imtihon faol`);
-  assert.equal(tabActive(hash, '#/learn'), false, `${hash} — pastki panelda General English faol emas`);
+  assert.equal(tabActive(hash, '#/learn'), true, `${hash} — pastki panelda Ingliz tili faol`);
+  assert.equal(tabActive(hash, '#/exam'), false, `${hash} — pastki panelda Imtihon faol emas`);
 }
 
 // Oddiy General English darsi va xaritasi — o'z bo'limida
@@ -44,4 +44,8 @@ assert.equal(sectionOf(`#/learn/${geLesson}`)?.section.id, 'learn');
 
 // Imtihon bo'limining ichki menyusida hamma kurs sahifalari "Imtihon" yorlig'i ostida
 assert.ok(exam.children.some((c) => c.href === '#/exam'));
+const learn = SECTIONS.find((s) => s.id === 'learn')!;
+assert.deepEqual(learn.children.map((c) => c.href), ['#/learn', '#/ielts', '#/cefr', '#/sat', '#/grammar', '#/games'], 'Ingliz tili: GE, IELTS, CEFR, SAT, Grammatika, O‘yinlar');
+assert.deepEqual(exam.children.map((c) => c.href).slice(0, 4), ['#/exam', '#/mocks', '#/mocks/cefr', '#/mocks/sat'], 'Imtihon: muhit, Mock IELTS/CEFR/SAT');
+assert.equal(sectionOf('#/mocks/cefr')?.page.href, '#/mocks/cefr');
 console.log('nav: OK');

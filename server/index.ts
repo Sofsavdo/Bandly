@@ -74,7 +74,7 @@ import { accrueRewards, addManualEntry, adminLedger, balances, createRule, creat
 import { adminCreators, adminSetProfile, createCampaign, creatorsCsv, listCampaigns, listFlags, postsForAdmin, postsOf, profileOf as creatorProfileOf, resolveFlag, reviewPost, savePost, selfSetProfile, updateCampaign } from './creatorOps';
 import { attachAttribution, clientFingerprint, creditMode, createLink, creatorFunnel, linksOf, noteCreatorDevice, purgeCreatorData, recordClick, recordClickEvent, scanClickBursts, setLinkActive, isClickId } from './creatorLinks';
 import { archiveGroup, createGroup, groupReport, joinGroup, joinedGroups, leaveGroup, myGroups, removeMember } from './groups';
-import { coverage, dictFor, isTarget, langReady, lastRejected, listTranslations, setTranslation, translateMissing, trServer } from './i18n';
+import { courseCoverage, courseDictFor, courseJob, coverage, dictFor, startCourseJob, TARGETS as I18N_TARGETS, isTarget, langReady, lastRejected, listTranslations, setTranslation, translateMissing, trServer } from './i18n';
 import { complete, AiError, SPEAKING_AUDIO_BODY_MAX, aiOffReason, coachConfig, configFromEnv, evaluateSpeaking, parseSpeakingAudio, evaluateWriting, followUp, followUpPersona, lessonFeedback, nativeOf } from './ai';
 
 const PORT = Number(process.env.PORT ?? 3101);
@@ -397,6 +397,15 @@ const httpServer = createServer(async (req, res) => {
       if (url.searchParams.get('v') === d.v) { res.writeHead(304); return void res.end(); }
       return send(res, 200, d);
     }
+    // Til kursi lug'ati (faqat kurs sahifasida yuklanadi): /api/i18n/ru/course/de
+    const i18nC = url.pathname.match(/^\/api\/i18n\/([a-z]{2})\/course\/([a-z]{2})$/);
+    if (req.method === 'GET' && i18nC) {
+      if (!isTarget(i18nC[1])) return send(res, 404, { error: 'Topilmadi' });
+      const d = courseDictFor(db, i18nC[1], i18nC[2]!);
+      if (!d) return send(res, 404, { error: 'Topilmadi' });
+      if (url.searchParams.get('v') === d.v) { res.writeHead(304); return void res.end(); }
+      return send(res, 200, d);
+    }
     // ---- Til kurslarini ochish: do'stlar (har til alohida) yoki to'lov; «Tillar»/All Access — hammasi ochiq ----
     if (req.method === 'GET' && url.pathname === '/api/lang/status') {
       const p = byToken(db, String(req.headers['x-token'] ?? ''));
@@ -638,7 +647,13 @@ const httpServer = createServer(async (req, res) => {
       if (req.method === 'GET' && p[0] === 'tree') return send(res, 200, { units: studioTree(db), role: me.role });
       // Tarjimalar: qamrov, ro'yxat, qo'lda tuzatish (metodist), AI tarjima (faqat admin — xarajatli)
       if (p[0] === 'i18n') {
-        if (req.method === 'GET' && !p[1]) return send(res, 200, { coverage: coverage(db), ai: ai.provider !== 'none', rejected: Object.fromEntries(lastRejected) });
+        if (req.method === 'GET' && !p[1]) return send(res, 200, { coverage: coverage(db), course: courseCoverage(db), courseJob, ai: ai.provider !== 'none', rejected: Object.fromEntries(lastRejected) });
+        if (req.method === 'POST' && p[1] === 'translate-courses') {
+          if (me.role !== 'admin') throw new ApiError(403, 'Faqat admin');
+          if (ai.provider === 'none') throw new ApiError(503, 'AI sozlanmagan');
+          const started = startCourseJob(db, ai, I18N_TARGETS, (chars) => recordAiCost(db, { playerId: me.id, feature: 'i18n', provider: ai.provider, model: ai.model, units: Math.round(chars / 3), unitKind: 'tokens', costUsd: (chars / 3) * 6e-6, estimated: true }));
+          return send(res, 200, { started, job: courseJob });
+        }
         const b = req.method === 'GET' ? Object.fromEntries(url.searchParams) : await readJson(req, 20_000);
         const lang = String(b.lang ?? '');
         if (!isTarget(lang)) throw new ApiError(400, 'Til noto‘g‘ri');
@@ -652,7 +667,7 @@ const httpServer = createServer(async (req, res) => {
         if (req.method === 'POST' && p[1] === 'translate') {
           if (me.role !== 'admin') throw new ApiError(403, 'Faqat admin');
           if (ai.provider === 'none') throw new ApiError(503, 'AI sozlanmagan');
-          const r = await translateMissing(db, ai, lang, { onCost: (chars) => recordAiCost(db, { playerId: me.id, feature: 'i18n', provider: ai.provider, model: ai.model, units: Math.round(chars / 3), unitKind: 'tokens', costUsd: (chars / 3) * 6e-6, estimated: true }) });
+          const r = await translateMissing(db, ai, lang, { pool: b.pool === 'course' ? 'course' : 'app', onCost: (chars) => recordAiCost(db, { playerId: me.id, feature: 'i18n', provider: ai.provider, model: ai.model, units: Math.round(chars / 3), unitKind: 'tokens', costUsd: (chars / 3) * 6e-6, estimated: true }) });
           return send(res, 200, r);
         }
       }

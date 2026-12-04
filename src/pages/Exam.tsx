@@ -10,9 +10,6 @@ import { CefrPrep } from '../components/CefrPrep';
 import { SatPrep } from '../components/SatPrep';
 import { Illo } from '../components/Illo';
 import { takeExamTab, type ExamTab } from '../lib/examTab';
-import { IeltsCourseCard } from './IeltsCourse';
-import { SatCourseCard } from './SatCourse';
-import { CefrCourseCard } from './CefrCourse';
 import { L } from '../i18n';
 import { ExamPath } from '../components/ExamPath';
 import { FREE_INFO } from '../config';
@@ -30,20 +27,17 @@ export default function Exam() {
   return (
     <div>
       <div className="card page-head with-illo t-butter">
-        <h2><Accent text={L('Imtihonga *tayyorgarlik*')} /> {hasTrack(p, 'exam') && <span className="badge on">{p.planUntil.exam ? L('Obuna faol') : L('Demo')}</span>}</h2>
+        <h2><Accent text={L('Imtihon *muhiti*')} /> {hasTrack(p, 'exam') && <span className="badge on">{p.planUntil.exam ? L('Obuna faol') : L('Demo')}</span>}</h2>
         <p style={{ margin: '4px 0 6px' }}>{L('Mock testlar bepul. AI baho: haftasiga {0} ta Writing va {1} ta Speaking bepul.', [FREE_INFO.writingPerWeek, FREE_INFO.speakingPerWeek])}</p>
         <div className="seg seg-dark" role="tablist" aria-label={L('Imtihon')}>
           {(['ielts', 'cefr', 'sat'] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{k.toUpperCase()}</button>)}
         </div>
         <Illo kind="target" size={128} />
       </div>
-      {tab === 'cefr' && <CefrCourseCard />}
       {tab === 'cefr' && <ExamPath exam="cefr" />}
       {tab === 'cefr' && <CefrPrep />}
-      {tab === 'sat' && <SatCourseCard />}
       {tab === 'sat' && <ExamPath exam="sat" />}
       {tab === 'sat' && <SatPrep />}
-      {tab === 'ielts' && <IeltsCourseCard />}
       {tab === 'ielts' && <BandProgress compact />}
       {tab === 'ielts' && <ReadinessCard />}
       {tab === 'ielts' && (

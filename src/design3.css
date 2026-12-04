@@ -2134,3 +2134,27 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 .ls-marquee:hover .ls-track, .ls-marquee:focus-within .ls-track, .ls-marquee:active .ls-track { animation-play-state: paused; }
 @keyframes ls-roll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .ls-marquee { overflow-x: auto; scrollbar-width: none; } .ls-track { animation: none; } .ls-track .ls-tile[aria-hidden="true"] { display: none; } }
+
+/* Kompyuter: keng ekranda ham asosiy maydon bo'sh qolmasin (2026-12-04) */
+@media (min-width: 1280px) {
+  main.container, .app-main.container { max-width: 1440px; padding-inline: 32px; }
+}
+@media (min-width: 980px) { .home { max-width: none; } }
+
+/* General English xaritasi — til kurslari bilan bir xil ko'rinish (darslar ro'yxati). lang.css faqat til kurslarida yuklanadi, shuning uchun bu yerda ham. */
+.ge-map { display: grid; gap: 16px; margin: 0 auto; }
+.ge-map .lang-module h3 { margin: 0 0 2px; }
+.ge-map .lesson-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.ge-map .lesson-row { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.ge-map a.lesson-row:hover { border-color: var(--brand); }
+.ge-map .lesson-row.done { background: var(--green-50); border-color: transparent; }
+.ge-map .lesson-row.locked { opacity: .55; cursor: not-allowed; }
+.ge-map .lr-ico { color: var(--brand-700); display: grid; place-items: center; }
+.ge-map .lesson-row.done .lr-ico { color: var(--green); }
+.ge-map .lr-main { display: grid; gap: 2px; min-width: 0; }
+.ge-map .lr-main small { color: var(--ink-2); }
+.ge-map .lr-meta { color: var(--muted); font-weight: 650; font-size: 13px; white-space: nowrap; }
+.ge-map .lang-level-h { margin: 18px 4px 2px; font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; color: var(--muted); scroll-margin-top: 80px; }
+.ge-map .lang-today { height: auto; min-height: 56px; padding: 10px 18px; border-radius: 26px; display: inline-flex; align-items: center; gap: 12px; text-align: left; max-width: 100%; }
+.ge-map .lt-txt { display: grid; } .ge-map .lt-txt small { opacity: .8; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .ge-map .lr-ico { color: var(--lilac); } .ge-map .lesson-row.done .lr-ico { color: var(--green); } }

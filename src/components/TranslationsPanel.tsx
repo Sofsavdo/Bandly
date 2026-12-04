@@ -20,8 +20,10 @@ export function TranslationsPanel({ admin }: { admin: boolean }) {
   const [busy, setBusy] = useState<Target | 'all' | null>(null);
   const [msg, setMsg] = useState('');
   const [rej, setRej] = useState<Record<string, { src: string; tr: string; why: string }[]>>({});
+  const [ccov, setCcov] = useState<Record<Target, { done: number; total: number }> | null>(null);
+  const [job, setJob] = useState<{ running: boolean; lang: string | null; added: number; error: string | null } | null>(null);
 
-  const loadCov = useCallback(async () => { const r = await studio<{ coverage: Record<Target, Cov>; ai: boolean; rejected?: Record<string, { src: string; tr: string; why: string }[]> }>('GET', 'i18n'); setCov(r.coverage); setAiOn(r.ai); setRej(r.rejected ?? {}); }, []);
+  const loadCov = useCallback(async () => { const r = await studio<{ coverage: Record<Target, Cov>; course?: Record<Target, { done: number; total: number }>; courseJob?: { running: boolean; lang: string | null; added: number; error: string | null }; ai: boolean; rejected?: Record<string, { src: string; tr: string; why: string }[]> }>('GET', 'i18n'); setCov(r.coverage); setCcov(r.course ?? null); setJob(r.courseJob ?? null); setAiOn(r.ai); setRej(r.rejected ?? {}); }, []);
   const loadItems = useCallback(async () => {
     const r = await studio<{ items: Item[] }>('GET', `i18n/list?lang=${lang}&q=${encodeURIComponent(q)}&missing=${missing ? 1 : 0}`);
     setItems(r.items); setDraft({});
@@ -44,6 +46,14 @@ export function TranslationsPanel({ admin }: { admin: boolean }) {
     } catch (e) { setMsg((e as Error).message); }
     finally { setBusy(null); }
   };
+
+  /** Til kurslari (koreys, nemis, turk, rus) ichidagi tushuntirishlar (~18 ming matn × 5 til): server fonda tarjima qiladi, sahifani ochiq tutish shart emas. */
+  const fillCourses = async () => {
+    setMsg('');
+    try { const r = await studio<{ started: boolean }>('POST', 'i18n/translate-courses', {}); setMsg(r.started ? L('Til kurslari tarjimasi fonda boshlandi. Holat shu yerda yangilanadi.') : L('Tarjima allaqachon ishlayapti.')); await loadCov(); }
+    catch (e) { setMsg((e as Error).message); }
+  };
+  useEffect(() => { if (!job?.running) return; const t = setInterval(() => void loadCov().catch(() => undefined), 15000); return () => clearInterval(t); }, [job?.running, loadCov]);
 
   const save = async (src: string) => {
     const text = draft[src]?.trim();
@@ -72,6 +82,15 @@ export function TranslationsPanel({ admin }: { admin: boolean }) {
           <button className="btn primary sm" disabled={!aiOn || !!busy} onClick={() => void fill([...TARGETS])}>{busy === 'all' ? <Loader2 size={14} className="spin" /> : <Sparkles size={14} />} {L('Barcha tillarni AI bilan to‘ldirish')}</button>
           <button className="btn sm" disabled={!aiOn || !!busy} onClick={() => void fill([lang])}>{busy === lang ? <Loader2 size={14} className="spin" /> : <Sparkles size={14} />} {LANG_NAMES[lang]}</button>
           {!aiOn && <span className="muted">{L('AI sozlanmagan')}</span>}
+        </div>
+      )}
+      {ccov && (
+        <div className="card" style={{ margin: '12px 0', padding: 14 }}>
+          <b>{L('Til kurslari (koreys, nemis, turk, rus) ichidagi tushuntirishlar')}</b>
+          <p className="muted" style={{ margin: '4px 0 8px' }}>{TARGETS.map((l) => `${LANG_NAMES[l]}: ${ccov[l].total ? Math.round((ccov[l].done / ccov[l].total) * 100) : 0}%`).join(' · ')}</p>
+          {admin && <button className="btn sm" disabled={!aiOn || !!job?.running} onClick={() => void fillCourses()}>{job?.running ? <Loader2 size={14} className="spin" /> : <Sparkles size={14} />} {L('Til kurslarini AI bilan tarjima qilish')}</button>}
+          {job?.running && <p className="muted" style={{ marginTop: 6 }}>{L('Fonda ishlayapti: {0} · {1} ta matn tayyor. Bir necha soat davom etishi mumkin.', [job.lang ? LANG_NAMES[job.lang as Target] : '…', job.added])}</p>}
+          {job?.error && <p className="notice">{job.error}</p>}
         </div>
       )}
       {msg && <p className="notice">{msg}</p>}

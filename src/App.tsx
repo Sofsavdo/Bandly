@@ -61,6 +61,8 @@ const Leads = lazy(() => import('./pages/Leads'));
 const IeltsCourse = lazy(() => import('./pages/IeltsCourse'));
 const SatCourse = lazy(() => import('./pages/SatCourse'));
 const CefrCourse = lazy(() => import('./pages/CefrCourse'));
+const MockCefr = lazy(() => import('./pages/MockExam').then((m) => ({ default: m.MockCefr })));
+const MockSat = lazy(() => import('./pages/MockExam').then((m) => ({ default: m.MockSat })));
 const Certificates = lazy(() => import('./pages/Certificates'));
 const Install = lazy(() => import('./pages/Install'));
 const Course = lazy(() => import('./pages/Course'));
@@ -91,6 +93,8 @@ const routes: Record<string, () => ReactNode> = {
   '#/mocks': () => <Mocks />,
   // PXD-09 (owner, 2026-11-15): the full objective mock (Listening + Reading) is free (DR-19); AI-scored Writing/Speaking stay in the plan (their own routes are gated).
   '#/mocks/full': () => <FullExam />,
+  '#/mocks/cefr': () => <MockCefr />,
+  '#/mocks/sat': () => <MockSat />,
   '#/games': () => <GamesHub />,
   '#/games/rush': () => <WordRush />,
   '#/games/pairs': () => <Pairs />,

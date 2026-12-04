@@ -36,14 +36,19 @@ const by = (h: string): NavItem => NAV.find((n) => n.href === h)!;
 
 /** 7 ta asosiy bo'lim. Har bo'limning ichki sahifalari bo'lim tepasidagi yorliqlarda (SubNav) — menyu qisqa, hech bir sahifa yo'qolmaydi. */
 export interface Section { id: string; item: NavItem; children: NavItem[] }
-const LESSONS: NavItem = { href: '#/learn', label: 'nav.lessons', icon: BookOpenCheck };
+const LESSONS: NavItem = { href: '#/learn', label: 'nav.s.ge', icon: BookOpenCheck };
+const EXAM_ENV: NavItem = { href: '#/exam', label: 'nav.s.examEnv', icon: Target };
+export const MOCK_IELTS: NavItem = { href: '#/mocks', label: 'nav.s.mockIelts', icon: Timer };
+export const MOCK_CEFR: NavItem = { href: '#/mocks/cefr', label: 'nav.s.mockCefr', icon: Timer };
+export const MOCK_SAT: NavItem = { href: '#/mocks/sat', label: 'nav.s.mockSat', icon: Timer };
 const PRACTICE_SECTION: NavItem = { href: '#/practice', label: 'nav.practiceSection', icon: PenLine };
 /** Ichki menyuda qisqa nom (telefonda bir qatorga sig'ishi uchun); to'liq nomi yon menyuda va title'da. */
 const sh = (n: NavItem, short: Key): NavItem => ({ ...n, short });
 export const SECTIONS: Section[] = [
   { id: 'home', item: HOME, children: [] },
-  { id: 'learn', item: by('#/learn'), children: [LESSONS, by('#/grammar'), by('#/games')] },
-  { id: 'exam', item: by('#/exam'), children: [by('#/exam'), sh(IELTS_COURSE, 'nav.s.ielts'), sh(by('#/mocks'), 'nav.s.mocks'), RESULTS, sh(TOOLS, 'nav.s.tools')] },
+  // Ingliz tili: barcha darslar (General English, IELTS, CEFR, SAT, grammatika); Imtihon: imtihon muhiti va mock testlar (2026-12-04, egasi)
+  { id: 'learn', item: by('#/learn'), children: [LESSONS, sh(IELTS_COURSE, 'nav.s.ielts'), sh(CEFR_COURSE, 'nav.s.cefr'), sh(SAT_COURSE, 'nav.s.sat'), sh(by('#/grammar'), 'nav.s.grammar'), by('#/games')] },
+  { id: 'exam', item: by('#/exam'), children: [EXAM_ENV, MOCK_IELTS, MOCK_CEFR, MOCK_SAT, RESULTS, sh(TOOLS, 'nav.s.tools')] },
   { id: 'coach', item: by('#/coach'), children: [] },
   { id: 'practice', item: PRACTICE_SECTION, children: [PRACTICE, MISTAKES, sh(SHADOW, 'nav.s.shadow'), sh(HOMEWORK, 'nav.s.homework')] },
   { id: 'league', item: by('#/league'), children: [by('#/league'), by('#/duel')] },
@@ -51,8 +56,8 @@ export const SECTIONS: Section[] = [
 ];
 
 /**
- * Imtihon kurslari (IELTS, SAT, CEFR) — o'z sahifalari bor, lekin darslari `#/learn/<id>` manzilida ochiladi.
- * Bunday sahifalar "General English" emas, "Imtihon" bo'limiga tegishli (yuqori menyu, pastki panel, sarlavha).
+ * Kurslar (IELTS, SAT, CEFR) — o'z sahifalari bor, darslari `#/learn/<id>` manzilida ochiladi.
+ * Ular «Ingliz tili» bo'limiga tegishli (yuqori menyu, pastki panel, sarlavha), lekin ichki menyuda o'z yorlig'i faol bo'ladi.
  * `lessonCourse` — CEFR kursidan ochilgan General English darsi uchun (sessiyada saqlangan kontekst).
  */
 export function courseContext(hash: string, lessonCourse: string | null = currentCourse()): NavItem | null {
@@ -64,16 +69,21 @@ export function courseContext(hash: string, lessonCourse: string | null = curren
   if (id.startsWith('ie-')) return IELTS_COURSE;
   return lessonCourse === CEFR_COURSE.href ? CEFR_COURSE : null;
 }
-/** Pastki panel: kurs sahifalarida "Imtihon" yorlig'i faol (General English emas). */
+/** Pastki panel: kurs sahifalarida «Ingliz tili» yorlig'i faol. */
 export const tabActive = (hash: string, base: string): boolean => {
   const c = courseContext(hash);
-  return c ? base === '#/exam' : isActive(hash, base);
+  if (c) return base === '#/learn';
+  // Bo'lim ichidagi sahifa (masalan Mock CEFR) — o'sha bo'lim yorlig'i faol
+  const w = sectionOf(hash);
+  if (w && w.section.item.href !== '#/' && SECTIONS_TABBED.has(w.section.item.href)) return w.section.item.href === base;
+  return isActive(hash, base);
 };
+const SECTIONS_TABBED = new Set(['#/learn', '#/exam', '#/coach', '#/profile']);
 
 /** Joriy manzil qaysi bo'limga va qaysi ichki sahifaga tegishli (eng uzun mos keluvchi). */
 export function sectionOf(hash: string): { section: Section; page: NavItem } | null {
   const course = courseContext(hash);
-  if (course) return { section: SECTIONS.find((s) => s.id === 'exam')!, page: course };
+  if (course) return { section: SECTIONS.find((s) => s.id === 'learn')!, page: course };
   let best: { section: Section; page: NavItem } | null = null;
   for (const s of SECTIONS) for (const n of [s.item, ...s.children]) {
     if (isActive(hash, n.href) && (!best || n.href.length > best.page.href.length)) best = { section: s, page: n };

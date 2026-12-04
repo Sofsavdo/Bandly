@@ -20,9 +20,10 @@ import { playAudio, preloadAudio, unlockAudio } from '../lang/audio';
 import { isSilent } from '../lang/silent';
 import type { Exercise, LangCourse, LangLesson, LangModule, Skill } from '../lang/types';
 import { track } from '../lib/track';
-import { L } from '../i18n';
+import { getLang, L } from '../i18n';
 import { Flag } from '../components/Flags';
 import '../lang/lang.css';
+import { ensureCourseDict, localize, useCourseDictVersion } from '../lang/courseDict';
 
 const KO = COURSES.ko;
 const DE = COURSES.de;
@@ -58,14 +59,18 @@ export default function Course({ hash }: { hash: string }) {
 function Screens({ hash }: { hash: string }) {
   const m = hash.match(/^#\/til(?:\/([a-z]{2}))?(?:\/([\w.-]+))?$/);
   const lang = m?.[1]; const lessonId = m?.[2];
-  const course = lang === 'ko' ? KO : lang === 'de' && DE_LIVE ? DE : lang === 'ru' ? RU : lang === 'tr' && TR_LIVE ? TR : null;
-  if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={KO} />;
+  useCourseDictVersion(); // kurs lug'ati yuklanganda qayta chiziladi
+  const raw = lang === 'ko' ? KO : lang === 'de' && DE_LIVE ? DE : lang === 'ru' ? RU : lang === 'tr' && TR_LIVE ? TR : null;
+  if (raw) ensureCourseDict(raw.id);
+  // Interfeys tili o'zbekcha bo'lmasa — tushuntirish, ma'no va topshiriqlar shu tilda (o'rganilayotgan til matni o'zgarmaydi)
+  const course = raw ? localize(raw) : null;
+  if (lang === 'ko' && lessonId === 'check') return <HangulCheck course={course!} />;
   if (course && lessonId === 'review') return <ReviewScreen course={course} />;
-  if (lang === 'ko' && lessonId === 'placement') return <Placement course={KO} onDone={go} />;
-  if (lang === 'ko' && lessonId === 'ref') return <Reference course={KO} onGo={go} />;
-  if (lang === 'ko' && lessonId === 'mock') return <MockScreen course={KO} />;
-  if (lang === 'ko' && lessonId === 'mock-full') return <MockScreen course={KO} full />;
-  if (lang === 'de' && DE_LIVE && lessonId === 'mock') return <GoetheScreen course={DE} />;
+  if (lang === 'ko' && lessonId === 'placement') return <Placement course={course!} onDone={go} />;
+  if (lang === 'ko' && lessonId === 'ref') return <Reference course={course!} onGo={go} />;
+  if (lang === 'ko' && lessonId === 'mock') return <MockScreen course={course!} />;
+  if (lang === 'ko' && lessonId === 'mock-full') return <MockScreen course={course!} full />;
+  if (lang === 'de' && DE_LIVE && lessonId === 'mock') return <GoetheScreen course={course!} />;
   if (course && lessonId?.startsWith('exam-')) { const mod = course.modules.find((x) => x.id === lessonId.slice(5)); if (mod && hasExam(course, mod)) return <ExamGate course={course} mod={mod} />; }
   if (course && lessonId) { const l = lessonById(course, lessonId); if (l) return <LessonScreen key={l.id} course={course} lesson={l} />; }
   if (course) return <CourseMap course={course} />;
@@ -128,7 +133,7 @@ function Hub() {
         </div>
         <button type="button" className="btn primary" onClick={() => { track('lang_view_ko'); go('#/til/ko'); }}>{pct ? L('Davom etish') : L('Boshlash')} <ArrowRight size={16} aria-hidden="true" /></button>
       </section>
-      {RU_LIVE && (
+      {RU_LIVE && getLang() !== 'ru' && ( // rus tilidagi interfeysda rus tili kursi ko'rsatilmaydi
         <section className="card lang-card" aria-labelledby="ru-t">
           <Flag code="ru" className="lang-flagimg" />
           <div className="lang-main">

@@ -8,6 +8,7 @@
 |---|---|
 | General English | A1–C2 darslar, grammatika, lug'at o'yinlari, mashq banki (`A1_COVERAGE.md`, `LEVELS_COVERAGE.md`, `PRACTICE_BANK.md`) |
 | Imtihonlar | IELTS (4 bo'lim + to'liq imtihon, server sessiyasi), CEFR, Digital SAT (`SAT_COVERAGE.md`, `REAL_EXAM_EXPERIENCE_SPEC.md`) |
+| Menyu | **Ingliz tili**: General English (til kurslari kabi ro'yxat), IELTS, CEFR, SAT, Grammatika, O'yinlar · **Imtihon**: imtihon muhiti, Mock IELTS, Mock CEFR, Mock SAT, natijalar (2026-12-04) |
 | Chet tillari | Koreys 234, nemis 209, rus 198, turk 190 dars — hammasi **A1–B2**, ovozli. Koreys: EPS-TOPIK mashq testi (15+15) va to'liq test (20+20, 50 daqiqalik taymer). Nemis: Goethe uslubidagi mashq testi (Hören 15 + Lesen 15, har modul 60%). `LANG_COURSES.md` |
 | Sellzen AI ustoz | Ovozli suhbat, Writing/Speaking AI bahosi; limitlar admin panelda (`AI_COST_ARCHITECTURE.md`, `AI_TEACHER_CHARACTER_SPEC.md`) |
 | Gamifikatsiya | XP, seriya, kvestlar, boss, liga, duel, sertifikat (`GAMIFIED_LEARNING_SPEC.md`) |
@@ -49,6 +50,8 @@
 | 7 | Til kurslari ichki matnlarini rus/qozoq tiliga tarjima | Kontent | Ochiq |
 | 8 | Ona tili korrektori bilan kontentni tanlab tekshirish (har darajadan 15–20%) | Kontent | Ochiq |
 | 9 | O'quv markazlari uchun pilot (guruhlar bor) | Sotuv | Ochiq |
+| 10 | Til kurslari ichidagi tushuntirishlarni 5 tilga tarjima qilish: admin «Til kurslarini AI bilan tarjima qilish» tugmasini bosadi (quvur tayyor) | Egasi (AI xarajati ~$2–5) | Ochiq |
+| 11 | Huquqiy sahifalar va bepul vositalar en/kk/ky/tg tilida (hozir bu tillarda ruscha versiya ochiladi) | Kontent | Ochiq |
 | — | EPS-TOPIK 20+20 formati va 50 daqiqalik taymer | — | **Bajarildi** (2026-12-04) |
 | — | Nemis: Goethe uslubidagi mashq testi (Hören + Lesen) | — | **Bajarildi** (2026-12-04) |
 | — | B1/B2: 4 til | — | **Bajarildi** (2026-12-03/04) |
