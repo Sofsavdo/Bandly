@@ -47,5 +47,7 @@ console.log('i18n quality: OK');
   noC('Bu kim? — Bu kim? (so‘roq)', 'Bu kim? — so‘roq', 'ru');
   noC('Ben, adım Ali — men, ismim Ali', 'Ben, adım Ali — men, ismim Ali', 'en');
   noC('kız — qiz bola', 'kız — qiz bola', 'kk');
+  noC('juma', 'juma', 'ky'); // o'zgarmay qaytarilgan
+  okC('juma', 'жума', 'ky');
 }
 console.log('i18nQuality.test (kurs rejimi): OK');

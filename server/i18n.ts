@@ -279,12 +279,27 @@ export function startCourseJob(db: DatabaseSync, cfg: AiConfig, langs: readonly 
   return true;
 }
 
+/** AI kurs tarjimalarini joriy sifat darvozasidan qayta o'tkazadi: yaroqsizlari (masalan, o'zgarmay qaytarilgan «juma») o'chiriladi va navbatda qayta tarjima qilinadi.
+ *  Qo'lda tuzatilganlar (by = human) tegilmaydi. Qaytaradi: o'chirilganlar soni. */
+export function revalidateCourse(db: DatabaseSync): number {
+  const want = new Set(courseSources()); const vocab = courseVocab(); let n = 0;
+  const del = db.prepare('DELETE FROM i18n WHERE lang = ? AND src = ? AND by = ?');
+  for (const l of TARGETS) {
+    const rows = db.prepare("SELECT src, text FROM i18n WHERE lang = ? AND by = 'ai'").all(l) as { src: string; text: string }[];
+    for (const r of rows) if (want.has(r.src) && rejectReason(r.src, r.text, l, vocab)) { del.run(l, r.src, 'ai'); n++; }
+  }
+  if (n) { cache.clear(); courseCache.clear(); }
+  return n;
+}
+
 /** Til kurslari tarjimasini o'zi boshlaydi (admin bosishi shart emas): server ishga tushgach va har 30 daqiqada — faqat yetishmagan matnlar.
  *  Tartib: ruscha (qozoq/qirg'iz/tojik uchun vaqtincha zaxira), so'ng qozoq, qirg'iz, tojik, inglizcha. I18N_AUTO=0 — o'chiq. */
 export const AUTO_ORDER: readonly Target[] = ['ru', 'kk', 'ky', 'tg', 'en'];
 export function autoCourseJob(db: DatabaseSync, cfg: AiConfig, onCost?: (chars: number) => void, env: NodeJS.ProcessEnv = process.env): (() => void) | null {
   if (cfg.provider === 'none' || env.NODE_ENV === 'test' || env.I18N_AUTO === '0') return null;
+  let checked = false;
   const run = () => {
+    if (!checked) { checked = true; const n = revalidateCourse(db); if (n) console.log(`[i18n] course translation: ${n} invalid AI translations removed (will be retranslated)`); }
     const cov = courseCoverage(db);
     const todo = AUTO_ORDER.filter((l) => cov[l] && cov[l].done < cov[l].total);
     if (todo.length && startCourseJob(db, cfg, todo, onCost)) console.log(`[i18n] course translation started automatically: ${todo.map((l) => `${l} ${cov[l].done}/${cov[l].total}`).join(', ')}`);

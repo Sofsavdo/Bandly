@@ -50,9 +50,11 @@ export function courseVocab(courses: LangCourse[]): string[] {
   const out = new Set<string>();
   const add = (s?: string) => { for (const w of (s ?? '').toLowerCase().match(/[\p{L}‘’ʻ']+/gu) ?? []) { const t = w.replace(/^['‘’ʻ]+|['‘’ʻ]+$/g, ''); if (t.length >= 2 && !/[\uAC00-\uD7A3\u3131-\u318E]/.test(t) && !UZ_CORE.has(t)) out.add(t); } };
   for (const c of courses) for (const m of c.modules) for (const l of m.lessons) {
-    for (const k of l.cards) { add(k.tx); add(k.read); add(k.say); }
-    for (const s of l.sentences ?? []) { add(s.tx); add(s.read); s.parts.forEach(add); }
-    for (const d of l.dialog ?? []) { add(d.tx); add(d.read); }
+    // Turk kursining o'qilishi o'zbekcha so'zlarga juda o'xshaydi (cuma → juma): lug'atga kirmaydi, aks holda qolib ketgan o'zbekcha o'tib ketadi
+    const rd = (s?: string) => { if (c.id !== 'tr') add(s); };
+    for (const k of l.cards) { add(k.tx); rd(k.read); add(k.say); }
+    for (const s of l.sentences ?? []) { add(s.tx); rd(s.read); s.parts.forEach(add); }
+    for (const d of l.dialog ?? []) { add(d.tx); rd(d.read); }
     for (const w of l.writing ?? []) w.accept.forEach(add);
     for (const p of l.passages ?? []) add(p.tx);
     for (const y of l.syllables ?? []) add(readSyllable(y));
