@@ -211,15 +211,16 @@ export async function translateBatch(db: DatabaseSync, cfg: AiConfig, lang: Targ
 }
 
 /** Yetishmaganlarni to'plamlab tarjima qiladi (vaqt chegarasigacha). */
-export async function translateMissing(db: DatabaseSync, cfg: AiConfig, lang: Target, opts: { budgetMs?: number; batchChars?: number; call?: CompleteOpts; onCost?: (chars: number) => void; pool?: 'app' | 'course'; pauseMs?: number } = {}): Promise<{ added: number; remaining: number; rejected: number }> {
+export async function translateMissing(db: DatabaseSync, cfg: AiConfig, lang: Target, opts: { budgetMs?: number; batchChars?: number; call?: CompleteOpts; onCost?: (chars: number) => void; pool?: 'app' | 'course'; pauseMs?: number; maxBatches?: number } = {}): Promise<{ added: number; remaining: number; rejected: number; batches?: number }> {
   const start = Date.now();
   const course = opts.pool === 'course';
   const pool = (): string[] => { if (!course) return sources(db); const main = dictFor(db, lang).dict, repo = courseRepo(lang); return courseSources().filter((s) => !main[s] && !repo[s]); };
   const system = course ? COURSE_SYSTEM(lang) : SYSTEM(lang);
   const have = new Set((db.prepare('SELECT src FROM i18n WHERE lang = ?').all(lang) as { src: string }[]).map((r) => r.src));
   const todo = pool().filter((s) => !have.has(s) && (rejectCount.get(`${lang}\u0000${s}`) ?? 0) < 3);
-  let added = 0, i = 0, tried = 0;
-  while (i < todo.length && Date.now() - start < (opts.budgetMs ?? 45_000)) {
+  let added = 0, i = 0, tried = 0, batches = 0;
+  while (i < todo.length && Date.now() - start < (opts.budgetMs ?? 45_000) && batches < (opts.maxBatches ?? Infinity)) {
+    batches++;
     const batch: string[] = []; let chars = 0;
     while (i < todo.length && batch.length < 60 && chars + todo[i]!.length < (opts.batchChars ?? 4000)) { chars += todo[i]!.length; batch.push(todo[i++]!); }
     if (!batch.length) batch.push(todo[i++]!);
@@ -228,7 +229,7 @@ export async function translateMissing(db: DatabaseSync, cfg: AiConfig, lang: Ta
   }
   const now2 = new Set((db.prepare('SELECT src FROM i18n WHERE lang = ?').all(lang) as { src: string }[]).map((r) => r.src));
   const left = pool().filter((s) => !now2.has(s)).length;
-  return { added, remaining: left, rejected: tried - added };
+  return { added, remaining: left, rejected: tried - added, batches };
 }
 
 // ---------- Server xabarlarini tarjima qilish (xatolar, bot) ----------
@@ -249,25 +250,37 @@ export function trServer(db: DatabaseSync, lang: string | undefined, msg: string
 }
 
 // ---------- Til kurslari tarjimasi fonda (admin bir marta bosadi; sahifani ochiq tutish shart emas) ----------
-export interface CourseJob { running: boolean; lang: Target | null; added: number; error: string | null; startedAt: number | null; finishedAt: number | null }
-export const courseJob: CourseJob = { running: false, lang: null, added: 0, error: null, startedAt: null, finishedAt: null };
+export interface CourseJob { running: boolean; lang: Target | null; added: number; error: string | null; startedAt: number | null; finishedAt: number | null; pausedUntil: number; dayBatches: number }
+export const courseJob: CourseJob = { running: false, lang: null, added: 0, error: null, startedAt: null, finishedAt: null, pausedUntil: 0, dayBatches: 0 };
+/** AI kvotasini o'quvchilar uchun saqlash: tarjima navbati kuniga ko'pi bilan shuncha AI so'rovi yuboradi (I18N_DAILY_BATCHES, standart 300),
+ *  provayder «kvota tugadi» (429) desa — 3 soat to'xtaydi. */
+const dailyBatches = (): number => { const v = Number(process.env.I18N_DAILY_BATCHES ?? 300); return Number.isFinite(v) && v >= 0 ? v : 300; };
+let dayKey = '';
+const used = (now = Date.now()): number => { const k = new Date(now).toISOString().slice(0, 10); if (k !== dayKey) { dayKey = k; courseJob.dayBatches = 0; } return courseJob.dayBatches; };
+export const courseJobBlocked = (now = Date.now()): string | null => (now < courseJob.pausedUntil ? 'quota' : used(now) >= dailyBatches() ? 'daily' : null);
 /** Barcha tillar uchun kurs matnlarini navbat bilan tarjima qiladi. Allaqachon ishlayotgan bo'lsa — hech narsa qilmaydi. */
 export function startCourseJob(db: DatabaseSync, cfg: AiConfig, langs: readonly Target[] = TARGETS, onCost?: (chars: number) => void): boolean {
   if (courseJob.running) return false;
   Object.assign(courseJob, { running: true, lang: null, added: 0, error: null, startedAt: Date.now(), finishedAt: null });
   void (async () => {
     try {
+      let stop = false;
       for (const l of langs) {
+        if (stop) break;
         courseJob.lang = l;
         let fails = 0;
         for (let guard = 0; guard < 2000; guard++) {
+          if (courseJobBlocked()) { stop = true; break; }
           try {
-            const r = await translateMissing(db, cfg, l, { pool: 'course', budgetMs: 120_000, batchChars: 3000, pauseMs: 1500, ...(onCost ? { onCost } : {}) });
+            const r = await translateMissing(db, cfg, l, { pool: 'course', budgetMs: 120_000, batchChars: 3000, pauseMs: 1500, maxBatches: Math.max(0, dailyBatches() - used()), ...(onCost ? { onCost } : {}) });
+            courseJob.dayBatches += r.batches ?? 0;
             courseJob.added += r.added; fails = 0;
             if (r.added) console.log(`[i18n] course translation ${l}: +${r.added}, left ${r.remaining}`);
             if (r.remaining === 0 || r.added === 0) break;
           } catch (e) { // AI vaqtincha javob bermadi (kvota/band): bir daqiqa kutib qayta uriniladi, 8 marta ketma-ket bo'lsa — keyingi tilga (keyingi aylanishda davom etadi)
             courseJob.error = `${l}: ${(e as Error).message}`; console.error(`[i18n] course translation ${l}: ${(e as Error).message}`);
+            courseJob.dayBatches++;
+            if (e instanceof AiError && e.upstream === 429) { courseJob.pausedUntil = Date.now() + 3 * 3600_000; console.error('[i18n] course translation paused for 3 h: AI quota exhausted (learners keep the remaining quota)'); stop = true; break; }
             if (++fails >= 8) break;
             await new Promise((res) => setTimeout(res, 60_000));
           }
@@ -299,6 +312,7 @@ export function autoCourseJob(db: DatabaseSync, cfg: AiConfig, onCost?: (chars: 
   if (cfg.provider === 'none' || env.NODE_ENV === 'test' || env.I18N_AUTO === '0') return null;
   let checked = false;
   const run = () => {
+    if (courseJobBlocked()) return; // kvota tugagan yoki kunlik limit: keyingi aylanishda
     if (!checked) { checked = true; const n = revalidateCourse(db); if (n) console.log(`[i18n] course translation: ${n} invalid AI translations removed (will be retranslated)`); }
     const cov = courseCoverage(db);
     const todo = AUTO_ORDER.filter((l) => cov[l] && cov[l].done < cov[l].total);
