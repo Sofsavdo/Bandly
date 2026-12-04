@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { getLang, L } from '../i18n';
 import { localizeCourse } from './l10n';
+import { readFor } from './readScript';
 import type { LangCourse } from './types';
 
 type Dict = Record<string, string>;
@@ -44,7 +45,7 @@ export function localize(c: LangCourse): LangCourse {
   const hit = localized.get(k);
   if (hit && hit.ver === ver) return hit.c;
   const d = dicts.get(k) ?? {};
-  const out = localizeCourse(c, (s) => d[s] ?? L(s));
+  const out = localizeCourse(c, (s) => d[s] ?? L(s), (r) => readFor(r, lang, c.id));
   localized.set(k, { ver, c: out });
   return out;
 }

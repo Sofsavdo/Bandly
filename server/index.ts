@@ -75,7 +75,7 @@ import { accrueRewards, addManualEntry, adminLedger, balances, createRule, creat
 import { adminCreators, adminSetProfile, createCampaign, creatorsCsv, listCampaigns, listFlags, postsForAdmin, postsOf, profileOf as creatorProfileOf, resolveFlag, reviewPost, savePost, selfSetProfile, updateCampaign } from './creatorOps';
 import { attachAttribution, clientFingerprint, creditMode, createLink, creatorFunnel, linksOf, noteCreatorDevice, purgeCreatorData, recordClick, recordClickEvent, scanClickBursts, setLinkActive, isClickId } from './creatorLinks';
 import { archiveGroup, createGroup, groupReport, joinGroup, joinedGroups, leaveGroup, myGroups, removeMember } from './groups';
-import { courseCoverage, courseDictFor, courseJob, coverage, dictFor, startCourseJob, TARGETS as I18N_TARGETS, isTarget, langReady, lastRejected, listTranslations, setTranslation, translateMissing, trServer } from './i18n';
+import { autoCourseJob, courseCoverage, courseDictFor, courseJob, coverage, dictFor, startCourseJob, TARGETS as I18N_TARGETS, isTarget, langReady, lastRejected, listTranslations, setTranslation, translateMissing, trServer } from './i18n';
 import { complete, AiError, SPEAKING_AUDIO_BODY_MAX, aiOffReason, coachConfig, configFromEnv, evaluateSpeaking, parseSpeakingAudio, evaluateWriting, followUp, followUpPersona, lessonFeedback, nativeOf } from './ai';
 
 const PORT = Number(process.env.PORT ?? 3101);
@@ -1233,6 +1233,8 @@ if (live) attachLive(httpServer, {
     else recordAiCost(db, { playerId: pid, feature: 'live', provider: 'gemini', model, units: Math.round(secs), unitKind: 'seconds', costUsd: (secs / 60) * live.pricePerMin, estimated: true });
   },
 });
+// Til kurslari tarjimasi: yetishmagan matnlar server ishga tushgach o'zi tarjima qilinadi (admin bosishi shart emas)
+autoCourseJob(db, ai, (chars) => recordAiCost(db, { playerId: null, feature: 'i18n', provider: ai.provider, model: ai.model, units: Math.round(chars / 3), unitKind: 'tokens', costUsd: (chars / 3) * 6e-6, estimated: true }));
 httpServer.listen(PORT, HOST, () => console.log(`Sellzen: http://${HOST}:${PORT} (AI: ${ai.provider}${ai.backup ? ` + zaxira ${ai.backup.provider}` : ''}${aiOffReason() ? ` — ${aiOffReason()}` : ''}, TTS: ${tts.provider}, Telegram: ${bot ? 'bor' : 'yo‘q'}, To‘lov: ${hapi ? 'Hamyon' : 'yo‘q (demo)'}, Live: ${live ? `${live.model}/${live.voice}` : 'yo‘q'})`));
 
 // Yo'qolgan callbacklar uchun xavfsizlik to'ri: har 90 soniyada ochiq to'lovlar Hamyondan tekshiriladi

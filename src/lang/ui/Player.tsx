@@ -7,7 +7,8 @@ import { addXp } from '../../lib/store';
 import { SttError, parkMic, recordTurn, recorderSupported, transcribeTurn } from '../../lib/voiceTurn';
 import { SpeechError } from '../../lib/speech';
 import { track } from '../../lib/track';
-import { L } from '../../i18n';
+import { getLang, L } from '../../i18n';
+import { readFor } from '../readScript';
 import { playAudio, prefetchAudio, preloadAudio, stopAudio, unlockAudio } from '../audio';
 import { breakdown, composeJamo, jamoOf } from '../hangul';
 import { picUrl } from '../../content/course/ko/pics';
@@ -55,7 +56,7 @@ function LearnView({ card, onNext, decode }: { card: Card; onNext: () => void; d
       {card.pic && <div className="pic-big"><PicImg slug={card.pic} /></div>}
       <div className="big-tx" lang={LANG}><ArtText text={card.tx} /></div>
       {jamo.length > 1 && <div className="compose" lang={LANG} aria-label={L('Bo‘g‘in harflardan yig‘iladi')}>{jamo.join(' + ')} = {card.tx}</div>}
-      {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang={LANG}>{p.syl}</b> = {p.read}</span>)}</div>}
+      {parts.length > 1 && <div className="decode" aria-label={L('Bo‘g‘inma-bo‘g‘in o‘qilishi')}>{parts.map((p, i) => <span key={i} className="decode-chip"><b lang={LANG}>{p.syl}</b> = {readFor(p.read, getLang(), 'ko')}</span>)}</div>}
       {card.read.toLowerCase() !== card.tx.toLowerCase() && <div className="read-line">{card.read}</div>}
       {!((card.kind === 'letter' || card.kind === 'syllable') && card.uz.startsWith(card.read)) && <div className="uz-line">{card.uz}</div>}
       {card.note && <p className="note-line">{card.note}</p>}

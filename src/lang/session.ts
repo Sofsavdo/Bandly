@@ -3,6 +3,8 @@
 import { isDue } from '../lib/srs';
 import { normalizeAnswer } from './answer';
 import { decompose, readSyllable } from './hangul';
+import { getLang } from '../i18n';
+import { readFor } from './readScript';
 import { isSilent, isSilentId } from './silent';
 import type { Card, CefrLevel, Exercise, Passage, LangCourse, LangLesson, LangModule, LangProgress, PickMode, Skill, TalkTurn } from './types';
 
@@ -18,7 +20,7 @@ const SYL_PREFIX = 'ko.syl.';
 /** Hangul bo'g'ini uchun SRS id (alohida karta emas: faqat takrorlash hisobi uchun). */
 export const sylId = (tx: string): string => `${SYL_PREFIX}${tx}`;
 
-const sylCard = (tx: string): Card => ({ id: sylId(tx), tx, read: readSyllable(tx), uz: readSyllable(tx), kind: 'syllable' });
+const sylCard = (tx: string): Card => { const r = readFor(readSyllable(tx), getLang(), 'ko'); return { id: sylId(tx), tx, read: r, uz: r, kind: 'syllable' }; };
 
 /** Karta turiga qarab: mashq javob variantlari nimadan iborat. */
 export function answerOf(mode: PickMode, c: Card): string {

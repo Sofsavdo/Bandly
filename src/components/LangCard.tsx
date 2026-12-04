@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { L } from '../i18n';
+import { getLang, L } from '../i18n';
 import { openExamTab, type ExamTab } from '../lib/examTab';
 import { Flag, type FlagCode } from './Flags';
 
@@ -26,7 +26,7 @@ export function LangCard() {
       {/* Bitta qator, sekin aylanib turadi (ikki nusxa — uzluksiz halqa); bosilganda yoki sichqoncha ustida to'xtaydi */}
       <div className="ls-marquee">
         <div className="ls-track">
-          {[0, 1].map((copy) => TILES.map((t) => (
+          {[0, 1].map((copy) => TILES.filter((t) => !(t.code === 'ru' && getLang() === 'ru')).map((t) => ( // rus interfeysida rus tili kursi yo'q
             <a key={`${copy}-${t.code}`} className="ls-tile" href={t.href} aria-hidden={copy === 1 || undefined} tabIndex={copy === 1 ? -1 : undefined}>
               <Flag code={t.code} />
               <b>{t.name()}</b>
