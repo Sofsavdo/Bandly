@@ -18,6 +18,7 @@ import Home from './pages/Home';
 import Exam from './pages/Exam';
 import Mocks from './pages/Mocks';
 import Pricing from './pages/Pricing';
+import Support from './pages/Support';
 import Placement from './pages/Placement';
 import Start from './pages/Start';
 import Practice from './pages/Practice';
@@ -101,6 +102,7 @@ const routes: Record<string, () => ReactNode> = {
   '#/games/spell': () => <Spell />,
   '#/tools': () => <Tools />,
   '#/pricing': () => <Pricing />,
+  '#/support': () => <Support />,
   '#/partners': () => <Partners />,
   '#/league': () => <League />,
   '#/duel': () => <DuelHub />,
