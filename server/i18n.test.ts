@@ -70,6 +70,20 @@ assert.ok(calls >= 3);
   assert.equal(courseDictFor(db, 'tg', 'de')!.dict['Qqsinov fallback'], 'Вариант', 'o\'z tarjimasi ustun');
   assert.equal(courseDictFor(db, 'en', 'de')!.dict['Qqsinov fallback'], undefined);
 }
+// Rus kursi: ruscha tarjima (javobni oshkor qiladi) qozoq/qirg'iz/tojikka o'tmaydi va ruscha navbatga kirmaydi; same.json — tarjima talab qilmaydi
+{
+  const { __setCourseCatalog, __setCourseRepo, __setCourseSame, courseDictFor, courseSources, courseCoverage } = await import('./i18n');
+  __setCourseCatalog({ ru: ['Qqruscha «mushuk» deb yozing', 'Qqumumiy'], de: ['Qqumumiy', 'Qqsame inglizcha'] });
+  __setCourseSame(['Qqsame inglizcha']);
+  __setCourseRepo('ru', { 'Qqruscha «mushuk» deb yozing': 'Напишите по-русски «кошка»', 'Qqumumiy': 'Общее' });
+  __setCourseRepo('kk', {});
+  assert.equal(courseDictFor(db, 'kk', 'ru')!.dict['Qqruscha «mushuk» deb yozing'], undefined, 'rus kursida ruscha zaxira yo\'q');
+  assert.equal(courseDictFor(db, 'kk', 'de')!.dict.Qqumumiy, 'Общее', 'boshqa kurslarda ruscha zaxira bor');
+  assert.deepEqual(courseSources('ru'), ['Qqumumiy']);
+  assert.deepEqual(courseSources('kk').sort(), ['Qqruscha «mushuk» deb yozing', 'Qqumumiy'].sort());
+  assert.deepEqual(courseCoverage(db).ru, { done: 1, total: 1 });
+  __setCourseSame([]); __setCourseRepo('kk', {}); __setCourseRepo('ru', {});
+}
 // Kurs navbati: o'rganilayotgan til so'zlari (turkcha «Bu kim?») qolgan tarjima qabul qilinadi; doim rad etiladigan matn navbatni to'smaydi;
 // avtomatik ishga tushirish testda o'chiq
 {
