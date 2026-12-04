@@ -19,6 +19,7 @@ import Exam from './pages/Exam';
 import Mocks from './pages/Mocks';
 import Pricing from './pages/Pricing';
 import Support from './pages/Support';
+import { SupportWidget } from './components/SupportWidget';
 import Placement from './pages/Placement';
 import Start from './pages/Start';
 import Practice from './pages/Practice';
@@ -184,6 +185,7 @@ function MainApp() {
       {!fit && <Footer />}
       <PlanRunBar hash={hash} />
       <TabBar hash={hash} />
+      {!wall && <SupportWidget hash={hash} />}
       <Toasts />
       <PaySheet />
     </>
