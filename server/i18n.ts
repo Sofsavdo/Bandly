@@ -46,6 +46,14 @@ export const __setCourseCatalog = (c: Record<string, string[]>): void => { COURS
 /** Barcha kurslarning manbalari (takrorlanmaydi). */
 export const courseSources = (): string[] => [...new Set(Object.values(courseCatalog()).flat())];
 const courseCache = new Map<string, { v: string; dict: Record<string, string> }>();
+const COURSE_REPO = new Map<Target, Record<string, string>>();
+/** Repodagi kurs tarjimalari (src/i18n/course/<til>.json) — qo'lda yozilgan, versiyalanadi. */
+export function courseRepo(lang: Target): Record<string, string> {
+  let d = COURSE_REPO.get(lang);
+  if (!d) { try { d = JSON.parse(readFileSync(join(HERE, `../src/i18n/course/${lang}.json`), 'utf8')) as Record<string, string>; } catch { d = {}; } COURSE_REPO.set(lang, d); }
+  return d;
+}
+export const __setCourseRepo = (lang: Target, d: Record<string, string>): void => { COURSE_REPO.set(lang, d); courseCache.clear(); };
 /** Bitta kursning lug'ati: bazadagi tarjimalar (qo'lda tuzatilgani ustun) + umumiy lug'atdagi mos matnlar. */
 export function courseDictFor(db: DatabaseSync, lang: Target, courseId: string): { v: string; dict: Record<string, string> } | null {
   const list = courseCatalog()[courseId];
@@ -57,8 +65,10 @@ export function courseDictFor(db: DatabaseSync, lang: Target, courseId: string):
   const rows = db.prepare('SELECT src, text, by FROM i18n WHERE lang = ?').all(lang) as { src: string; text: string; by: string }[];
   const main = dictFor(db, lang).dict;
   const dict: Record<string, string> = {};
+  const repo = courseRepo(lang);
   for (const s of list) if (main[s]) dict[s] = main[s]!;
   for (const r of rows) if (r.by !== 'human' && want.has(r.src)) dict[r.src] = r.text;
+  for (const s of list) if (repo[s]) dict[s] = repo[s]!;
   for (const r of rows) if (r.by === 'human' && want.has(r.src)) dict[r.src] = r.text;
   const keys = Object.keys(dict).sort();
   const v = createHash('sha1').update(keys.map((k) => k + '\u0000' + dict[k]).join('\u0001')).digest('hex').slice(0, 12);
@@ -71,8 +81,8 @@ export function courseCoverage(db: DatabaseSync): Record<Target, { done: number;
   const out = {} as Record<Target, { done: number; total: number }>;
   for (const l of TARGETS) {
     const have = new Set((db.prepare('SELECT src FROM i18n WHERE lang = ?').all(l) as { src: string }[]).map((r) => r.src));
-    const main = dictFor(db, l).dict;
-    out[l] = { done: all.filter((s) => have.has(s) || main[s]).length, total: all.length };
+    const main = dictFor(db, l).dict, repo = courseRepo(l);
+    out[l] = { done: all.filter((s) => have.has(s) || main[s] || repo[s]).length, total: all.length };
   }
   return out;
 }
@@ -196,7 +206,7 @@ export async function translateBatch(db: DatabaseSync, cfg: AiConfig, lang: Targ
 export async function translateMissing(db: DatabaseSync, cfg: AiConfig, lang: Target, opts: { budgetMs?: number; batchChars?: number; call?: CompleteOpts; onCost?: (chars: number) => void; pool?: 'app' | 'course' } = {}): Promise<{ added: number; remaining: number; rejected: number }> {
   const start = Date.now();
   const course = opts.pool === 'course';
-  const pool = (): string[] => { if (!course) return sources(db); const main = dictFor(db, lang).dict; return courseSources().filter((s) => !main[s]); };
+  const pool = (): string[] => { if (!course) return sources(db); const main = dictFor(db, lang).dict, repo = courseRepo(lang); return courseSources().filter((s) => !main[s] && !repo[s]); };
   const system = course ? COURSE_SYSTEM(lang) : SYSTEM(lang);
   const have = new Set((db.prepare('SELECT src FROM i18n WHERE lang = ?').all(lang) as { src: string }[]).map((r) => r.src));
   const todo = pool().filter((s) => !have.has(s));
