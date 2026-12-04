@@ -521,7 +521,7 @@ function GoetheScreen({ course }: { course: LangCourse }) {
     <div className="card lang-done">
       <div className={`done-ring ${both ? 'ok' : 'bad'}`}>{Math.round((pcts.listen + pcts.read) / 2)}%</div>
       <h2>{both ? L('Ikkala modul ham 60% dan yuqori') : L('Hali 60% ga yetmagan modul bor')}</h2>
-      <ul className="ready-list"><li className={ok(pcts.listen) ? 'ok' : ''}>Hören: {Math.round(pcts.listen)}%</li><li className={ok(pcts.read) ? 'ok' : ''}>Lesen: {Math.round(pcts.read)}%</li></ul>
+      <ul className="ready-list"><li className={ok(pcts.listen) ? 'ok' : ''}>{`Hören: ${Math.round(pcts.listen)}%`}</li><li className={ok(pcts.read) ? 'ok' : ''}>{`Lesen: ${Math.round(pcts.read)}%`}</li></ul>
       <p className="muted">{L('Rasmiy imtihonda har modul alohida kamida 60% bilan o‘tiladi. Bu mashq testi: rasmiy imtihonda matnlar uzunroq va murakkabroq bo‘ladi.')}</p>
       <button type="button" className="btn primary lg" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')} <ArrowRight size={18} aria-hidden="true" /></button>
       <button type="button" className="btn" onClick={() => { setPcts({ listen: 0, read: 0 }); setStage('intro'); }}>{L('Qayta urinish')}</button>
