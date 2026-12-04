@@ -61,4 +61,13 @@ assert.ok(calls >= 3);
   assert.notEqual(courseDictFor(db, 'ru', 'de')!.v, d.v);
   assert.deepEqual(courseCoverage(db).ru, { done: 3, total: 3 });
 }
+{
+  const { __setCourseCatalog, __setCourseRepo, courseDictFor } = await import('./i18n');
+  __setCourseCatalog({ de: ['Qqsinov fallback'] });
+  __setCourseRepo('ru', { 'Qqsinov fallback': 'Запасной вариант' });
+  assert.equal(courseDictFor(db, 'tg', 'de')!.dict['Qqsinov fallback'], 'Запасной вариант', 'tojik: o\'z tarjimasi yo\'q bo\'lsa ruscha');
+  __setCourseRepo('tg', { 'Qqsinov fallback': 'Вариант' });
+  assert.equal(courseDictFor(db, 'tg', 'de')!.dict['Qqsinov fallback'], 'Вариант', 'o\'z tarjimasi ustun');
+  assert.equal(courseDictFor(db, 'en', 'de')!.dict['Qqsinov fallback'], undefined);
+}
 console.log('i18n server: OK');

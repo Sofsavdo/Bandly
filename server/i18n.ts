@@ -47,6 +47,7 @@ export const __setCourseCatalog = (c: Record<string, string[]>): void => { COURS
 export const courseSources = (): string[] => [...new Set(Object.values(courseCatalog()).flat())];
 const courseCache = new Map<string, { v: string; dict: Record<string, string> }>();
 const COURSE_REPO = new Map<Target, Record<string, string>>();
+const RU_FALLBACK = new Set<string>(['kk', 'ky', 'tg']);
 /** Repodagi kurs tarjimalari (src/i18n/course/<til>.json) — qo'lda yozilgan, versiyalanadi. */
 export function courseRepo(lang: Target): Record<string, string> {
   let d = COURSE_REPO.get(lang);
@@ -70,6 +71,8 @@ export function courseDictFor(db: DatabaseSync, lang: Target, courseId: string):
   for (const r of rows) if (r.by !== 'human' && want.has(r.src)) dict[r.src] = r.text;
   for (const s of list) if (repo[s]) dict[s] = repo[s]!;
   for (const r of rows) if (r.by === 'human' && want.has(r.src)) dict[r.src] = r.text;
+  // Qozoq/qirg'iz/tojik: o'z tilidagi tarjima hali bo'lmagan matn o'zbekcha emas, tayyor ruscha tarjima bilan to'ldiriladi
+  if (RU_FALLBACK.has(lang)) { const ru = courseDictFor(db, 'ru', courseId)?.dict ?? {}; for (const s of list) if (!dict[s] && ru[s]) dict[s] = ru[s]!; }
   const keys = Object.keys(dict).sort();
   const v = createHash('sha1').update(keys.map((k) => k + '\u0000' + dict[k]).join('\u0001')).digest('hex').slice(0, 12);
   const out = { v, dict };
