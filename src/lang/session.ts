@@ -271,8 +271,8 @@ export function priorLessons(course: LangCourse, lessonId: string): LangLesson[]
   const core = course.modules.filter((m) => !m.optional).flatMap((m) => m.lessons);
   if (!mod.optional) return core.slice(0, Math.max(0, core.findIndex((l) => l.id === lessonId)));
   // Ixtiyoriy (kasb) modul o'z darajasigacha bo'lgan asosiy kursdan keyin ochiladi: A2 kasb moduli B1 ni kutmaydi
-  const rank = (lv?: string): number => ['A1', 'A2', 'B1'].indexOf(lv ?? 'A1');
-  const upTo = course.modules.filter((m) => !m.optional && rank(m.level) <= rank(mod.level ?? 'B1')).flatMap((m) => m.lessons);
+  const rank = (lv?: string): number => ['A1', 'A2', 'B1', 'B2'].indexOf(lv ?? 'A1');
+  const upTo = course.modules.filter((m) => !m.optional && rank(m.level) <= rank(mod.level ?? 'B2')).flatMap((m) => m.lessons);
   return [...upTo, ...mod.lessons.slice(0, mod.lessons.findIndex((l) => l.id === lessonId))];
 }
 export function isUnlocked(course: LangCourse, p: LangProgress, lessonId: string): boolean {

@@ -1,0 +1,32 @@
+import type { LangModule } from '../../../lang/types';
+import { mk } from './make';
+
+export const UNIT61: LangModule = {
+  id: 'de.u61', titleUz: '60-unit: Ijara va uy-joy huquqi', descUz: 'Nuqson haqida xabar, kommunal hisob-kitob va ijara shartnomasini bekor qilish.', level: 'B2',
+  lessons: [
+    mk({
+      id: 'de.u61l1', titleUz: 'Nuqson haqida xabar', canDoUz: 'uy egasiga nuqsonni xabar qilib, uni bartaraf etishni talab qila olasiz',
+      blocks: [{ title: 'Mängel melden', body: ['der Vermieter — uy egasi. Ich muss dem Vermieter einen Mangel melden. Odatiy nuqsonlar: Schimmel (mog‘or), die Heizung funktioniert nicht.', 'Talab: Bitte beseitigen Sie den Mangel bis Ende des Monats. Nuqson tuzatilmasa, ijara haqini kamaytirish (Mietminderung) mumkin.'] }],
+      cards: [['der Vermieter', 'uy egasi'], ['melden', 'xabar bermoq'], ['Ich muss dem Vermieter einen Mangel melden.', 'Uy egasiga nuqson haqida xabar berishim kerak.'], ['der Schimmel', 'mog‘or'], ['Im Bad ist Schimmel.', 'Hammomda mog‘or bor.'], ['die Heizung', 'isitish tizimi'], ['funktioniert', 'ishlaydi'], ['Die Heizung funktioniert seit einer Woche nicht.', 'Isitish bir haftadan beri ishlamayapti.'], ['beseitigen', 'bartaraf etmoq'], ['Bitte beseitigen Sie den Mangel bis Ende des Monats.', 'Iltimos, nuqsonni oy oxirigacha bartaraf eting.'], ['die Mietminderung', 'ijara haqini kamaytirish'], ['gemeldet', 'xabar qilingan'], ['verlangen', 'talab qilmoq'], ['Haben Sie das dem Vermieter gemeldet?', 'Buni uy egasiga xabar qildingizmi?']],
+      sentences: [['Im Bad ist Schimmel.', ['Im', 'Bad', 'ist', 'Schimmel.'], 'Hammomda mog‘or bor.'], ['Die Heizung funktioniert seit einer Woche nicht.', ['Die', 'Heizung', 'funktioniert', 'seit', 'einer', 'Woche', 'nicht.'], 'Isitish bir haftadan beri ishlamayapti.']],
+      dialog: [['A', 'Die Heizung funktioniert seit einer Woche nicht.', 'Isitish bir haftadan beri ishlamayapti.'], ['B', 'Haben Sie das dem Vermieter gemeldet?', 'Buni uy egasiga xabar qildingizmi?'], ['A', 'Ja, und im Bad ist Schimmel.', 'Ha, hammomda esa mog‘or bor.'], ['B', 'Dann können Sie eine Mietminderung verlangen.', 'Unda ijara haqini kamaytirishni talab qilishingiz mumkin.']],
+      writing: [['Nemischa «Hammomda mog‘or bor» deb yozing', 'Im Bad ist Schimmel'], ['Nemischa «Isitish bir haftadan beri ishlamayapti» deb yozing', 'Die Heizung funktioniert seit einer Woche nicht']],
+    }),
+    mk({
+      id: 'de.u61l2', titleUz: 'Kommunal hisob-kitob', canDoUz: 'yillik kommunal hisobni tushunib, savol bera olasiz',
+      blocks: [{ title: 'Die Nebenkostenabrechnung', body: ['Yilda bir marta keladi: sarf (Verbrauch) oldindan to‘langandan ko‘p bo‘lsa — Nachzahlung (qo‘shimcha to‘lov), kam bo‘lsa — Guthaben (sizga qaytariladi).', 'Tushunarsiz bo‘lsa: Die Abrechnung ist nicht nachvollziehbar — tushuntirish so‘rash huquqingiz bor.'] }],
+      cards: [['die Nebenkosten', 'kommunal xarajatlar'], ['die Abrechnung', 'hisob-kitob'], ['die Nebenkostenabrechnung', 'kommunal xarajatlar hisob-kitobi'], ['nachzahlen', 'qo‘shimcha to‘lamoq'], ['Ich muss zweihundert Euro nachzahlen.', 'Ikki yuz yevro qo‘shimcha to‘lashim kerak.'], ['das Guthaben', 'qaytariladigan ortiqcha to‘lov'], ['Bekommst du ein Guthaben?', 'Senga pul qaytariladimi?'], ['der Verbrauch', 'sarf'], ['wohl', 'ehtimol'], ['Der Verbrauch war sehr hoch.', 'Sarf juda yuqori bo‘lgan.'], ['nachvollziehbar', 'tushunarli'], ['Die Abrechnung ist nicht nachvollziehbar.', 'Hisob-kitob tushunarsiz.'], ['Die Nebenkostenabrechnung ist da.', 'Kommunal hisob-kitob keldi.']],
+      sentences: [['Ich muss zweihundert Euro nachzahlen.', ['Ich', 'muss', 'zweihundert', 'Euro', 'nachzahlen.'], 'Ikki yuz yevro qo‘shimcha to‘lashim kerak.'], ['Der Verbrauch war sehr hoch.', ['Der', 'Verbrauch', 'war', 'sehr', 'hoch.'], 'Sarf juda yuqori bo‘lgan.']],
+      dialog: [['A', 'Die Nebenkostenabrechnung ist da.', 'Kommunal hisob-kitob keldi.'], ['B', 'Und? Bekommst du ein Guthaben?', 'Xo‘sh? Senga pul qaytariladimi?'], ['A', 'Nein, ich muss zweihundert Euro nachzahlen.', 'Yo‘q, ikki yuz yevro qo‘shimcha to‘lashim kerak.'], ['B', 'Der Verbrauch war wohl sehr hoch.', 'Ehtimol, sarf juda yuqori bo‘lgan.']],
+      writing: [['Nemischa «Ikki yuz yevro qo‘shimcha to‘lashim kerak» deb yozing', 'Ich muss zweihundert Euro nachzahlen'], ['Nemischa «Sarf juda yuqori bo‘lgan» deb yozing', 'Der Verbrauch war sehr hoch']],
+    }),
+    mk({
+      id: 'de.u61l3', titleUz: 'Shartnomani bekor qilish', canDoUz: 'ijara shartnomasini muddatida bekor qilib, garov pulini so‘ray olasiz',
+      blocks: [{ title: 'Die Kündigung', body: ['Hiermit kündige ich den Mietvertrag fristgerecht — Shu bilan ijara shartnomasini muddatida bekor qilaman. Odatiy muddat: Die Kündigungsfrist beträgt drei Monate.', 'Kvartirani topshirgach (Wohnungsübergabe) garov puli (Kaution) qaytariladi: Bitte überweisen Sie die Kaution zurück.'] }],
+      cards: [['kündigen', 'bekor qilmoq (shartnomani)'], ['die Kündigungsfrist', 'ogohlantirish muddati'], ['Die Kündigungsfrist beträgt drei Monate.', 'Ogohlantirish muddati uch oy.'], ['der Mietvertrag', 'ijara shartnomasi'], ['fristgerecht', 'muddatida'], ['Hiermit kündige ich den Mietvertrag fristgerecht.', 'Shu bilan ijara shartnomasini muddatida bekor qilaman.'], ['die Kaution', 'garov puli'], ['überweisen', 'o‘tkazmoq (pul)'], ['Bitte überweisen Sie die Kaution zurück.', 'Iltimos, garov pulini qaytarib o‘tkazing.'], ['die Wohnungsübergabe', 'kvartirani topshirish'], ['Ich ziehe um. Wie kündige ich?', 'Ko‘chyapman. Qanday bekor qilaman?'], ['Die bekommen Sie nach der Wohnungsübergabe zurück.', 'Uni kvartirani topshirgandan keyin qaytarib olasiz.']],
+      sentences: [['Die Kündigungsfrist beträgt drei Monate.', ['Die', 'Kündigungsfrist', 'beträgt', 'drei', 'Monate.'], 'Ogohlantirish muddati uch oy.'], ['Bitte überweisen Sie die Kaution zurück.', ['Bitte', 'überweisen', 'Sie', 'die', 'Kaution', 'zurück.'], 'Iltimos, garov pulini qaytarib o‘tkazing.']],
+      dialog: [['A', 'Ich ziehe um. Wie kündige ich?', 'Ko‘chyapman. Qanday bekor qilaman?'], ['B', 'Die Kündigungsfrist beträgt drei Monate.', 'Ogohlantirish muddati uch oy.'], ['A', 'Und die Kaution?', 'Garov puli-chi?'], ['B', 'Die bekommen Sie nach der Wohnungsübergabe zurück.', 'Uni kvartirani topshirgandan keyin qaytarib olasiz.']],
+      writing: [['Nemischa «Ogohlantirish muddati uch oy» deb yozing', 'Die Kündigungsfrist beträgt drei Monate'], ['Nemischa «Iltimos, garov pulini qaytarib o‘tkazing» deb yozing', 'Bitte überweisen Sie die Kaution zurück']],
+    }),
+  ],
+};
