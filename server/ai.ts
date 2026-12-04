@@ -54,6 +54,13 @@ export function coachConfig(cfg: AiConfig, env: Record<string, string | undefine
   return { ...cfg, model: first, fallbackModels: rest };
 }
 
+/** Tarjima navbati uchun: o'quvchilar ishlatadigan asosiy model kvotasini band qilmaslik uchun faqat yengil model (Gemini'da Flash-Lite),
+ *  zaxira modellar va boshqa provayder ishlatilmaydi (shoshilinch emas — keyinroq qayta uriniladi). AI_TRANSLATE_MODEL bilan o'zgartiriladi. */
+export function translateConfig(cfg: AiConfig, env: Record<string, string | undefined> = process.env): AiConfig {
+  const model = (env.AI_TRANSLATE_MODEL ?? '').trim() || (cfg.provider === 'gemini' ? 'gemini-3.5-flash-lite' : cfg.model);
+  return { provider: cfg.provider, key: cfg.key, model, baseUrl: cfg.baseUrl };
+}
+
 /** AI nega o'chiq — log uchun (kalitning o'zi chiqarilmaydi). */
 export function aiOffReason(env: Record<string, string | undefined> = process.env): string | null {
   const key = (env.AI_API_KEY ?? '').trim();

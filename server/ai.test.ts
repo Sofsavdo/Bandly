@@ -309,3 +309,12 @@ assert.equal((await import('./ai')).configFromEnv({ AI_API_KEY: 'AQ.Ab12' }).pro
 }
 console.log('ai lesson feedback: OK');
 }
+
+// Tarjima navbati: faqat yengil model, zaxiralarsiz (o'quvchilar kvotasi band qilinmaydi)
+{
+  const { translateConfig } = await import('./ai');
+  const t = translateConfig({ provider: 'gemini', key: 'k', model: 'gemini-3.8-flash', baseUrl: 'b', fallbackModels: ['x'], backup: { provider: 'openai', key: 'o', model: 'm', baseUrl: 'u' } }, {});
+  if (t.model !== 'gemini-3.5-flash-lite' || t.fallbackModels || t.backup) throw new Error('translateConfig: yengil model, zaxirasiz');
+  if (translateConfig({ provider: 'gemini', key: 'k', model: 'a', baseUrl: 'b' }, { AI_TRANSLATE_MODEL: 'z' }).model !== 'z') throw new Error('AI_TRANSLATE_MODEL');
+  console.log('ai.test (tarjima modeli): OK');
+}
