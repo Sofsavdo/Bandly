@@ -46,7 +46,7 @@ const browser = await chromium.launch();
 const problems: string[] = [];
 let scenario = '';
 const newPage = async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
   await ctx.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'application/javascript', body: '/* test: Google skripti yuklanmadi */' })); // tarmoqqa chiqilmaydi; H6 o'zinikini qo'yadi
   const p = await ctx.newPage();
   p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));

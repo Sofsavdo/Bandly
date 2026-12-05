@@ -134,7 +134,7 @@ type Page = import('playwright').Page;
 
 async function openCall(f: string, token: string, viewport = { width: 390, height: 800 }, touch = false) {
   const b = await chromium.launch({ args: args(f) }); browsers.push(b);
-  const ctx = await b.newContext({ viewport, isMobile: touch, hasTouch: touch, permissions: ['microphone'], deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ locale: 'uz-UZ', viewport, isMobile: touch, hasTouch: touch, permissions: ['microphone'], deviceScaleFactor: 1 });
   await ctx.addInitScript(([t]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', minutes: 20 })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'B1', xp: 0, adult: false })); } }, [token]);
   const p = await ctx.newPage();
   p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
@@ -150,7 +150,7 @@ async function openCall(f: string, token: string, viewport = { width: 390, heigh
 /** Dars sahifasini ochadi va "Gapir" bosqichigacha o'tadi (kashf → mashq → gapirish). */
 async function openLessonSpeak(f: string, token: string, lessonId: string) {
   const b = await chromium.launch({ args: args(f) }); browsers.push(b);
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
   await ctx.addInitScript(([t]) => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E', tg: true })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'B1', placementAt: new Date().toISOString() })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', why: 'abroad', when: 'm3', examDate: null, target: '6.5', level: 'B1', hard: [], minutes: 20, tutor: 'friendly' })); } } catch { /* */ } }, [token]);
   const p = await ctx.newPage();
   p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
@@ -505,7 +505,7 @@ try {
   // 2026-11-26: ustoz sahifasida tanlov — ayol ustoz (yosh ovoz) va bolalar xarakteri qo'ng'iroqqa yetib boradi
   await step('J13. Tanlov ekrani: Ayol ustoz + Bolalar → Gemini’ga ayol ovozi va bolalar xarakteri boradi', async () => {
     const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
-    const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, permissions: ['microphone'] });
+    const ctx = await b.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 800 }, permissions: ['microphone'] });
     await ctx.addInitScript(([t]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', minutes: 20, done: true })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'B1', xp: 0 })); } }, [token]);
     const q = await ctx.newPage(); q.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
     await q.goto(`${base}/#/coach`); await q.locator('.tsetup-start').waitFor({ timeout: 15000 });
@@ -526,7 +526,7 @@ try {
   });
   await step('S1. Speaking: ovoz FAQAT serverda taniladi (brauzer tanishi/ovozi chaqirilmaydi), server noaniq so‘zlarni qaytaradi', async () => {
     const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+    const ctx = await b.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
     await ctx.addInitScript(([t]) => {
       try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', minutes: 20 })); } } catch { /* */ }
       // Brauzer tanishi va brauzer ovozi chaqirilsa hisoblanadi — Speaking ularni umuman ishlatmasligi kerak
@@ -569,7 +569,7 @@ try {
   });
   await step('S2. Speaking: to‘liq imtihon → hisobotda nutq aniqligi + AI bahoga javoblar OVOZI (x-token sarlavhasi bilan) yuboriladi', async () => {
     const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+    const ctx = await b.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
     await ctx.addInitScript(([t]) => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', minutes: 20 })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'B1', xp: 0 })); } } catch { /* */ } }, [token]); // darajasi bor o'quvchi: daraja testiga yo'naltirilmaydi
     const p = await ctx.newPage(); p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
     const savedText = scribeText, savedWords = scribeWords;
@@ -606,7 +606,7 @@ try {
   });
   await step('S3. Challenge: nutq serverda bo‘laklab taniladi (brauzer tanishi yo‘q), matn jonli to‘planadi, mashq ovozli suhbat daqiqasidan ayirilmaydi', async () => {
     const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+    const ctx = await b.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
     await ctx.addInitScript(([t]) => {
       try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.onboard.v1', JSON.stringify({ goal: 'ielts', minutes: 20 })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'B1', xp: 0 })); } } catch { /* */ }
       const w = window as unknown as { __sr: number; SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
@@ -635,7 +635,7 @@ try {
   });
   await step('K1. Koreys kursi: gapirish mashqi — ovoz serverda koreyscha taniladi (x-expect: ko), bo‘g‘in bo‘yicha solishtiriladi, maslahat chiqadi; ustoz daqiqasidan ayirilmaydi', async () => {
     const b = await chromium.launch({ args: args(LOUD) }); browsers.push(b);
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
+    const ctx = await b.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, permissions: ['microphone'], deviceScaleFactor: 1 });
     await ctx.addInitScript(([t]) => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('bandly.account.v1', JSON.stringify({ token: t, nickname: 'Voice E2E' })); localStorage.setItem('bandly.profile.v1', JSON.stringify({ level: 'A1', xp: 10 })); } } catch { /* */ } }, [token]);
     const p = await ctx.newPage(); p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
     const expects: string[] = []; p.on('request', (r) => { if (r.url().includes('/api/ai/stt')) expects.push(r.headers()['x-expect'] ?? ''); });

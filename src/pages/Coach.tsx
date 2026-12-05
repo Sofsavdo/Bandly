@@ -282,7 +282,7 @@ export default function Coach() {
         setLvl(0);
         if (!liveRef.current) return;
         if (ls.cancelled) { setPhase('idle'); return; }
-        if (!r.blob) { setPhase('idle'); setHint(L('Ovoz eshitilmadi — mikrofonga yaqinroq gapirib ko‘ring.')); return; } // gapirilmadi — tugmani bosib qayta gapiradi
+        if (!r.blob) { setPhase('idle'); setHint(r.heard === false ? L('Mikrofon ovoz olmayapti. Brauzer manzil satridagi mikrofon belgisini bosib, to‘g‘ri qurilmani tanlang va ruxsatni tekshiring.') : L('Ovoz eshitilmadi — mikrofonga yaqinroq gapirib ko‘ring.')); return; } // gapirilmadi — tugmani bosib qayta gapiradi
         setPhase('thinking');
         heard = (await transcribeTurn(r)).text;
         if (!heard) { setPhase('idle'); setHint(L('Ovoz eshitilmadi — mikrofonga yaqinroq gapirib ko‘ring.')); return; } // aniq so'z chiqmadi — o'quvchi qayta bosib gapiradi

@@ -31,7 +31,7 @@ try {
     if (i > 150 || srv.exitCode !== null) throw new Error('server ishga tushmadi:\n' + log);
     await new Promise((r) => setTimeout(r, 200));
   }
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, serviceWorkers: 'allow' });
+  const ctx = await browser.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 800 }, isMobile: true, serviceWorkers: 'allow' });
   const p = await ctx.newPage();
   const page = `${base}/?source=pwa&sw=1`;
   let mode: 'ok' | 'slow7' | 'hang' | 'abort' = 'slow7';

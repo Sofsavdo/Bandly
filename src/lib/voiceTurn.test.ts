@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { nextFloor, shouldSend, speechThreshold } from './voiceTurn';
+import { nextFloor, quietSpeechOk, shouldSend, speechThreshold } from './voiceTurn';
 
 // Jim xonada: past chegaradan yuqori ovoz — nutq; shovqinli xonada chegara ko'tariladi
 assert.equal(speechThreshold(0.002), 0.014);
@@ -22,3 +22,11 @@ assert.equal(shouldSend({ ...base, manual: true, cancelled: true }), false);
 assert.equal(shouldSend({ ...base, manual: false, peak: 0, recMs: 3000, blind: true }), true, 'ovoz o‘lchagich ishlamadi: yozuv serverga boradi');
 assert.equal(shouldSend({ ...base, manual: true, peak: 0, recMs: 500, blind: true }), false, 'juda qisqa — yuborilmaydi');
 console.log('voiceTurn: OK');
+
+// Past ovozli mikrofon: avtomatik gap aniqlanmasa ham, gapga o'xshash ovoz kelgan yozuv serverga yuboriladi (til darslaridagi «ovoz tanimayapti»)
+assert.equal(quietSpeechOk({ cancelled: false, recMs: 6000, peak: 0.011 }), true, 'past ovoz (0.011) yuboriladi');
+assert.equal(quietSpeechOk({ cancelled: false, recMs: 6000, peak: 0.004 }), false, 'faqat xona shovqini — yuborilmaydi');
+assert.equal(quietSpeechOk({ cancelled: false, recMs: 800, peak: 0.02 }), false, 'juda qisqa yozuv');
+assert.equal(quietSpeechOk({ cancelled: true, recMs: 6000, peak: 0.02 }), false, 'bekor qilingan');
+console.log('voiceTurn quiet speech: OK');
+assert.equal(shouldSend({ ...base, manual: true, peak: 0.002, recMs: 1000 }), true, 'past ovozli desktop mikrofoni (0.002) — o‘quvchi bosib turgan yozuv yuboriladi');

@@ -16751,5 +16751,6 @@
  "✅ {0}: post yuborildi. Uni kanalda qadab qo‘ying (Pin).": "✅ {0}: the post was sent. Pin it in the channel.",
  "❌ {0}: post yuborilmadi — bot kanalda admin va «Xabar yozish» huquqi borligini tekshiring. ({1})": "❌ {0}: the post was not sent — check that the bot is an admin of the channel with the “Post messages” right. ({1})",
  "💬 Chatni ochish": "💬 Open chat",
- "📲 Ilovani o‘rnatish": "📲 Install the app"
+ "📲 Ilovani o‘rnatish": "📲 Install the app",
+ "Mikrofon ovoz olmayapti. Brauzer manzil satridagi mikrofon belgisini bosib, to‘g‘ri qurilmani tanlang va ruxsatni tekshiring.": "The microphone isn’t picking up sound. Click the microphone icon in the browser’s address bar, choose the right device and check the permission."
 }

@@ -10,7 +10,7 @@ const AdminChat = lazy(() => import('../pages/Support'));
 interface AiMsg { role: 'user' | 'ai'; text: string; needAdmin?: boolean }
 const KEY = 'sellzen.help.v1';
 // Diqqat talab qiladigan sahifalarda (imtihon, duel, bossfight, test) tugma chiqmaydi
-const HIDE = /^#\/(exam|mock|placement|skillcheck|duel|boss|login|support|admin|studio|coach|welcome)(\/|\?|$)|^#\/(ielts|cefr|sat)\/(mock|test|exam)|^#\/test|^#\/learn\/[\w-]+|^#\/til\/[a-z]{2}\/[\w.-]+|^#\/games\/|^#\/shadow\/|^#\/challenge/;
+const HIDE = /^#\/(exam|mocks)\/([\w-]+\/[\w-]+|writing|speaking|full|cefr|sat)|^#\/(mock|placement|skillcheck|duel|boss|login|support|admin|studio|coach|welcome)(\/|\?|$)|^#\/(ielts|cefr|sat)\/(mock|test|exam)|^#\/test|^#\/learn\/[\w-]+|^#\/til\/[a-z]{2}\/[\w.-]+|^#\/games\/|^#\/shadow\/|^#\/challenge/;
 
 /** Eski saqlangan javoblardagi ```json o'rami va [[ADMIN]] belgisini tozalaydi. */
 const clean = (t: string): string => {
