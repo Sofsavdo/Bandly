@@ -1,6 +1,6 @@
 # Sellzen — umumiy holat va yo'l xaritasi
 
-> Repozitoriy nomi: **Sofsavdo/Sellzen.ai** (avval Bandly; eski API manzili ishlamaydi). Yagona joriy hujjat: nima ishlaydi, tariflar, ochiq ishlar. Holat: **2026-12-04**. Eski dated audit/rejalar o'chirildi (git tarixida bor); so'nggi auditlar: `AUDIT_2026-12-03.md` (mahsulot, bozor, texnik) va `AUDIT_2026-12-04.md` (til kurslari, rasmiy manbalar, maqolalar).
+> Repozitoriy nomi: **Sofsavdo/Sellzen.ai** (nomi o‘zgargan: eski API manzili ishlamaydi). Yagona joriy hujjat: nima ishlaydi, tariflar, ochiq ishlar. Holat: **2026-12-04**. Eski dated audit/rejalar o'chirildi (git tarixida bor); so'nggi auditlar: `AUDIT_2026-12-03.md` (mahsulot, bozor, texnik) va `AUDIT_2026-12-04.md` (til kurslari, rasmiy manbalar, maqolalar).
 
 ## 1. Mahsulot (production'da)
 
