@@ -741,8 +741,8 @@ try {
     assert.match(await title(), /^SAT kursi/, 'sarlavha — SAT kursi');
     await p.goto(`${base}/#/sat`); await p.waitForTimeout(1000);
     assert.equal(await activeTab(), '#/learn', 'SAT kursi sahifasida «Ingliz tili» faol');
-    // Imtihon bo'limi: Mock IELTS, Mock CEFR, Mock SAT alohida sahifalar
-    for (const [h, t] of [['#/mocks', /Mock IELTS/], ['#/mocks/cefr', /Mock CEFR/], ['#/mocks/sat', /Mock SAT/]] as const) { await p.goto(`${base}/${h}`); await p.waitForTimeout(900); assert.match(await text(p), t); assert.equal(await activeTab(), '#/exam', `${h}: «Imtihon» faol`); }
+    // Imtihon bo'limi: bitta sahifa (eski #/mocks manzili ham shu), Mock CEFR/SAT — o'z sahifalarida, faol yorliq «Imtihon»
+    for (const [h, t] of [['#/mocks', /Imtihon/], ['#/mocks/cefr', /Mock CEFR/], ['#/mocks/sat', /Mock SAT/]] as const) { await p.goto(`${base}/${h}`); await p.waitForTimeout(900); assert.match(await text(p), t); assert.equal(await activeTab(), '#/exam', `${h}: «Imtihon» faol`); }
     await p.context().close();
   });
 

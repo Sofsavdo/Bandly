@@ -46,6 +46,8 @@ const ENABLED_KEY = 'bandly.i18n.langs';
 let enabled: Lang[] = (() => { try { const v = JSON.parse(store()?.getItem(ENABLED_KEY) ?? '["uz"]') as unknown[]; return v.filter(isLang); } catch { return ['uz' as Lang]; } })();
 if (!enabled.includes('uz')) enabled.unshift('uz');
 export const enabledLangs = (): Lang[] => enabled;
+/** Telegram bot orqali ochilgan ilova: bot ?lang=xx beradi — o'quvchining botda tanlagan tili (aniq tanlov sifatida eslab qolinadi). */
+try { const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('lang'); if (isLang(q)) store()?.setItem(KEY, q); } catch { /* ruxsat yo'q */ }
 const wanted: Lang = detectLang(store()?.getItem(KEY) ?? null, typeof location === 'undefined' ? null : telegramLang(), typeof navigator === 'undefined' ? [] : navigator.languages ?? [], hasAccount());
 let lang: Lang = enabled.includes(wanted) ? wanted : 'uz';
 let dict: Dict = readCache(lang);

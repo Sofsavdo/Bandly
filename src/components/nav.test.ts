@@ -46,6 +46,6 @@ assert.equal(sectionOf(`#/learn/${geLesson}`)?.section.id, 'learn');
 assert.ok(exam.children.some((c) => c.href === '#/exam'));
 const learn = SECTIONS.find((s) => s.id === 'learn')!;
 assert.deepEqual(learn.children.map((c) => c.href), ['#/learn', '#/ielts', '#/cefr', '#/sat', '#/grammar', '#/games'], 'Ingliz tili: GE, IELTS, CEFR, SAT, Grammatika, O‘yinlar');
-assert.deepEqual(exam.children.map((c) => c.href).slice(0, 4), ['#/exam', '#/mocks', '#/mocks/cefr', '#/mocks/sat'], 'Imtihon: muhit, Mock IELTS/CEFR/SAT');
-assert.equal(sectionOf('#/mocks/cefr')?.page.href, '#/mocks/cefr');
+assert.deepEqual(exam.children.map((c) => c.href).slice(0, 3), ['#/exam', '#/results', '#/tools'], 'Imtihon: bitta sahifa (IELTS/CEFR/SAT yorliqlari ichida), natijalar, hisoblagich — Mock yorliqlari takror edi');
+for (const h of ['#/mocks', '#/mocks/reading', '#/mocks/cefr', '#/mocks/sat', '#/mocks/full']) { assert.equal(sectionOf(h)?.section.id, 'exam', `${h} — Imtihon bo‘limi`); assert.equal(sectionOf(h)?.page.href, '#/exam', `${h} — faol yorliq: Imtihon`); }
 console.log('nav: OK');

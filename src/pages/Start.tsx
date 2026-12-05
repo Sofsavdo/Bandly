@@ -28,7 +28,7 @@ const TUTOR_OPTS: { id: Tutor; label: string; sub: string }[] = [
   { id: 'savage', label: L('So‘kinsa ham bo‘ladi (18+)'), sub: L('Xatolaringiz ustidan so‘kinib kuladi') },
   { id: 'kids', label: L('Farzandim uchun (4–10 yosh)'), sub: L('O‘yin va qo‘shiq bilan, faqat yumshoq so‘zlar') },
 ];
-const SKILL_HREF: Record<Skill, string> = { speaking: '#/coach', writing: '#/exam/writing', listening: '#/mocks', reading: '#/mocks', grammar: '#/grammar', vocab: '#/games' };
+const SKILL_HREF: Record<Skill, string> = { speaking: '#/coach', writing: '#/exam/writing', listening: '#/exam/listening', reading: '#/exam/reading', grammar: '#/grammar', vocab: '#/games' };
 const SKILL_STEP: Record<Skill, string> = { speaking: L('Speaking: Sellzen bilan ovozli suhbat'), writing: L('Writing: insho va AI baho'), listening: L('Listening: mock testlar'), reading: L('Reading: mock testlar'), grammar: L('Grammar: zaif mavzular'), vocab: L('So‘z o‘yinlari: har kuni 5 daqiqa') };
 
 const QUESTION: Record<StepId, string> = {

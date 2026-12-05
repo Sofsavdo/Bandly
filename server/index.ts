@@ -103,6 +103,12 @@ const promoFails = new AttemptLimiter(8, 15 * 60_000);   // promo kodni topishga
 const resetFails = new AttemptLimiter(10, 15 * 60_000); // parol tiklash: noto'g'ri/eskirgan kalit bilan urinishlar
 const DB_FILE = process.env.DB_PATH ?? new URL('./data.sqlite', import.meta.url).pathname;
 const db = createDb(DB_FILE);
+/** Bot orqali tanlangan til (xotirada) va saqlangan til (players.lang). */
+const botLangMem = new Map<number, string>();
+function botLangOf(tgId: number): string | undefined {
+  const m = botLangMem.get(tgId); if (m) return m;
+  try { return (db.prepare('SELECT lang FROM players WHERE tg_id = ?').get(tgId) as { lang?: string | null } | undefined)?.lang ?? undefined; } catch { return undefined; }
+}
 ensureSettings(db); // admin paneldagi limitlar va narxlar (Railway qiymatidan ustun)
 startAutoBackup(DB_FILE); // kunlik zaxira nusxa: <DB papkasi>/backups, 14 kun
 expireIdleSessions(db); setInterval(() => expireIdleSessions(db), 86_400_000).unref(); purgeCreatorData(db); setInterval(() => purgeCreatorData(db), 86_400_000).unref(); // creator click/barmoq izi saqlash muddati
@@ -414,7 +420,10 @@ const httpServer = createServer(async (req, res) => {
       void handleBot(upd, {
         api, publicUrl: bot.publicUrl,
         // Til: saytda tanlangan til (bog'langan hisob bo'lsa), bo'lmasa Telegram ilovasi tili
-        tr: (lc, tgId) => { let saved: string | undefined; try { saved = tgId === undefined ? undefined : (db.prepare('SELECT lang FROM players WHERE tg_id = ?').get(tgId) as { lang?: string | null } | undefined)?.lang ?? undefined; } catch { saved = undefined; } return (t: string) => trServer(db, saved || lc, t); },
+        // Bot tili: /til da tanlangan → saytda saqlangan (players.lang) → Telegram tili → inglizcha (qo'llab-quvvatlanmaydigan til uchun xalqaro asosiy til)
+        tr: (lc, tgId) => { const saved = tgId === undefined ? undefined : botLangOf(tgId); const pick = saved || (lc && /^(uz|en|ru|kk|ky|tg)$/.test(lc) ? lc : 'en'); return (t: string) => trServer(db, pick, t); },
+        setLang: (tgId, lang) => { botLangMem.set(tgId, lang); try { db.prepare('UPDATE players SET lang = ? WHERE tg_id = ?').run(lang, tgId); } catch { /* o'quvchi hali yo'q: xotirada */ } },
+        langOf: (tgId) => botLangOf(tgId),
         isMember: (id) => checkMember(api, CHANNEL, id),
         requireSubscribe: () => settingValue('BOT_REQUIRE_SUBSCRIBE') === 1, // admin → Limitlar → Telegram bot (standart: o'chiq)
         requirePhone: () => settingValue('BOT_REQUIRE_PHONE') === 1,

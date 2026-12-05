@@ -16,7 +16,6 @@ import { PlanRunBar } from './components/PlanRunBar';
 import { useT } from './i18n';
 import Home from './pages/Home';
 import Exam from './pages/Exam';
-import Mocks from './pages/Mocks';
 import Pricing from './pages/Pricing';
 import Support from './pages/Support';
 import { SupportWidget } from './components/SupportWidget';
@@ -92,7 +91,7 @@ const routes: Record<string, () => ReactNode> = {
   '#/exam/writing': () => <Writing />,
   '#/exam/speaking': () => <Speaking />,
   '#/grammar': () => <Grammar />,
-  '#/mocks': () => <Mocks />,
+  '#/mocks': () => <Exam />, // eski manzil: endi bitta «Imtihon» sahifasi
   // PXD-09 (owner, 2026-11-15): the full objective mock (Listening + Reading) is free (DR-19); AI-scored Writing/Speaking stay in the plan (their own routes are gated).
   '#/mocks/full': () => <FullExam />,
   '#/mocks/cefr': () => <MockCefr />,

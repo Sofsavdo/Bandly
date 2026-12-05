@@ -35,7 +35,7 @@ export const PRICING: NavItem = { href: '#/pricing', label: 'nav.pricing', icon:
 const by = (h: string): NavItem => NAV.find((n) => n.href === h)!;
 
 /** 7 ta asosiy bo'lim. Har bo'limning ichki sahifalari bo'lim tepasidagi yorliqlarda (SubNav) — menyu qisqa, hech bir sahifa yo'qolmaydi. */
-export interface Section { id: string; item: NavItem; children: NavItem[] }
+export interface Section { id: string; item: NavItem; children: NavItem[]; /** Ichki menyuda yorliq bo'lmaydi, lekin shu bo'limga tegishli (masalan mock sahifalari) — «Imtihon» yorlig'i faol bo'ladi */ also?: NavItem[] }
 const LESSONS: NavItem = { href: '#/learn', label: 'nav.s.ge', icon: BookOpenCheck };
 const EXAM_ENV: NavItem = { href: '#/exam', label: 'nav.s.examEnv', icon: Target };
 export const MOCK_IELTS: NavItem = { href: '#/mocks', label: 'nav.s.mockIelts', icon: Timer };
@@ -48,7 +48,8 @@ export const SECTIONS: Section[] = [
   { id: 'home', item: HOME, children: [] },
   // Ingliz tili: barcha darslar (General English, IELTS, CEFR, SAT, grammatika); Imtihon: imtihon muhiti va mock testlar (2026-12-04, egasi)
   { id: 'learn', item: by('#/learn'), children: [LESSONS, sh(IELTS_COURSE, 'nav.s.ielts'), sh(CEFR_COURSE, 'nav.s.cefr'), sh(SAT_COURSE, 'nav.s.sat'), sh(by('#/grammar'), 'nav.s.grammar'), by('#/games')] },
-  { id: 'exam', item: by('#/exam'), children: [EXAM_ENV, MOCK_IELTS, MOCK_CEFR, MOCK_SAT, RESULTS, sh(TOOLS, 'nav.s.tools')] },
+  // Imtihon: bitta sahifa (IELTS / CEFR / SAT yorliqlari ichida) + natijalar va hisoblagichlar; mock sahifalari alohida yorliq emas (takror edi)
+  { id: 'exam', item: by('#/exam'), children: [EXAM_ENV, RESULTS, sh(TOOLS, 'nav.s.tools')], also: [MOCK_IELTS, MOCK_CEFR, MOCK_SAT] },
   { id: 'coach', item: by('#/coach'), children: [] },
   { id: 'practice', item: PRACTICE_SECTION, children: [PRACTICE, MISTAKES, sh(SHADOW, 'nav.s.shadow'), sh(HOMEWORK, 'nav.s.homework')] },
   { id: 'league', item: by('#/league'), children: [by('#/league'), by('#/duel')] },
@@ -85,8 +86,12 @@ export function sectionOf(hash: string): { section: Section; page: NavItem } | n
   const course = courseContext(hash);
   if (course) return { section: SECTIONS.find((s) => s.id === 'learn')!, page: course };
   let best: { section: Section; page: NavItem } | null = null;
-  for (const s of SECTIONS) for (const n of [s.item, ...s.children]) {
-    if (isActive(hash, n.href) && (!best || n.href.length > best.page.href.length)) best = { section: s, page: n };
+  for (const s of SECTIONS) {
+    for (const n of [s.item, ...s.children]) {
+      if (isActive(hash, n.href) && (!best || n.href.length > best.page.href.length)) best = { section: s, page: n };
+    }
+    // Yorlig'i yo'q sahifalar (mock): bo'lim shu, faol yorliq — bo'limning bosh sahifasi
+    for (const n of s.also ?? []) if (isActive(hash, n.href) && (!best || n.href.length > best.page.href.length)) best = { section: s, page: s.children[0] ?? s.item };
   }
   return best;
 }
