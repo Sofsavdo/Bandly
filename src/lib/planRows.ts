@@ -11,8 +11,8 @@ const plan = (id: PlanId) => SALE_PLANS.find((p) => p.id === id)!;
 
 function values(t: Tier): Record<string, { v: string; weak?: boolean }> {
   const f = FREE_INFO;
-  const freeAi = { v: L('haftasiga {0} + {1}', [f.writingPerWeek, f.speakingPerWeek]), weak: true };
-  const ai = (id: PlanId) => { const p = plan(id); return p.writing > 0 || p.speaking > 0 ? { v: L('oyiga {0} + {1}', [p.writing, p.speaking]) } : freeAi; };
+  const freeAi = { v: L('haftasiga {0} Writing + {1} Speaking', [f.writingPerWeek, f.speakingPerWeek]), weak: true };
+  const ai = (id: PlanId) => { const p = plan(id); return p.writing > 0 || p.speaking > 0 ? { v: L('oyiga {0} Writing + {1} Speaking', [p.writing, p.speaking]) } : freeAi; };
   const voice = (id: PlanId) => { const p = plan(id); return { v: p.voiceDaily ? L('kuniga {0} daqiqa', [p.voiceDaily]) : L('oyiga {0} daqiqa', [p.voiceMin]) }; };
   const dailyOne = { v: L('kuniga {0} ta dars', [f.lessonsPerDay]), weak: true };
   if (t === 'free') return {
@@ -26,7 +26,7 @@ function values(t: Tier): Record<string, { v: string; weak?: boolean }> {
 const ORDER: Tier[] = ['free', 'general', 'all', 'premium'];
 const META: { key: string; icon: typeof Bot; label: () => string }[] = [
   { key: 'en', icon: BookOpen, label: () => L('Ingliz tili (A1–C2)') },
-  { key: 'lang', icon: Globe2, label: () => L('Chet tillari: nemis, koreys, rus') },
+  { key: 'lang', icon: Globe2, label: () => L('Chet tillari: nemis, koreys, rus, turk') },
   { key: 'exam', icon: Target, label: () => L('Imtihonlar: IELTS, CEFR, SAT') },
   { key: 'ai', icon: Sparkles, label: () => L('AI baholash: Writing + Speaking') },
   { key: 'voice', icon: Bot, label: () => L('Sellzen ustoz: ovozli suhbat') },

@@ -5,7 +5,6 @@ import { LANG_PLAN, SALE_PLANS, TRACK_NAME, type PlanId } from '../config';
 import { getAccount, type Account } from '../lib/account';
 import { confetti, sfx } from '../lib/fx';
 import { PAY_EVENT, type PayTrack, createPayment, fmtSum, openPaymentId, payCancel, payClaim, payConfig, payStatus, refreshEntitlements, rememberOpen, type PayView } from '../lib/pay';
-import { BRAND } from '../brand';
 import { JoinForm } from './JoinForm';
 import { L } from '../i18n';
 
@@ -186,8 +185,8 @@ export function PaySheet() {
 
         {stage === 'ended' && (
           <div className="center">
-            <p>{L('To‘lov amalga oshmadi yoki muddati tugadi. Agar pulni o‘tkazgan bo‘lsangiz, bir necha daqiqa kuting: tizim uni avtomatik tekshiradi. Obuna yoqilmasa, yordam so‘rang: {0}', [BRAND.contact])}</p>
-            <div className="row" style={{ justifyContent: 'center' }}>{want && <button className="btn primary" onClick={() => void begin(want)}>{L('Qayta to‘lash')}</button>}<button className="btn" onClick={() => setOpen(false)}>{L('Yopish')}</button></div>
+            <p>{L('To‘lov amalga oshmadi yoki muddati tugadi. Agar pulni o‘tkazgan bo‘lsangiz, bir necha daqiqa kuting: tizim uni avtomatik tekshiradi. Obuna yoqilmasa, quyidagi tugma orqali yordamga yozing.')}</p>
+            <div className="row" style={{ justifyContent: 'center' }}><a className="btn" href="#/support" onClick={() => setOpen(false)}>{L('Yordamga yozish')}</a>{want && <button className="btn primary" onClick={() => void begin(want)}>{L('Qayta to‘lash')}</button>}<button className="btn" onClick={() => setOpen(false)}>{L('Yopish')}</button></div>
           </div>
         )}
         {note && <p className="evidence center">{note}</p>}
