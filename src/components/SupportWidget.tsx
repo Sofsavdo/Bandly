@@ -10,7 +10,7 @@ const AdminChat = lazy(() => import('../pages/Support'));
 interface AiMsg { role: 'user' | 'ai'; text: string; needAdmin?: boolean }
 const KEY = 'sellzen.help.v1';
 // Diqqat talab qiladigan sahifalarda (imtihon, duel, bossfight, test) tugma chiqmaydi
-const HIDE = /^#\/(exam|mock|placement|skillcheck|duel|boss|login|support|admin|studio|coach|welcome)(\/|\?|$)|^#\/(ielts|cefr|sat)\/(mock|test|exam)|^#\/test/;
+const HIDE = /^#\/(exam|mock|placement|skillcheck|duel|boss|login|support|admin|studio|coach|welcome)(\/|\?|$)|^#\/(ielts|cefr|sat)\/(mock|test|exam)|^#\/test|^#\/learn\/[\w-]+|^#\/til\/[a-z]{2}\/[\w.-]+|^#\/games\/|^#\/shadow\/|^#\/challenge/;
 
 /** Eski saqlangan javoblardagi ```json o'rami va [[ADMIN]] belgisini tozalaydi. */
 const clean = (t: string): string => {
@@ -24,6 +24,7 @@ const save = (m: AiMsg[]) => { try { localStorage.setItem(KEY, JSON.stringify(m.
 
 export function SupportWidget({ hash }: { hash: string }) {
   const [open, setOpen] = useState(false);
+  const [tuck, setTuck] = useState(false);
   const [tab, setTab] = useState<'ai' | 'admin'>('ai');
   const [msgs, setMsgs] = useState<AiMsg[]>(load);
   const [text, setText] = useState('');
@@ -40,6 +41,14 @@ export function SupportWidget({ hash }: { hash: string }) {
   }, [acc?.token, open, tab]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length, busy, open, tab]);
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [open]);
+
+  // Sahifani pastga aylantirganda tugma chetga yashirinadi — kontent va tugmalarni to'smaydi; to'xtasa yoki tepaga aylantirilsa qaytadi
+  useEffect(() => {
+    let last = window.scrollY, t: ReturnType<typeof setTimeout> | undefined;
+    const on = () => { const y = window.scrollY; if (y > last + 6) { setTuck(true); clearTimeout(t); t = setTimeout(() => setTuck(false), 1400); } else if (y < last - 6) { clearTimeout(t); setTuck(false); } last = y; };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); clearTimeout(t); };
+  }, []);
 
   if (!acc || HIDE.test(hash)) return null;
 
@@ -61,7 +70,7 @@ export function SupportWidget({ hash }: { hash: string }) {
   return (
     <>
       {!open && (
-        <button type="button" className="support-fab" aria-label={L('Yordamchi')} onClick={() => setOpen(true)}>
+        <button type="button" className={`support-fab${tuck ? ' tuck' : ''}`} aria-label={L('Yordamchi')} onClick={() => setOpen(true)}>
           <SupportAvatar size={58} /><span className="support-online" aria-hidden="true" />
           {unread > 0 && <span className="support-badge" aria-label={`${unread}`}>{unread > 9 ? '9+' : unread}</span>}
         </button>
