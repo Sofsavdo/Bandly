@@ -357,6 +357,10 @@ try {
     let guard = 0, traced = 0, memory = 0;
     while (guard++ < 140) {
       if (await c.p.locator('.lang-done').count()) break;
+      if (await c.p.locator('.ex-speak').count()) { // gapirish: mehmonda mikrofon yo'q — yozib javob qatori ko'rinadi (to'smaydi), o'tkazib yuboramiz
+        assert.ok(await c.p.locator('.ex-speak .sp-type input').count() === 1, 'mikrofonsiz: yozib javob qatori bor');
+        await c.p.locator('.ex-speak').getByRole('button', { name: /O‘tkazib yuborish/ }).click(); continue;
+      }
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
@@ -411,6 +415,7 @@ try {
     const play = async (until: () => Promise<boolean>) => {
       let guard = 0;
       while (guard++ < 160 && !(await until())) {
+        if (await c.p.locator('.ex-speak').count()) { await c.p.locator('.ex-speak').getByRole('button', { name: /O‘tkazib yuborish/ }).click(); continue; } // mikrofonsiz: yozib javob qatori turadi, o'tkazamiz
         if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
         if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
         if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
@@ -497,6 +502,7 @@ try {
     await c.p.locator('.player').waitFor({ timeout: 8000 });
     let guard = 0;
     while (guard++ < 120 && !(await c.p.locator('.lang-done').count())) {
+      if (await c.p.locator('.ex-speak').count()) { await c.p.locator('.ex-speak').getByRole('button', { name: /O‘tkazib yuborish/ }).click(); continue; } // mikrofonsiz: yozib javob qatori turadi, o'tkazamiz
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       assert.equal(await c.p.locator('.ex-learn').count(), 0, 'nazoratda o‘rgatish yo‘q');
@@ -581,11 +587,13 @@ try {
       if (await c.p.locator('.ex-pass').count()) {
         seenPass = true; assert.ok(await c.p.locator('.ex-ques').count(), 'savol ko‘rsatilgan');
         trans = trans || (await c.p.locator('.ex-trans').count()) > 0;
+        if (await c.p.locator('.ex-speak').count()) { await c.p.locator('.ex-speak').getByRole('button', { name: /O‘tkazib yuborish/ }).click(); continue; } // mikrofonsiz: yozib javob qatori turadi, o'tkazamiz
         if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
         if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
         const en = c.p.locator('.opts .opt:not(:disabled)'); if (await en.count()) { await en.first().click(); await c.p.waitForTimeout(80); trans = trans || (await c.p.locator('.ex-trans').count()) > 0; continue; }
         await c.p.waitForTimeout(60); continue;
       }
+      if (await c.p.locator('.ex-speak').count()) { await c.p.locator('.ex-speak').getByRole('button', { name: /O‘tkazib yuborish/ }).click(); continue; } // mikrofonsiz: yozib javob qatori turadi, o'tkazamiz
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
@@ -1051,6 +1059,7 @@ try {
     await c.p.goto(`${base}/#/til/de/de.s1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().click();
     let typed = 0, guard = 0;
     while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
+      if (await c.p.locator('.ex-speak').count()) { await c.p.locator('.ex-speak').getByRole('button', { name: /O‘tkazib yuborish/ }).click(); continue; } // mikrofonsiz: yozib javob qatori turadi, o'tkazamiz
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.lang-between').count()) { await c.p.waitForTimeout(150); const over = await c.p.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight); assert.ok(over <= 2, `1-qism natija sahifasi skrol bo‘lmasligi kerak (ortiqcha ${over}px)`); await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
@@ -1103,6 +1112,7 @@ try {
     await c.p.goto(`${base}/#/til/ru/ru.a1`); await c.p.getByRole('button', { name: /^Boshlash/ }).first().click();
     let typed = 0, guard = 0;
     while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
+      if (await c.p.locator('.ex-speak').count()) { await c.p.locator('.ex-speak').getByRole('button', { name: /O‘tkazib yuborish/ }).click(); continue; } // mikrofonsiz: yozib javob qatori turadi, o'tkazamiz
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }
@@ -1150,6 +1160,7 @@ try {
     let typed = 0, guard = 0, talk = 0, listenBtn = 0;
     while (guard++ < 160 && !(await c.p.locator('.lang-done').count())) {
       listenBtn += await c.p.locator('.ex .speak-btn, .fb .speak-btn').count();
+      if (await c.p.locator('.ex-speak').count()) { await c.p.locator('.ex-speak').getByRole('button', { name: /O‘tkazib yuborish/ }).click(); continue; } // mikrofonsiz: yozib javob qatori turadi, o'tkazamiz
       if (await c.p.locator('.fb').count()) { await c.p.locator('.fb .btn').click(); continue; }
       if (await c.p.locator('.lang-between').count()) { await c.p.locator('.lang-between .btn.primary').click(); continue; }
       if (await c.p.locator('.ex-learn').count()) { await c.p.locator('.ex-next').click(); continue; }

@@ -138,10 +138,19 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
   const [best, setBest] = useState<SpeakResult | null>(null);
   const [err, setErr] = useState('');
   const [tries, setTries] = useState(0);
+  const canMic = !!getAccount() && recorderSupported();
+  const [typing, setTyping] = useState(!canMic); // yozib javob: mikrofon yo'q yoki o'quvchi xohlasa (kichik qator, ekranni to'smaydi)
+  const [typed, setTyped] = useState('');
   const endRef = useRef<(() => void) | null>(null);
   const sig = useRef({ cancelled: false });
   useEffect(() => { void playAudio(LANG, ex.say); return () => { sig.current.cancelled = true; endRef.current?.(); parkMic(); }; }, [ex]);
 
+  const checkTyped = () => {
+    const v = typed.trim(); if (!v) return;
+    setErr('');
+    const r = LANG === 'ko' ? compareKo(ex.tx, v) : compareWords(ex.tx, v, normalizeAnswer);
+    setRes(r); setBest((b) => (!b || r.pct > b.pct ? r : b)); setTries((n) => n + 1); setPhase('res'); track(`lang_speak_${LANG}`);
+  };
   const start = async () => {
     stopAudio(); setErr(''); setPhase('rec'); setLvl(0); sig.current = { cancelled: false };
     try {
@@ -172,7 +181,13 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
           <button type="button" className="btn primary lg" onClick={() => endRef.current?.()}><Square size={16} aria-hidden="true" /> {L('Tugatdim')}</button>
         </div>
       ) : phase === 'proc' ? <p className="muted" role="status">{L('Tekshirilmoqda…')}</p>
-        : <button type="button" className={`btn lg${phase === 'res' ? '' : ' primary'}`} onClick={() => void start()}><Mic size={18} aria-hidden="true" /> {phase === 'res' ? L('Qayta aytish') : L('Aytish')}</button>}
+        : canMic && <button type="button" className={`btn lg${phase === 'res' ? '' : ' primary'}`} onClick={() => void start()}><Mic size={18} aria-hidden="true" /> {phase === 'res' ? L('Qayta aytish') : L('Aytish')}</button>}
+      {typing && phase !== 'rec' && phase !== 'proc' && (
+        <form className="sp-type" onSubmit={(e) => { e.preventDefault(); checkTyped(); }}>
+          <input lang={LANG} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={L('Gapni yozing')} aria-label={L('Gapni yozing')} autoCapitalize="off" autoComplete="off" spellCheck={false} />
+          <button type="submit" className="btn sm primary" disabled={!typed.trim()}>{L('Tekshirish')}</button>
+        </form>
+      )}
       {err && <p className="bad" role="alert">{err}</p>}
       {res && phase === 'res' && (
         <div className={`sp-res ${res.ok ? 'ok' : 'bad'}`} role="status">
@@ -184,7 +199,8 @@ function SpeakView({ ex, onDone, onSkip }: { ex: Extract<Exercise, { kind: 'spea
       )}
       <div className="sp-actions">
         {best && phase === 'res' && <button type="button" className="btn primary lg" onClick={() => onDone(best.ok, '', true)}>{L('Davom etish')} <ArrowRight size={18} aria-hidden="true" /></button>}
-        {phase !== 'rec' && phase !== 'proc' && !best && (tries === 0 || !!err) && <button type="button" className="link-btn" onClick={onSkip}>{L('O‘tkazib yuborish')}</button>}
+        {canMic && !typing && phase !== 'rec' && phase !== 'proc' && <button type="button" className="link-btn" onClick={() => setTyping(true)}>{L('Gapira olmayman — yozib javob beraman')}</button>}
+        {phase !== 'rec' && phase !== 'proc' && !best && (tries === 0 || !!err || !canMic) && <button type="button" className="link-btn" onClick={onSkip}>{L('O‘tkazib yuborish')}</button>}
       </div>
     </div>
   );
@@ -285,7 +301,7 @@ const cardOf = (course: LangCourse, id: string): Card | undefined => course.modu
 
 /** Dars sessiyasi: mashqlar ketma-ketligi, har javobdan keyin qisqa fikr, xatolar oxirida bir marta qayta so'raladi (jazosiz). */
 /** Standart dars sessiyasi (hisob bor va mikrofon bo'lsa — gapirish mashqlari ham). */
-export const defaultSession = (course: LangCourse, lesson: LangLesson): Exercise[] => buildSession({ course, lesson, progress: loadProgress(course.id), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() });
+export const defaultSession = (course: LangCourse, lesson: LangLesson): Exercise[] => buildSession({ course, lesson, progress: loadProgress(course.id), now: Date.now(), rnd: Math.random, speak: true }); // mikrofon yo'q bo'lsa ham: gapirish mashqida yozib javob beriladi
 
 export interface FinishResult { pct: number; passed: boolean; xp: number; ok: number; total: number }
 /** Dars qismi: 1-qism darsni «o'tilgan» qilmaydi (alohida kalit), 2-qism ikkala qismning umumiy foizi bilan darsni yopadi. */
