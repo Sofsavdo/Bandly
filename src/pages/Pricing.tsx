@@ -9,6 +9,8 @@ import { Illo } from '../components/Illo';
 import { PassOffer } from '../components/PassOffer';
 import { PromoRedeem } from '../components/PromoRedeem';
 import { track, trackUser } from '../lib/track';
+import { discountedPrice } from '../lib/discount';
+import { leftText, useDiscount } from '../lib/promoDiscount';
 import { L } from '../i18n';
 
 const ICON: Record<'free' | PlanId, typeof Bot> = { free: Gift, general: Bot, exam: Target, all: Crown, premium: Mic };
@@ -20,6 +22,7 @@ export default function Pricing() {
   const [cfg, setCfg] = useState<PayConfig | null>(null);
   const [ai, setAi] = useState<boolean | null>(null);
   const [days, setDays] = useState(30);
+  const disc = useDiscount(); // promo-chegirma (kod kiritilgan bo'lsa): tarif narxlari arzonlashadi
   useEffect(() => {
     track('pricing_view'); trackUser('pricing_view');
     void payConfig().then(setCfg);
@@ -58,6 +61,7 @@ export default function Pricing() {
       {!ready ? <div className="card skel" role="status" aria-label={L('Yuklanmoqda…')} style={{ minHeight: 900 }} /> : <>
       <PassOffer />
       <PromoRedeem />
+      {disc && live && <div className="card promo-disc" role="status"><Sparkles size={18} aria-hidden="true" /> <span><b>{L('{0}% chegirma faol', [disc.percent])}</b> · {L('Istalgan tarifni arzonroq to‘lang — qolgan vaqt: {0}', [leftText(disc.until)])}</span></div>}
       <div className="plans5">
         {(['free', ...PLANS_ON_SALE.map((x) => x.id)] as ('free' | PlanId)[]).map((id) => {
           const Icon = ICON[id];
@@ -75,7 +79,7 @@ export default function Pricing() {
                 <div><h3>{pl ? pl.title : 'Free'}</h3><p className="p5-for">{planFor(id)}</p></div>
               </div>
               <div className="p5-price">
-                {pl ? <><b>{fmtSum(price)}</b> {L('so‘m')} <span>/ {per.label}</span></> : <><b>0</b> {L('so‘m')}</>}
+                {pl ? (disc && live ? <><s className="p5-old">{fmtSum(price)}</s> <b>{fmtSum(discountedPrice(price, disc.percent))}</b> {L('so‘m')} <span>/ {per.label}</span></> : <><b>{fmtSum(price)}</b> {L('so‘m')} <span>/ {per.label}</span></>) : <><b>0</b> {L('so‘m')}</>}
                 {monthlyEq && <small>{L('oyiga ≈ {0} so‘m', [fmtSum(monthlyEq)])}</small>}
                 {until && <span className="badge on">{L('Faol: {0} gacha', [fmtDate(until)])}</span>}
               </div>

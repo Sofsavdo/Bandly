@@ -2,6 +2,7 @@ import { Ticket } from 'lucide-react';
 import { useState } from 'react';
 import { getAccount } from '../lib/account';
 import { refreshEntitlements } from '../lib/pay';
+import { DISCOUNT_EVENT, leftText } from '../lib/promoDiscount';
 import { L } from '../i18n';
 
 /** «Promo kodingiz bormi?» — kodni kiritsa bepul General English (admin bergan kunlarga) yoqiladi. */
@@ -16,10 +17,13 @@ export function PromoRedeem() {
     setBusy(true); setMsg(null);
     try {
       const r = await fetch('/api/promo/redeem', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': acc.token }, body: JSON.stringify({ code }) });
-      const j = (await r.json().catch(() => ({}))) as { days?: number; error?: string };
+      const j = (await r.json().catch(() => ({}))) as { kind?: 'days' | 'discount'; days?: number; percent?: number; until?: number; error?: string };
       if (!r.ok) throw new Error(j.error ?? L('Xato {0}', [r.status]));
-      setMsg({ ok: true, text: L('Promo kod faollashdi: {0} kun Starter.', [j.days ?? 0]) }); setCode('');
-      void refreshEntitlements();
+      if (j.kind === 'discount') {
+        setMsg({ ok: true, text: L('Promo kod faollashdi: {0}% chegirma. Istalgan tarifni arzonroq to‘lang — qolgan vaqt: {1}.', [j.percent ?? 0, leftText(j.until ?? Date.now())]) });
+        window.dispatchEvent(new Event(DISCOUNT_EVENT));
+      } else { setMsg({ ok: true, text: L('Promo kod faollashdi: {0} kun Starter.', [j.days ?? 0]) }); void refreshEntitlements(); }
+      setCode('');
     } catch (x) { setMsg({ ok: false, text: (x as Error).message }); } finally { setBusy(false); }
   };
   return (

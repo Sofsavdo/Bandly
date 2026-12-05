@@ -30,7 +30,7 @@ import { unlockStatus, unlockWithFriends } from './langUnlock';
 import { approveManually, cancelPayment, createPayment, entitlements, findByCallback, grant, markPrepared, applyResult, callbackOutcome, reconcile, recent, statusFor, markClaimed, claimedUnpaid } from './payments';
 import { demoMode, PERIODS, PLAN_IDS, priceFor } from './pricing';
 import { getPromo, isPassOnly, passVoice, setPromo } from './passes';
-import { createCode, listCodes, redeemCode, setCodeActive } from './promo';
+import { activeDiscount, createCode, listCodes, redeemCode, setCodeActive } from './promo';
 import { addCall, callLeft, planMonthSeconds, premiumDailySeconds, ttsSeconds, voiceLeft } from './callMinutes';
 import { ensureSettings, listSettings, publicLimits, settingValue, updateSettings } from './settings';
 import { addBand, bandStats, deleteBand, listBands, summary as bandSummary } from './bands';
@@ -583,9 +583,14 @@ const httpServer = createServer(async (req, res) => {
       promoFails.check(ip);
       try { const r = redeemCode(db, p.id, (await readJson(req, 512)).code); return send(res, 200, r); } catch (e) { if (e instanceof ApiError && e.status === 404) promoFails.fail(ip); throw e; }
     }
+    // Amaldagi promo-chegirma (narx ko'rsatish uchun; to'lov summasini baribir server hisoblaydi)
+    if (req.method === 'GET' && url.pathname === '/api/promo/discount') {
+      const p = byToken(db, String(req.headers['x-token'] ?? ''));
+      return send(res, 200, { discount: activeDiscount(db, p.id), now: Date.now() });
+    }
     if (url.pathname === '/api/admin/promo-codes' && (req.method === 'GET' || req.method === 'POST')) {
       const me = requireRole(db, String(req.headers['x-token'] ?? ''), []);
-      if (req.method === 'POST') { const c = createCode(db, await readJson(req, 1024)); audit(db, me.id, 'promo.create', null, { code: c.code, days: c.days, maxUses: c.maxUses }); return send(res, 200, { codes: listCodes(db), created: c.code }); }
+      if (req.method === 'POST') { const c = createCode(db, await readJson(req, 1024)); audit(db, me.id, 'promo.create', null, { code: c.code, days: c.days, percent: c.percent, maxUses: c.maxUses }); return send(res, 200, { codes: listCodes(db), created: c.code }); }
       return send(res, 200, { codes: listCodes(db) });
     }
     const pcm = url.pathname.match(/^\/api\/admin\/promo-codes\/([A-Za-z0-9]{4,20})\/active$/);

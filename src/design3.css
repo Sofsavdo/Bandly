@@ -2223,3 +2223,9 @@ input.gap-input:disabled { opacity: .75; }
   .app-header:not(.guest) .header-right { margin-left: 0; }
 }
 @media (max-width: 430px) { .app-header:not(.guest) .plans-pill span { display: none; } .app-header:not(.guest) .plans-pill { padding-inline: 10px; } }
+
+/* Promo-chegirma: banner, eski narx (chizilgan), to'lov oynasidagi qator */
+.promo-disc { display: flex; gap: 10px; align-items: center; margin: 12px 0; padding: 12px 14px; background: color-mix(in srgb, var(--mint, #d6f5e6) 55%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--green, #16a34a) 45%, transparent); font-size: 14.5px; }
+.promo-disc svg { flex: none; color: var(--green, #16a34a); }
+.p5-price .p5-old { color: var(--muted); font-size: .72em; margin-right: 4px; }
+.pay-disc { margin: 6px 0 0; text-align: center; font-weight: 700; color: var(--green, #16a34a); font-size: 13.5px; }

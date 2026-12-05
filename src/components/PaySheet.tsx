@@ -147,6 +147,7 @@ export function PaySheet() {
               <small>{L('O‘tkazish summasi')}</small>
               <span><span><b>{fmtSum(pay.pay_amount ?? pay.amount)}</b>  {L('so‘m')}</span><Copy size={18} /></span>
             </button>
+            {!!pay.promo_pct && !!pay.list_amount && <p className="pay-disc">{L('Promo chegirma: −{0}% (asl narx {1} so‘m)', [pay.promo_pct, fmtSum(pay.list_amount)])}</p>}
             <p className="pay-exact">{L('Aynan shu summani o‘tkazing')}{pay.pay_amount && pay.pay_amount !== pay.amount ? L(' (asl narxdan {0} so‘m farq tizim to‘lovni aniqlashi uchun kerak)', [fmtSum(pay.pay_amount - pay.amount)]) : ''}{L('. Boshqa summa tanilmaydi.')}</p>
             <button className="pay-card" onClick={async () => { if (pay.card && await copy(pay.card.replace(/\s+/g, ''))) setNote(L('Karta raqami nusxalandi')); }}>
               <small><CreditCard size={14} />  {L('Karta raqami')}</small>
