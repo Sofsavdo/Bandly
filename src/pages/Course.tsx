@@ -363,7 +363,7 @@ function ReviewScreen({ course }: { course: LangCourse }) {
   const [stage, setStage] = useState<'play' | 'done'>('play');
   const [res, setRes] = useState<{ pct: number; passed: boolean; xp: number } | null>(null);
   const lesson: LangLesson = useMemo(() => ({ id: `${course.id}.review`, titleUz: L('Takrorlash'), canDoUz: '', minutes: 5, blocks: [], cards: [] }), [course]);
-  const build = () => buildReview({ course, progress: loadProgress(course.id), now: Date.now(), rnd: Math.random, speak: !!getAccount() && recorderSupported() });
+  const build = () => buildReview({ course, progress: loadProgress(course.id), now: Date.now(), rnd: Math.random, speak: true });
   const probe = useMemo(() => build().length, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!probe) return <div className="card lang-done"><h2>{L('Hozircha takrorlash kerak emas')}</h2><button type="button" className="btn primary" onClick={() => go(til(course.id))}>{L('Xaritaga qaytish')}</button></div>;
   if (stage === 'play') return <Player course={course} lesson={lesson} build={build} passPct={0} onExit={() => go(til(course.id))} onFinished={(r) => { setRes(r); setStage('done'); }} />;
