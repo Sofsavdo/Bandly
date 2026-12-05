@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { ApiError, byToken, createDb, join, loginTelegram } from './db';
-import { entitlements } from './payments';
+import { applyResult, createPayment, entitlements } from './payments';
+import { HamyonError, type HamyonApi } from './hamyon';
+import { activeDiscount, discountedPrice } from './promo';
 import { addCall, voiceLeft } from './callMinutes';
 import { createCode, listCodes, redeemCode, setCodeActive } from './promo';
 import { attachReferral, maybeRewardReferral, qualifiedFriends, refCodeOf } from './referral';
@@ -75,4 +77,64 @@ assert.equal(qualifiedFriends(db, host.id), 5);
 assert.equal((db.prepare('SELECT COUNT(*) AS n FROM invite_rewards WHERE inviter_id = ?').get(host.id) as { n: number }).n, 1, '5 ta — hali bitta partiya');
 friend(7, true);
 assert.equal((db.prepare('SELECT COUNT(*) AS n FROM invite_rewards WHERE inviter_id = ?').get(host.id) as { n: number }).n, 2, '6 ta — ikkinchi oy');
+
+// ======== Chegirma kodi: istalgan tarif uchun foiz chegirma, soat ichida ishlatiladi ========
+{
+  assert.equal(discountedPrice(129_000, 80), 25_800); assert.equal(discountedPrice(69_000, 80), 13_800); assert.equal(discountedPrice(499_000, 80), 99_800);
+  assert.equal(discountedPrice(1_500, 80), 1_000, 'eng kami 1000 so‘m'); assert.equal(discountedPrice(69_000, 0), 69_000); assert.equal(discountedPrice(69_000, 100), 69_000, 'noto‘g‘ri foiz — asl narx');
+  const fake = (over: { fail?: boolean } = {}) => { let n = 0; const api: HamyonApi = {
+    async create(_o, amount, busy) { if (over.fail) throw new HamyonError('down'); let a = amount; while (busy?.has(a)) a++; return { payment_id: `H${++n}`, card: '8600111122223333', amount: a, expire_at: Math.floor(Date.now() / 1000) + 300 } as never; },
+    async status() { return { status: 'pending', amount: 0, shop_id: '77' } as never; }, async cancel() { /* — */ } }; return api; };
+  const t1 = Date.UTC(2026, 11, 5, 10);
+  // yaratish tekshiruvlari
+  assert.throws(() => createCode(db, { percent: 100 }, t1), (e: ApiError) => e.status === 400, '100% bo‘lmaydi');
+  assert.throws(() => createCode(db, { percent: 80, claimHours: 0 }, t1), (e: ApiError) => e.status === 400);
+  const dc = createCode(db, { code: 'chegirma80', percent: 80, expiresInHours: 24, maxUses: 2, claimHours: 24 }, t1);
+  assert.equal(dc.percent, 80); assert.equal(dc.days, 0); assert.equal(dc.expiresAt, t1 + DAY, '24 soatlik kod'); assert.equal(dc.claimHours, 24);
+  const X = mk('Chegirma Ali'), Y = mk('Chegirma Vali'), Z = mk('Chegirma Lola');
+  assert.equal(activeDiscount(db, X.id, t1), null, 'kodsiz chegirma yo‘q');
+  // foydalanuvchi kodni kiritadi: bepul kun yo'q, lekin chegirma faol
+  const red = redeemCode(db, X.id, 'chegirma-80', t1 + 1000);
+  assert.equal(red.kind, 'discount'); assert.equal(red.percent, 80); assert.equal(red.until, t1 + 1000 + DAY);
+  assert.equal(entitlements(db, X.token, t1 + 2000).plan, null, 'chegirma kodi obuna bermaydi');
+  assert.throws(() => redeemCode(db, X.id, 'CHEGIRMA80', t1 + 3000), (e: ApiError) => e.status === 409, 'bir hisob bir marta');
+  assert.deepEqual(activeDiscount(db, X.id, t1 + 4000), { code: 'CHEGIRMA80', percent: 80, until: t1 + 1000 + DAY });
+  // istalgan tarif: 80% chegirma bilan to'lov summasi
+  const env = { PLAN_PRICE_GENERAL: '69000', PLAN_PRICE_ALL: '129000', PLAN_PRICE_PREMIUM: '499000' };
+  const pay = await createPayment(db, fake(), X.token, 'all', 30, t1 + 5000, env);
+  assert.equal(pay.amount, 25_800, 'Premium 129 000 → 25 800'); assert.equal(pay.list_amount, 129_000); assert.equal(pay.promo_pct, 80); assert.equal(pay.pay_amount, 25_800);
+  // chegirma ochiq to'lovga band: ikkinchi to'lov asl narxda
+  assert.equal(activeDiscount(db, X.id, t1 + 6000), null, 'band qilingan');
+  const full = await createPayment(db, fake(), X.token, 'premium', 30, t1 + 6000, env);
+  assert.equal(full.amount, 499_000, 'ikkinchi to‘lov chegirmasiz'); assert.equal(full.promo_pct, null);
+  // to'lov bekor bo'lsa chegirma qaytadi
+  const { cancelPayment } = await import('./payments');
+  await cancelPayment(db, fake(), X.token, pay.id, t1 + 7000);
+  assert.ok(activeDiscount(db, X.id, t1 + 8000), 'bekor qilingach chegirma qaytdi');
+  // to'lov Hamyon xatosi bilan yiqilsa ham chegirma yo'qolmaydi
+  await assert.rejects(createPayment(db, fake({ fail: true }), X.token, 'general', 30, t1 + 9000, env));
+  assert.ok(activeDiscount(db, X.id, t1 + 9500), 'to‘lov yaratilmadi — chegirma saqlanadi');
+  // Starter uchun ham (istalgan tarif), keyin to'lov o'tadi va chegirma ishlatilgan bo'ladi
+  const pay2 = await createPayment(db, fake(), X.token, 'general', 30, t1 + 10_000, env);
+  assert.equal(pay2.amount, 13_800, 'Starter 69 000 → 13 800');
+  assert.equal(applyResult(db, pay2.id, 'paid', { paidAmount: pay2.pay_amount! }, t1 + 11_000), 'delivered');
+  assert.equal(entitlements(db, X.token, t1 + 12_000).plan, 'general', 'arzon to‘langan tarif yoqildi');
+  assert.equal(activeDiscount(db, X.id, t1 + 13_000), null, 'ishlatildi — qayta yo‘q');
+  const again = await createPayment(db, fake(), X.token, 'general', 30, t1 + 14_000, env);
+  assert.equal(again.amount, 69_000, 'keyingi to‘lov asl narxda');
+  // muddat: to'lash oynasi tugagach chegirma yo'q
+  redeemCode(db, Y.id, 'CHEGIRMA80', t1 + 2000);
+  assert.equal(activeDiscount(db, Y.id, t1 + 2000 + DAY + 1), null, '24 soatdan keyin chegirma tugaydi');
+  const late = await createPayment(db, fake(), Y.token, 'general', 30, t1 + 2000 + DAY + 5, env);
+  assert.equal(late.amount, 69_000, 'muddat o‘tgach to‘liq narx');
+  // kodning o'zi muddati o'tgach kiritilmaydi; limit (2) to'lgan
+  assert.throws(() => redeemCode(db, Z.id, 'CHEGIRMA80', t1 + 2 * DAY), (e: ApiError) => e.status === 404, 'kod muddati o‘tgan');
+  assert.throws(() => redeemCode(db, Z.id, 'CHEGIRMA80', t1 + 3000), (e: ApiError) => e.status === 409, 'limit (2) tugadi');
+  // Til ochish va pass chegirmaga kirmaydi
+  const dc2 = createCode(db, { code: 'FOIZ50', percent: 50 }, t1); const W = mk('Chegirma Soli');
+  redeemCode(db, W.id, dc2.code, t1);
+  const un = await createPayment(db, fake(), W.token, 'lang_a1_ru', 30, t1, env);
+  assert.equal(un.promo_pct, null, 'til ochish chegirmaga kirmaydi'); assert.equal(un.amount, un.list_amount);
+  assert.ok(activeDiscount(db, W.id, t1 + 10), 'til ochish to‘lovi chegirmani sarflamaydi');
+}
 console.log('promo.test: OK');

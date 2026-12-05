@@ -6,6 +6,7 @@ import { HamyonError, type HamyonApi } from './hamyon';
 import { PERIODS, isPlan, priceFor, tracksOf } from './pricing';
 import { grantUnlockPayment, parseUnlockTrack, unlockDays, unlockPrice } from './langUnlock';
 import { hasLangAccess } from './entitle';
+import { activeDiscount, consumeDiscount, discountedPrice, reserveDiscount } from './promo';
 import { PASS_DAYS, promoOpen, grantPass, hasActivePass, hasMonthlySub, isPassTrack, passInfo, passKindOf } from './passes';
 
 export const OPEN = ['pending', 'prepared'] as const;
@@ -18,12 +19,13 @@ export interface PaymentRow {
   id: string; player_id: number; track: string; days: number; amount: number;
   hamyon_payment_id: string | null; hamyon_amount: number | null; card: string | null; status: string;
   expire_at: number | null; error: string | null; note: string | null; created_at: number; paid_at: number | null; checked_at: number | null;
+  list_amount?: number | null; promo_code?: string | null; promo_pct?: number | null;
 }
 
 /** Mijozga ko'rsatiladigan ko'rinish (karta, aniq summa, qolgan vaqt). */
 export function view(p: PaymentRow, now = Date.now()) {
   const exp = p.expire_at ?? 0;
-  return { id: p.id, status: p.status, track: p.track, days: p.days, amount: p.amount, pay_amount: p.hamyon_amount, card: p.card, expire_at: exp, expires_in: exp ? Math.max(0, exp - Math.floor(now / 1000)) : 0 };
+  return { id: p.id, status: p.status, track: p.track, days: p.days, amount: p.amount, list_amount: p.list_amount ?? null, promo_pct: p.promo_pct ?? null, pay_amount: p.hamyon_amount, card: p.card, expire_at: exp, expires_in: exp ? Math.max(0, exp - Math.floor(now / 1000)) : 0 };
 }
 
 const get = (db: DatabaseSync, id: string): PaymentRow | undefined => db.prepare('SELECT * FROM payments WHERE id = ?').get(id) as PaymentRow | undefined;
@@ -67,10 +69,16 @@ export async function createPayment(db: DatabaseSync, api: HamyonApi, token: str
   if (open >= MAX_OPEN_PER_PLAYER) throw new ApiError(429, 'Ochiq to‘lovlaringiz ko‘p. Avval bittasini yakunlang yoki bekor qiling.');
   const hour = (db.prepare('SELECT COUNT(*) AS n FROM payments WHERE player_id = ? AND created_at > ?').get(p.id, now - 3_600_000) as { n: number }).n;
   if (hour >= MAX_PER_HOUR) throw new ApiError(429, 'Juda ko‘p urinish. Bir ozdan keyin qayta urinib ko‘ring.');
-  const amount = unlock ? unlockPrice(unlock.level, env) : passKind ? passInfo(passKind, env).price : priceFor(track as Parameters<typeof priceFor>[0], days, env);
+  const listAmount = unlock ? unlockPrice(unlock.level, env) : passKind ? passInfo(passKind, env).price : priceFor(track as Parameters<typeof priceFor>[0], days, env);
+  // Promo-chegirma (admin bergan kod): faqat tarif obunalariga (Starter/Premium/VIP, istalgan muddat); narxni SERVER hisoblaydi
+  const disc = !unlock && !passKind ? activeDiscount(db, p.id, now) : null;
+  const amount = disc ? discountedPrice(listAmount, disc.percent) : listAmount;
   const id = randomBytes(12).toString('hex');
   // Avval yozib olamiz: Hamyonning prepare chaqiruvi create javobidan oldin kelib qolishi mumkin
-  db.prepare('INSERT INTO payments (id, player_id, track, days, amount, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, p.id, track, days, amount, 'pending', now);
+  tx(db, () => {
+    db.prepare('INSERT INTO payments (id, player_id, track, days, amount, status, created_at, list_amount, promo_code, promo_pct) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, p.id, track, days, amount, 'pending', now, listAmount, disc ? disc.code : null, disc ? disc.percent : null);
+    if (disc) reserveDiscount(db, disc, p.id, id);
+  });
   try {
     const busy = new Set((db.prepare(`SELECT hamyon_amount FROM payments WHERE status IN (${OPEN_SQL}) AND created_at > ? AND hamyon_amount IS NOT NULL`).all(now - 7 * 60_000) as { hamyon_amount: number }[]).map((r) => r.hamyon_amount));
     const r = await api.create(id, amount, busy);
@@ -101,6 +109,7 @@ export function applyResult(db: DatabaseSync, id: string, status: 'paid' | 'canc
       const r = db.prepare(`UPDATE payments SET status = 'success', paid_at = ? WHERE id = ? AND status IN (${OPEN_SQL}, 'cancelled', 'expired')`).run(now, id);
       if (Number(r.changes) === 0) return 'already' as const;
       for (const t of tracksOf(p.track)) extend(db, p.player_id, t, p.days, now); // tarif bir nechta bo'limni ochadi
+      consumeDiscount(db, p.player_id, p.promo_code ?? null, now); // promo-chegirma bir marta ishlatiladi
       grantUnlockPayment(db, p.player_id, p.track, now); // til ochish (lang_a1_ru, lang_a2_ru …)
       const pk = isPassTrack(p.track) ? passKindOf(p.track) : null;
       if (pk) grantPass(db, p.player_id, pk, p.id, now); // pass: cheklangan ovoz daqiqasi

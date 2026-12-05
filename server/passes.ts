@@ -21,12 +21,28 @@ export function activePasses(env: NodeJS.ProcessEnv = process.env): { kind: Pass
   return (['day', 'week'] as PassKind[]).map((kind) => ({ kind, ...passInfo(kind, env) })).filter((p) => p.price > 0);
 }
 
+/** Promo-chegirma: jadval ustunlari va da'volar (promo_claims). Qayta chaqirilsa xavfsiz. */
+export function ensurePromoDiscount(db: DatabaseSync): void {
+  const cols = (t: string) => (db.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).map((c) => c.name);
+  const pc = cols('promo_codes');
+  if (!pc.includes('percent')) db.exec('ALTER TABLE promo_codes ADD COLUMN percent INTEGER NOT NULL DEFAULT 0');
+  if (!pc.includes('claim_hours')) db.exec('ALTER TABLE promo_codes ADD COLUMN claim_hours INTEGER NOT NULL DEFAULT 24');
+  db.exec('CREATE TABLE IF NOT EXISTS promo_claims (code TEXT NOT NULL, player_id INTEGER NOT NULL, percent INTEGER NOT NULL, until INTEGER NOT NULL, payment_id TEXT, used_at INTEGER, created_at INTEGER NOT NULL, PRIMARY KEY (code, player_id))');
+  const pay = cols('payments');
+  if (pay.length) {
+    if (!pay.includes('list_amount')) db.exec('ALTER TABLE payments ADD COLUMN list_amount INTEGER');
+    if (!pay.includes('promo_code')) db.exec('ALTER TABLE payments ADD COLUMN promo_code TEXT');
+    if (!pay.includes('promo_pct')) db.exec('ALTER TABLE payments ADD COLUMN promo_pct INTEGER');
+  }
+}
+
 export function ensurePassTable(db: DatabaseSync): void {
   db.exec('CREATE TABLE IF NOT EXISTS pass_promo (id INTEGER PRIMARY KEY CHECK (id = 1), starts_at INTEGER, ends_at INTEGER)');
   db.exec('CREATE TABLE IF NOT EXISTS passes (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL, kind TEXT NOT NULL, starts_at INTEGER NOT NULL, until INTEGER NOT NULL, voice_sec REAL NOT NULL, used_sec REAL NOT NULL DEFAULT 0, payment_id TEXT UNIQUE)');
   db.exec('CREATE INDEX IF NOT EXISTS passes_player ON passes (player_id, until)');
   db.exec('CREATE TABLE IF NOT EXISTS promo_codes (code TEXT PRIMARY KEY, days INTEGER NOT NULL, voice_min INTEGER NOT NULL DEFAULT 0, max_uses INTEGER, used INTEGER NOT NULL DEFAULT 0, expires_at INTEGER, active INTEGER NOT NULL DEFAULT 1, note TEXT, created_at INTEGER NOT NULL)');
   db.exec('CREATE TABLE IF NOT EXISTS promo_redeems (code TEXT NOT NULL, player_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (code, player_id))');
+  ensurePromoDiscount(db);
   db.exec('CREATE TABLE IF NOT EXISTS broadcasts (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, admin_id INTEGER, text TEXT NOT NULL, route TEXT NOT NULL, audience TEXT NOT NULL, total INTEGER NOT NULL, sent INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL)');
   db.exec('CREATE TABLE IF NOT EXISTS wall_offers (player_id INTEGER NOT NULL, day TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (player_id, day))');
   db.exec('CREATE TABLE IF NOT EXISTS invite_rewards (inviter_id INTEGER NOT NULL, batch INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (inviter_id, batch))');
