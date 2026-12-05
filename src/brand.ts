@@ -6,5 +6,4 @@ export const BRAND = {
   domain: 'sellzen.uz',
   url: 'https://sellzen.uz',
   tagline: L('Ingliz tili, imtihonlar va Sellzen — bir joyda'),
-  contact: 'hello@example.com',
 };

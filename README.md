@@ -53,12 +53,11 @@ Tariflar: **Free · Starter · Premium · VIP** + 1/7 kunlik pass (`docs/STATUS.
 - Mock test, Grammar, Writing, Speaking tugaganda ham XP beriladi.
 - **Duel** (`#/duel`): havola/kod orqali do'st bilan bir xil 10 ta so'zda raqobat (har savolga 12 soniya, tezlik ball beradi, ball teng bo'lsa tezroq tugatgan yutadi). Server natijani tekshiradi (ball va vaqt chegaralari), duel 48 soat amal qiladi, 8 tagacha o'yinchi.
 - **Speaking: jonli ovozli suhbat** (`#/exam/speaking`): Sellzen AI ustoz IELTS tartibida (tanishuv, Part 1, Part 2 tayyorgarlik+monolog, Part 3) gapiradi, siz ovoz bilan javob berasiz.
-  Ovoz **yozib olinmaydi va yuborilmaydi**: brauzer nutqni tanish (SpeechRecognition) va ovoz sintezi (speechSynthesis) ishlatiladi
-  (Chrome/Edge/Safari; nutqni tanishni brauzer xizmati bajaradi). Nutqni tanish yo'q brauzerlarda yozma rejim.
-  Ustozning "miyasi" hozircha qoidaviy (`src/lib/examiner.ts`); AI ulanganda shu interfeys almashtiriladi. Hisobot faqat tezlik, to'xtashlar va so'z xilma-xilligi bo'yicha taxminiy.
+  Ovoz ustoz suhbati va Speaking baholash uchun **serverga yuboriladi** (ovoz yozuvi serverda saqlanmaydi): server nutqni ElevenLabs Scribe bilan matnga aylantiradi,
+  Speaking imtihonida talaffuz bahosi uchun ovoz AI provayderiga (Google) uzatiladi, jonli suhbat (Gemini Live) real vaqtda ishlaydi. Provayder kalitlari faqat serverda.
+  Ustozning "miyasi": AI kalitlari ulangan bo'lsa LLM (matn va ovoz); kalit yo'q yoki limit/kvota tugasa — qoidaviy rejim (`src/lib/examiner.ts`) va yozma/oddiy ovozli rejim.
 - **Reyting** (`#/league`): laqab bilan qo'shilish (parolsiz), haftalik va umumiy jadval. Server XP o'sishini cheklaydi
-  (bir so'rovda 400, soatiga 1500), lekin XP hozircha mijoz tomonidan yuboriladi, shuning uchun to'liq aldovdan himoya emas.
-  Keyingi qadam: XP ni serverda o'yin hodisalaridan hisoblash.
+  (har hodisa bir marta qabul qilinadi, manba va kun bo'yicha chegara; `server/xp.ts`). Mock Arena XP'sini server o'zi beradi.
 
 ## Ovoz sifati: neyron audio
 

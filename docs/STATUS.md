@@ -1,6 +1,6 @@
 # Sellzen — umumiy holat va yo'l xaritasi
 
-> Yagona joriy hujjat: nima ishlaydi, tariflar, ochiq ishlar. Holat: **2026-12-04**. Eski dated audit/rejalar o'chirildi (git tarixida bor); so'nggi auditlar: `AUDIT_2026-12-03.md` (mahsulot, bozor, texnik) va `AUDIT_2026-12-04.md` (til kurslari, rasmiy manbalar, maqolalar).
+> Repozitoriy nomi: **Sofsavdo/Sellzen.ai** (nomi o‘zgargan: eski API manzili ishlamaydi). Yagona joriy hujjat: nima ishlaydi, tariflar, ochiq ishlar. Holat: **2026-12-04**. Eski dated audit/rejalar o'chirildi (git tarixida bor); so'nggi auditlar: `AUDIT_2026-12-03.md` (mahsulot, bozor, texnik) va `AUDIT_2026-12-04.md` (til kurslari, rasmiy manbalar, maqolalar).
 
 ## 1. Mahsulot (production'da)
 
@@ -52,6 +52,11 @@
 | 9 | O'quv markazlari uchun pilot (guruhlar bor) | Sotuv | Ochiq |
 | 10 | Til kurslari ichidagi tushuntirishlarni 5 tilga tarjima qilish: admin «Til kurslarini AI bilan tarjima qilish» tugmasini bosadi (quvur tayyor) | Egasi (AI xarajati ~$2–5) | Ochiq |
 | 11 | Huquqiy sahifalar va bepul vositalar en/kk/ky/tg tilida (hozir bu tillarda ruscha versiya ochiladi) | Kontent | Ochiq |
+| 12 | **P0.** Hosting regioni va maxfiylik siyosati («serverlar Yevropada») mosligini tekshirish | Egasi | Ochiq |
+| 13 | **P0.** Bepul ovozli suhbat uchun global kunlik limit: `LIVE_FREE_GLOBAL_DAILY_MINUTES` (standart 0 = cheksiz) | Egasi (Railway/Admin) | Ochiq |
+| 14 | **P0.** Off-site backup (`BACKUP_S3_*`) yoqilganini tasdiqlash | Egasi | Ochiq |
+| 15 | Rasmiy support email (hozir to'lov xatosida «Yordamga yozish» chat tugmasi) | Egasi | Ochiq |
+| 16 | To'rt AI tahlilining yakuniy xulosasi: `docs/AUDIT_2026-12-05_AI_TAHLILLAR.md` | — | **Bajarildi** (2026-12-05) |
 | — | EPS-TOPIK 20+20 formati va 50 daqiqalik taymer | — | **Bajarildi** (2026-12-04) |
 | — | Nemis: Goethe uslubidagi mashq testi (Hören + Lesen) | — | **Bajarildi** (2026-12-04) |
 | — | B1/B2: 4 til | — | **Bajarildi** (2026-12-03/04) |

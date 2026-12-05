@@ -35,7 +35,7 @@ export const SALE_PLANS: SalePlan[] = [
   {
     id: 'general', title: 'Starter', short: L('Ingliz tili darslari va barcha chet tillari — kunlik cheklovsiz.'), monthlyUzs: 69_000, usd: '$5.99',
     tracks: ['grammar', 'mocks', 'lang'], voiceMin: 30, writing: 0, speaking: 0,
-    get features() { return [L('General English A1–C2 — kunlik cheklovsiz'), L('Barcha chet tillari: nemis, koreys, rus — hamma darajalar'), voiceLine(this.voiceMin), L('Grammar, xatolar ustida ishlash va kunlik reja')].concat(this.writing > 0 ? [L('AI Writing baholash: {0} ta / oy', [this.writing])] : [], this.speaking > 0 ? [L('AI Speaking baholash: {0} ta / oy', [this.speaking])] : []); },
+    get features() { return [L('General English A1–C2 — kunlik cheklovsiz'), L('Barcha chet tillari: nemis, koreys, rus, turk — hamma darajalar'), voiceLine(this.voiceMin), L('Grammar, xatolar ustida ishlash va kunlik reja')].concat(this.writing > 0 ? [L('AI Writing baholash: {0} ta / oy', [this.writing])] : [], this.speaking > 0 ? [L('AI Speaking baholash: {0} ta / oy', [this.speaking])] : []); },
   },
   {
     id: 'exam', title: 'Exam Preparation', short: L('IELTS, CEFR (Multilevel) va SAT: bo‘limlar bo‘yicha tayyorgarlik va AI baholash.'), monthlyUzs: 99_000, usd: '$7.99', legacy: true,
