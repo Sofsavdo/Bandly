@@ -16,14 +16,20 @@ const EVT = 'sellzen:langunlock';
 export const readCached = (): UnlockStatus | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null') as UnlockStatus | null; } catch { return null; } };
 const save = (s: UnlockStatus): void => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* xotira yopiq */ } window.dispatchEvent(new Event(EVT)); };
 
-export async function fetchUnlock(): Promise<UnlockStatus | null> {
+let inflight: Promise<UnlockStatus | null> | null = null;
+/** Bir vaqtdagi so'rovlar bitta bo'ladi: kurs xaritasida har bir modul qatori useUnlock chaqiradi (~70 ta), serverga esa bitta so'rov ketadi. */
+export function fetchUnlock(): Promise<UnlockStatus | null> {
   const a = getAccount();
-  if (!a) return null;
-  try {
-    const r = await fetch('/api/lang/status', { headers: { 'x-token': a.token } });
-    if (!r.ok) return readCached();
-    const s = (await r.json()) as UnlockStatus; save(s); return s;
-  } catch { return readCached(); }
+  if (!a) return Promise.resolve(null);
+  if (inflight) return inflight;
+  inflight = (async () => {
+    try {
+      const r = await fetch('/api/lang/status', { headers: { 'x-token': a.token } });
+      if (!r.ok) return readCached();
+      const s = (await r.json()) as UnlockStatus; save(s); return s;
+    } catch { return readCached(); } finally { inflight = null; }
+  })();
+  return inflight;
 }
 
 /** Do'stlar evaziga ochish. Xato bo'lsa — server matni (masalan «Yana 1 ta faol do'st kerak»). */

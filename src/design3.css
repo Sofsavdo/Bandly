@@ -2164,3 +2164,52 @@ main p a:not(.btn):not(.chip):not([class]), main .evidence a:not([class]), main 
 input.gap-input { display: block; width: 100%; box-sizing: border-box; margin: 12px 0 14px; padding: 14px 16px; font-size: 17px; font-weight: 600; border: 2px solid var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); color: var(--ink); }
 input.gap-input::placeholder { color: var(--ink-2); opacity: .75; font-weight: 500; }
 input.gap-input:disabled { opacity: .75; }
+
+/* ---------- Bosh sahifa (mehmon): hero qayta joylashuvi — yon bo'shliqlarsiz, tillar va raqamlar pastda to'liq kenglikda ---------- */
+.w-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.w-hero h1 { max-width: none; }
+.w-foot { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.w-foot .lang-strip, .w-foot .w-proof { margin: 0; }
+.w-proof.card { margin: 0; padding: 14px 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; justify-content: stretch; align-content: center; }
+.w-proof.card > div { min-width: 0; }
+.w-proof.card b { font-size: 22px; }
+.w-proof.card span { font-size: 12px; line-height: 1.25; display: block; }
+/* Telefon: ikki tugma bir qatorda, imtihon yorliqlari bir qatorda */
+.w-hero .cta { flex-wrap: nowrap; }
+.w-hero .cta .btn { white-space: nowrap; }
+.w-hero .cta .btn.primary { flex: 1 1 auto; justify-content: center; }
+.w-hero .cta .btn:not(.primary) { flex: 0 0 auto; }
+.ls-exams { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+.ls-exams::-webkit-scrollbar { display: none; }
+.ls-exams a { flex: none; padding: 0 11px; }
+.w-art { order: 3; min-height: 170px; }
+.w-art .illo.main { width: min(220px, 62%); }
+.w-art .illo.a { width: 64px; height: 64px; } .w-art .illo.b { width: 70px; height: 70px; }
+.burst { width: 64px; height: 64px; font-size: 13px; }
+@media (max-width: 380px) { .w-hero .cta .btn.lg { padding-inline: 14px; } .w-proof.card b { font-size: 19px; } }
+@media (min-width: 640px) { .w-art { min-height: 220px; } .w-art .illo.main { width: min(280px, 70%); } }
+@media (min-width: 920px) {
+  .w-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: "text art" "foot foot"; gap: 26px 28px; padding: 44px 44px 30px; align-items: center; }
+  .w-hero > div:first-child { grid-area: text; }
+  .w-art { grid-area: art; order: 0; min-height: 360px; }
+  .w-foot { grid-area: foot; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: stretch; }
+  .w-art .illo.main { width: min(400px, 88%); }
+  .w-art .illo.a { left: 6%; top: 8%; width: 104px; height: 104px; }
+  .w-art .illo.b { right: 4%; bottom: 6%; width: 116px; height: 116px; }
+  .burst { width: 86px; height: 86px; font-size: 16px; }
+  .w-hero .lead { font-size: 18px; max-width: 540px; }
+  .w-proof.card { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; padding: 20px 24px; }
+  .w-proof.card b { font-size: 32px; } .w-proof.card span { font-size: 13.5px; }
+  /* Tillar: sekin aylanish o'rniga hamma bayroqlar bir qatorda ko'rinadi */
+  .w-foot .ls-marquee { overflow: visible; margin: 0; -webkit-mask-image: none; mask-image: none; }
+  .w-foot .ls-track { width: auto; animation: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+  .w-foot .ls-track .ls-tile { margin: 0; grid-auto-flow: row; justify-items: center; justify-content: center; padding: 14px 6px 12px; min-height: 92px; }
+  .w-foot .ls-track .ls-tile[aria-hidden="true"] { display: none; }
+  .w-foot .ls-track .ls-tile .cflag { width: 44px; height: 30px; }
+  .w-foot .ls-exams { flex-wrap: wrap; }
+}
+
+/* Narxlar: 4 ta tarif bir qatorda (3+1 yetim qolmasin) */
+.land-prices { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+@media (min-width: 640px) and (max-width: 859px) { .land-prices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 560px) { .w-hero .cta .btn.primary { flex: 0 0 auto; } }
