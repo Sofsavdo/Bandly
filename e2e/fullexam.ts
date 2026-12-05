@@ -43,7 +43,7 @@ const problems: string[] = [];
 let scenario = '';
 const step = async (name: string, fn: () => Promise<void>) => { scenario = name; const t0 = Date.now(); await fn(); console.log(`  ✓ ${name} (${Date.now() - t0} ms)`); };
 async function page(seed: Record<string, string>) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(([s]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, [seed]);
   const p = await ctx.newPage();
   p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));

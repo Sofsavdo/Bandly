@@ -17,6 +17,7 @@ const KEY = 'bandly.lang';
 const CACHE = (l: Lang) => `bandly.i18n.${l}`;
 type Dict = Record<string, string>;
 
+const hasAccount = (): boolean => { try { return !!localStorage.getItem('bandly.account.v1'); } catch { return false; } };
 const store = (): Storage | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
 
 /** Telegram Mini App foydalanuvchisining tili (initData URL'da keladi). */
@@ -29,14 +30,15 @@ function telegramLang(): string | null {
   } catch { return null; }
 }
 
-/** Saqlangan tanlov → Telegram tili → brauzer tili (inglizcha brauzer — o'zbekcha, chunki asosiy auditoriya) → o'zbekcha. */
-export function detectLang(saved: string | null, tg: string | null, browser: readonly string[]): Lang {
+/** Saqlangan tanlov → Telegram tili → brauzer tili → (hisobi bor, lekin til tanlamagan eski foydalanuvchi: o'zbekcha — hozirgi o'quvchilar tili o'zgarib ketmasin) → inglizcha.
+ *  Mehmon uchun asosiy til inglizcha (xalqaro auditoriya); tanlov sahifaning yuqorisida ko'rinib turadi. */
+export function detectLang(saved: string | null, tg: string | null, browser: readonly string[], hasAccount = false): Lang {
   if (isLang(saved)) return saved;
   for (const c of [tg, ...browser]) {
     const base = (c ?? '').toLowerCase().split('-')[0];
-    if (base && base !== 'en' && isLang(base)) return base;
+    if (base && isLang(base)) { if (hasAccount && base === 'en') continue; return base; }
   }
-  return 'uz';
+  return hasAccount ? 'uz' : 'en';
 }
 
 // Faqat tarjimasi tayyor tillar yoqiladi (server: qamrov ≥ 98%). Tayyor bo'lmagan til tanlangan bo'lsa — o'zbekcha.
@@ -44,7 +46,7 @@ const ENABLED_KEY = 'bandly.i18n.langs';
 let enabled: Lang[] = (() => { try { const v = JSON.parse(store()?.getItem(ENABLED_KEY) ?? '["uz"]') as unknown[]; return v.filter(isLang); } catch { return ['uz' as Lang]; } })();
 if (!enabled.includes('uz')) enabled.unshift('uz');
 export const enabledLangs = (): Lang[] => enabled;
-const wanted: Lang = detectLang(store()?.getItem(KEY) ?? null, typeof location === 'undefined' ? null : telegramLang(), typeof navigator === 'undefined' ? [] : navigator.languages ?? []);
+const wanted: Lang = detectLang(store()?.getItem(KEY) ?? null, typeof location === 'undefined' ? null : telegramLang(), typeof navigator === 'undefined' ? [] : navigator.languages ?? [], hasAccount());
 let lang: Lang = enabled.includes(wanted) ? wanted : 'uz';
 let dict: Dict = readCache(lang);
 function readCache(l: Lang): Dict {
@@ -103,6 +105,8 @@ export async function initI18n(fetchImpl: typeof fetch = fetch): Promise<void> {
     try { store()?.setItem(ENABLED_KEY, JSON.stringify(enabled)); } catch { /* joy yo'q */ }
   }).catch(() => undefined);
   if (wanted !== 'uz') { await langsReq; lang = enabled.includes(wanted) ? wanted : 'uz'; dict = readCache(lang); if (typeof document !== 'undefined') document.documentElement.lang = lang; }
+  // Avto-aniqlangan til eslab qolinadi: mehmon ro'yxatdan o'tgach (hisob paydo bo'lgach) til o'zgarib ketmasin
+  try { if (!store()?.getItem(KEY)) store()?.setItem(KEY, lang); } catch { /* ruxsat yo'q */ }
   if (lang === 'uz') return;
   const cached = store()?.getItem(CACHE(lang));
   const ver = (() => { try { return (JSON.parse(cached ?? '{}') as { v?: string }).v ?? ''; } catch { return ''; } })();

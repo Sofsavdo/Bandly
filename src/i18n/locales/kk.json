@@ -16751,5 +16751,6 @@
  "✅ {0}: post yuborildi. Uni kanalda qadab qo‘ying (Pin).": "✅ {0}: пост жіберілді. Оны арнада бекітіп қойыңыз (Pin).",
  "❌ {0}: post yuborilmadi — bot kanalda admin va «Xabar yozish» huquqi borligini tekshiring. ({1})": "❌ {0}: пост жіберілмеді — бот арнада админ және «Хабар жазу» құқығы бар екенін тексеріңіз. ({1})",
  "💬 Chatni ochish": "💬 Чатты ашу",
- "📲 Ilovani o‘rnatish": "📲 Қолданбаны орнату"
+ "📲 Ilovani o‘rnatish": "📲 Қолданбаны орнату",
+ "Mikrofon ovoz olmayapti. Brauzer manzil satridagi mikrofon belgisini bosib, to‘g‘ri qurilmani tanlang va ruxsatni tekshiring.": "Микрофон дыбыс қабылдамай тұр. Браузердің мекенжай жолындағы микрофон белгісін басып, дұрыс құрылғыны таңдаңыз және рұқсатты тексеріңіз."
 }

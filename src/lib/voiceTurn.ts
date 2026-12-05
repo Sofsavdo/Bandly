@@ -92,6 +92,8 @@ function level(m: Mic): number {
 export const speechThreshold = (floor: number, strict = false): number => Math.max(strict ? 0.045 : 0.014, floor * (strict ? 6 : 3.2));
 /** Bu darajadan past ovoz — mikrofon umuman ovoz olmayapti (o'chiq, yopiq yoki boshqa ilova band qilgan). */
 export const HEARD_RMS = 0.006;
+/** Avtomatik gap aniqlash ishlamagan bo'lsa ham, shu darajadan baland ovoz kelgan yozuv serverga yuboriladi (past ovozli mikrofonlar). */
+export const QUIET_SPEECH_RMS = 0.008;
 /** Shovqin darajasini sekin kuzatadi: faqat jim paytlarda yangilanadi. */
 export const nextFloor = (floor: number, v: number): number => (v < floor * 2.5 ? floor * 0.95 + v * 0.05 : floor);
 
@@ -104,13 +106,15 @@ export interface RecordOptions {
   endRef: { current: (() => void) | null }; // "Tugatdim" tugmasi
   signal: { cancelled: boolean };
 }
+/** Vaqt tugadi, gap aniqlanmadi: yozuv gapga o'xshash ovoz olgan bo'lsa (past ovoz) baribir yuboriladi. */
+export const quietSpeechOk = (d: { cancelled: boolean; recMs: number; peak: number }): boolean => !d.cancelled && d.recMs >= 1500 && d.peak >= QUIET_SPEECH_RMS;
 /** Yozuv serverga yuboriladimi: gap aniqlangan (0,4 s dan uzun — qisqasi yo'tal/shovqin) yoki o'quvchi o'zi "Tugatdim" bosgan va mikrofon ovoz olgan. */
 export function shouldSend(d: { cancelled: boolean; speechAt: number; speechMs: number; manual: boolean; recMs: number; peak: number; blind?: boolean }): boolean {
   if (d.cancelled) return false;
   // «Ko'r» rejim: ovoz o'lchagich ishlamadi (daraja doim 0), lekin yozuv ketyapti — qaror serverdagi tanishga qoldiriladi
   if (d.blind) return d.recMs >= 1200;
   if (d.speechAt > 0) return d.speechMs >= 400;
-  return d.manual && d.recMs >= 900 && d.peak >= 0.004;
+  return d.manual && d.recMs >= 800 && d.peak >= 0.0015; // o'quvchi o'zi bosib turgan: past ovozli desktop mikrofonlari ham yuboriladi (faqat butunlay jim oqim — yo'q)
 }
 
 export interface Recording { blob: Blob | null; mime: string; speechMs: number; /** eng baland ovoz (RMS) */ peak: number; /** mikrofon biror ovoz oldimi */ heard: boolean }
@@ -126,7 +130,7 @@ export async function recordTurn(o: RecordOptions): Promise<Recording> {
   let speechAt = 0, lastVoice = 0, loud = 0, peak = 0, blind = false;
   return new Promise<Recording>((resolve, reject) => {
     let done = false;
-    const finish = (manual = false) => {
+    const finish = (manual = false, timedOut = false) => {
       if (done) return;
       done = true;
       clearInterval(t);
@@ -135,8 +139,12 @@ export async function recordTurn(o: RecordOptions): Promise<Recording> {
       const speechMs = speechAt ? lastVoice - speechAt : 0;
       // Avtomatik aniqlash gapni sezmagan, lekin o'quvchi o'zi "Tugatdim" bosgan va mikrofon ovoz olgan: baribir yuboramiz
       // (past ovozli telefonlarda shu yo'l "gapirsam eshitmayapti" muammosini yo'qotadi). Mikrofon butunlay jim bo'lsa — yuborilmaydi.
-      const trusted = !speechAt && shouldSend({ cancelled: o.signal.cancelled, speechAt, speechMs, manual, recMs, peak, blind });
-      const send = shouldSend({ cancelled: o.signal.cancelled, speechAt, speechMs, manual, recMs, peak, blind });
+      const base = { cancelled: o.signal.cancelled, speechAt, speechMs, manual, recMs, peak, blind };
+      // Gap avtomatik aniqlanmadi (past ovoz, shovqinli xona), lekin mikrofon gapga o'xshash ovoz oldi: yozuvni tashlab yubormaymiz, tanishni serverga qoldiramiz
+      // (ilgari darslarda "Mikrofondan ovoz kelmadi" shundan chiqardi, Sellzen ustozda esa qo'lda «Tugatdim» bosilgani uchun ishlardi)
+      const quietSpeech = !speechAt && timedOut && quietSpeechOk({ cancelled: o.signal.cancelled, recMs, peak });
+      const trusted = !speechAt && (shouldSend(base) || quietSpeech);
+      const send = shouldSend(base) || quietSpeech;
       const mt = rec.mimeType || mime || 'audio/webm';
       rec.onstop = () => resolve({ blob: send ? new Blob(parts, { type: mt }) : null, mime: mt, speechMs: speechAt ? speechMs : trusted ? recMs : 0, peak, heard: blind || peak >= HEARD_RMS });
       try { rec.state !== 'inactive' ? rec.stop() : rec.onstop(new Event('stop')); } catch { resolve({ blob: null, mime, speechMs: 0, peak, heard: blind || peak >= HEARD_RMS }); }
@@ -157,8 +165,8 @@ export async function recordTurn(o: RecordOptions): Promise<Recording> {
         if (loud >= 240) { if (!speechAt) { speechAt = now - loud; o.onSpeech?.(); } lastVoice = now; } // ~0.25 s davomli ovoz — gap (qisqa shovqin emas)
       } else { loud = 0; m.floor = nextFloor(m.floor, v); }
       if (speechAt && now - lastVoice > o.silenceMs) finish();
-      else if (!speechAt && !blind && now - start > o.noSpeechMs) finish();
-      else if (now - start > o.maxMs) finish();
+      else if (!speechAt && !blind && now - start > o.noSpeechMs) finish(false, true);
+      else if (now - start > o.maxMs) finish(false, !speechAt);
     }, 60);
   });
 }

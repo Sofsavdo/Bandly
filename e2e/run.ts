@@ -81,7 +81,7 @@ async function checkTalkLayout(p: import('playwright').Page): Promise<void> {
 }
 
 async function page(init?: (ls: Record<string, string>) => void, seed: Record<string, string> = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
   if (init) await ctx.addInitScript(([s]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, [seed]);
   const p = await ctx.newPage();
   p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
@@ -253,7 +253,7 @@ try {
   };
   /** Berilgan brauzer (UA) bilan sahifa; promptable — Android'dagi `beforeinstallprompt` hodisasini taqlid qiladi (tanlash: 'accepted'). */
   const uaPage = async (ua: string, o: { mobile?: boolean; promptable?: boolean; seed?: Record<string, string> } = {}) => {
-    const ctx = await browser.newContext({ viewport: o.mobile === false ? { width: 1100, height: 800 } : { width: 390, height: 800 }, isMobile: o.mobile !== false, hasTouch: o.mobile !== false, userAgent: ua });
+    const ctx = await browser.newContext({ locale: 'uz-UZ', viewport: o.mobile === false ? { width: 1100, height: 800 } : { width: 390, height: 800 }, isMobile: o.mobile !== false, hasTouch: o.mobile !== false, userAgent: ua });
     await ctx.addInitScript(([promptable, seed]) => {
       for (const [k, v] of Object.entries(seed as Record<string, string>)) { try { if (!sessionStorage.getItem('seeded')) localStorage.setItem(k, v); } catch { /* */ } }
       try { sessionStorage.setItem('seeded', '1'); } catch { /* */ }
@@ -822,7 +822,7 @@ try {
     assert.equal((await api('/api/staff/role', { method: 'POST', token: adminT, body: JSON.stringify({ nickname: 'E2E Creator', role: 'creator' }) })).status, 200);
     const link = (await api('/api/creator/links', { method: 'POST', token: crT, body: JSON.stringify({ kind: 'reel', label: 'E2E Reel', lang: 'ru' }) })).json.link as { code: string };
     // Haqiqiy mobil brauzer UA (HeadlessChrome — bot sifatida filtrlanadi: bu ham to'g'ri xulq)
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
+    const ctx = await browser.newContext({ locale: 'uz-UZ', viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
     const p = await ctx.newPage();
     p.on('pageerror', (e) => problems.push(`${scenario}: JS xato ${e.message.slice(0, 160)}`));
     await p.goto(`${base}/r/${link.code}`);
@@ -1405,7 +1405,7 @@ try {
 
   await step('UI-1. Ilova tillari × tor telefon (320/360): menyu tugmasi ekranda, pastki panel yorliqlari kesilmaydi, gorizontal skrol yo‘q, ichki menyu va til kartalari bir qatorda', async () => {
     for (const lang of ['ru', 'en', 'tg', 'kk']) for (const width of [320, 360]) {
-      const ctx = await browser.newContext({ viewport: { width, height: 700 }, isMobile: true, hasTouch: true });
+      const ctx = await browser.newContext({ locale: 'uz-UZ', viewport: { width, height: 700 }, isMobile: true, hasTouch: true });
       await ctx.addInitScript(([l]) => { try { localStorage.setItem('bandly.lang', l as string); } catch { /* */ } }, [lang]);
       const p = await ctx.newPage();
       for (const hash of ['', '#/til', '#/exam', '#/practice']) {
