@@ -74,13 +74,6 @@ export default function Home({ preview = false }: { preview?: boolean }) {
               ? <><a className="btn primary lg" href="#/placement">{L('Darajamni aniqlash')} <ArrowRight size={18} /></a><a className="btn lg" href="#/start">{L('Mening rejam')}</a></>
               : <><a className="btn primary lg" href="#/start">{L('Shaxsiy reja tuzish')} <ArrowRight size={18} /></a><a className="btn lg" href="#/placement">{L('Darajamni aniqlash')}</a></>}
           </div>
-          <LangCard />
-          <div className="w-proof">
-            <div><b>{ALL_LESSONS.length}</b><span>{L('dars')}</span></div>
-            <div><b>{tests}</b><span>{L('bepul test')}</span></div>
-            <div><b>{vocab.length}</b><span>{L('so‘z')}</span></div>
-            <div><b>{L('3 daq')}</b><span>{L('daraja testi')}</span></div>
-          </div>
         </div>
         <div className="w-art" aria-hidden="true">
           <Illo kind="books" className="main" />
@@ -88,6 +81,15 @@ export default function Home({ preview = false }: { preview?: boolean }) {
           <Illo kind="trophy" className="b" />
           <span className="burst b1">{'Hello'}</span>
           <span className="burst b2">{L('Salom')}</span>
+        </div>
+        <div className="w-foot">
+          <LangCard />
+          <div className="w-proof card">
+            <div><b>{ALL_LESSONS.length}</b><span>{L('dars')}</span></div>
+            <div><b>{tests}</b><span>{L('bepul test')}</span></div>
+            <div><b>{vocab.length}</b><span>{L('so‘z')}</span></div>
+            <div><b>{L('3 daq')}</b><span>{L('daraja testi')}</span></div>
+          </div>
         </div>
       </section>
 
