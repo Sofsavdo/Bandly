@@ -156,6 +156,30 @@ export async function sendToAdmins(db: DatabaseSync, d: SupportDeps, playerId: n
   return { id, dir: 'in', kind, text, fileName: inc.file?.name ?? null, hasFile: !!fileId, at: now };
 }
 
+/** Telegramga yetib bormagan (admin_chat bo'sh) matn xabarlarni guruhga/adminlarga qayta yuboradi. Sayt qutisida ular doim ko'rinadi; bu faqat Telegramga yetkazish. Fayllar qayta yuborilmaydi (ular saytda). */
+export async function resendUndelivered(db: DatabaseSync, d: SupportDeps, playerId: number): Promise<{ sent: number; failed: number }> {
+  const th = db.prepare('SELECT topic_id, last_out FROM support_threads WHERE player_id = ?').get(playerId) as { topic_id: number | null; last_out: number } | undefined;
+  if (!th) throw new ApiError(404, 'Topilmadi');
+  const p = db.prepare('SELECT id, nickname, tg_id FROM players WHERE id = ?').get(playerId) as { id: number; nickname: string; tg_id: number | null } | undefined;
+  if (!p) throw new ApiError(404, 'Topilmadi');
+  const rows = db.prepare("SELECT id, text FROM support_msgs WHERE player_id = ? AND dir = 'in' AND kind = 'text' AND admin_chat IS NULL AND created_at > ? ORDER BY id").all(playerId, th.last_out) as { id: number; text: string }[];
+  const group = d.group?.() ?? null; let topic = th.topic_id; let sent = 0, failed = 0;
+  const targets: number[] = group ? [group] : d.chats();
+  for (const r of rows) {
+    let ok = false;
+    for (const chat of targets) {
+      try {
+        if (group && !topic) { const t = await d.api('createForumTopic', { chat_id: group, name: `${p.nickname} · #u${p.id}`.slice(0, 120) }) as { message_thread_id?: number }; if (t?.message_thread_id) { topic = t.message_thread_id; db.prepare('UPDATE support_threads SET topic_id = ? WHERE player_id = ?').run(topic, playerId); } }
+        const extra = group && topic ? { message_thread_id: topic } : {};
+        const s = await d.api('sendMessage', { chat_id: chat, text: `${group && topic ? '' : header(p) + '\n'}${r.text}`.trim().slice(0, 1000) || '…', ...extra }) as { message_id?: number };
+        if (s?.message_id) { db.prepare('UPDATE support_msgs SET admin_chat = ?, admin_msg = ? WHERE id = ?').run(chat, s.message_id, r.id); ok = true; break; }
+      } catch (e) { console.error(`[support] resend to ${chat} failed:`, (e as Error).message); }
+    }
+    if (ok) sent++; else failed++;
+  }
+  return { sent, failed };
+}
+
 /** Telegram bog'langan o'quvchiga bot orqali bildirishnoma (bog'lanmagan bo'lsa — saytga kirganda chatda ko'radi). */
 async function notifyUser(db: DatabaseSync, d: SupportDeps, playerId: number, text: string, kind: MsgKind): Promise<void> {
   const pl = db.prepare('SELECT tg_id FROM players WHERE id = ?').get(playerId) as { tg_id: number | null } | undefined;
@@ -214,7 +238,7 @@ export async function handleTopicMessage(db: DatabaseSync, d: SupportDeps, m: To
 }
 
 // ---------- Admin: saytdagi pochta qutisi (har o'quvchi — alohida suhbat) ----------
-export interface ThreadRow { playerId: number; nickname: string; tg: boolean; last: { text: string; kind: MsgKind; dir: 'in' | 'out'; at: number }; waiting: number; done: boolean; lastAt: number }
+export interface ThreadRow { playerId: number; nickname: string; tg: boolean; last: { text: string; kind: MsgKind; dir: 'in' | 'out'; at: number }; waiting: number; done: boolean; lastAt: number; tgFail: number }
 
 export function setDone(db: DatabaseSync, playerId: number, done: boolean): void {
   db.prepare('UPDATE support_threads SET done = ? WHERE player_id = ?').run(done ? 1 : 0, playerId);
@@ -223,8 +247,9 @@ export function setDone(db: DatabaseSync, playerId: number, done: boolean): void
 /** Suhbatlar ro'yxati: avval javob kutayotganlar (eng eskisi birinchi), keyin qolganlari (yangisi birinchi). */
 export function listThreads(db: DatabaseSync, filter: 'waiting' | 'all' | 'done' = 'waiting', limit = 100): ThreadRow[] {
   const rows = db.prepare(`SELECT t.player_id, t.done, t.last_in, t.last_out, p.nickname, p.tg_id,
-      (SELECT COUNT(*) FROM support_msgs m WHERE m.player_id = t.player_id AND m.dir = 'in' AND m.created_at > t.last_out) AS waiting
-    FROM support_threads t JOIN players p ON p.id = t.player_id ORDER BY MAX(t.last_in, t.last_out) DESC LIMIT 500`).all() as { player_id: number; done: number; last_in: number; last_out: number; nickname: string; tg_id: number | null; waiting: number }[];
+      (SELECT COUNT(*) FROM support_msgs m WHERE m.player_id = t.player_id AND m.dir = 'in' AND m.created_at > t.last_out) AS waiting,
+      (SELECT COUNT(*) FROM support_msgs m WHERE m.player_id = t.player_id AND m.dir = 'in' AND m.admin_chat IS NULL AND m.created_at > t.last_out) AS tg_fail
+    FROM support_threads t JOIN players p ON p.id = t.player_id ORDER BY MAX(t.last_in, t.last_out) DESC LIMIT 500`).all() as { player_id: number; done: number; last_in: number; last_out: number; nickname: string; tg_id: number | null; waiting: number; tg_fail: number }[];
   const out: ThreadRow[] = [];
   for (const r of rows) {
     const needs = !r.done && r.last_in > r.last_out;
@@ -232,7 +257,7 @@ export function listThreads(db: DatabaseSync, filter: 'waiting' | 'all' | 'done'
     if (filter === 'done' && !r.done) continue;
     const lm = db.prepare("SELECT text, kind, dir, created_at FROM support_msgs WHERE player_id = ? AND dir IN ('in', 'out') ORDER BY id DESC LIMIT 1").get(r.player_id) as { text: string; kind: MsgKind; dir: string; created_at: number } | undefined;
     if (!lm) continue;
-    out.push({ playerId: r.player_id, nickname: r.nickname, tg: !!r.tg_id, last: { text: lm.text.slice(0, 160), kind: lm.kind, dir: lm.dir === 'out' ? 'out' : 'in', at: lm.created_at }, waiting: needs ? r.waiting : 0, done: !!r.done, lastAt: Math.max(r.last_in, r.last_out) });
+    out.push({ playerId: r.player_id, nickname: r.nickname, tg: !!r.tg_id, last: { text: lm.text.slice(0, 160), kind: lm.kind, dir: lm.dir === 'out' ? 'out' : 'in', at: lm.created_at }, waiting: needs ? r.waiting : 0, done: !!r.done, lastAt: Math.max(r.last_in, r.last_out), tgFail: needs ? r.tg_fail : 0 });
   }
   out.sort((a, b) => (a.waiting > 0) === (b.waiting > 0) ? (a.waiting > 0 ? a.lastAt - b.lastAt : b.lastAt - a.lastAt) : (a.waiting > 0 ? -1 : 1));
   return out.slice(0, limit);

@@ -57,7 +57,7 @@ import { TgAuthError, appUrl, botFromEnv, nickFrom, setBotPhoto, setupBot, tgApi
 import { checkMember, CHANNEL, handleBot } from './botFlow';
 import { botProfile } from './botProfile';
 import { isAdminTg, statNumbers, statText } from './botStats';
-import { adminChats, adminFileOf, adminReply, adminThread, askAssistant, ensureSupportTables, fileOf, handleAdminReply, handleGroupSetup, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
+import { adminChats, adminFileOf, adminReply, adminThread, resendUndelivered, askAssistant, ensureSupportTables, fileOf, handleAdminReply, handleGroupSetup, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
 import { runReminders, setRemind, setRemindHour } from './reminders';
 import { runNudges } from './nudges';
 import { runWallOffers } from './wallOffers';
@@ -346,6 +346,7 @@ const httpServer = createServer(async (req, res) => {
       if (sub === 'thread' && Number.isInteger(pid)) {
         if (req.method === 'GET' && !parts[6]) return send(res, 200, adminThread(db, pid));
         if (req.method === 'POST' && parts[6] === 'reply') { const b = await readJson(req, 4096); return send(res, 200, { message: await adminReply(db, supportDeps(), pid, String(b.text ?? '')) }); }
+        if (req.method === 'POST' && parts[6] === 'resend') return send(res, 200, await resendUndelivered(db, supportDeps(), pid));
         if (req.method === 'POST' && parts[6] === 'done') { const b = await readJson(req, 256); setDone(db, pid, b.done !== false); return send(res, 200, { ok: true }); }
         if (req.method === 'GET' && parts[6] === 'file') {
           const f = adminFileOf(db, pid, Number(parts[7]));

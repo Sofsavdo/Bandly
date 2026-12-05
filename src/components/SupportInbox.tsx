@@ -4,7 +4,7 @@ import { Check, Paperclip, RotateCcw, Send } from 'lucide-react';
 import { getAccount } from '../lib/account';
 import { L } from '../i18n';
 
-interface Thread { playerId: number; nickname: string; tg: boolean; last: { text: string; kind: string; dir: 'in' | 'out'; at: number }; waiting: number; done: boolean; lastAt: number }
+interface Thread { playerId: number; nickname: string; tg: boolean; last: { text: string; kind: string; dir: 'in' | 'out'; at: number }; waiting: number; done: boolean; lastAt: number; tgFail?: number }
 interface Msg { id: number; dir: 'in' | 'out'; kind: 'text' | 'photo' | 'file'; text: string; fileName: string | null; hasFile: boolean; at: number }
 type Filter = 'waiting' | 'all' | 'done';
 
@@ -53,6 +53,7 @@ export function SupportInbox() {
   };
   const done = async (v: boolean) => { if (!open) return; await api(`/thread/${open}/done`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ done: v }) }).catch((e: Error) => setErr(e.message)); await loadThread(open); void loadList(); };
 
+  const resend = async () => { if (!open) return; try { const r = (await api(`/thread/${open}/resend`, { method: 'POST' })) as { sent: number; failed: number }; setErr(r.failed ? L('Telegramga yetmadi: guruh yoki bot sozlamasini tekshiring (botda /support).') : L('Telegramga yuborildi: {0}', [r.sent])); } catch (e) { setErr((e as Error).message); } void loadList(); };
   const waitingTotal = threads.filter((t) => t.waiting > 0).length;
   return (
     <div className="card">
@@ -68,6 +69,7 @@ export function SupportInbox() {
           {threads.map((t) => (
             <button key={t.playerId} type="button" onClick={() => setOpen(t.playerId)} style={{ textAlign: 'left', padding: '8px 10px', borderRadius: 12, border: '1px solid rgba(128,128,128,.3)', background: open === t.playerId ? 'var(--accent-soft, #e8f0ff)' : 'transparent', color: 'inherit', cursor: 'pointer' }}>
               <strong>{t.nickname}</strong> <small className="muted">#{t.playerId}{t.tg ? ' · TG' : ''}</small>
+              {!!t.tgFail && <span className="pill" style={{ marginLeft: 6, background: '#b45309', color: '#fff' }} title={L('Telegram guruhiga yetib bormagan')}>{'TG ✕'}</span>}
               {t.waiting > 0 && <span className="pill" style={{ marginLeft: 6, background: '#e5384f', color: '#fff' }}>{t.waiting} · {ago(t.lastAt)}</span>}
               <div className="muted" style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.last.dir === 'out' ? '↩ ' : ''}{t.last.text || (t.last.kind === 'photo' ? '📷' : '📎')}</div>
             </button>
@@ -77,6 +79,7 @@ export function SupportInbox() {
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
               <strong>{data.player?.nickname ?? `#${open}`}</strong>
+              {!!threads.find((t) => t.playerId === open)?.tgFail && <button type="button" className="btn sm" onClick={() => void resend()}>{L('Telegramga qayta yuborish')}</button>}
               <button type="button" className="btn sm" onClick={() => void done(!data.done)}>{data.done ? <><RotateCcw size={14} aria-hidden="true" /> {L('Qayta ochish')}</> : <><Check size={14} aria-hidden="true" /> {L('Yopish')}</>}</button>
             </div>
             <div role="log" style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '45vh', overflowY: 'auto', padding: '4px 2px' }}>

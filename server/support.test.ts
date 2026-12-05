@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createDb } from './db';
-import { parseAnswer, adminChats, handleGroupSetup, savedGroup, adminReply, adminThread, askAssistant, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, ensureSupportTables, fileOf, handleAdminReply, listMessages, sendToAdmins, supportUsername, unreadCount, type SupportDeps } from './support';
+import { parseAnswer, adminChats, handleGroupSetup, savedGroup, adminReply, adminThread, askAssistant, handleTopicMessage, listThreads, setDone, supportGroup, waitingCount, ensureSupportTables, fileOf, handleAdminReply, listMessages, sendToAdmins, resendUndelivered, supportUsername, unreadCount, type SupportDeps } from './support';
 
 const db = createDb(); ensureSupportTables(db);
 const add = (nick: string, tg: number | null, role: string | null = null) =>
@@ -106,4 +106,20 @@ assert.deepEqual(parseAnswer('Salom! Tariflar sahifasida.'), { reply: 'Salom! Ta
 assert.deepEqual(parseAnswer('To‘lovni tekshirish kerak. [[ADMIN]]'), { reply: 'To‘lovni tekshirish kerak.', needAdmin: true });
 assert.deepEqual(parseAnswer('```json\n{"reply": "Yo\'q, \"Tariflar\" sahifasi.", "needAdmin": false}\n```'), { reply: 'Yo\'q, "Tariflar" sahifasi.', needAdmin: false }, 'noto‘g‘ri JSON ham tozalanadi');
 assert.equal(parseAnswer('{"reply":"ok","needAdmin":true}').needAdmin, true);
+
+// Telegramga yetmagan xabar: saytda saqlanadi, "tgFail" bilan belgilanadi, keyin qayta yuboriladi
+{
+  const dbx = createDb(); ensureSupportTables(dbx);
+  const pid = Number(dbx.prepare('INSERT INTO players (token, nickname, created_at, updated_at) VALUES (?, ?, ?, ?)').run('t_x', 'zed', 1, 1).lastInsertRowid);
+  let broken = true; const sent: string[] = [];
+  const dx: SupportDeps = { api: async (_m, b) => { if (broken) throw new Error('Bad Request: chat not found'); sent.push(String(b.text)); return { message_id: sent.length + 10 }; }, upload: async () => ({}), chats: () => [777], publicUrl: 'https://x' };
+  await sendToAdmins(dbx, dx, pid, { text: 'Yordam kerak' }, 1000);
+  assert.equal(listThreads(dbx, 'waiting')[0]!.tgFail, 1, 'yetmagan xabar belgilanadi');
+  assert.equal(waitingCount(dbx), 1, 'admin qutisida baribir ko‘rinadi');
+  assert.deepEqual(await resendUndelivered(dbx, dx, pid), { sent: 0, failed: 1 });
+  broken = false;
+  assert.deepEqual(await resendUndelivered(dbx, dx, pid), { sent: 1, failed: 0 });
+  assert.match(sent[0]!, /Yordam kerak/); assert.equal(listThreads(dbx, 'waiting')[0]!.tgFail, 0);
+}
+
 console.log('support: OK');
