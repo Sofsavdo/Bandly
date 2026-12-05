@@ -213,8 +213,8 @@ a.gcard:hover { transform: translateY(-4px); }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes laughshake { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
 .mascot-wrap { position: relative; display: inline-block; border-radius: 50%; }
-.mascot-wrap.listening::after, .mascot-wrap.speaking::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid var(--ok); animation: pulse 1.2s ease-out infinite; }
-.mascot-wrap.speaking::after { border-color: var(--brand); animation-duration: 1s; }
+.mascot-wrap.listening:not(:has(.ai-avatar))::after, .mascot-wrap.speaking:not(:has(.ai-avatar))::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid var(--ok); animation: pulse 1.2s ease-out infinite; }
+.mascot-wrap.speaking:not(:has(.ai-avatar))::after { border-color: var(--brand); animation-duration: 1s; }
 @keyframes pulse { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.14); opacity: 0; } }
 
 /* ---------- Speaking sahnasi ---------- */
