@@ -6,7 +6,8 @@ import { EvalCard } from '../components/EvalCard';
 import { JoinForm } from '../components/JoinForm';
 import { getAccount } from '../lib/account';
 import { aiEnabled, aiEvaluateSpeaking, aiFollowup, packAudio, type Evaluation } from '../lib/ai';
-import { Mascot, type Mood } from '../components/Mascot';
+import { AiAvatar, type AiPhase } from '../components/AiAvatar';
+import type { CoachEmotion } from '../content/personas';
 import { capBand } from '../lib/progress';
 import { reviewAll } from '../lib/speakingReview';
 import { Examiner, summarize, type Summary, type TurnStat } from '../lib/examiner';
@@ -266,8 +267,9 @@ export default function Speaking() {
     );
   }
 
-  const EMO: Record<Reaction['emotion'], Mood> = { angry: 'angry', laugh: 'laugh', disappointed: 'sad', impressed: 'impressed', happy: 'happy' };
-  const mood: Mood = reaction && status === 'speaking' ? EMO[reaction.emotion] : flash && status === 'listening' ? 'angry' : status === 'speaking' ? 'idle' : status === 'listening' ? 'listen' : 'think';
+  // Imtihonchi yuzi: holatga (tinglayapti/o'ylayapti/gapiryapti) va hissiyotga (kulish, g'azab, hayrat…) qarab o'zgaradi — Coach'dagi bilan bir xil AiAvatar
+  const avPhase: AiPhase = flash && status === 'listening' ? 'speaking' : status === 'speaking' ? 'speaking' : status === 'listening' ? 'listening' : status === 'prep' ? 'idle' : 'thinking';
+  const avEmotion: CoachEmotion = flash && status === 'listening' ? 'angry' : reaction && status === 'speaking' ? reaction.emotion : status === 'speaking' && part === 0 ? 'happy' : 'neutral'; // tanishuvda iliq tabassum
   const statusLabel = status === 'speaking' ? L('Ustoz gapiryapti') : status === 'listening' ? L('Sizni tinglayapti') : status === 'prep' ? L('Tayyorgarlik vaqti') : L('O‘ylayapti');
   return (
     <div>
@@ -278,7 +280,7 @@ export default function Speaking() {
           <button className="btn sm" onClick={abort}>{L('Tugatish')}</button>
         </div>
         <div className="stage-center">
-          <div className={`mascot-wrap ${status}`}><Mascot mood={mood} size={104} talking={status === 'speaking'} /></div>
+          <div className={`mascot-wrap ${status}`}><AiAvatar phase={avPhase} emotion={avEmotion} size={150} look={personaLevel(profile)} /></div>
           {reaction && <div className="bubble" style={{ maxWidth: 640 }}><b>{reaction.uz}</b><div className="evidence">{reaction.en}</div></div>}
           <div className="say">{caption}</div>
           {hint && <p className="hint-uz"><b>{L('O‘zbekcha:')}</b> {hint}</p>}
