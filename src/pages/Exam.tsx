@@ -13,6 +13,7 @@ import { takeExamTab, type ExamTab } from '../lib/examTab';
 import { L } from '../i18n';
 import { ExamPath } from '../components/ExamPath';
 import { FREE_INFO } from '../config';
+import { GuestMockResume } from '../components/GuestMockResume';
 
 const skills = [
   { href: '#/exam/reading', icon: BookOpen, tone: 'blue', title: 'Reading', text: L('Matn va savollar, taymer, dalil izohlari'), free: true },
@@ -34,6 +35,7 @@ export default function Exam() {
         </div>
         <Illo kind="target" size={128} />
       </div>
+      <GuestMockResume />
       {tab === 'cefr' && <ExamPath exam="cefr" />}
       {tab === 'cefr' && <CefrPrep />}
       {tab === 'sat' && <ExamPath exam="sat" />}

@@ -49,9 +49,9 @@ const msg = (text: string, extra: Record<string, unknown> = {}) => ({ message: {
   const kb = JSON.stringify(w.reply_markup);
   for (const r of ['%2F', '%2Fplacement', '%2Fcoach']) assert.match(kb, new RegExp(`r=${r}&ref=abc234`), r);
   // 3 ta asosiy tugma + «Ilovani telefonga o‘rnatish» (egasi talabi 2026-12-01): ko‘pi bilan 4
-  assert.ok(w.reply_markup.inline_keyboard.flat().length <= 4, 'welcome: ko‘pi bilan 4 tugma');
+  assert.ok(w.reply_markup.inline_keyboard.flat().length <= 5, 'welcome: ko‘pi bilan 4 tugma + til tanlash');
   assert.ok(w.reply_markup.inline_keyboard.flat().some((b: { url?: string }) => b.url === 'https://sellzen.uz/ilova?src=bot'), 'welcome: ilovani o‘rnatish havolasi bor');
-  assert.match(kb, /Ilovani ochish/); assert.match(kb, /Daraja testi/); assert.deepEqual(w.reply_markup.inline_keyboard.map((r: unknown[]) => r.length), [2, 2], 'welcome: teng 2x2 katak'); assert.match(kb, /🎙 Sellzen"/); assert.doesNotMatch(kb, /Sellzen AI|AI ustoz/);
+  assert.match(kb, /Ilovani ochish/); assert.match(kb, /Daraja testi/); assert.deepEqual(w.reply_markup.inline_keyboard.map((r: unknown[]) => r.length), [2, 2, 1], 'welcome: teng 2x2 katak + pastda bitta «Til» qatori'); assert.match(kb, /🎙 Sellzen"/); assert.doesNotMatch(kb, /Sellzen AI|AI ustoz/);
 }
 // 3) Hammasi bor: /start → darhol xush kelibsiz; /mock → ochish tugmasi; /help; guruh — javob yo'q
 {
@@ -66,7 +66,7 @@ const msg = (text: string, extra: Record<string, unknown> = {}) => ({ message: {
   assert.equal(h.calls[0]!.m, 'sendMessage'); assert.match(h.calls[0]!.b.text, /Xush kelibsiz/);
   h.calls.length = 0; delete h.d.sendPhoto;
   await handleBot(msg('/start'), h.d); assert.equal(h.calls[0]!.m, 'sendMessage');
-  await handleBot(msg('/mock'), h.d); assert.match(JSON.stringify(h.calls[1]!.b), /r=%2Fmocks/);
+  await handleBot(msg('/mock'), h.d); assert.match(JSON.stringify(h.calls[1]!.b), /r=%2Fexam/);
   await handleBot(msg('/help'), h.d); assert.match(h.calls[2]!.b.text, /\/level/);
   await handleBot({ message: { chat: { id: -1, type: 'group' }, from: { id: 5 }, text: '/start' } }, h.d); assert.equal(h.calls.length, 3);
   await handleBot(msg('/stop'), h.d); assert.match(h.calls[3]!.b.text, /o‘chirildi/);
@@ -107,7 +107,7 @@ console.error = err;
   assert.equal(photoSent, 1, 'qaytganga ham rasm yuboriladi');
   h4.d.sendPhoto = undefined; await handleBot(msg('/start'), h4.d);
   const rb = h4.calls[0]!.b; assert.match(String(rb.text), /Qaytganingiz bilan, Ali!/); assert.match(String(rb.text), /Seriya: 4 kun/); assert.match(String(rb.text), /Daraja B1/); assert.match(String(rb.text), /hali mashq qilmadingiz/);
-  assert.match(JSON.stringify(rb.reply_markup), /Davom ettirish/); assert.deepEqual(rb.reply_markup.inline_keyboard.map((r: unknown[]) => r.length), [2, 2]);
+  assert.match(JSON.stringify(rb.reply_markup), /Davom ettirish/); assert.deepEqual(rb.reply_markup.inline_keyboard.map((r: unknown[]) => r.length), [2, 2, 1]);
   h4.d.profile = () => ({ level: null, streak: 2, doneToday: true }); h4.calls.length = 0;
   await handleBot(msg('/start'), h4.d);
   assert.match(String(h4.calls[0]!.b.text), /Bugungi mashq bajarildi/); assert.match(JSON.stringify(h4.calls[0]!.b.reply_markup), /Daraja testi/);
@@ -148,3 +148,27 @@ console.log('botFlow.test (/korean): OK');
   assert.equal(h.st.refs.get(5), 'abc234');
 }
 console.log('botFlow.test (manba): OK');
+
+// N) Til tanlash: /til → 6 til tugmasi; tanlangach saqlanadi, xabar o'chadi va xush kelibsiz xabari ilova havolasida ?lang= bilan keladi; xush kelibsiz xabarida «🌐 Til» tugmasi
+{
+  const h = harness({ member: true });
+  const saved = new Map<number, string>();
+  h.d.setLang = (id, l) => { saved.set(id, l); }; h.d.langOf = (id) => saved.get(id);
+  h.d.tr = (lc) => (t) => t;
+  await handleBot(msg('/til'), h.d);
+  assert.equal(h.calls[0]!.m, 'sendMessage');
+  const kb = h.calls[0]!.b.reply_markup.inline_keyboard.flat() as { text: string; callback_data: string }[];
+  assert.deepEqual(kb.map((b) => b.callback_data).sort(), ['lg:en', 'lg:kk', 'lg:ky', 'lg:ru', 'lg:tg', 'lg:uz']);
+  h.calls.length = 0;
+  await handleBot({ callback_query: { id: 'q9', from: { id: 5, first_name: 'Ali' }, data: 'lg:ru', message: { message_id: 7, chat: { id: 5 } } } }, h.d);
+  assert.equal(saved.get(5), 'ru', 'tanlangan til saqlanadi');
+  assert.deepEqual(h.calls.map((c) => c.m).slice(0, 2), ['answerCallbackQuery', 'deleteMessage']);
+  const w = h.calls[h.calls.length - 1]!.b;
+  assert.match(JSON.stringify(w.reply_markup), /lang=ru/, 'ilova tanlangan tilda ochiladi');
+  assert.match(JSON.stringify(w.reply_markup), /callback_data":"lang"/, 'xush kelibsiz xabarida til tugmasi bor');
+  // yaroqsiz til qabul qilinmaydi
+  h.calls.length = 0; saved.clear();
+  await handleBot({ callback_query: { id: 'q10', from: { id: 5 }, data: 'lg:xx', message: { message_id: 8, chat: { id: 5 } } } }, h.d);
+  assert.equal(saved.size, 0);
+}
+console.log('botFlow til: OK');

@@ -16,7 +16,6 @@ const EXAMS: { label: string; href: string; tab?: ExamTab }[] = [
   { label: 'IELTS', href: '#/exam', tab: 'ielts' },
   { label: 'CEFR', href: '#/exam', tab: 'cefr' },
   { label: 'SAT', href: '#/exam', tab: 'sat' },
-  { label: 'Mock', href: '#/mocks' },
 ];
 
 export function LangCard() {

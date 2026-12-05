@@ -20,6 +20,9 @@ export interface BotDeps {
   requirePhone?: () => boolean;
   savePhone: (tgId: number, phone: string) => void;
   setRef: (tgId: number, ref: string) => void;
+  /** /til: o'quvchi tanlagan til (bot xabarlari va ilova shu tilda). langOf — saqlangan tanlov (bo'lsa). */
+  setLang?: (tgId: number, lang: string) => void;
+  langOf?: (tgId: number) => string | undefined;
   /** jalb qilish manbasi: /start src-instagram-reel01 */
   setSource?: (tgId: number, payload: string) => void;
   getRef: (tgId: number) => string | undefined;
@@ -80,8 +83,9 @@ export interface BotStats { lessons: number; ielts: number; mocks: number }
 
 /** Asosiy xabar: yangi o'quvchiga — rasm va bitta va'da (bepul test); qaytganga — seriya, daraja va «Davom ettirish» (rasmsiz, qisqa).
  *  Tugmalar har doim teng 2x2 katakda. Qolgan bo'limlar ilova ichida; /help — buyruqlar, kanal va yordam. */
-export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: string, ref?: string, _channel = CHANNEL, stats?: BotStats, profile?: BotProfile | null): Record<string, unknown> {
-  const app = (route: string) => ({ url: appUrl(publicUrl, route, ref) });
+export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: string, ref?: string, _channel = CHANNEL, stats?: BotStats, profile?: BotProfile | null, lang?: string): Record<string, unknown> {
+  const app = (route: string) => ({ url: appUrl(publicUrl, route, ref, lang) });
+  const langBtn = { text: '🌐 Til / Language', callback_data: 'lang' };
   const install = { text: `📲 ${tr('O‘rnatish')}`, url: installUrl(publicUrl, 'bot') };
   const nm = name ? Array.from(wellFormed(name)).slice(0, 32).join('') : ''; // kod nuqtalari bo'yicha: emoji o'rtasidan qirqilmaydi
   if (isReturning(profile)) {
@@ -93,6 +97,7 @@ export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: str
       reply_markup: { inline_keyboard: [
         [{ text: `📚 ${tr('Davom ettirish')}`, web_app: app('/learn') }, { text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }],
         [profile.level ? { text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') } : { text: `🎯 ${tr('Daraja testi')}`, web_app: app('/placement') }, install],
+        [langBtn],
       ] },
     };
   }
@@ -110,8 +115,17 @@ export function welcomeMsg(chatId: number, publicUrl: string, tr: Tr, name?: str
     reply_markup: { inline_keyboard: [
       [{ text: `🎯 ${tr('Daraja testi')}`, web_app: app('/placement') }, { text: `🚀 ${tr('Ilovani ochish')}`, web_app: app('/') }],
       [{ text: `🎙 ${tr('Sellzen')}`, web_app: app('/coach') }, install],
+      [langBtn],
     ] },
   };
+}
+
+/** Til tanlash (/til va «🌐 Til / Language» tugmasi): har til o'z yozuvida, 3x2 katak. */
+export const BOT_LANGS: [string, string][] = [['en', '🇬🇧 English'], ['uz', '🇺🇿 O‘zbekcha'], ['ru', '🇷🇺 Русский'], ['kk', '🇰🇿 Қазақша'], ['ky', '🇰🇬 Кыргызча'], ['tg', '🇹🇯 Тоҷикӣ']];
+export function langMsg(chatId: number): Record<string, unknown> {
+  const rows: Record<string, unknown>[][] = [];
+  for (let i = 0; i < BOT_LANGS.length; i += 2) rows.push(BOT_LANGS.slice(i, i + 2).map(([c, n]) => ({ text: n, callback_data: `lg:${c}` })));
+  return { chat_id: chatId, text: '🌐 Choose your language · Tilni tanlang · Выберите язык', reply_markup: { inline_keyboard: rows } };
 }
 
 /** Ilovani o'rnatish sahifasi (tashqi brauzerda ochiladi): sellzen.uz/ilova */
@@ -148,7 +162,7 @@ export function helpMsg(chatId: number, tr: Tr): Record<string, unknown> {
   };
 }
 
-const ROUTES: Record<string, string> = { app: '/', level: '/placement', mock: '/mocks', coach: '/coach', games: '/games', korean: '/til/ko' };
+const ROUTES: Record<string, string> = { app: '/', level: '/placement', mock: '/exam', coach: '/coach', games: '/games', korean: '/til/ko' };
 
 /** Kanal obunasi tekshiriladi (telefon raqam endi birinchi qadamda so'ralmaydi: avval qiymat — daraja testi, raqam keyin). */
 async function gate(d: BotDeps, chatId: number, from: TgFrom, tr: Tr): Promise<boolean> {
@@ -159,7 +173,7 @@ async function gate(d: BotDeps, chatId: number, from: TgFrom, tr: Tr): Promise<b
 /** Xush kelibsiz xabari hech qachon yo'qolmasin: rasm yuborilmasa — xuddi shu matn va tugmalar oddiy xabar bo'lib ketadi. */
 async function welcome(d: BotDeps, chatId: number, from: TgFrom, tr: Tr): Promise<void> {
   const prof = d.profile?.(from.id) ?? null;
-  const msg = welcomeMsg(chatId, d.publicUrl, tr, from.first_name, d.getRef(from.id), d.channel ?? CHANNEL, d.stats, prof);
+  const msg = welcomeMsg(chatId, d.publicUrl, tr, from.first_name, d.getRef(from.id), d.channel ?? CHANNEL, d.stats, prof, d.langOf?.(from.id));
   const plain = () => d.api('sendMessage', { chat_id: msg.chat_id, text: msg.caption, reply_markup: msg.reply_markup, link_preview_options: { is_disabled: true } });
   if (d.sendPhoto) { // rasm hammaga (egasi talabi 2026-12-01): qaytganga ham, faqat matni shaxsiy
    
@@ -204,6 +218,15 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
       if (q.message?.message_id) await d.api('deleteMessage', { chat_id: chatId, message_id: q.message.message_id }).catch(() => undefined);
       await welcome(d, chatId, q.from, tr); return;
     }
+    if (q.data === 'lang') { await d.api('answerCallbackQuery', { callback_query_id: q.id }); await d.api('sendMessage', langMsg(chatId)); return; }
+    const pick = q.data?.match(/^lg:(uz|en|ru|kk|ky|tg)$/)?.[1];
+    if (pick) {
+      d.setLang?.(q.from.id, pick);
+      const trNew = d.tr(pick, q.from.id);
+      await d.api('answerCallbackQuery', { callback_query_id: q.id, text: BOT_LANGS.find(([c]) => c === pick)?.[1] ?? pick });
+      if (q.message?.message_id) await d.api('deleteMessage', { chat_id: chatId, message_id: q.message.message_id }).catch(() => undefined);
+      await welcome(d, chatId, q.from, trNew); return;
+    }
     if (q.data === 'help') { await d.api('answerCallbackQuery', { callback_query_id: q.id }); await d.api('sendMessage', helpMsg(chatId, tr)); return; }
     await d.api('answerCallbackQuery', { callback_query_id: q.id });
     return;
@@ -237,6 +260,7 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
     await d.api('sendMessage', { chat_id: chatId, text: !ok ? tr('Avval Sellzen’ni bot orqali oching — hisobingiz ulangach eslatmalar ishlaydi.') : on ? tr('Kunlik eslatmalar yoqildi. Vaqtni tanlash: /remind 19 · o‘chirish: /stop') : tr('Eslatmalar o‘chirildi. Yoqish: /remind') });
     return;
   }
+  if (name === 'til' || name === 'lang' || name === 'language') { await d.api('sendMessage', langMsg(chatId)); return; }
   if (name === 'help') { await d.api('sendMessage', helpMsg(chatId, tr)); return; }
   if (name === 'ilova') { await d.api('sendMessage', installMsg(chatId, d.publicUrl, tr)); return; }
   // /kanalpost — faqat admin: «Ilovani o'rnatish» postini majburiy obuna kanaliga yuboradi (bot kanalda post yozish huquqiga ega bo'lishi kerak)
@@ -252,7 +276,7 @@ export async function handleBot(update: unknown, d: BotDeps): Promise<void> {
   if (!(await gate(d, chatId, from, tr))) return;
   if (name && ROUTES[name] && name !== 'app') {
     const route = ROUTES[name]!;
-    await d.api('sendMessage', { chat_id: chatId, text: tr('Ochish uchun bosing:'), reply_markup: { inline_keyboard: [[{ text: `▶️ ${tr('Ochish')}`, web_app: { url: appUrl(d.publicUrl, route, d.getRef(from.id)) } }]] } });
+    await d.api('sendMessage', { chat_id: chatId, text: tr('Ochish uchun bosing:'), reply_markup: { inline_keyboard: [[{ text: `▶️ ${tr('Ochish')}`, web_app: { url: appUrl(d.publicUrl, route, d.getRef(from.id), d.langOf?.(from.id)) } }]] } });
     return;
   }
   await welcome(d, chatId, from, tr);

@@ -109,7 +109,7 @@ export async function tgApi<T = unknown>(token: string, method: string, body: un
 }
 
 /** Mini App havolasi: ?tg=1 Telegram rejimini yoqadi, r= — ochiladigan sahifa. */
-export const appUrl = (publicUrl: string, route = '/', ref?: string): string => `${publicUrl}/?tg=1&r=${encodeURIComponent(route)}${ref ? `&ref=${encodeURIComponent(ref)}` : ''}`;
+export const appUrl = (publicUrl: string, route = '/', ref?: string, lang?: string): string => `${publicUrl}/?tg=1&r=${encodeURIComponent(route)}${ref ? `&ref=${encodeURIComponent(ref)}` : ''}${lang && /^(uz|en|ru|kk|ky|tg)$/.test(lang) ? `&lang=${lang}` : ''}`;
 
 /** Ishga tushganda: bot username'ini oladi (saytda Telegram orqali kirish shunga bog'liq), keyin webhook, menyu va profilni
  *  o'rnatadi. Webhook/menyu xatosi username'ni yo'qotmaydi: 2026-11-21 da Telegram tomonida bir martalik DNS xatosi
